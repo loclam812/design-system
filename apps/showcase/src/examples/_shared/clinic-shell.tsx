@@ -1,13 +1,14 @@
 import { AppBar, AppShell, Avatar, AvatarFallback, SideNav, SideNavFooter, SideNavItem, SideNavLabel } from 'design-system'
-import { CalendarDays, CalendarPlus, Settings, Users } from 'lucide-react'
+import { CalendarDays, CalendarPlus, Settings, UserCog, Users } from 'lucide-react'
 import type { ReactNode } from 'react'
 
-export type ClinicSection = 'appointments' | 'patients' | 'booking' | 'settings'
+export type ClinicSection = 'appointments' | 'patients' | 'booking' | 'team' | 'settings'
 
 const items = [
   { id: 'appointments', label: 'Appointments', icon: CalendarDays },
   { id: 'patients', label: 'Patients', icon: Users },
   { id: 'booking', label: 'New booking', icon: CalendarPlus },
+  { id: 'team', label: 'Team', icon: UserCog },
   { id: 'settings', label: 'Settings', icon: Settings },
 ] as const
 

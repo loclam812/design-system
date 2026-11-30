@@ -3,7 +3,6 @@ import {
   BreadcrumbPage, Button, Card, CardContent, CardHeader, CardTitle, Page, PageHeader, PageHeaderMeta,
   Tabs, TabsContent, TabsList, TabsTrigger,
 } from 'design-system'
-import { AlertTriangle } from 'lucide-react'
 
 export default function DetailPage() {
   return (
@@ -30,7 +29,6 @@ export default function DetailPage() {
         actions={<Button>Book appointment</Button>}
       />
       <Alert variant="warning">
-        <AlertTriangle aria-hidden />
         <AlertTitle>Allergies</AlertTitle>
         <AlertDescription>Penicillin, latex. Safety information is never behind a tab.</AlertDescription>
       </Alert>

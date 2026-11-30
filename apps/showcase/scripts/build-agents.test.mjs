@@ -78,6 +78,15 @@ describe('renderAgents', () => {
     expect(out).toContain('- P.\n- **PageHeader**: H.')
   })
 
+  it('names the first key too when an entry groups several pieces under another name', () => {
+    const out = renderAgents({
+      ...input,
+      catalog: [{ slug: 'page-layouts', name: 'Page layouts', summary: 's', ruleKeys: ['ListLayout', 'FormLayout'] }],
+      rules: { ListLayout: ['Children are the Table.'], FormLayout: ['Children are FormSections.'] },
+    })['AGENTS.md']
+    expect(out).toContain('- **ListLayout**: Children are the Table.\n- **FormLayout**: Children are FormSections.')
+  })
+
   it('is deterministic and every file ends with one newline', () => {
     expect(renderAgents(input)).toEqual(files)
     for (const content of Object.values(files)) expect(content).toMatch(/[^\n]\n$/)

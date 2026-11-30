@@ -188,6 +188,22 @@
     "`actions` holds Cancel (`type=\"button\"`) and one submit button; validation runs in JS, so the form sets `noValidate`.",
     "The action bar sticks to the bottom of the scrolling area, so give the frame a scrolling parent with a height."
   ],
+  "DetailLayout": [
+    "Children are Tabs, with one Card, one Table or DetailColumns per tab body; a record with one part skips the Tabs.",
+    "Safety-critical information goes in `alerts`, above the tabs, never inside one. At most two Alerts; they stack 16px apart.",
+    "Keep the record identifiers that lists show in the header meta, and always give a breadcrumb back to the list.",
+    "While loading, show Skeletons in the shape of the header and two cards, with a `role=\"status\"` text for screen readers; not found, forbidden and errors render a StatePage instead of the frame."
+  ],
+  "DetailColumns": [
+    "Below 768px the columns stack with the main column first; the header meta already says who the record is.",
+    "Each column stacks its Cards 16px apart."
+  ],
+  "SettingsLayout": [
+    "Each change applies at once and is confirmed with a toast; there is no form and no Save button. A failed save puts the control back and shows `toast.error` with the reason.",
+    "Up to four groups: one FormSection each, on one page. From five groups: Tabs as children, each TabsContent holding FormSections with no extra heading, and the selected tab kept in the URL.",
+    "Each row is a SettingRow with one control in FieldControl; a control the person may not change is disabled, and its description says why.",
+    "Keep destructive or irreversible actions off the settings page."
+  ],
   "Page": [
     "Padding 24px, 16px below 640px; 24px between the header and the content, on every page."
   ],

@@ -137,7 +137,10 @@ export {
 } from './components/app-shell/app-shell.js'
 export { ActionBar, FormSection, type ActionBarProps, type FormSectionProps } from './components/form-section/form-section.js'
 export { Page, PageHeader, PageHeaderMeta, type PageHeaderProps, type SecondaryAction } from './components/page/page.js'
-export { FormLayout, ListLayout, type FormLayoutProps, type ListLayoutProps } from './components/page-layout/page-layout.js'
+export {
+  DetailColumns, DetailLayout, FormLayout, ListLayout, SettingsLayout,
+  type DetailColumnsProps, type DetailLayoutProps, type FormLayoutProps, type ListLayoutProps, type SettingsLayoutProps,
+} from './components/page-layout/page-layout.js'
 export { StatePage, type StatePageProps } from './components/state-page/state-page.js'
 export { OtpInput, type OtpInputProps } from './components/otp-input/otp-input.js'
 export { AuthHeader, AuthLayout, type AuthHeaderProps, type AuthLayoutProps } from './components/auth-layout/auth-layout.js'

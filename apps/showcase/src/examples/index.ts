@@ -4,6 +4,7 @@ import { BookingFormExample } from './booking-form/booking-form-example'
 import { PatientRecordExample } from './patient-record/patient-record-example'
 import { SettingsExample } from './settings/settings-example'
 import { SignInExample } from './sign-in/sign-in-example'
+import { TeamExample } from './team/team-example'
 
 export interface Example {
   slug: string
@@ -64,8 +65,15 @@ export const examples: Example[] = [
   {
     slug: 'settings',
     title: 'Settings',
-    summary: 'Settings that save as you toggle, plus a team table with an invite sheet and a remove confirmation.',
+    summary: 'Settings that save as you toggle, grouped in FormSections on one page.',
     Screen: SettingsExample,
     files: filesOf('settings', '_shared'),
+  },
+  {
+    slug: 'team',
+    title: 'Team',
+    summary: 'A list page of staff accounts, with an invite sheet and a remove confirmation.',
+    Screen: TeamExample,
+    files: filesOf('team', '_shared'),
   },
 ]

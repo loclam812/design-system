@@ -75,9 +75,10 @@ export function findDts(componentsDir) {
 
 function ruleLines(c, rules) {
   const keys = c.ruleKeys ?? [c.name]
+  const plain = (key) => key === c.name || (key === keys[0] && keys.length === 1)
   const seen = new Set()
   return keys
-    .flatMap((key) => (rules[key] ?? []).map((rule) => (key === keys[0] || key === c.name ? rule : `**${key}**: ${rule}`)))
+    .flatMap((key) => (rules[key] ?? []).map((rule) => (plain(key) ? rule : `**${key}**: ${rule}`)))
     .filter((line) => !seen.has(line) && seen.add(line))
 }
 

@@ -572,18 +572,28 @@ Page padding and a header with breadcrumb, meta, secondary and primary actions.
 - **PageHeader**: One h1 per page: use `headingLevel={2}` when the header sits inside a region that already has the page h1.
 - **PageHeader**: 24px from the header to the content, on every page.
 
-### ListLayout and FormLayout
+### Page layouts
 
-Ready frames for a list page (header, toolbar, table, count and pagination) and a form page (header, sections, sticky actions).
+Ready frames for a list page, a form page, a detail page (header, alerts, tabs, main and side columns) and a settings page.
 
 `dist/components/page-layout/page-layout.d.ts`
 
-- Put the search first in `toolbar`; it grows up to 320px, and filters follow it. Below 480px the search takes a full row and the filters share the next row equally.
-- Children are the Table. When a search or filter matches nothing, keep the Table and put a TableEmpty in its body; an EmptyState replaces the Table only when there is nothing yet (first use).
-- Show `summary` and `pagination` only when there are rows; leave them out for an empty result.
+- **ListLayout**: Put the search first in `toolbar`; it grows up to 320px, and filters follow it. Below 480px the search takes a full row and the filters share the next row equally.
+- **ListLayout**: Children are the Table. When a search or filter matches nothing, keep the Table and put a TableEmpty in its body; an EmptyState replaces the Table only when there is nothing yet (first use).
+- **ListLayout**: Show `summary` and `pagination` only when there are rows; leave them out for an empty result.
 - **FormLayout**: Children are FormSections; the frame stacks them 24px apart in a column up to 768px wide.
 - **FormLayout**: `actions` holds Cancel (`type="button"`) and one submit button; validation runs in JS, so the form sets `noValidate`.
 - **FormLayout**: The action bar sticks to the bottom of the scrolling area, so give the frame a scrolling parent with a height.
+- **DetailLayout**: Children are Tabs, with one Card, one Table or DetailColumns per tab body; a record with one part skips the Tabs.
+- **DetailLayout**: Safety-critical information goes in `alerts`, above the tabs, never inside one. At most two Alerts; they stack 16px apart.
+- **DetailLayout**: Keep the record identifiers that lists show in the header meta, and always give a breadcrumb back to the list.
+- **DetailLayout**: While loading, show Skeletons in the shape of the header and two cards, with a `role="status"` text for screen readers; not found, forbidden and errors render a StatePage instead of the frame.
+- **DetailColumns**: Below 768px the columns stack with the main column first; the header meta already says who the record is.
+- **DetailColumns**: Each column stacks its Cards 16px apart.
+- **SettingsLayout**: Each change applies at once and is confirmed with a toast; there is no form and no Save button. A failed save puts the control back and shows `toast.error` with the reason.
+- **SettingsLayout**: Up to four groups: one FormSection each, on one page. From five groups: Tabs as children, each TabsContent holding FormSections with no extra heading, and the selected tab kept in the URL.
+- **SettingsLayout**: Each row is a SettingRow with one control in FieldControl; a control the person may not change is disabled, and its description says why.
+- **SettingsLayout**: Keep destructive or irreversible actions off the settings page.
 
 ### FormSection
 

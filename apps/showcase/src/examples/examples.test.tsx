@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { routes } from '../routes'
 import { BookingFormExample } from './booking-form/booking-form-example'
 import { SettingsExample } from './settings/settings-example'
+import { TeamExample } from './team/team-example'
 import { AppointmentsExample } from './appointments/appointments-example'
 import { violations } from '../test/source-guards'
 import { examples } from './index'
@@ -131,13 +132,23 @@ describe('booking form', () => {
 })
 
 describe('settings', () => {
-  it('keeps values when switching sections', async () => {
-    const user = userEvent.setup()
-    render(<SettingsExample />)
-    await user.click(screen.getByRole('switch', { name: 'Daily summary' }))
-    await user.click(screen.getByRole('tab', { name: 'Team' }))
-    await user.click(screen.getByRole('tab', { name: 'Notifications' }))
-    expect(screen.getByRole('switch', { name: 'Daily summary' })).toBeChecked()
+  it('shows its groups on one page, as SettingsLayout asks below five groups, with no destructive action', () => {
+    const { container } = render(<SettingsExample />)
+    expect(container.querySelector('[data-slot=settings-layout]')).toBeInTheDocument()
+    expect(screen.queryByRole('tablist')).not.toBeInTheDocument()
+    for (const name of ['Notifications', 'Scheduling']) expect(screen.getByRole('group', { name })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Remove' })).not.toBeInTheDocument()
+  })
+})
+
+describe('team', () => {
+  it('is a list page: the invite action in the header and the members in the table', () => {
+    const { container } = render(<TeamExample />)
+    expect(container.querySelector('[data-slot=list-layout]')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: 'Team' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Invite teammate' })).toBeInTheDocument()
+    expect(within(screen.getByRole('region', { name: 'Team members' })).getAllByRole('row')).toHaveLength(6)
+    expect(screen.getByText('5 people')).toBeInTheDocument()
   })
 })
 
@@ -224,7 +235,7 @@ describe('example sources', () => {
 
   it('covers every example folder, shared files included', () => {
     const folders = new Set(Object.keys(sources).map((path) => path.split('/')[1]))
-    expect(folders).toEqual(new Set(['_shared', 'appointments', 'booking-form', 'patient-record', 'settings', 'sign-in']))
+    expect(folders).toEqual(new Set(['_shared', 'appointments', 'booking-form', 'patient-record', 'settings', 'sign-in', 'team']))
   })
 
   it.each(Object.entries(sources))('%s is built only from library pieces', (_path, source) => {

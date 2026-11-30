@@ -5,7 +5,7 @@ Use when people sign in, register or verify before they reach the app.
 - Build the page on AuthLayout: a brand panel with the product name, a headline and one sentence on the left, the form column on the right.
 - Start the form column with an AuthHeader: the page title and one sentence of context.
 - Use InputGroupPasswordToggle on every password field.
-- Offer one primary button and keep secondary links as ghost buttons.
+- Offer one primary button; secondary actions such as "Forgot password?" use `variant="link"`.
 - Show a wrong-credentials error in an Alert, and field errors inline.
 
 `auth-page.tsx`:

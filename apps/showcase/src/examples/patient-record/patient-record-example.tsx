@@ -16,8 +16,9 @@ import {
   CardTitle,
   DescriptionItem,
   DescriptionList,
+  DetailColumns,
+  DetailLayout,
   EmptyState,
-  Page,
   PageHeader,
   PageHeaderMeta,
   Table,
@@ -39,39 +40,44 @@ import { documents, medications, patient, visits, vitals } from './data'
 export function PatientRecordExample() {
   return (
     <ClinicShell active="patients">
-      <Page>
-        <PageHeader
-          breadcrumb={
-            <Breadcrumb>
-              <BreadcrumbItem>
-                <BreadcrumbLink href="#patients" onClick={(e) => e.preventDefault()}>Patients</BreadcrumbLink>
-              </BreadcrumbItem>
-              <BreadcrumbItem>
-                <BreadcrumbPage>{patient.name}</BreadcrumbPage>
-              </BreadcrumbItem>
-            </Breadcrumb>
-          }
-          leading={
-            <Avatar size="lg">
-              <AvatarFallback>{patient.name}</AvatarFallback>
-            </Avatar>
-          }
-          title={patient.name}
-          meta={
-            <PageHeaderMeta>
-              <span>{patient.id}</span>
-              <span aria-hidden>·</span>
-              <span>{patient.insurance}</span>
-              <Badge variant="success">Active</Badge>
-            </PageHeaderMeta>
-          }
-          secondaryActions={[{ label: 'Print summary', onSelect: () => toast('Preparing the summary') }]}
-          actions={<Button onClick={() => toast.success('Booking form opened')}>Book appointment</Button>}
-        />
-        <Alert variant="warning">
-          <AlertTitle>Allergies</AlertTitle>
-          <AlertDescription>{patient.allergies}. Safety information is never behind a tab.</AlertDescription>
-        </Alert>
+      <DetailLayout
+        header={
+          <PageHeader
+            breadcrumb={
+              <Breadcrumb>
+                <BreadcrumbItem>
+                  <BreadcrumbLink href="#patients" onClick={(e) => e.preventDefault()}>Patients</BreadcrumbLink>
+                </BreadcrumbItem>
+                <BreadcrumbItem>
+                  <BreadcrumbPage>{patient.name}</BreadcrumbPage>
+                </BreadcrumbItem>
+              </Breadcrumb>
+            }
+            leading={
+              <Avatar size="lg">
+                <AvatarFallback>{patient.name}</AvatarFallback>
+              </Avatar>
+            }
+            title={patient.name}
+            meta={
+              <PageHeaderMeta>
+                <span>{patient.id}</span>
+                <span aria-hidden>·</span>
+                <span>{patient.insurance}</span>
+                <Badge variant="success">Active</Badge>
+              </PageHeaderMeta>
+            }
+            secondaryActions={[{ label: 'Print summary', onSelect: () => toast('Preparing the summary') }]}
+            actions={<Button onClick={() => toast.success('Booking form opened')}>Book appointment</Button>}
+          />
+        }
+        alerts={
+          <Alert variant="warning">
+            <AlertTitle>Allergies</AlertTitle>
+            <AlertDescription>{patient.allergies}. Safety information is never behind a tab.</AlertDescription>
+          </Alert>
+        }
+      >
         <Tabs defaultValue="overview">
           <TabsList>
             <TabsTrigger value="overview">Overview</TabsTrigger>
@@ -79,53 +85,54 @@ export function PatientRecordExample() {
             <TabsTrigger value="documents">Documents</TabsTrigger>
           </TabsList>
           <TabsContent value="overview">
-            <div className="grid items-start gap-6 @3xl:grid-cols-5">
-              <div className="grid min-w-0 gap-4 @3xl:col-span-3">
+            <DetailColumns
+              aside={
                 <Card>
                   <CardHeader>
-                    <CardTitle>Latest vitals</CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <DescriptionList layout="stacked" columns={4}>
-                      {vitals.map((v) => (
-                        <DescriptionItem key={v.label} label={v.label} unit={v.unit}>
-                          {v.value}
-                        </DescriptionItem>
-                      ))}
-                    </DescriptionList>
-                    <p className="mt-3 text-small text-fg-muted">Measured Nov 12 by Dr. Hahn.</p>
-                  </CardContent>
-                </Card>
-                <Card>
-                  <CardHeader>
-                    <CardTitle>Current medication</CardTitle>
+                    <CardTitle>Summary</CardTitle>
                   </CardHeader>
                   <CardContent>
                     <DescriptionList>
-                      {medications.map((m) => (
-                        <DescriptionItem key={m.name} label={m.name}>
-                          {m.schedule}
-                        </DescriptionItem>
-                      ))}
+                      <DescriptionItem label="Born">{patient.born}</DescriptionItem>
+                      <DescriptionItem label="Doctor">{patient.doctor}</DescriptionItem>
+                      <DescriptionItem label="Next visit">{patient.next}</DescriptionItem>
+                      <DescriptionItem label="Phone">{patient.phone}</DescriptionItem>
+                      <DescriptionItem label="Email">{patient.email}</DescriptionItem>
                     </DescriptionList>
                   </CardContent>
                 </Card>
-              </div>
-              <Card className="@3xl:col-span-2">
+              }
+            >
+              <Card>
                 <CardHeader>
-                  <CardTitle>Summary</CardTitle>
+                  <CardTitle>Latest vitals</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <DescriptionList layout="stacked" columns={4}>
+                    {vitals.map((v) => (
+                      <DescriptionItem key={v.label} label={v.label} unit={v.unit}>
+                        {v.value}
+                      </DescriptionItem>
+                    ))}
+                  </DescriptionList>
+                  <p className="mt-3 text-small text-fg-muted">Measured Nov 12 by Dr. Hahn.</p>
+                </CardContent>
+              </Card>
+              <Card>
+                <CardHeader>
+                  <CardTitle>Current medication</CardTitle>
                 </CardHeader>
                 <CardContent>
                   <DescriptionList>
-                    <DescriptionItem label="Born">{patient.born}</DescriptionItem>
-                    <DescriptionItem label="Doctor">{patient.doctor}</DescriptionItem>
-                    <DescriptionItem label="Next visit">{patient.next}</DescriptionItem>
-                    <DescriptionItem label="Phone">{patient.phone}</DescriptionItem>
-                    <DescriptionItem label="Email">{patient.email}</DescriptionItem>
+                    {medications.map((m) => (
+                      <DescriptionItem key={m.name} label={m.name}>
+                        {m.schedule}
+                      </DescriptionItem>
+                    ))}
                   </DescriptionList>
                 </CardContent>
               </Card>
-            </div>
+            </DetailColumns>
           </TabsContent>
           <TabsContent value="visits">
             <Table aria-label="Visits">
@@ -180,7 +187,7 @@ export function PatientRecordExample() {
             )}
           </TabsContent>
         </Tabs>
-      </Page>
+      </DetailLayout>
     </ClinicShell>
   )
 }

@@ -1,0 +1,70 @@
+import { cva, type VariantProps } from 'class-variance-authority'
+import { Dialog as SheetPrimitive } from 'radix-ui'
+import type { ComponentProps } from 'react'
+import { cn } from '../../lib/cn.js'
+import { CloseIconButton, dialogDescriptionClasses, dialogFooterClasses, dialogScrimClasses, dialogTitleClasses } from '../dialog/dialog.js'
+import { usePortalContainer } from '../../lib/portal-container.js'
+
+export const Sheet = SheetPrimitive.Root
+export const SheetTrigger = SheetPrimitive.Trigger
+export const SheetClose = SheetPrimitive.Close
+
+const sheetVariants = cva(
+  'fixed inset-y-0 z-50 flex w-full flex-col bg-surface text-fg shadow-lg transition-transform duration-200 ease-out focus-visible:outline-none motion-reduce:transition-none',
+  {
+    variants: {
+      side: {
+        right: 'right-0 border-l border-border starting:translate-x-full',
+        left: 'left-0 border-r border-border starting:-translate-x-full',
+      },
+      size: { md: 'min-[480px]:w-[400px]', lg: 'min-[480px]:w-[640px]' },
+    },
+    defaultVariants: { side: 'right', size: 'md' },
+  },
+)
+
+export interface SheetContentProps extends ComponentProps<typeof SheetPrimitive.Content>, VariantProps<typeof sheetVariants> {}
+
+/**
+ * Rules:
+ * - For the details or edit form of one item from a list. The list stays visible on wide screens.
+ * - Opens from the right, 400px wide (640px for long forms), full width below 480px.
+ * - Always has an X (in SheetHeader). Primary action on the right in the footer.
+ * - Closing with unsaved changes asks first, using the "Save changes?" AlertDialog.
+ * - One level only. A sheet never opens another sheet.
+ */
+export function SheetContent({ className, side, size, ...props }: SheetContentProps) {
+  return (
+    <SheetPrimitive.Portal container={usePortalContainer()}>
+      <SheetPrimitive.Overlay data-slot="sheet-overlay" className={dialogScrimClasses} />
+      <SheetPrimitive.Content data-slot="sheet-content" className={cn(sheetVariants({ side, size }), className)} {...props} />
+    </SheetPrimitive.Portal>
+  )
+}
+
+export function SheetHeader({ className, children, ...props }: ComponentProps<'header'>) {
+  return (
+    <header data-slot="sheet-header" className={cn('flex items-start justify-between gap-3 border-b border-border px-5 py-4', className)} {...props}>
+      <div className="grid gap-0.5">{children}</div>
+      <SheetPrimitive.Close asChild>
+        <CloseIconButton className="-mr-1.5 -mt-1" />
+      </SheetPrimitive.Close>
+    </header>
+  )
+}
+
+export function SheetTitle({ className, ...props }: ComponentProps<typeof SheetPrimitive.Title>) {
+  return <SheetPrimitive.Title data-slot="sheet-title" className={cn(dialogTitleClasses, className)} {...props} />
+}
+
+export function SheetDescription({ className, ...props }: ComponentProps<typeof SheetPrimitive.Description>) {
+  return <SheetPrimitive.Description data-slot="sheet-description" className={cn(dialogDescriptionClasses, className)} {...props} />
+}
+
+export function SheetBody({ className, ...props }: ComponentProps<'div'>) {
+  return <div data-slot="sheet-body" className={cn('flex-1 overflow-auto px-5 py-4', className)} {...props} />
+}
+
+export function SheetFooter({ className, ...props }: ComponentProps<'footer'>) {
+  return <footer data-slot="sheet-footer" className={cn(dialogFooterClasses, 'mt-0 border-t border-border px-5 py-3', className)} {...props} />
+}

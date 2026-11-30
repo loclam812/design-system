@@ -1,0 +1,102 @@
+import { render, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { AppBar, AppShell, SideNav, SideNavFooter, SideNavItem, SideNavLabel } from './app-shell.js'
+
+function renderShell() {
+  return render(
+    <AppShell
+      nav={
+        <SideNav>
+          <SideNavLabel>Clinic</SideNavLabel>
+          <SideNavItem href="#today" active>Today</SideNavItem>
+          <SideNavItem href="#patients">Patients</SideNavItem>
+          <SideNavFooter>Dr. Hahn</SideNavFooter>
+        </SideNav>
+      }
+      appBar={<AppBar search={<input aria-label="Search" />} actions={<button>Help</button>} />}
+    >
+      <p>Page content</p>
+    </AppShell>,
+  )
+}
+
+describe('AppShell', () => {
+  it('renders the sidebar, app bar slots and content', () => {
+    renderShell()
+    expect(screen.getByRole('navigation', { name: 'Main' })).toBeInTheDocument()
+    expect(screen.getByRole('textbox', { name: 'Search' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Help' })).toBeInTheDocument()
+    expect(screen.getByRole('main')).toHaveTextContent('Page content')
+  })
+
+  it('marks only the active nav item with aria-current="page"', () => {
+    renderShell()
+    expect(screen.getByRole('link', { name: 'Today' })).toHaveAttribute('aria-current', 'page')
+    expect(screen.getByRole('link', { name: 'Patients' })).not.toHaveAttribute('aria-current')
+  })
+
+  it('opens the nav drawer from the menu button and closes it with Escape', async () => {
+    const user = userEvent.setup()
+    renderShell()
+    await user.click(screen.getByRole('button', { name: 'Open navigation' }))
+    const drawer = await screen.findByRole('dialog')
+    expect(within(drawer).getByRole('link', { name: 'Today' })).toHaveAttribute('aria-current', 'page')
+    await user.keyboard('{Escape}')
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
+
+  it('returns focus to the menu button after the drawer closes', async () => {
+    const user = userEvent.setup()
+    renderShell()
+    const menu = screen.getByRole('button', { name: 'Open navigation' })
+    await user.click(menu)
+    expect(menu).toHaveAttribute('aria-expanded', 'true')
+    await user.keyboard('{Escape}')
+    expect(menu).toHaveFocus()
+  })
+
+  it('offers a close button in the drawer', async () => {
+    const user = userEvent.setup()
+    renderShell()
+    await user.click(screen.getByRole('button', { name: 'Open navigation' }))
+    await user.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Close' }))
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
+
+  it('closes the drawer after a nav link is chosen', async () => {
+    const user = userEvent.setup()
+    renderShell()
+    await user.click(screen.getByRole('button', { name: 'Open navigation' }))
+    const drawer = await screen.findByRole('dialog')
+    await user.click(within(drawer).getByRole('link', { name: 'Patients' }))
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
+
+  it('lets a nav item render a router link with asChild', () => {
+    render(
+      <SideNav>
+        <SideNavItem asChild active>
+          <a href="/today" data-router>Today</a>
+        </SideNavItem>
+      </SideNav>,
+    )
+    const link = screen.getByRole('link', { name: 'Today' })
+    expect(link).toHaveAttribute('data-router')
+    expect(link).toHaveAttribute('aria-current', 'page')
+  })
+
+  it('keeps a fixed height and scrolls the sidebar and the page on their own', () => {
+    const { container } = renderShell()
+    const shell = container.querySelector('[data-slot=app-shell]')!
+    expect(shell).toHaveClass('h-dvh', 'overflow-hidden')
+    expect(container.querySelector('[data-slot=app-shell-sidebar]')).toHaveClass('overflow-y-auto', 'min-h-0', 'overscroll-contain')
+    expect(screen.getByRole('main')).toHaveClass('overflow-y-auto', 'min-h-0', 'overscroll-contain')
+  })
+
+  it('lets a frame replace the screen height', () => {
+    const { container } = render(<AppShell className="h-full" nav={<SideNav />} appBar={<AppBar />}>content</AppShell>)
+    const shell = container.querySelector('[data-slot=app-shell]')!
+    expect(shell).toHaveClass('h-full')
+    expect(shell).not.toHaveClass('h-dvh')
+  })
+})

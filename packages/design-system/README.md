@@ -1,0 +1,108 @@
+# design-system
+
+React components, page layouts and design tokens for product screens: React 19, Tailwind CSS v4, Radix.
+
+The showcase (`apps/showcase` in this repository) has live components, usage rules, layouts and example screens.
+
+The idea: a product screen is assembled from the pieces in this package, never from hand-made cards, headers or
+buttons. Pick a layout for the page, fill it with components, follow their rules.
+
+## 1. Install
+
+The package is not published to a registry. It is a pnpm workspace package in this repository: the showcase
+(`apps/showcase`) uses it from source, and `pnpm build` writes the bundle to `packages/design-system/dist`. To try
+it in another project, add it as a workspace or `file:` dependency.
+
+## 2. Set up
+
+```css
+/* app.css */
+@import "tailwindcss";
+@import "design-system/theme.css";
+```
+
+```tsx
+import { Toaster, TooltipProvider } from 'design-system'
+
+export function Providers({ children }: { children: React.ReactNode }) {
+  return (
+    <TooltipProvider>
+      {children}
+      <Toaster />
+    </TooltipProvider>
+  )
+}
+```
+
+- No Tailwind config is needed: `theme.css` carries an `@source` line that points Tailwind at the bundle.
+- Next.js: no `transpilePackages`; the bundle starts with `"use client"`.
+- Fonts: the tokens name Plus Jakarta Sans (display), Inter (text) and JetBrains Mono (code). Load them in the product.
+- Brand: override the inputs after the import, e.g.
+  `:root { --brand-h: 195; --brand-c: 0.1; --radius: 6px; --control-h: 32px; }`.
+- Dark mode follows the OS; `data-mode="light"` or `data-mode="dark"` on `<html>` forces one.
+
+## 3. Build a screen
+
+1. **Frame.** Signed-in pages render inside `AppShell` (sidebar, header, content). Its content area is the
+   container the layouts respond to, so a page adapts to the space it gets, not to the window.
+2. **Pick a layout** by what the person on the page wants to do:
+
+   | Intent | Use when | Layout |
+   | --- | --- | --- |
+   | List | scan, search and act on many records of one kind | `/layouts/list` in the showcase |
+   | Detail | read and act on one record | `/layouts/detail` in the showcase |
+   | Form | create or edit one record and save it in one step | `/layouts/form` in the showcase |
+   | Settings | change preferences that apply at once | `/layouts/settings` in the showcase |
+   | State | not found, forbidden, an error, or nothing yet | `/layouts/state` in the showcase |
+   | Auth | sign in, register or verify before the app | `/layouts/auth` in the showcase |
+
+   Each layout page shows the rules, a phone/tablet/desktop preview and the source. The same source ships in
+   `node_modules/design-system/agents/<intent>-page.md`.
+3. **Copy the layout source** into your page and swap the sample data for yours.
+4. **Fill it with components.** Each component page lists its usage rules; the same rules are in the JSDoc your
+   editor shows on hover.
+5. **Check before review:**
+   - no raw `button`, `input`, `select`, `textarea` or `table`;
+   - colours, spacing, radius and type only from theme tokens, never `bg-[#…]` or `p-[13px]`;
+   - one primary action per view;
+   - no new card, header, toolbar or row component that copies one from the library.
+
+**A piece is missing?** Do not build it in the product. Open an issue in
+[loclam812/design-system](https://github.com/loclam812/design-system/issues) with the screen and what you need,
+so it is built once for every product.
+
+## 4. Use it with AI agents
+
+The package ships `AGENTS.md` (golden rules, tokens, the layout picker and every component's rules) and
+`agents/*.md` (one layout with its source each, read on demand). Point your tool at it once per project:
+
+- Claude Code, in `CLAUDE.md`:
+  ```
+  @node_modules/design-system/AGENTS.md
+  ```
+- Codex and any tool that reads a root `AGENTS.md` as plain text, in your project `AGENTS.md`:
+  ```
+  Before building or changing UI, read node_modules/design-system/AGENTS.md and follow it.
+  ```
+- Cursor, in `.cursor/rules/design-system.mdc`:
+  ```
+  ---
+  alwaysApply: true
+  ---
+  @node_modules/design-system/AGENTS.md
+  ```
+
+In a monorepo the path is relative to the file that holds the line: use the `node_modules` of the workspace
+package that depends on the library.
+
+Ask for screens by intent, e.g. "a list page of today's appointments with a status filter". Review the result
+against the checklist in section 3, as you would a person's code.
+
+## Troubleshooting
+
+| Symptom | Cause and fix |
+| --- | --- |
+| Components render unstyled | `theme.css` is not imported in the CSS file that imports `tailwindcss`. |
+| `Tooltip` throws | No `TooltipProvider` above it. |
+| `toast()` shows nothing | No `Toaster` mounted. |
+| Dialogs escape a preview or embedded frame | Wrap the frame content in `<PortalContainer container={element}>` and give `element` `contain: layout`. |

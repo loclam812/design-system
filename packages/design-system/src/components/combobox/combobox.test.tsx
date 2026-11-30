@@ -1,0 +1,106 @@
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { Combobox } from './combobox.js'
+
+beforeAll(() => {
+  Element.prototype.scrollIntoView = vi.fn()
+  Element.prototype.hasPointerCapture = vi.fn(() => false)
+  Element.prototype.releasePointerCapture = vi.fn()
+  globalThis.ResizeObserver = class {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  }
+})
+
+const options = [
+  { value: 'becker', label: 'Dr. Lukas Becker', group: 'Internal medicine' },
+  { value: 'nguyen', label: 'Dr. Linh Nguyen', group: 'Internal medicine' },
+  { value: 'klein', label: 'Dr. Sarah Klein', group: 'Cardiology' },
+]
+
+describe('Combobox', () => {
+  it('filters by typed text and reports the chosen option value', async () => {
+    const onValueChange = vi.fn()
+    render(<Combobox aria-label="Doctor" options={options} onValueChange={onValueChange} placeholder="Choose" searchPlaceholder="Search" />)
+    await userEvent.click(screen.getByRole('combobox', { name: 'Doctor' }))
+    await userEvent.type(screen.getByPlaceholderText('Search'), 'klein')
+    expect(screen.queryByText('Dr. Lukas Becker')).not.toBeInTheDocument()
+    await userEvent.click(screen.getByText('Dr. Sarah Klein'))
+    expect(onValueChange).toHaveBeenCalledWith('klein')
+  })
+
+  it('shows the empty text when nothing matches', async () => {
+    render(<Combobox aria-label="Doctor" options={options} emptyText="No doctor found" searchPlaceholder="Search" />)
+    await userEvent.click(screen.getByRole('combobox', { name: 'Doctor' }))
+    await userEvent.type(screen.getByPlaceholderText('Search'), 'zzz')
+    expect(screen.getByText('No doctor found')).toBeInTheDocument()
+  })
+
+  it('shows the label of the selected value on the trigger', () => {
+    render(<Combobox aria-label="Doctor" options={options} value="nguyen" />)
+    expect(screen.getByRole('combobox', { name: 'Doctor' })).toHaveTextContent('Dr. Linh Nguyen')
+  })
+
+  it('keeps options with the same label separate for keyboard users', async () => {
+    const onValueChange = vi.fn()
+    const twins = [
+      { value: 't1', label: 'Dr. Minh Tran' },
+      { value: 't2', label: 'Dr. Minh Tran' },
+    ]
+    render(<Combobox aria-label="Doctor" options={twins} onValueChange={onValueChange} />)
+    await userEvent.click(screen.getByRole('combobox', { name: 'Doctor' }))
+    await userEvent.keyboard('{ArrowDown}{Enter}')
+    expect(onValueChange).toHaveBeenCalledWith('t2')
+  })
+
+  it('finds options by group name', async () => {
+    render(<Combobox aria-label="Doctor" options={options} searchPlaceholder="Search" />)
+    await userEvent.click(screen.getByRole('combobox', { name: 'Doctor' }))
+    await userEvent.type(screen.getByPlaceholderText('Search'), 'cardio')
+    expect(screen.getByText('Dr. Sarah Klein')).toBeInTheDocument()
+    expect(screen.queryByText('Dr. Lukas Becker')).not.toBeInTheDocument()
+  })
+
+  it('picks with ArrowDown and Enter and returns focus to the trigger', async () => {
+    const onValueChange = vi.fn()
+    render(<Combobox aria-label="Doctor" options={options} onValueChange={onValueChange} />)
+    const trigger = screen.getByRole('combobox', { name: 'Doctor' })
+    await userEvent.click(trigger)
+    await userEvent.keyboard('{ArrowDown}{Enter}')
+    expect(onValueChange).toHaveBeenCalledWith('nguyen')
+    expect(trigger).toHaveFocus()
+  })
+
+  it('works uncontrolled with defaultValue and shows the picked label', async () => {
+    render(<Combobox aria-label="Doctor" options={options} defaultValue="becker" />)
+    const trigger = screen.getByRole('combobox', { name: 'Doctor' })
+    expect(trigger).toHaveTextContent('Dr. Lukas Becker')
+    await userEvent.click(trigger)
+    await userEvent.click(screen.getByText('Dr. Sarah Klein'))
+    expect(trigger).toHaveTextContent('Dr. Sarah Klein')
+  })
+
+  it('names the search input and passes aria-required to the trigger', async () => {
+    render(<Combobox aria-label="Doctor" aria-required="true" options={options} searchPlaceholder="Search doctors" />)
+    const trigger = screen.getByRole('combobox', { name: 'Doctor' })
+    expect(trigger).toHaveAttribute('aria-required', 'true')
+    await userEvent.click(trigger)
+    expect(screen.getByRole('combobox', { name: 'Search doctors' })).toBeInTheDocument()
+  })
+
+  it('submits the value through a hidden input when name is set', () => {
+    const { container } = render(<Combobox aria-label="Doctor" name="doctor" options={options} defaultValue="klein" />)
+    expect(container.querySelector('input[type="hidden"][name="doctor"]')).toHaveValue('klein')
+  })
+
+  it('draws one focus ring while open: in the search field, not on the trigger', async () => {
+    const user = userEvent.setup()
+    render(<Combobox aria-label="Doctor" options={options} searchPlaceholder="Search" />)
+    const trigger = screen.getByRole('combobox', { name: 'Doctor' })
+    await user.click(trigger)
+    expect(trigger).toHaveAttribute('data-state', 'open')
+    expect(trigger).toHaveClass('data-[state=open]:border-primary')
+    expect(trigger.className).not.toContain('data-[state=open]:ring')
+  })
+})

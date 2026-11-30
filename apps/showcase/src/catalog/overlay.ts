@@ -1,0 +1,78 @@
+import * as T from '../thumbs/overlay'
+import { demosOf } from './demos'
+import type { CatalogEntry } from './types'
+
+export const overlayEntries: CatalogEntry[] = [
+  {
+    slug: 'dialog',
+    name: 'Dialog',
+    group: 'Overlay',
+    summary: 'A modal window for forms and details. Esc, X and the scrim only close it.',
+    exports: ['Dialog', 'DialogBody', 'DialogClose', 'DialogContent', 'DialogDescription', 'DialogFooter', 'DialogHeader', 'DialogTitle', 'DialogTrigger'],
+    ruleKeys: ['DialogContent'],
+    Thumbnail: T.DialogThumb,
+    demos: demosOf('dialog', [['edit-visit', 'Edit visit'], ['scrolling-body', 'Scrolling body'], ['save-with-request', 'Save with a request']]),
+  },
+  {
+    slug: 'alert-dialog',
+    name: 'AlertDialog',
+    group: 'Overlay',
+    summary: 'A modal that needs an answer: destructive or irreversible decisions.',
+    exports: ['AlertDialog', 'AlertDialogAction', 'AlertDialogCancel', 'AlertDialogContent', 'AlertDialogDescription', 'AlertDialogFacts', 'AlertDialogFooter', 'AlertDialogHeader', 'AlertDialogTitle', 'AlertDialogTrigger'],
+    ruleKeys: ['AlertDialogContent'],
+    Thumbnail: T.AlertDialogThumb,
+    demos: demosOf('alert-dialog', [['cancel-appointment', 'Destructive confirmation'], ['save-changes', 'Save or discard'], ['pending-request', 'Confirm with a request']]),
+  },
+  {
+    slug: 'sheet',
+    name: 'Sheet',
+    group: 'Overlay',
+    summary: 'A side panel for a record or a filter set, without leaving the page.',
+    exports: ['Sheet', 'SheetBody', 'SheetClose', 'SheetContent', 'SheetDescription', 'SheetFooter', 'SheetHeader', 'SheetTitle', 'SheetTrigger'],
+    ruleKeys: ['SheetContent'],
+    Thumbnail: T.SheetThumb,
+    demos: demosOf('sheet', [['patient-record', 'Patient record'], ['left-large', 'Left side, large']]),
+  },
+  {
+    slug: 'popover',
+    name: 'Popover',
+    group: 'Overlay',
+    summary: 'A small floating panel anchored to a trigger, for details and quick actions.',
+    exports: ['Popover', 'PopoverAnchor', 'PopoverContent', 'PopoverTrigger'],
+    ruleKeys: ['PopoverContent'],
+    Thumbnail: T.PopoverThumb,
+    demos: demosOf('popover', [['visit-details', 'Visit details']]),
+  },
+  {
+    slug: 'tooltip',
+    name: 'Tooltip',
+    group: 'Overlay',
+    summary: 'A short label for an icon-only control, shown on hover and focus.',
+    exports: ['Tooltip', 'TooltipContent', 'TooltipProvider', 'TooltipTrigger'],
+    ruleKeys: ['TooltipContent'],
+    Thumbnail: T.TooltipThumb,
+    demos: demosOf('tooltip', [['icon-button', 'Icon buttons']]),
+  },
+  {
+    slug: 'dropdown-menu',
+    name: 'DropdownMenu',
+    group: 'Overlay',
+    summary: 'A menu of actions or view options opened from a button.',
+    exports: [
+      'DropdownMenu', 'DropdownMenuCheckboxItem', 'DropdownMenuContent', 'DropdownMenuGroup', 'DropdownMenuItem', 'DropdownMenuLabel',
+      'DropdownMenuRadioGroup', 'DropdownMenuRadioItem', 'DropdownMenuSeparator', 'DropdownMenuShortcut', 'DropdownMenuTrigger',
+    ],
+    ruleKeys: ['DropdownMenuContent'],
+    Thumbnail: T.DropdownMenuThumb,
+    demos: demosOf('dropdown-menu', [['actions', 'Row actions'], ['checkbox-and-radio', 'Checkbox and radio items']]),
+  },
+  {
+    slug: 'toast',
+    name: 'Toaster',
+    group: 'Overlay',
+    summary: 'Short, non-blocking feedback after an action. Mount one Toaster, call toast().',
+    exports: ['Toaster'],
+    Thumbnail: T.ToasterThumb,
+    demos: demosOf('toast', [['setup', 'Mount once at the app root', { codeOnly: true }], ['variants', 'Variants']]),
+  },
+]

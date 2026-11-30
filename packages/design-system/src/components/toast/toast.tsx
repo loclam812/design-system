@@ -1,0 +1,43 @@
+import { CircleAlert, CircleCheck, Info, TriangleAlert } from 'lucide-react'
+import { cn } from '../../lib/cn.js'
+import { Toaster as Sonner, toast, type ToasterProps } from 'sonner'
+
+export { toast }
+
+/**
+ * Rules:
+ * - Confirms an action the user just took; it never asks for a response.
+ * - Closes by itself after about 4 seconds. A problem the user must act on is an Alert or a dialog.
+ * - Bottom right, at most 3 stacked.
+ * - Render one Toaster near the app root; call `toast.success('Saved')` from anywhere.
+ */
+export function Toaster({ toastOptions, ...props }: ToasterProps) {
+  return (
+    <Sonner
+      position="bottom-right"
+      visibleToasts={3}
+      duration={4000}
+      icons={{
+        success: <CircleCheck className="size-4 text-success" aria-hidden />,
+        warning: <TriangleAlert className="size-4 text-warning-soft-fg" aria-hidden />,
+        error: <CircleAlert className="size-4 text-danger" aria-hidden />,
+        info: <Info className="size-4 text-primary" aria-hidden />,
+      }}
+      toastOptions={{
+        unstyled: true,
+        ...toastOptions,
+        classNames: {
+          ...toastOptions?.classNames,
+          toast: cn('flex w-[356px] max-w-full items-start gap-2.5 rounded-md border border-border bg-surface p-3 text-small text-fg shadow-md', toastOptions?.classNames?.toast),
+          title: cn('font-semibold', toastOptions?.classNames?.title),
+          description: cn('text-fg-muted', toastOptions?.classNames?.description),
+          icon: cn('mt-0.5', toastOptions?.classNames?.icon),
+          actionButton: cn('cursor-pointer', toastOptions?.classNames?.actionButton),
+          cancelButton: cn('cursor-pointer', toastOptions?.classNames?.cancelButton),
+          closeButton: cn('cursor-pointer', toastOptions?.classNames?.closeButton),
+        },
+      }}
+      {...props}
+    />
+  )
+}

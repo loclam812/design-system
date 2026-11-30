@@ -1,0 +1,56 @@
+import { ChevronDown } from 'lucide-react'
+import { Accordion as AccordionPrimitive } from 'radix-ui'
+import type { ComponentProps } from 'react'
+import { cn } from '../../lib/cn.js'
+
+/**
+ * Rules:
+ * - For long, secondary content the user opens when needed.
+ * - Safety information (allergies) starts open and is never hidden behind a closed section: use `type="multiple"` and list it in `defaultValue`.
+ * - Several sections can be open at once: use `type="multiple"`.
+ */
+export function Accordion({ className, ...props }: ComponentProps<typeof AccordionPrimitive.Root>) {
+  return (
+    <AccordionPrimitive.Root
+      data-slot="accordion"
+      className={cn('w-full overflow-hidden rounded-md border border-border bg-surface', className)}
+      {...props}
+    />
+  )
+}
+
+export function AccordionItem({ className, ...props }: ComponentProps<typeof AccordionPrimitive.Item>) {
+  return <AccordionPrimitive.Item data-slot="accordion-item" className={cn('border-t border-border first:border-t-0', className)} {...props} />
+}
+
+export function AccordionTrigger({ className, children, ...props }: ComponentProps<typeof AccordionPrimitive.Trigger>) {
+  return (
+    <AccordionPrimitive.Header className="flex">
+      <AccordionPrimitive.Trigger
+        data-slot="accordion-trigger"
+        className={cn(
+          'group flex flex-1 items-center gap-2 px-3.5 py-3 text-left text-body font-medium transition-colors hover:bg-surface-2',
+          'focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-inset focus-visible:ring-ring',
+          'cursor-pointer disabled:cursor-not-allowed disabled:opacity-50',
+          className,
+        )}
+        {...props}
+      >
+        {children}
+        <ChevronDown aria-hidden className="ml-auto size-3 shrink-0 text-fg-muted transition-transform duration-150 motion-reduce:transition-none group-data-[state=open]:rotate-180" />
+      </AccordionPrimitive.Trigger>
+    </AccordionPrimitive.Header>
+  )
+}
+
+export function AccordionContent({ className, children, ...props }: ComponentProps<typeof AccordionPrimitive.Content>) {
+  return (
+    <AccordionPrimitive.Content
+      data-slot="accordion-content"
+      className="overflow-hidden text-body text-fg-muted motion-safe:data-[state=closed]:animate-accordion-up motion-safe:data-[state=open]:animate-accordion-down"
+      {...props}
+    >
+      <div className={cn('px-3.5 pb-3.5', className)}>{children}</div>
+    </AccordionPrimitive.Content>
+  )
+}

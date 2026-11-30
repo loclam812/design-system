@@ -1,0 +1,61 @@
+import {
+  Button, EmptyState, Page, PageHeader, SegmentedControl, SegmentedControlItem, StatePage,
+} from 'design-system'
+import { Inbox } from 'lucide-react'
+import { useState } from 'react'
+
+const failures = {
+  'not-found': {
+    code: '404',
+    title: "We can't find that page",
+    description: 'It may have moved, or the link is out of date. Go back to the schedule.',
+    action: 'Back to appointments',
+  },
+  forbidden: {
+    code: '403',
+    title: "You don't have access to this page",
+    description: 'Ask a practice administrator to add you to the team.',
+    action: 'Back to appointments',
+  },
+  error: {
+    code: 'Reference 7F3A-91C2',
+    title: "We couldn't load this page",
+    description: 'Your data is safe. Check your connection and try again.',
+    action: 'Try again',
+  },
+}
+
+type Case = keyof typeof failures | 'empty'
+
+export default function StateScreen() {
+  const [current, setCurrent] = useState<Case>('not-found')
+
+  return (
+    <Page>
+      <SegmentedControl aria-label="State" value={current} onValueChange={(value) => setCurrent(value as Case)}>
+        <SegmentedControlItem value="not-found">Not found</SegmentedControlItem>
+        <SegmentedControlItem value="forbidden">Forbidden</SegmentedControlItem>
+        <SegmentedControlItem value="error">Error</SegmentedControlItem>
+        <SegmentedControlItem value="empty">Empty</SegmentedControlItem>
+      </SegmentedControl>
+      {current === 'empty' ? (
+        <>
+          <PageHeader title="Documents" />
+          <EmptyState
+            icon={<Inbox />}
+            title="No documents yet"
+            description="Referrals and lab reports appear here once they are uploaded."
+            action={<Button size="sm" variant="outline">Upload a document</Button>}
+          />
+        </>
+      ) : (
+        <StatePage
+          code={failures[current].code}
+          title={failures[current].title}
+          description={failures[current].description}
+          actions={<Button>{failures[current].action}</Button>}
+        />
+      )}
+    </Page>
+  )
+}

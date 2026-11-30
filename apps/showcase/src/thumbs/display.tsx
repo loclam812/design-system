@@ -1,0 +1,142 @@
+import {
+  Accordion, AccordionContent, AccordionItem, AccordionTrigger, Alert, AlertDescription, AlertTitle, Avatar,
+  AvatarFallback, AvatarGroup, Badge, Button, Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle,
+  DescriptionItem, DescriptionList,
+  EmptyState, ScrollArea, Separator, Skeleton, Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
+} from 'design-system'
+import { CalendarDays, Plus } from 'lucide-react'
+
+export function TableThumb() {
+  const rows = [['08:30', 'Ana Weber', 'Check-up'], ['09:00', 'Jonas Keller', 'Follow-up'], ['09:30', 'Mira Schulz', 'Vaccination']]
+  return (
+    <div className="w-72">
+      <Table aria-label="Appointments">
+        <TableHeader>
+          <TableRow><TableHead sort="ascending" onSort={() => {}}>Time</TableHead><TableHead>Patient</TableHead><TableHead>Type</TableHead></TableRow>
+        </TableHeader>
+        <TableBody>
+          {rows.map(([time, patient, type]) => (
+            <TableRow key={time}><TableCell numeric className="text-left">{time}</TableCell><TableCell>{patient}</TableCell><TableCell>{type}</TableCell></TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    </div>
+  )
+}
+
+export function CardThumb() {
+  return (
+    <Card className="w-64">
+      <CardHeader><CardTitle>Anna Meyer</CardTitle><CardDescription>Next visit Monday, 09:30</CardDescription></CardHeader>
+      <CardContent className="text-body">Follow-up after the knee operation.</CardContent>
+      <CardFooter className="justify-end"><Button size="sm" variant="outline">Reschedule</Button><Button size="sm">Open</Button></CardFooter>
+    </Card>
+  )
+}
+
+export function BadgeThumb() {
+  return (
+    <div className="flex max-w-60 flex-wrap justify-center gap-2">
+      <Badge>Draft</Badge>
+      <Badge variant="primary">New</Badge>
+      <Badge variant="success">Approved</Badge>
+      <Badge variant="warning">In review</Badge>
+      <Badge variant="danger">Rejected</Badge>
+    </div>
+  )
+}
+
+export function AvatarThumb() {
+  return (
+    <div className="grid justify-items-center gap-4">
+      <div className="flex items-center gap-3">
+        <Avatar size="sm"><AvatarFallback>Anna Meyer</AvatarFallback></Avatar>
+        <Avatar><AvatarFallback>Anna Meyer</AvatarFallback></Avatar>
+        <Avatar size="lg"><AvatarFallback>Anna Meyer</AvatarFallback></Avatar>
+      </div>
+      <AvatarGroup>
+        <Avatar><AvatarFallback>AM</AvatarFallback></Avatar>
+        <Avatar tone="success"><AvatarFallback>BK</AvatarFallback></Avatar>
+        <Avatar tone="warning"><AvatarFallback>CL</AvatarFallback></Avatar>
+      </AvatarGroup>
+    </div>
+  )
+}
+
+export function AlertThumb() {
+  return (
+    <div className="grid w-72 gap-2">
+      <Alert variant="info"><AlertTitle>Heads up</AlertTitle><AlertDescription>The schedule syncs every 5 minutes.</AlertDescription></Alert>
+      <Alert variant="warning"><AlertTitle>Review needed</AlertTitle><AlertDescription>2 referrals have no recipient.</AlertDescription></Alert>
+    </div>
+  )
+}
+
+export function EmptyStateThumb() {
+  return (
+    <EmptyState
+      className="w-72 border-0 p-0"
+      icon={<CalendarDays />}
+      title="No appointments yet"
+      description="Booked appointments appear here."
+      action={<Button size="sm"><Plus />Book appointment</Button>}
+    />
+  )
+}
+
+export function AccordionThumb() {
+  return (
+    <Accordion type="multiple" defaultValue={['allergies']} className="w-64">
+      <AccordionItem value="allergies"><AccordionTrigger>Allergies</AccordionTrigger><AccordionContent>Penicillin, latex.</AccordionContent></AccordionItem>
+      <AccordionItem value="medication"><AccordionTrigger>Medication</AccordionTrigger><AccordionContent>Ibuprofen 400 mg.</AccordionContent></AccordionItem>
+    </Accordion>
+  )
+}
+
+export function SeparatorThumb() {
+  return (
+    <div className="grid w-56 gap-3 text-body">
+      <span>Patients</span>
+      <Separator />
+      <div className="flex h-5 items-center gap-3"><span>Day</span><Separator orientation="vertical" /><span>Week</span><Separator orientation="vertical" /><span>Month</span></div>
+    </div>
+  )
+}
+
+export function ScrollAreaThumb() {
+  return (
+    <ScrollArea aria-label="Visit history" className="max-h-36 w-60">
+      <ul>
+        {Array.from({ length: 10 }, (_, i) => (
+          <li key={i} className="flex justify-between border-b border-border px-3 py-2 text-body last:border-b-0">
+            Visit {10 - i}<span className="tabular-nums text-fg-muted">{String(i + 1).padStart(2, '0')} Oct</span>
+          </li>
+        ))}
+      </ul>
+    </ScrollArea>
+  )
+}
+
+export function SkeletonThumb() {
+  return (
+    <div className="grid w-64 gap-3 rounded-lg border border-border bg-surface p-4">
+      <Skeleton className="h-4 w-1/2" />
+      <Skeleton />
+      <Skeleton className="w-5/6" />
+    </div>
+  )
+}
+
+export function DescriptionListThumb() {
+  return (
+    <Card className="w-64">
+      <CardContent>
+        <DescriptionList>
+          <DescriptionItem label="Born">12.03.1985</DescriptionItem>
+          <DescriptionItem label="Doctor">Dr. Weber</DescriptionItem>
+          <DescriptionItem label="Phone">+49 30 1234567</DescriptionItem>
+        </DescriptionList>
+      </CardContent>
+    </Card>
+  )
+}

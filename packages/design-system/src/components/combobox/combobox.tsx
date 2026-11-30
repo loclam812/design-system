@@ -1,0 +1,113 @@
+import { Command, defaultFilter } from 'cmdk'
+import { Check, ChevronDown } from 'lucide-react'
+import { type ComponentProps, useState } from 'react'
+import { cn } from '../../lib/cn.js'
+import { Popover, PopoverContent, PopoverTrigger } from '../popover/popover.js'
+import { listRowClasses, selectTriggerClasses } from '../select/select.js'
+
+export interface ComboboxOption {
+  value: string
+  label: string
+  group?: string
+}
+
+export interface ComboboxProps extends Omit<ComponentProps<'button'>, 'value' | 'defaultValue' | 'onChange' | 'name'> {
+  options: ComboboxOption[]
+  value?: string
+  defaultValue?: string
+  /** Renders a hidden input so the value is submitted with a native form. */
+  name?: string
+  onValueChange?: (value: string) => void
+  placeholder?: string
+  searchPlaceholder?: string
+  /** Accessible name of the search input; defaults to `searchPlaceholder`. */
+  searchLabel?: string
+  emptyText?: string
+}
+
+const scoreKeywords = (_value: string, search: string, keywords: string[] = []) =>
+  Math.max(0, ...keywords.map((keyword) => defaultFilter(keyword, search)))
+
+const itemClasses = [listRowClasses, 'data-[selected=true]:bg-surface-2']
+
+/**
+ * Rules:
+ * - Use when the list is long (more than about 10) or needs search.
+ * - Group headers for categories; ↑ ↓ and Enter work without a mouse.
+ */
+export function Combobox({
+  options,
+  value,
+  defaultValue,
+  name,
+  onValueChange,
+  placeholder = 'Select an option',
+  searchPlaceholder = 'Search',
+  searchLabel,
+  emptyText = 'No results',
+  className,
+  ...props
+}: ComboboxProps) {
+  const [open, setOpen] = useState(false)
+  const [uncontrolled, setUncontrolled] = useState(defaultValue)
+  const current = value ?? uncontrolled
+  const selected = options.find((option) => option.value === current)
+  const groups = [...new Set(options.map((option) => option.group))]
+
+  return (
+    <Popover open={open} onOpenChange={setOpen}>
+      {name && <input type="hidden" name={name} value={current ?? ''} />}
+      <PopoverTrigger asChild>
+        <button
+          type="button"
+          role="combobox"
+          aria-expanded={open}
+          data-slot="combobox-trigger"
+          data-placeholder={selected ? undefined : ''}
+          className={cn(selectTriggerClasses, className)}
+          {...props}
+        >
+          <span>{selected?.label ?? placeholder}</span>
+          <ChevronDown className="size-3 shrink-0 text-fg-muted" aria-hidden />
+        </button>
+      </PopoverTrigger>
+      <PopoverContent className="w-(--radix-popover-trigger-width) min-w-56">
+        <Command label={searchLabel ?? searchPlaceholder} defaultValue={current} filter={scoreKeywords}>
+          <Command.Input
+            placeholder={searchPlaceholder}
+            className="mb-1 h-control-sm w-full rounded-sm border border-border-strong bg-surface px-2 text-body placeholder:text-fg-muted focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring"
+          />
+          <Command.List className="max-h-60 overflow-y-auto">
+            <Command.Empty className="px-2 py-3 text-center text-small text-fg-muted">{emptyText}</Command.Empty>
+            {groups.map((group) => (
+              <Command.Group
+                key={group ?? ''}
+                heading={group}
+                className="[&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:pb-0.5 [&_[cmdk-group-heading]]:pt-1.5 [&_[cmdk-group-heading]]:text-[11px] [&_[cmdk-group-heading]]:uppercase [&_[cmdk-group-heading]]:tracking-[.06em] [&_[cmdk-group-heading]]:text-fg-muted"
+              >
+                {options
+                  .filter((option) => option.group === group)
+                  .map((option) => (
+                    <Command.Item
+                      key={option.value}
+                      value={option.value}
+                      keywords={[option.label, option.group].filter((k): k is string => Boolean(k))}
+                      onSelect={() => {
+                        setUncontrolled(option.value)
+                        onValueChange?.(option.value)
+                        setOpen(false)
+                      }}
+                      className={cn(itemClasses, option.value === current && 'font-medium text-primary-soft-fg')}
+                    >
+                      {option.label}
+                      {option.value === current && <Check className="ml-auto size-4 text-primary" aria-hidden />}
+                    </Command.Item>
+                  ))}
+              </Command.Group>
+            ))}
+          </Command.List>
+        </Command>
+      </PopoverContent>
+    </Popover>
+  )
+}

@@ -1,0 +1,98 @@
+import { cva, type VariantProps } from 'class-variance-authority'
+import { X } from 'lucide-react'
+import { Dialog as DialogPrimitive } from 'radix-ui'
+import type { ComponentProps } from 'react'
+import { cn } from '../../lib/cn.js'
+import { Button, type ButtonProps } from '../button/button.js'
+import { usePortalContainer } from '../../lib/portal-container.js'
+
+export const Dialog = DialogPrimitive.Root
+export const DialogTrigger = DialogPrimitive.Trigger
+export const DialogClose = DialogPrimitive.Close
+
+export const dialogScrimClasses = 'fixed inset-0 z-50 bg-scrim'
+
+export const dialogPanelVariants = cva(
+  'fixed left-1/2 top-1/2 z-50 flex max-h-[calc(100dvh-32px)] w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 flex-col gap-3 overflow-y-auto rounded-lg border border-border bg-surface p-5 text-fg shadow-lg focus-visible:outline-none',
+  {
+    variants: { size: { sm: 'max-w-[360px]', md: 'max-w-[420px]', lg: 'max-w-[560px]' } },
+    defaultVariants: { size: 'md' },
+  },
+)
+
+export const dialogFooterClasses =
+  'mt-1 flex shrink-0 flex-col-reverse gap-2 max-[479px]:*:w-full min-[480px]:flex-row min-[480px]:justify-end'
+
+export const dialogTitleClasses = 'text-h2 font-semibold'
+export const dialogDescriptionClasses = 'text-body text-fg-muted [&_strong]:font-semibold [&_strong]:text-fg'
+// The body scrolls, which would clip a field's 7px focus glow; -m-2 p-2 gives the glow room without moving the content.
+export const dialogBodyClasses = '-m-2 min-h-0 flex-1 overflow-y-auto p-2'
+
+export function CloseIconButton({ className, ...props }: ButtonProps) {
+  return (
+    <Button variant="ghost" size="sm" iconOnly aria-label="Close" className={cn('text-fg-muted', className)} {...props}>
+      <X aria-hidden />
+    </Button>
+  )
+}
+
+export function DialogCloseButton({ className }: { className?: string }) {
+  return (
+    <DialogPrimitive.Close asChild>
+      <CloseIconButton className={cn('absolute right-3 top-3', className)} />
+    </DialogPrimitive.Close>
+  )
+}
+
+export interface DialogContentProps extends ComponentProps<typeof DialogPrimitive.Content>, VariantProps<typeof dialogPanelVariants> {
+  /** Shows the built-in X. On by default. */
+  showClose?: boolean
+}
+
+/**
+ * Rules:
+ * - A plain Dialog (forms, details) always has an X. X, Esc and the scrim only close; they never send a request.
+ * - Primary action on the right, everywhere in the library. Below 480px the buttons stack full width with the primary on top.
+ * - Default focus never lands on a destructive button.
+ * - Bold only the facts that decide the click: who, when, and what can't be undone. The rest stays muted.
+ * - Long content scrolls inside DialogBody; the header and footer stay visible.
+ * - For a decision that needs an answer (destructive or irreversible), use AlertDialog.
+ * - When Save sends a request, keep the dialog open until it ends: control `open`, set `loading` on Save and `disabled` on Cancel and the fields, and ignore `onOpenChange` while it runs. Close on success; on failure stay open and show the error.
+ */
+export function DialogContent({ className, size, showClose = true, children, ...props }: DialogContentProps) {
+  return (
+    <DialogPrimitive.Portal container={usePortalContainer()}>
+      <DialogPrimitive.Overlay data-slot="dialog-overlay" className={dialogScrimClasses} />
+      <DialogPrimitive.Content data-slot="dialog-content" className={cn(dialogPanelVariants({ size }), className)} {...props}>
+        {children}
+        {showClose && <DialogCloseButton />}
+      </DialogPrimitive.Content>
+    </DialogPrimitive.Portal>
+  )
+}
+
+export function DialogHeader({ className, ...props }: ComponentProps<'div'>) {
+  return <div data-slot="dialog-header" className={cn('grid shrink-0 gap-1 pr-8', className)} {...props} />
+}
+
+export function DialogTitle({ className, ...props }: ComponentProps<typeof DialogPrimitive.Title>) {
+  return <DialogPrimitive.Title data-slot="dialog-title" className={cn(dialogTitleClasses, className)} {...props} />
+}
+
+export function DialogDescription({ className, ...props }: ComponentProps<typeof DialogPrimitive.Description>) {
+  return (
+    <DialogPrimitive.Description
+      data-slot="dialog-description"
+      className={cn(dialogDescriptionClasses, className)}
+      {...props}
+    />
+  )
+}
+
+export function DialogFooter({ className, ...props }: ComponentProps<'div'>) {
+  return <div data-slot="dialog-footer" className={cn(dialogFooterClasses, className)} {...props} />
+}
+
+export function DialogBody({ className, ...props }: ComponentProps<'div'>) {
+  return <div data-slot="dialog-body" className={cn(dialogBodyClasses, className)} {...props} />
+}

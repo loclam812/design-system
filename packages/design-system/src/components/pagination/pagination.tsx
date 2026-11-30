@@ -1,0 +1,92 @@
+import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { type ComponentProps, useLayoutEffect, useRef } from 'react'
+import { cn } from '../../lib/cn.js'
+import { Button } from '../button/button.js'
+
+export type PaginationSlot = number | '…'
+
+export function paginationSlots(page: number, total: number): PaginationSlot[] {
+  if (total <= 7) return Array.from({ length: total }, (_, i) => i + 1)
+  if (page <= 4) return [1, 2, 3, 4, 5, '…', total]
+  if (page >= total - 3) return [1, '…', ...Array.from({ length: 5 }, (_, i) => total - 4 + i)]
+  return [1, '…', page - 1, page, page + 1, '…', total]
+}
+
+export interface PaginationProps extends Omit<ComponentProps<'nav'>, 'onChange'> {
+  page: number
+  pageCount: number
+  onPageChange: (page: number) => void
+  /** Show "Page 2 of 12" after the controls. */
+  showCount?: boolean
+}
+
+/**
+ * Rules:
+ * - Always 7 slots, so Next never moves under the cursor while you click through.
+ * - The last page shows the total; "10 11 12" would only take space.
+ * - "…" always hides 2 or more pages; a single hidden page is shown as its number.
+ * - Expects 1 <= page <= pageCount.
+ * - Focus stays on the clicked control after re-render; if that control becomes disabled, focus moves to the current page.
+ */
+export function Pagination({ ref, page, pageCount, onPageChange, showCount = false, className, ...props }: PaginationProps) {
+  const navRef = useRef<HTMLElement>(null)
+  const pending = useRef<number | null>(null)
+
+  useLayoutEffect(() => {
+    const wanted = pending.current
+    pending.current = null
+    if (wanted !== page) return
+    const active = document.activeElement as HTMLButtonElement | null
+    const nav = navRef.current
+    if (nav && !(nav.contains(active) && !active?.disabled)) {
+      nav.querySelector<HTMLElement>('[aria-current="page"]')?.focus()
+    }
+  }, [page])
+
+  const go = (next: number) => {
+    if (next === page) return
+    pending.current = next
+    onPageChange(next)
+  }
+
+  const setNav = (node: HTMLElement | null) => {
+    navRef.current = node
+    if (typeof ref === 'function') ref(node)
+    else if (ref) ref.current = node
+  }
+
+  return (
+    <nav
+      ref={setNav}
+      data-slot="pagination"
+      aria-label="Pagination"
+      className={cn('flex flex-wrap items-center gap-1', className)}
+      {...props}
+    >
+      <Button variant="ghost" size="sm" iconOnly aria-label="Previous page" disabled={page <= 1} onClick={() => go(page - 1)}>
+        <ChevronLeft />
+      </Button>
+      {paginationSlots(page, pageCount).map((slot, i) =>
+        slot === '…' ? (
+          <span key={`gap-${i}`} aria-hidden="true" className="min-w-control-sm text-center text-fg-muted">…</span>
+        ) : (
+          <Button
+            key={slot}
+            variant="ghost"
+            size="sm"
+            aria-label={`Page ${slot}`}
+            aria-current={slot === page ? 'page' : undefined}
+            className={cn('min-w-control-sm px-2 tabular-nums', slot === page && 'bg-primary-soft text-primary-soft-fg not-disabled:hover:bg-primary-soft')}
+            onClick={() => go(slot)}
+          >
+            {slot}
+          </Button>
+        ),
+      )}
+      <Button variant="ghost" size="sm" iconOnly aria-label="Next page" disabled={page >= pageCount} onClick={() => go(page + 1)}>
+        <ChevronRight />
+      </Button>
+      {showCount && <span className="ml-2 text-small tabular-nums text-fg-muted">Page {page} of {pageCount}</span>}
+    </nav>
+  )
+}

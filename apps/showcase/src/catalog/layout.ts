@@ -1,0 +1,65 @@
+import * as T from '../thumbs/layout'
+import { demosOf } from './demos'
+import type { CatalogEntry } from './types'
+
+export const layoutEntries: CatalogEntry[] = [
+  {
+    slug: 'auth-layout',
+    name: 'AuthLayout',
+    group: 'Layout',
+    summary: 'The sign-in frame: a brand panel beside the form column, with a header for the screen title.',
+    exports: ['AuthHeader', 'AuthLayout'],
+    ruleKeys: ['AuthLayout', 'AuthHeader'],
+    Thumbnail: T.AuthLayoutThumb,
+    demos: demosOf('auth-layout', [['sign-in', 'Sign in', { frame: true }]]),
+  },
+  {
+    slug: 'app-shell',
+    name: 'AppShell',
+    group: 'Layout',
+    summary: 'The application frame: side navigation, app bar and a responsive drawer.',
+    exports: ['AppBar', 'AppShell', 'SideNav', 'SideNavFooter', 'SideNavItem', 'SideNavLabel'],
+    ruleKeys: ['AppShell', 'SideNavItem', 'AppBar'],
+    Thumbnail: T.AppShellThumb,
+    demos: demosOf('app-shell', [['default', 'Shell with navigation and search', { frame: true }]]),
+  },
+  {
+    slug: 'page',
+    name: 'Page',
+    group: 'Layout',
+    summary: 'Page padding and a header with breadcrumb, meta, secondary and primary actions.',
+    exports: ['Page', 'PageHeader', 'PageHeaderMeta'],
+    ruleKeys: ['Page', 'PageHeader'],
+    Thumbnail: T.PageThumb,
+    demos: demosOf('page', [['detail-page', 'Detail page', { frame: true }], ['list-page', 'List page', { frame: true }]]),
+  },
+  {
+    slug: 'page-layouts',
+    name: 'ListLayout and FormLayout',
+    group: 'Layout',
+    summary: 'Ready frames for a list page (header, toolbar, table, count and pagination) and a form page (header, sections, sticky actions).',
+    exports: ['ListLayout', 'FormLayout'],
+    ruleKeys: ['ListLayout', 'FormLayout'],
+    Thumbnail: T.PageLayoutsThumb,
+    demos: demosOf('page-layout', [['list', 'ListLayout', { frame: true }], ['form', 'FormLayout', { frame: true }]]),
+  },
+  {
+    slug: 'form-section',
+    name: 'FormSection',
+    group: 'Layout',
+    summary: 'Groups related fields with a title, and pins save actions in an ActionBar.',
+    exports: ['ActionBar', 'FormSection'],
+    ruleKeys: ['FormSection', 'ActionBar'],
+    Thumbnail: T.FormSectionThumb,
+    demos: demosOf('form-section', [['form-page', 'Form page', { frame: true }]]),
+  },
+  {
+    slug: 'state-page',
+    name: 'StatePage',
+    group: 'Layout',
+    summary: 'A full-page message for not found, no access and unexpected errors.',
+    exports: ['StatePage'],
+    Thumbnail: T.StatePageThumb,
+    demos: demosOf('state-page', [['not-found', 'Not found', { frame: true }], ['no-access', 'No access', { frame: true }], ['error', 'Unexpected error', { frame: true }]]),
+  },
+]

@@ -1,0 +1,41 @@
+import { Check, Minus } from 'lucide-react'
+import { Checkbox as CheckboxPrimitive } from 'radix-ui'
+import type { ComponentProps, ReactNode } from 'react'
+import { cn } from '../../lib/cn.js'
+import { LabelledControl } from '../../lib/labelled-control.js'
+
+export interface CheckboxProps extends ComponentProps<typeof CheckboxPrimitive.Root> {
+  label?: ReactNode
+  description?: ReactNode
+}
+
+/**
+ * Rules:
+ * - For independent options; each one can be on or off.
+ * - Indeterminate only on a parent "select all" when some children are checked.
+ * - Pass `label` so the whole label is clickable, not only the box. An optional muted `description` sits under the label, outside the `<label>`: clicking it does not toggle the box. With `label`, `className` styles the whole row (for example `col-span-full`); without it, the box. Without `label`, name the box with `aria-label` or wrap it in your own `<label>`.
+ */
+export function Checkbox({ label, description, className, ...props }: CheckboxProps) {
+  const box = (describedBy?: string) => (
+    <CheckboxPrimitive.Root
+      data-slot="checkbox"
+      className={cn(
+        'inline-grid size-4 shrink-0 place-content-center rounded-[min(4px,var(--radius-sm))] border border-border-strong bg-surface text-primary-fg transition-colors',
+        'data-[state=checked]:border-primary data-[state=checked]:bg-primary data-[state=indeterminate]:border-primary data-[state=indeterminate]:bg-primary',
+        'aria-invalid:border-danger focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring aria-invalid:focus-visible:ring-danger-ring',
+        'cursor-pointer disabled:cursor-not-allowed disabled:opacity-50',
+        'motion-safe:data-[state=checked]:animate-pop',
+        !label && className,
+      )}
+      {...props}
+      aria-describedby={label ? describedBy : props['aria-describedby']}
+    >
+      <CheckboxPrimitive.Indicator data-slot="checkbox-indicator" className="grid place-content-center">
+        <Check className="hidden size-3 motion-safe:animate-draw stroke-[3] [stroke-dasharray:24] [[data-state=checked]>&]:block" aria-hidden />
+        <Minus className="hidden size-3 stroke-[3] [[data-state=indeterminate]>&]:block" aria-hidden />
+      </CheckboxPrimitive.Indicator>
+    </CheckboxPrimitive.Root>
+  )
+  if (!label) return box()
+  return <LabelledControl label={label} description={description} className={className} describedBy={props['aria-describedby']}>{box}</LabelledControl>
+}

@@ -1,0 +1,41 @@
+# Design System
+
+React components, page layouts and design tokens for product screens: React 19, Tailwind CSS v4, Radix,
+class-variance-authority.
+
+The showcase (`apps/showcase`) has live components, usage rules and full example screens: run `pnpm dev`.
+
+| Path | What it is |
+| --- | --- |
+| `packages/design-system` | `design-system`, the component library |
+| `apps/showcase` | The showcase site (not published), built from the library source |
+
+## Use it in a product
+
+How to set up the library, build a screen from layouts and components, and work with AI agents:
+[`packages/design-system/README.md`](packages/design-system/README.md).
+
+## Develop
+
+```sh
+pnpm install
+pnpm dev          # the showcase, with the library from source
+pnpm test         # library and showcase tests
+pnpm typecheck
+pnpm build        # the library: packages/design-system/dist
+pnpm --filter showcase build
+```
+
+Each component lives in `packages/design-system/src/components/<name>/` with its tests. Its usage rules sit in
+the component's JSDoc `Rules:` block; the showcase reads them at build time. How to add a component page or an
+example screen: `apps/showcase/README.md`.
+
+A new component, layout or screen starts with a design graph before any code: its states, transitions, the
+dimensions it varies on, and options for the cases that are not obvious, confirmed by the repo owner. Claude Code
+runs this from the project skill `.claude/skills/design-graph/SKILL.md`; the map is saved next to the component as
+`design-graph.md`.
+
+## Showcase build
+
+The build writes a route-specific `<title>`, description and `og:` tags into `dist/<route>/index.html` for every known
+route (`apps/showcase/scripts/prerender-heads.mjs`), plus a `dist/404.html` for unknown paths.

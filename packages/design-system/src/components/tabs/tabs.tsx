@@ -1,0 +1,54 @@
+import { Tabs as TabsPrimitive } from 'radix-ui'
+import type { ComponentProps } from 'react'
+import { cn } from '../../lib/cn.js'
+
+/**
+ * Rules:
+ * - Switch between views of the same object. Never for the steps of a flow.
+ * - ← → move between tabs; Tab moves into the panel.
+ */
+export function Tabs({ className, ...props }: ComponentProps<typeof TabsPrimitive.Root>) {
+  return <TabsPrimitive.Root data-slot="tabs" className={cn('w-full', className)} {...props} />
+}
+
+export function TabsList({ className, ...props }: ComponentProps<typeof TabsPrimitive.List>) {
+  return (
+    <TabsPrimitive.List
+      data-slot="tabs-list"
+      className={cn('flex gap-1 overflow-x-auto shadow-[inset_0_-1px_0_var(--color-border)]', className)}
+      {...props}
+    />
+  )
+}
+
+export function TabsTrigger({ className, onMouseDown, ...props }: ComponentProps<typeof TabsPrimitive.Trigger>) {
+  return (
+    <TabsPrimitive.Trigger
+      data-slot="tabs-trigger"
+      onMouseDown={(event) => {
+        onMouseDown?.(event)
+        // Radix focuses the tab from script on mousedown, and Chrome then shows the keyboard frame whenever the
+        // previous element had it. Focusing first with focusVisible: false keeps a click frameless.
+        if (!event.defaultPrevented && event.button === 0 && !event.ctrlKey) event.currentTarget.focus({ focusVisible: false })
+      }}
+      className={cn(
+        'whitespace-nowrap border-b-2 border-transparent px-3 py-2 text-body font-medium text-fg-muted transition-colors',
+        'hover:text-fg data-[state=active]:border-primary data-[state=active]:text-fg',
+        'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring focus-visible:rounded-t-sm',
+        'cursor-pointer disabled:cursor-not-allowed disabled:opacity-50',
+        className,
+      )}
+      {...props}
+    />
+  )
+}
+
+export function TabsContent({ className, ...props }: ComponentProps<typeof TabsPrimitive.Content>) {
+  return (
+    <TabsPrimitive.Content
+      data-slot="tabs-content"
+      className={cn('pt-3.5 text-fg-muted focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring', className)}
+      {...props}
+    />
+  )
+}

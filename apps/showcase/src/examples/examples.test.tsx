@@ -1,0 +1,233 @@
+import { render, screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { createMemoryRouter, RouterProvider } from 'react-router'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { routes } from '../routes'
+import { BookingFormExample } from './booking-form/booking-form-example'
+import { SettingsExample } from './settings/settings-example'
+import { AppointmentsExample } from './appointments/appointments-example'
+import { violations } from '../test/source-guards'
+import { examples } from './index'
+import { SignInExample } from './sign-in/sign-in-example'
+
+afterEach(() => vi.restoreAllMocks())
+
+describe('sign in', () => {
+  it('shows two errors and focuses Email when submitted empty', async () => {
+    const user = userEvent.setup()
+    render(<SignInExample />)
+    await user.click(screen.getByRole('button', { name: 'Sign in' }))
+    expect(screen.getByText('Enter your email address.')).toBeInTheDocument()
+    expect(screen.getByText('Enter your password.')).toBeInTheDocument()
+    expect(screen.getByLabelText('Email')).toHaveFocus()
+  })
+
+  it('shows the banner for a wrong password', async () => {
+    const user = userEvent.setup()
+    render(<SignInExample />)
+    await user.type(screen.getByLabelText('Email'), 'anna@praxis-mitte.de')
+    await user.type(screen.getByLabelText('Password'), 'wrong-password')
+    await user.click(screen.getByRole('button', { name: 'Sign in' }))
+    expect(await screen.findByText("That email and password don't match.")).toBeInTheDocument()
+  })
+
+  it('signs in with the demo password', async () => {
+    const user = userEvent.setup()
+    render(<SignInExample />)
+    await user.type(screen.getByLabelText('Email'), 'anna@praxis-mitte.de')
+    await user.type(screen.getByLabelText('Password'), 'demo1234')
+    await user.click(screen.getByRole('button', { name: 'Sign in' }))
+    expect(await screen.findByRole('heading', { name: 'Welcome back, Anna' })).toBeInTheDocument()
+  })
+})
+
+describe('appointments', () => {
+  it('shows the empty state with Clear filters when no name matches, and recovers', async () => {
+    const user = userEvent.setup()
+    render(<AppointmentsExample />)
+    await user.type(screen.getByRole('textbox', { name: 'Search patients' }), 'Zzyzx')
+    expect(screen.getByText('No appointments match "Zzyzx"')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Clear filters' }))
+    expect(screen.getByRole('region', { name: 'Appointments' })).toBeInTheDocument()
+  })
+})
+
+async function reachVerify(user: ReturnType<typeof userEvent.setup>) {
+  render(<SignInExample />)
+  await user.click(screen.getByRole('button', { name: 'Create an account' }))
+  await user.type(screen.getByLabelText('Full name'), 'Anna Weber')
+  await user.type(screen.getByLabelText('Work email'), 'anna@praxis-mitte.de')
+  await user.type(screen.getByLabelText('Password'), 'demo1234')
+  await user.click(screen.getByRole('checkbox'))
+  await user.click(screen.getByRole('button', { name: 'Continue' }))
+  await screen.findByRole('heading', { name: 'Check your inbox' })
+}
+
+describe('register and verify', () => {
+  it('focuses the first invalid field on the first submit', async () => {
+    const user = userEvent.setup()
+    render(<SignInExample />)
+    await user.click(screen.getByRole('button', { name: 'Create an account' }))
+    await user.click(screen.getByRole('button', { name: 'Continue' }))
+    expect(screen.getByLabelText('Full name')).toHaveFocus()
+  })
+
+  it('confirms the email with a pasted code', async () => {
+    const user = userEvent.setup()
+    await reachVerify(user)
+    await user.click(screen.getByLabelText('Digit 1'))
+    await user.paste('246810')
+    await user.click(screen.getByRole('button', { name: 'Confirm email' }))
+    expect(await screen.findByRole('heading', { name: "You're all set" })).toBeInTheDocument()
+  })
+
+  it('links the error to the code and focuses Digit 1 after a wrong code', async () => {
+    const user = userEvent.setup()
+    await reachVerify(user)
+    await user.click(screen.getByLabelText('Digit 1'))
+    await user.paste('111111')
+    await user.click(screen.getByRole('button', { name: 'Confirm email' }))
+    expect(await screen.findByText("That code doesn't match. Check the email and try again.")).toBeInTheDocument()
+    expect(screen.getByLabelText('Digit 1')).toHaveFocus()
+    const group = screen.getByRole('group', { name: 'Confirmation code' })
+    expect(group).toHaveAttribute('aria-describedby')
+    expect(document.getElementById(group.getAttribute('aria-describedby')!)).toHaveTextContent("That code doesn't match")
+  })
+
+  it('clears digits with Backspace and Delete', async () => {
+    const user = userEvent.setup()
+    await reachVerify(user)
+    await user.click(screen.getByLabelText('Digit 1'))
+    await user.paste('246810')
+    await user.click(screen.getByLabelText('Digit 3'))
+    await user.keyboard('{Backspace}')
+    expect(screen.getByLabelText('Digit 3')).toHaveValue('8')
+    expect(screen.getByLabelText('Digit 2')).toHaveValue('4')
+    await user.click(screen.getByLabelText('Digit 5'))
+    await user.keyboard('{Delete}')
+    expect(screen.getByLabelText('Digit 5')).toHaveValue('')
+    await user.click(screen.getByLabelText('Digit 5'))
+    await user.keyboard('{Backspace}')
+    expect(screen.getByLabelText('Digit 4')).toHaveValue('')
+    expect(screen.getByLabelText('Digit 4')).toHaveFocus()
+    expect(screen.getByLabelText('Digit 3')).toHaveValue('8')
+  })
+
+  it('offers Forgot password on sign in', async () => {
+    const user = userEvent.setup()
+    render(<SignInExample />)
+    await user.click(screen.getByRole('button', { name: 'Forgot password?' }))
+  })
+})
+
+describe('booking form', () => {
+  it('focuses the first invalid field on the first submit', async () => {
+    const user = userEvent.setup()
+    render(<BookingFormExample />)
+    await user.click(screen.getByRole('button', { name: 'Book appointment' }))
+    expect(screen.getByText('Choose a patient.')).toBeInTheDocument()
+    expect(screen.getAllByRole('combobox')[0]).toHaveFocus()
+  })
+})
+
+describe('settings', () => {
+  it('keeps values when switching sections', async () => {
+    const user = userEvent.setup()
+    render(<SettingsExample />)
+    await user.click(screen.getByRole('switch', { name: 'Daily summary' }))
+    await user.click(screen.getByRole('tab', { name: 'Team' }))
+    await user.click(screen.getByRole('tab', { name: 'Notifications' }))
+    expect(screen.getByRole('switch', { name: 'Daily summary' })).toBeChecked()
+  })
+})
+
+describe('appointments error view', () => {
+  it('has a single h1', async () => {
+    render(<AppointmentsExample state="error" />)
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
+  })
+})
+
+describe('appointments row actions', () => {
+  it('lists only the actions that apply, and no menu when none do', async () => {
+    const user = userEvent.setup()
+    render(<AppointmentsExample />)
+    expect(screen.queryByRole('button', { name: 'Actions for Ana Weber' })).not.toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Actions for Paul Brandt' }))
+    expect(screen.queryByRole('menuitem', { name: 'Check in' })).not.toBeInTheDocument()
+    expect(screen.getByRole('menuitem', { name: 'Cancel appointment' })).toBeInTheDocument()
+    for (const item of screen.getAllByRole('menuitem')) expect(item).not.toHaveAttribute('aria-disabled')
+  })
+
+  it('keeps the confirm dialog open with a loading button until the cancel request ends', async () => {
+    const user = userEvent.setup()
+    render(<AppointmentsExample />)
+    await user.click(screen.getByRole('button', { name: 'Actions for Paul Brandt' }))
+    await user.click(screen.getByRole('menuitem', { name: 'Cancel appointment' }))
+    const dialog = await screen.findByRole('alertdialog')
+    await user.click(within(dialog).getByRole('button', { name: /Cancel appointment/ }))
+    expect(within(dialog).getByRole('button', { name: /Cancel appointment/ })).toHaveAttribute('aria-busy', 'true')
+    expect(within(dialog).getByRole('button', { name: 'Keep appointment' })).toBeDisabled()
+    await user.keyboard('{Escape}')
+    expect(screen.getByRole('alertdialog')).toBeInTheDocument()
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument(), { timeout: 3000 })
+    expect(screen.queryByRole('button', { name: 'Actions for Paul Brandt' })).not.toBeInTheDocument()
+  })
+
+  it('keeps demo controls out of the screen', () => {
+    render(<AppointmentsExample />)
+    expect(screen.queryByText(/Simulate/)).not.toBeInTheDocument()
+  })
+})
+
+describe('demo controls above the preview', () => {
+  it('switches the appointments state from the preview toolbar', async () => {
+    const user = userEvent.setup()
+    render(<RouterProvider router={createMemoryRouter(routes, { initialEntries: ['/examples/appointments'] })} />)
+    await user.click(await screen.findByRole('radio', { name: 'Error' }))
+    expect(await screen.findByText("We couldn't load today's appointments")).toBeInTheDocument()
+  })
+
+  it('shows the sign-in demo credentials outside the screen', async () => {
+    render(<RouterProvider router={createMemoryRouter(routes, { initialEntries: ['/examples/sign-in'] })} />)
+    const note = await screen.findByText(/Demo password: demo1234/)
+    expect(screen.getByTestId('viewport')).not.toContainElement(note)
+  })
+})
+
+describe('example pages', () => {
+  it('lists every example on the index', async () => {
+    render(<RouterProvider router={createMemoryRouter(routes, { initialEntries: ['/examples'] })} />)
+    expect(await screen.findAllByRole('link', { name: /Open example/ })).toHaveLength(examples.length)
+  })
+
+  it.each(examples.map((e) => [e.slug, e] as const))('renders %s without console errors and lists its files', async (slug, example) => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => undefined)
+    const user = userEvent.setup()
+    render(<RouterProvider router={createMemoryRouter(routes, { initialEntries: [`/examples/${slug}`] })} />)
+    expect((await screen.findAllByRole('heading', { level: 1 }))[0]).toHaveTextContent(example.title)
+    expect(screen.getByTestId('viewport')).toBeInTheDocument()
+    await user.click(screen.getByRole('tab', { name: 'View code' }))
+    await waitFor(() => expect(screen.getAllByRole('tab').length).toBeGreaterThanOrEqual(example.files.length + 2))
+    for (const file of example.files) expect(screen.getByRole('tab', { name: file.name })).toBeInTheDocument()
+    expect(error).not.toHaveBeenCalled()
+  })
+
+  it('shows Not found for an unknown example', async () => {
+    render(<RouterProvider router={createMemoryRouter(routes, { initialEntries: ['/examples/nope'] })} />)
+    expect(await screen.findByRole('link', { name: 'Back to examples' })).toBeInTheDocument()
+  })
+})
+
+describe('example sources', () => {
+  const sources = import.meta.glob<string>('./*/*.{ts,tsx}', { query: '?raw', import: 'default', eager: true })
+
+  it('covers every example folder, shared files included', () => {
+    const folders = new Set(Object.keys(sources).map((path) => path.split('/')[1]))
+    expect(folders).toEqual(new Set(['_shared', 'appointments', 'booking-form', 'patient-record', 'settings', 'sign-in']))
+  })
+
+  it.each(Object.entries(sources))('%s is built only from library pieces', (_path, source) => {
+    expect(violations(source, { allowRelativeImports: true })).toEqual([])
+  })
+})

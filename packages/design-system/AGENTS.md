@@ -1,0 +1,576 @@
+# design-system — rules for agents
+
+Build screens by composing these components and layouts. Never re-create them.
+
+## Golden rules
+
+- Compose, never re-create: if a component below exists, use it.
+- No raw `button`, `input`, `select`, `textarea` or `table`; use the library components.
+- Colours, spacing, radius and type come from the theme tokens below, never arbitrary values or hex.
+- One primary action per view.
+- Signed-in pages render inside `AppShell`, whose main area is the `@container` the layouts respond to. The Auth layout sits outside it.
+- Each page starts from a layout below.
+- When no component fits, ask before building one.
+
+Tokens (Tailwind utilities, nothing else): colours `bg|text|border-{bg, surface, surface-2, surface-3, fg, fg-muted, border, border-strong, primary, primary-hover, primary-press, primary-hi, glow, primary-fg, primary-soft, primary-soft-fg, ring, danger, danger-hover, danger-fg, danger-soft, danger-soft-fg, danger-ring, success, success-soft, success-soft-fg, warning, warning-soft, warning-soft-fg, scrim}`; type `text-{display, h1, h2, body, small, caption}`; radius `rounded-{sm, md, lg}`; shadow `shadow-{sm, md, lg, primary}`; control height `h-{control-sm, control, control-lg}`; spacing Tailwind default scale (`p-4`, `gap-2`), never `[...]` values.
+
+## Pick a layout
+
+Before building a page, read its layout file (summary, rules and source to copy).
+
+| Intent | Use when | Layout file |
+| --- | --- | --- |
+| List page | Use when people scan, search and act on many records of one kind. | `node_modules/design-system/agents/list-page.md` |
+| Detail page | Use when people read and act on one record, such as a patient or an order. | `node_modules/design-system/agents/detail-page.md` |
+| Form page | Use when people create or edit one record and save it in one step. | `node_modules/design-system/agents/form-page.md` |
+| Settings page | Use when people tune preferences that take effect as soon as they change. | `node_modules/design-system/agents/settings-page.md` |
+| State page | Use when a page cannot show its content: not found, forbidden, an error, or nothing yet. | `node_modules/design-system/agents/state-page.md` |
+| Auth page | Use when people sign in, register or verify before they reach the app. | `node_modules/design-system/agents/auth-page.md` |
+
+## Components
+
+Props, sub-components and full rules are in the JSDoc of the `.d.ts` file named under each component, relative to `node_modules/design-system/`; the export list is `dist/index.d.ts`.
+
+### Button
+
+Triggers an action. One primary per view; the rest secondary, outline or ghost.
+
+`dist/components/button/button.d.ts`
+
+- One primary button per view or area. Everything else is secondary, outline or ghost.
+- Only the primary button carries the gradient; one per view.
+- Danger only for actions that destroy data.
+- Icon-only buttons need an accessible label and a tooltip.
+- Loading keeps the button width and disables it, so it cannot be clicked twice.
+- Defaults to `type="button"`; pass `type="submit"` for the form's submit button.
+
+### ButtonGroup
+
+Joins related buttons into one segmented bar, such as calendar navigation.
+
+`dist/components/button/button.d.ts`
+
+### Field
+
+Wires a label, control, help text and error message together, with the right ARIA.
+
+`dist/components/field/field.d.ts`
+
+- One message mode for every form: the slot under the control collapses to zero height when empty and grows open when a help or error message appears.
+- Errors replace the help text in the same slot.
+- Keep error text to one line, about 50 characters.
+- Validate on submit. After that, re-check the fields that show an error on every keystroke, so the error clears as soon as the input is fixed.
+- On submit with errors, focus moves to the first invalid field. Long forms (taller than one screen) also get an error summary at the top that links to each field.
+- Disabled means it cannot change right now; the help text says why.
+- Spacing: 6px label to control, 6px control to message when one shows, 16px between fields.
+
+### SettingRow
+
+One setting that applies on change: title and description on the left, its control on the right.
+
+`dist/components/setting-row/setting-row.d.ts`
+
+- Wrap the one control in FieldControl; for a Select, wrap the SelectTrigger.
+- Use it for settings that apply on change (Switch, SegmentedControl, ToggleGroup, Select). Fields that wait for a Save button belong in a Field inside a FormSection.
+- Title says what the setting is, in a few words; description says what changes when it is on, in one sentence.
+- Stack rows directly inside a FormSection; rows are divided by a line, and the last row has none.
+- When the row is too narrow, the control wraps under the text.
+
+### Label
+
+The always-visible caption above a control, with a required marker.
+
+`dist/components/label/label.d.ts`
+
+- The label is always visible above the control. A placeholder is an example, never the label.
+- Required fields carry a red *.
+
+### Input
+
+Single-line text input and multi-line Textarea.
+
+`dist/components/input/input.d.ts`
+
+- Disabled means it cannot change right now; the field's help text says why.
+- The focus glow is the library's signature; do not override it per product.
+
+### OtpInput
+
+A one-time code as separate digit boxes, with paste and keyboard navigation.
+
+`dist/components/otp-input/otp-input.d.ts`
+
+- Use it for a one-time code the user receives by email, SMS or an authenticator app.
+- The digit count comes from the backend; never guess it.
+- A paste of the full code fills every box, so never block it; a shorter paste fills from the focused box.
+- Label the group ("Confirmation code") with a Field label or aria-label; each box is named "Digit n of N".
+- Never submit automatically without a visible confirmation (a button or a progress state).
+- Show a wrong or expired code as a Field error and focus the first box by focusing the group (`ref.current?.focus()`).
+
+### InputGroup
+
+An input with a leading icon, a unit, a clear button, or a password toggle.
+
+`dist/components/input-group/input-group.d.ts`
+
+- A leading icon says what the field is for (search, phone). It is never the only label.
+- The clear button appears only when the field has a value.
+- Units sit inside the field, on the right (kg, mmHg), so the number stays a plain number.
+- The label names the unit too ("Weight (kg)"); the addon is visual only and hidden from assistive tech.
+- Use either a clear button or a unit addon, not both: they share the right edge.
+- After Clear, focus returns to the input.
+- A character count shows when a limit exists; it replaces nothing and sits in the message slot.
+- The password toggle goes only on password fields, after the library Input (a raw input does not react). Never start with the password revealed.
+- The toggle keeps one label ("Show password"); its pressed state, not a changing name, says whether the password is visible.
+
+### Checkbox
+
+A yes/no choice, with an indeterminate state for select-all lists.
+
+`dist/components/checkbox/checkbox.d.ts`
+
+- For independent options; each one can be on or off.
+- Indeterminate only on a parent "select all" when some children are checked.
+- Pass `label` so the whole label is clickable, not only the box. An optional muted `description` sits under the label, outside the `<label>`: clicking it does not toggle the box. With `label`, `className` styles the whole row (for example `col-span-full`); without it, the box. Without `label`, name the box with `aria-label` or wrap it in your own `<label>`.
+
+### RadioGroup
+
+Pick exactly one option from a short, always-visible list.
+
+`dist/components/radio-group/radio-group.d.ts`
+
+- One choice from 2 to 5 options. More than 5: use Select.
+- A disabled option says why, for example "fully booked".
+- The group needs a name: inside Field it is labelled by the field label, otherwise pass `aria-label` or `aria-labelledby`.
+- **RadioGroupItem**: Pass `label` so the whole label is clickable, not only the dot. An optional muted `description` sits under the label, outside the `<label>`: clicking it does not select the item. With `label`, `className` styles the whole row; without it, the dot. Without `label`, name the item with `aria-label`.
+
+### Switch
+
+Turns a setting on or off immediately.
+
+`dist/components/switch/switch.d.ts`
+
+- Takes effect immediately, with no Save button.
+- If the change waits for Save, use a Checkbox instead.
+
+### SegmentedControl
+
+Switches between 2 to 5 views of the same content, with one always active.
+
+`dist/components/segmented-control/segmented-control.d.ts`
+
+- SegmentedControl switches between 2 to 5 views of the same content (Day / Week / Month). It acts at once, with no Save.
+- More than 5 options, or a choice inside a form: use RadioGroup or Select.
+- It always has one active item: pass `value` or `defaultValue` (required by the type); clicking the active item does nothing.
+
+### ToggleGroup
+
+A row of toggles where any number can be on, such as opening days.
+
+`dist/components/segmented-control/segmented-control.d.ts`
+
+- ToggleGroup turns several options on or off (opening days). Each button is independent.
+
+### Select
+
+Choose one option from a list that opens on demand.
+
+`dist/components/select/select.d.ts`
+
+- Select for more than 5 options, RadioGroup for fewer.
+- The open list marks the current value with a check. Unavailable options stay in the list, disabled, with the reason.
+
+### Slider
+
+Pick a number or range by dragging, with keyboard steps.
+
+`dist/components/slider/slider.d.ts`
+
+- Slider only when an approximate value is fine, and the current value is always shown.
+
+### Combobox
+
+A searchable select for long or grouped lists.
+
+`dist/components/combobox/combobox.d.ts`
+
+- Use when the list is long (more than about 10) or needs search.
+- Group headers for categories; ↑ ↓ and Enter work without a mouse.
+
+### DatePicker
+
+Pick a single date from a popover calendar.
+
+`dist/components/date-picker/date-picker.d.ts`
+
+- The week starts on Monday.
+- Typing a date is not supported in v1; pick from the calendar.
+- The value is a local calendar date (midnight in the user's time zone). Never serialise it with `toISOString()`, which shifts the day east of UTC; use `toLocalDateString(date)` (yyyy-MM-dd from local parts).
+- Clicking the selected day keeps it; there is no clear action. A product that needs one controls the picker and renders its own clear button that sets `value={null}` (the placeholder shows). `value={undefined}` means uncontrolled.
+- Uncontrolled use: pass `defaultValue`. Pass `name` to submit the value with a form.
+- For dates far from today (date of birth), pass `calendarProps={{ captionLayout: 'dropdown', startMonth, endMonth }}`.
+
+### DateRangePicker
+
+Pick a start and end date, with quick presets.
+
+`dist/components/date-range-picker/date-range-picker.d.ts`
+
+- First click sets the start, second click the end. A click after that starts a new range.
+- Presets cover the common ranges (today, last 7 days, this month) and sit to the left of the calendar.
+- The input shows the range in words, and asks for the end date while it is missing.
+- Values are local calendar dates; never serialise them with `toISOString()` (use `toLocalDateString`).
+- Closing the popover after only the start click leaves `{ from }` as the value; treat a missing `to` as incomplete.
+
+### TimePicker
+
+Pick a time from a list of slots, some of which can be unavailable.
+
+`dist/components/time-picker/time-picker.d.ts`
+
+- Shows real slots, not a free clock. Booked slots are visible but disabled and struck through, so staff see why a time is missing.
+- Slot length comes from the appointment type (15 minutes here).
+- Times use 24-hour format, tabular figures.
+- Arrow keys move between free slots (left and right by one, up and down by a row), Home and End jump to the first and last free slot.
+
+### Calendar
+
+The month grid behind the date pickers, for single dates or ranges.
+
+`dist/components/calendar/calendar.d.ts`
+
+- The week starts on Monday.
+- Pass a `locale` to localise month and weekday names; the week start stays Monday unless `weekStartsOn` is set.
+- Selected values are local calendar dates (midnight in the user's time zone). Never serialise them with `toISOString()`; use `toLocalDateString` from date-picker.
+- Today has a dot under the number (light on a filled day, dark inside a range), the selected day a primary fill, and days outside the month are muted.
+
+### FileUpload
+
+A drop zone with per-file progress rows for uploads.
+
+`dist/components/file-upload/file-upload.d.ts`
+
+- The drop zone also opens the file browser on click or keyboard.
+- Allowed types and size limit are written before the user picks a file (use `hint`).
+- Each file shows its own state: uploading with progress, done, or failed with the reason. A failed file never blocks the others.
+- Uploading files can be cancelled; finished files can be removed.
+- Pass `multiple={false}` for a single file; extra dropped files are rejected with "Only one file".
+- Presentational: the product owns the upload and feeds `FileItem` the state.
+
+### Progress
+
+A bar for known progress, plus a Spinner for unknown waits.
+
+`dist/components/progress/progress.d.ts`
+
+### Form validation
+
+The form pattern: validate on submit, show errors inline, focus the first invalid field.
+
+`dist/components/field/field.d.ts`
+
+- One message mode for every form: the slot under the control collapses to zero height when empty and grows open when a help or error message appears.
+- Errors replace the help text in the same slot.
+- Keep error text to one line, about 50 characters.
+- Validate on submit. After that, re-check the fields that show an error on every keystroke, so the error clears as soon as the input is fixed.
+- On submit with errors, focus moves to the first invalid field. Long forms (taller than one screen) also get an error summary at the top that links to each field.
+- Disabled means it cannot change right now; the help text says why.
+- Spacing: 6px label to control, 6px control to message when one shows, 16px between fields.
+
+### Dialog
+
+A modal window for forms and details. Esc, X and the scrim only close it.
+
+`dist/components/dialog/dialog.d.ts`
+
+- A plain Dialog (forms, details) always has an X. X, Esc and the scrim only close; they never send a request.
+- Primary action on the right, everywhere in the library. Below 480px the buttons stack full width with the primary on top.
+- Default focus never lands on a destructive button.
+- Bold only the facts that decide the click: who, when, and what can't be undone. The rest stays muted.
+- Long content scrolls inside DialogBody; the header and footer stay visible.
+- For a decision that needs an answer (destructive or irreversible), use AlertDialog.
+- When Save sends a request, keep the dialog open until it ends: control `open`, set `loading` on Save and `disabled` on Cancel and the fields, and ignore `onOpenChange` while it runs. Close on success; on failure stay open and show the error.
+
+### AlertDialog
+
+A modal that needs an answer: destructive or irreversible decisions.
+
+`dist/components/alert-dialog/alert-dialog.d.ts`
+
+- Needs an answer: the scrim does nothing, Esc cancels. X, Esc and the scrim never send a request.
+- The X is off by default. Turn it on (`showClose`) when both buttons act (Discard / Save): the X is then the only way out that sends nothing. Leave it off when the secondary button only closes ("Keep appointment" already closes). When both buttons act, make both AlertDialogAction (Discard as `variant="outline"`) and mark the safe one with `autoFocus`.
+- Primary action on the right. Below 480px the buttons stack full width with the primary on top.
+- Default focus is Cancel (Radix default), or the AlertDialogAction marked `autoFocus`. Never on a destructive button: an accidental Enter must never destroy data. In a save dialog the focus belongs on Save, not Discard.
+- Bold only the facts that decide the click, with AlertDialogFacts inside AlertDialogDescription: who, when, and what can't be undone.
+- One button only acknowledges. If the user need not stop, use a toast instead.
+- When the action sends a request, keep the dialog open until it ends: control `open`, call `event.preventDefault()` in the action's `onClick` (it closes the dialog otherwise), set `loading` on it and `disabled` on Cancel, and ignore `onOpenChange` while it runs. Close on success; on failure stay open and show the error.
+
+### Sheet
+
+A side panel for a record or a filter set, without leaving the page.
+
+`dist/components/sheet/sheet.d.ts`
+
+- For the details or edit form of one item from a list. The list stays visible on wide screens.
+- Opens from the right, 400px wide (640px for long forms), full width below 480px.
+- Always has an X (in SheetHeader). Primary action on the right in the footer.
+- Closing with unsaved changes asks first, using the "Save changes?" AlertDialog.
+- One level only. A sheet never opens another sheet.
+
+### Popover
+
+A small floating panel anchored to a trigger, for details and quick actions.
+
+`dist/components/popover/popover.d.ts`
+
+- Popover: interactive content. Opens on click and closes on Esc or a click outside.
+
+### Tooltip
+
+A short label for an icon-only control, shown on hover and focus.
+
+`dist/components/tooltip/tooltip.d.ts`
+
+- Tooltip: a short label for an icon-only control. Shows on hover and on keyboard focus. Never holds buttons or links.
+- Wrap the app (or the area) once in TooltipProvider; the open delay is 300ms.
+
+### DropdownMenu
+
+A menu of actions or view options opened from a button.
+
+`dist/components/dropdown-menu/dropdown-menu.d.ts`
+
+- For actions. Choosing a value is a Select.
+- The destructive item comes last, after a separator, in red (`variant="danger"`). It opens a confirm dialog.
+- Row actions: leave out an action that does not apply to the row, rather than disabling it, since keyboard users skip disabled items without knowing why. When no action applies, leave out the menu button.
+
+### Toaster
+
+Short, non-blocking feedback after an action. Mount one Toaster, call toast().
+
+`dist/components/toast/toast.d.ts`
+
+- Confirms an action the user just took; it never asks for a response.
+- Closes by itself after about 4 seconds. A problem the user must act on is an Alert or a dialog.
+- Bottom right, at most 3 stacked.
+- Render one Toaster near the app root; call `toast.success('Saved')` from anywhere.
+
+### Tabs
+
+Switches between views of one object without leaving the page.
+
+`dist/components/tabs/tabs.d.ts`
+
+- Switch between views of the same object. Never for the steps of a flow.
+- ← → move between tabs; Tab moves into the panel.
+
+### Breadcrumb
+
+Shows where a page sits in the hierarchy and links back up.
+
+`dist/components/breadcrumb/breadcrumb.d.ts`
+
+- Shows where the page sits in the hierarchy. The last item is the current page and is not a link.
+- Hidden on top-level pages.
+- `className` styles the inner list; other props go to the nav.
+
+### Pagination
+
+Moves through long lists page by page, collapsing distant pages.
+
+`dist/components/pagination/pagination.d.ts`
+
+- Always 7 slots, so Next never moves under the cursor while you click through.
+- The last page shows the total; "10 11 12" would only take space.
+- "…" always hides 2 or more pages; a single hidden page is shown as its number.
+- Expects 1 <= page <= pageCount.
+- Focus stays on the clicked control after re-render; if that control becomes disabled, focus moves to the current page.
+
+### DescriptionList
+
+Label and value pairs for detail pages, in 1 to 4 columns that collapse on narrow containers.
+
+`dist/components/description-list/description-list.d.ts`
+
+- Label and value pairs for a detail page, such as a patient's date of birth, doctor and phone.
+- Pick 1 to 4 columns by how many pairs fit; the list collapses itself on narrow widths (inline: below 760px and 480px; stacked: below 360px and 160px).
+- Keep labels short nouns; the value is the data, not a sentence. Long values such as emails wrap.
+- `layout="inline"` (default) puts the label left and the value right. `layout="stacked"` puts a small label above a large value, for key figures such as vitals; add `unit`, which sits on its own line under the value so a long figure never splits from it.
+
+### Table
+
+Dense rows with sorting, selection and a bulk-action toolbar.
+
+`dist/components/table/table.d.ts`
+
+- Presentation only. Sorting, filtering and data loading stay in each product; the table shows the sort direction and the selection.
+- Selecting rows swaps the toolbar for bulk actions in the same slot (TableToolbar), so the table never moves.
+- The header stays visible while the body scrolls (`stickyHeader` with `maxHeight`).
+- Row actions sit in the last column behind a ⋯ menu.
+- Filters above the table: below 480px the search takes a full row and the filters share the next row equally; no fixed widths there.
+- The wrapper scrolls, so it is a focusable region that needs an accessible name (`aria-label` or `aria-labelledby`).
+- Inside the wrapper, an EmptyState needs `className="border-0"`.
+
+### Card
+
+Groups one object and its actions on a raised surface.
+
+`dist/components/card/card.d.ts`
+
+- One card groups one object.
+- A card that contains buttons is not clickable as a whole.
+
+### Badge
+
+A compact status label with a semantic colour and a dot.
+
+`dist/components/badge/badge.d.ts`
+
+- Badge color follows status meaning: the same status has the same color in every product.
+
+### Avatar
+
+A person as initials or an image, in sizes, tones and stacked groups.
+
+`dist/components/avatar/avatar.d.ts`
+
+- Avatars show 2 initials.
+- A group shows at most 3, then a count.
+
+### Alert
+
+An inline message in info, success, warning or danger tone.
+
+`dist/components/alert/alert.d.ts`
+
+- Inline and persistent, about the page or section it sits in. It never closes by itself.
+- Danger is for problems that block work, for example unsaved changes.
+
+### EmptyState
+
+Explains an empty list and offers the next step.
+
+`dist/components/empty-state/empty-state.d.ts`
+
+- Say what is empty and why, then offer the one action that fills it.
+- First use: a primary action. No results: offer to clear the search or filters. No permission: say who can grant it, with no button.
+- One icon, no illustration on data screens.
+
+### Accordion
+
+Collapsible sections for secondary detail.
+
+`dist/components/accordion/accordion.d.ts`
+
+- For long, secondary content the user opens when needed.
+- Safety information (allergies) starts open and is never hidden behind a closed section: use `type="multiple"` and list it in `defaultValue`.
+- Several sections can be open at once: use `type="multiple"`.
+
+### Separator
+
+A thin horizontal or vertical divider between related content.
+
+`dist/components/separator/separator.d.ts`
+
+- Use a separator only when spacing alone cannot split the groups.
+- Decorative by default. Pass `decorative={false}` when it divides regions a screen reader should know about.
+
+### ScrollArea
+
+A bounded region that scrolls and stays keyboard reachable.
+
+`dist/components/scroll-area/scroll-area.d.ts`
+
+- A ScrollArea bounds a list inside a panel. The main page content never gets a second scrollbar.
+- A scrollable region is focusable, so it scrolls with the keyboard; give it an accessible name.
+- Set the height on the root (for example `className="max-h-42"`).
+
+### Skeleton
+
+A placeholder with the shape of content that is still loading.
+
+`dist/components/skeleton/skeleton.d.ts`
+
+- Skeleton when the layout is known (lists, cards). Spinner for actions or unknown layout.
+- Show after about 300ms, so fast loads do not flash.
+- The animation stops under reduced motion.
+
+### AuthLayout
+
+The sign-in frame: a brand panel beside the form column, with a header for the screen title.
+
+`dist/components/auth-layout/auth-layout.d.ts`
+
+- The frame for sign-in, register and password screens: a brand panel on the left, the form column on the right.
+- `logo` is an icon, shown in a tile; `brand` is the product name and names the panel for assistive technology. `headline` and `description` say what the product is for; `stat` is one key figure with its label; `footer` is one small line such as hosting or compliance.
+- Put an AuthHeader first in the form column, then the form.
+- **AuthHeader**: The title of an auth screen, with one muted sentence below it.
+- **AuthHeader**: The title is the page `<h1>` by default; use `headingLevel` only when the page already has one.
+
+### AppShell
+
+The application frame: side navigation, app bar and a responsive drawer.
+
+`dist/components/app-shell/app-shell.d.ts`
+
+- Sidebar 220px for the main sections, one level only. Second-level navigation is Tabs inside the page.
+- App bar 56px with global search (⌘K) and the user menu.
+- The shell fills the screen (`h-dvh`) and never grows with its content: the sidebar and the page scroll on their own, and the app bar stays put. Inside a frame or preview, pass `h-full` (or another fixed height) in `className`.
+- The page scrolls inside `main`, not the window, so scroll restoration and `scrollTo` target the `[data-slot=app-shell-main]` element.
+- Page padding 24px, 16px below 640px. Below 640px the sidebar becomes a drawer behind the menu button.
+- Tables use the full width; forms and reading content cap at about 720px.
+- Error pages keep the AppShell around them, so navigation still works.
+- **SideNavItem**: One item per main section, with an icon. The item of the current section is `active`.
+- **SideNavItem**: Pass `asChild` with the router's link so navigation stays client-side.
+- **AppBar**: 56px high. Slots: menu button (automatic below 640px), search, right actions.
+- **AppBar**: The menu button opens the AppShell drawer and only appears below 640px.
+
+### Page
+
+Page padding and a header with breadcrumb, meta, secondary and primary actions.
+
+`dist/components/page/page.d.ts`
+
+- Padding 24px, 16px below 640px; 24px between the header and the content, on every page.
+- **PageHeader**: Title is the list name or the object name. The description or meta line sits under it.
+- **PageHeader**: One primary action, on the right. Secondary actions sit to its left and fold into ⋯ below 640px.
+- **PageHeader**: Below 480px the actions take a full row and the primary action stretches to the right edge, so the edges line up.
+- **PageHeader**: Breadcrumb only on pages below the top level.
+- **PageHeader**: One h1 per page: use `headingLevel={2}` when the header sits inside a region that already has the page h1.
+- **PageHeader**: 24px from the header to the content, on every page.
+
+### ListLayout and FormLayout
+
+Ready frames for a list page (header, toolbar, table, count and pagination) and a form page (header, sections, sticky actions).
+
+`dist/components/page-layout/page-layout.d.ts`
+
+- Put the search first in `toolbar`; it grows up to 320px, and filters follow it. Below 480px the search takes a full row and the filters share the next row equally.
+- Children are the Table, or an EmptyState when nothing matches.
+- Show `summary` and `pagination` only when there are rows; leave them out for an empty result.
+- **FormLayout**: Children are FormSections; the frame stacks them 24px apart in a column up to 768px wide.
+- **FormLayout**: `actions` holds Cancel (`type="button"`) and one submit button; validation runs in JS, so the form sets `noValidate`.
+- **FormLayout**: The action bar sticks to the bottom of the scrolling area, so give the frame a scrolling parent with a height.
+
+### FormSection
+
+Groups related fields with a title, and pins save actions in an ActionBar.
+
+`dist/components/form-section/form-section.d.ts`
+
+- Each section has a title and a short description on the left, fields on the right.
+- Fields cap at 560px, two per row, one per row below 480px.
+- **ActionBar**: Sticks to the bottom of the scrolling area: save state on the left, Cancel and the primary action on the right.
+- **ActionBar**: The primary button stays enabled. Clicking it shows the errors, as on the form validation page.
+- **ActionBar**: Leaving with unsaved changes asks first, using the "Save changes?" AlertDialog.
+
+### StatePage
+
+A full-page message for not found, no access and unexpected errors.
+
+`dist/components/state-page/state-page.d.ts`
+
+- Say what happened, whether data is safe, and one way forward.
+- Server errors show a reference code, so support can find the request.
+- Error pages keep the AppShell around them, so navigation still works.
+- One h1 per page: use `headingLevel={2}` when the state sits inside a region that already has the page h1.

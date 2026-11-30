@@ -1,0 +1,1244 @@
+[
+  {
+    "tenant": "default",
+    "mode": "light",
+    "pair": "fg / bg",
+    "ratio": 16.61,
+    "min": 4.5,
+    "pass": true,
+    "use": "body text on page"
+  },
+  {
+    "tenant": "default",
+    "mode": "light",
+    "pair": "fg / surface",
+    "ratio": 17.34,
+    "min": 4.5,
+    "pass": true,
+    "use": "text in inputs and cards"
+  },
+  {
+    "tenant": "default",
+    "mode": "light",
+    "pair": "fg-muted / bg",
+    "ratio": 5.76,
+    "min": 4.5,
+    "pass": true,
+    "use": "help text, captions on page"
+  },
+  {
+    "tenant": "default",
+    "mode": "light",
+    "pair": "fg-muted / surface",
+    "ratio": 6.01,
+    "min": 4.5,
+    "pass": true,
+    "use": "placeholder, help text in cards"
+  },
+  {
+    "tenant": "default",
+    "mode": "light",
+    "pair": "fg-muted / surface-2",
+    "ratio": 5.43,
+    "min": 4.5,
+    "pass": true,
+    "use": "muted text on secondary surfaces"
+  },
+  {
+    "tenant": "default",
+    "mode": "light",
+    "pair": "primary-fg / primary",
+    "ratio": 5.69,
+    "min": 4.5,
+    "pass": true,
+    "use": "primary button label"
+  },
+  {
+    "tenant": "default",
+    "mode": "light",
+    "pair": "primary-fg / primary-hover",
+    "ratio": 7.09,
+    "min": 4.5,
+    "pass": true,
+    "use": "primary button label, hover"
+  },
+  {
+    "tenant": "default",
+    "mode": "light",
+    "pair": "primary-fg / primary-hi",
+    "ratio": 5.21,
+    "min": 4.5,
+    "pass": true,
+    "use": "primary button label on the gradient top (signature)"
+  },
+  {
+    "tenant": "default",
+    "mode": "light",
+    "pair": "primary-fg / primary-press",
+    "ratio": 8.84,
+    "min": 4.5,
+    "pass": true,
+    "use": "primary button label on the hover gradient bottom (signature)"
+  },
+  {
+    "tenant": "default",
+    "mode": "light",
+    "pair": "primary / surface",
+    "ratio": 5.85,
+    "min": 4.5,
+    "pass": true,
+    "use": "links, selected text"
+  },
+  {
+    "tenant": "default",
+    "mode": "light",
+    "pair": "primary-soft-fg / primary-soft",
+    "ratio": 7.73,
+    "min": 4.5,
+    "pass": true,
+    "use": "selected row, info badge"
+  },
+  {
+    "tenant": "default",
+    "mode": "light",
+    "pair": "danger-fg / danger",
+    "ratio": 5.22,
+    "min": 4.5,
+    "pass": true,
+    "use": "danger button label"
+  },
+  {
+    "tenant": "default",
+    "mode": "light",
+    "pair": "danger-soft-fg / bg",
+    "ratio": 7.78,
+    "min": 4.5,
+    "pass": true,
+    "use": "field error message on page"
+  },
+  {
+    "tenant": "default",
+    "mode": "light",
+    "pair": "danger-soft-fg / surface",
+    "ratio": 8.13,
+    "min": 4.5,
+    "pass": true,
+    "use": "field error message in card"
+  },
+  {
+    "tenant": "default",
+    "mode": "light",
+    "pair": "danger-soft-fg / danger-soft",
+    "ratio": 6.9,
+    "min": 4.5,
+    "pass": true,
+    "use": "danger alert and badge"
+  },
+  {
+    "tenant": "default",
+    "mode": "light",
+    "pair": "success-soft-fg / success-soft",
+    "ratio": 7.71,
+    "min": 4.5,
+    "pass": true,
+    "use": "success alert and badge"
+  },
+  {
+    "tenant": "default",
+    "mode": "light",
+    "pair": "warning-soft-fg / warning-soft",
+    "ratio": 6.73,
+    "min": 4.5,
+    "pass": true,
+    "use": "warning alert and badge"
+  },
+  {
+    "tenant": "default",
+    "mode": "light",
+    "pair": "border-strong / surface",
+    "ratio": 3.65,
+    "min": 3,
+    "pass": true,
+    "use": "input and checkbox border (non-text)"
+  },
+  {
+    "tenant": "default",
+    "mode": "light",
+    "pair": "border-strong / bg",
+    "ratio": 3.49,
+    "min": 3,
+    "pass": true,
+    "use": "input border on page (non-text)"
+  },
+  {
+    "tenant": "default",
+    "mode": "light",
+    "pair": "primary / surface",
+    "ratio": 5.85,
+    "min": 3,
+    "pass": true,
+    "use": "checked checkbox, focus border (non-text)"
+  },
+  {
+    "tenant": "default",
+    "mode": "light",
+    "pair": "danger / surface",
+    "ratio": 5.37,
+    "min": 3,
+    "pass": true,
+    "use": "invalid border (non-text)"
+  },
+  {
+    "tenant": "default",
+    "mode": "light",
+    "pair": "ring / surface",
+    "ratio": 3.21,
+    "min": 3,
+    "pass": true,
+    "use": "focus ring glow (non-text)"
+  },
+  {
+    "tenant": "default",
+    "mode": "light",
+    "pair": "fg-muted / surface-3",
+    "ratio": 4.89,
+    "min": 3,
+    "pass": true,
+    "use": "switch thumb on off-track (non-text)"
+  },
+  {
+    "tenant": "default",
+    "mode": "dark",
+    "pair": "fg / bg",
+    "ratio": 16.52,
+    "min": 4.5,
+    "pass": true,
+    "use": "body text on page"
+  },
+  {
+    "tenant": "default",
+    "mode": "dark",
+    "pair": "fg / surface",
+    "ratio": 15.48,
+    "min": 4.5,
+    "pass": true,
+    "use": "text in inputs and cards"
+  },
+  {
+    "tenant": "default",
+    "mode": "dark",
+    "pair": "fg-muted / bg",
+    "ratio": 7.7,
+    "min": 4.5,
+    "pass": true,
+    "use": "help text, captions on page"
+  },
+  {
+    "tenant": "default",
+    "mode": "dark",
+    "pair": "fg-muted / surface",
+    "ratio": 7.22,
+    "min": 4.5,
+    "pass": true,
+    "use": "placeholder, help text in cards"
+  },
+  {
+    "tenant": "default",
+    "mode": "dark",
+    "pair": "fg-muted / surface-2",
+    "ratio": 6.63,
+    "min": 4.5,
+    "pass": true,
+    "use": "muted text on secondary surfaces"
+  },
+  {
+    "tenant": "default",
+    "mode": "dark",
+    "pair": "primary-fg / primary",
+    "ratio": 6.97,
+    "min": 4.5,
+    "pass": true,
+    "use": "primary button label"
+  },
+  {
+    "tenant": "default",
+    "mode": "dark",
+    "pair": "primary-fg / primary-hover",
+    "ratio": 8.19,
+    "min": 4.5,
+    "pass": true,
+    "use": "primary button label, hover"
+  },
+  {
+    "tenant": "default",
+    "mode": "dark",
+    "pair": "primary-fg / primary-hi",
+    "ratio": 9.01,
+    "min": 4.5,
+    "pass": true,
+    "use": "primary button label on the gradient top (signature)"
+  },
+  {
+    "tenant": "default",
+    "mode": "dark",
+    "pair": "primary-fg / primary-press",
+    "ratio": 5.73,
+    "min": 4.5,
+    "pass": true,
+    "use": "primary button label on the hover gradient bottom (signature)"
+  },
+  {
+    "tenant": "default",
+    "mode": "dark",
+    "pair": "primary / surface",
+    "ratio": 6.63,
+    "min": 4.5,
+    "pass": true,
+    "use": "links, selected text"
+  },
+  {
+    "tenant": "default",
+    "mode": "dark",
+    "pair": "primary-soft-fg / primary-soft",
+    "ratio": 8.12,
+    "min": 4.5,
+    "pass": true,
+    "use": "selected row, info badge"
+  },
+  {
+    "tenant": "default",
+    "mode": "dark",
+    "pair": "danger-fg / danger",
+    "ratio": 6.08,
+    "min": 4.5,
+    "pass": true,
+    "use": "danger button label"
+  },
+  {
+    "tenant": "default",
+    "mode": "dark",
+    "pair": "danger-soft-fg / bg",
+    "ratio": 11.28,
+    "min": 4.5,
+    "pass": true,
+    "use": "field error message on page"
+  },
+  {
+    "tenant": "default",
+    "mode": "dark",
+    "pair": "danger-soft-fg / surface",
+    "ratio": 10.57,
+    "min": 4.5,
+    "pass": true,
+    "use": "field error message in card"
+  },
+  {
+    "tenant": "default",
+    "mode": "dark",
+    "pair": "danger-soft-fg / danger-soft",
+    "ratio": 8.27,
+    "min": 4.5,
+    "pass": true,
+    "use": "danger alert and badge"
+  },
+  {
+    "tenant": "default",
+    "mode": "dark",
+    "pair": "success-soft-fg / success-soft",
+    "ratio": 8.8,
+    "min": 4.5,
+    "pass": true,
+    "use": "success alert and badge"
+  },
+  {
+    "tenant": "default",
+    "mode": "dark",
+    "pair": "warning-soft-fg / warning-soft",
+    "ratio": 8.93,
+    "min": 4.5,
+    "pass": true,
+    "use": "warning alert and badge"
+  },
+  {
+    "tenant": "default",
+    "mode": "dark",
+    "pair": "border-strong / surface",
+    "ratio": 3.53,
+    "min": 3,
+    "pass": true,
+    "use": "input and checkbox border (non-text)"
+  },
+  {
+    "tenant": "default",
+    "mode": "dark",
+    "pair": "border-strong / bg",
+    "ratio": 3.77,
+    "min": 3,
+    "pass": true,
+    "use": "input border on page (non-text)"
+  },
+  {
+    "tenant": "default",
+    "mode": "dark",
+    "pair": "primary / surface",
+    "ratio": 6.63,
+    "min": 3,
+    "pass": true,
+    "use": "checked checkbox, focus border (non-text)"
+  },
+  {
+    "tenant": "default",
+    "mode": "dark",
+    "pair": "danger / surface",
+    "ratio": 5.76,
+    "min": 3,
+    "pass": true,
+    "use": "invalid border (non-text)"
+  },
+  {
+    "tenant": "default",
+    "mode": "dark",
+    "pair": "ring / surface",
+    "ratio": 4.68,
+    "min": 3,
+    "pass": true,
+    "use": "focus ring glow (non-text)"
+  },
+  {
+    "tenant": "default",
+    "mode": "dark",
+    "pair": "fg-muted / surface-3",
+    "ratio": 5.79,
+    "min": 3,
+    "pass": true,
+    "use": "switch thumb on off-track (non-text)"
+  },
+  {
+    "tenant": "clinic",
+    "mode": "light",
+    "pair": "fg / bg",
+    "ratio": 16.51,
+    "min": 4.5,
+    "pass": true,
+    "use": "body text on page"
+  },
+  {
+    "tenant": "clinic",
+    "mode": "light",
+    "pair": "fg / surface",
+    "ratio": 17.21,
+    "min": 4.5,
+    "pass": true,
+    "use": "text in inputs and cards"
+  },
+  {
+    "tenant": "clinic",
+    "mode": "light",
+    "pair": "fg-muted / bg",
+    "ratio": 5.7,
+    "min": 4.5,
+    "pass": true,
+    "use": "help text, captions on page"
+  },
+  {
+    "tenant": "clinic",
+    "mode": "light",
+    "pair": "fg-muted / surface",
+    "ratio": 5.94,
+    "min": 4.5,
+    "pass": true,
+    "use": "placeholder, help text in cards"
+  },
+  {
+    "tenant": "clinic",
+    "mode": "light",
+    "pair": "fg-muted / surface-2",
+    "ratio": 5.38,
+    "min": 4.5,
+    "pass": true,
+    "use": "muted text on secondary surfaces"
+  },
+  {
+    "tenant": "clinic",
+    "mode": "light",
+    "pair": "primary-fg / primary",
+    "ratio": 5.01,
+    "min": 4.5,
+    "pass": true,
+    "use": "primary button label"
+  },
+  {
+    "tenant": "clinic",
+    "mode": "light",
+    "pair": "primary-fg / primary-hover",
+    "ratio": 6.12,
+    "min": 4.5,
+    "pass": true,
+    "use": "primary button label, hover"
+  },
+  {
+    "tenant": "clinic",
+    "mode": "light",
+    "pair": "primary-fg / primary-hi",
+    "ratio": 4.63,
+    "min": 4.5,
+    "pass": true,
+    "use": "primary button label on the gradient top (signature)"
+  },
+  {
+    "tenant": "clinic",
+    "mode": "light",
+    "pair": "primary-fg / primary-press",
+    "ratio": 7.5,
+    "min": 4.5,
+    "pass": true,
+    "use": "primary button label on the hover gradient bottom (signature)"
+  },
+  {
+    "tenant": "clinic",
+    "mode": "light",
+    "pair": "primary / surface",
+    "ratio": 5.15,
+    "min": 4.5,
+    "pass": true,
+    "use": "links, selected text"
+  },
+  {
+    "tenant": "clinic",
+    "mode": "light",
+    "pair": "primary-soft-fg / primary-soft",
+    "ratio": 6.73,
+    "min": 4.5,
+    "pass": true,
+    "use": "selected row, info badge"
+  },
+  {
+    "tenant": "clinic",
+    "mode": "light",
+    "pair": "danger-fg / danger",
+    "ratio": 5.22,
+    "min": 4.5,
+    "pass": true,
+    "use": "danger button label"
+  },
+  {
+    "tenant": "clinic",
+    "mode": "light",
+    "pair": "danger-soft-fg / bg",
+    "ratio": 7.8,
+    "min": 4.5,
+    "pass": true,
+    "use": "field error message on page"
+  },
+  {
+    "tenant": "clinic",
+    "mode": "light",
+    "pair": "danger-soft-fg / surface",
+    "ratio": 8.13,
+    "min": 4.5,
+    "pass": true,
+    "use": "field error message in card"
+  },
+  {
+    "tenant": "clinic",
+    "mode": "light",
+    "pair": "danger-soft-fg / danger-soft",
+    "ratio": 6.9,
+    "min": 4.5,
+    "pass": true,
+    "use": "danger alert and badge"
+  },
+  {
+    "tenant": "clinic",
+    "mode": "light",
+    "pair": "success-soft-fg / success-soft",
+    "ratio": 7.71,
+    "min": 4.5,
+    "pass": true,
+    "use": "success alert and badge"
+  },
+  {
+    "tenant": "clinic",
+    "mode": "light",
+    "pair": "warning-soft-fg / warning-soft",
+    "ratio": 6.73,
+    "min": 4.5,
+    "pass": true,
+    "use": "warning alert and badge"
+  },
+  {
+    "tenant": "clinic",
+    "mode": "light",
+    "pair": "border-strong / surface",
+    "ratio": 3.62,
+    "min": 3,
+    "pass": true,
+    "use": "input and checkbox border (non-text)"
+  },
+  {
+    "tenant": "clinic",
+    "mode": "light",
+    "pair": "border-strong / bg",
+    "ratio": 3.47,
+    "min": 3,
+    "pass": true,
+    "use": "input border on page (non-text)"
+  },
+  {
+    "tenant": "clinic",
+    "mode": "light",
+    "pair": "primary / surface",
+    "ratio": 5.15,
+    "min": 3,
+    "pass": true,
+    "use": "checked checkbox, focus border (non-text)"
+  },
+  {
+    "tenant": "clinic",
+    "mode": "light",
+    "pair": "danger / surface",
+    "ratio": 5.37,
+    "min": 3,
+    "pass": true,
+    "use": "invalid border (non-text)"
+  },
+  {
+    "tenant": "clinic",
+    "mode": "light",
+    "pair": "ring / surface",
+    "ratio": 3.04,
+    "min": 3,
+    "pass": true,
+    "use": "focus ring glow (non-text)"
+  },
+  {
+    "tenant": "clinic",
+    "mode": "light",
+    "pair": "fg-muted / surface-3",
+    "ratio": 4.85,
+    "min": 3,
+    "pass": true,
+    "use": "switch thumb on off-track (non-text)"
+  },
+  {
+    "tenant": "clinic",
+    "mode": "dark",
+    "pair": "fg / bg",
+    "ratio": 16.55,
+    "min": 4.5,
+    "pass": true,
+    "use": "body text on page"
+  },
+  {
+    "tenant": "clinic",
+    "mode": "dark",
+    "pair": "fg / surface",
+    "ratio": 15.49,
+    "min": 4.5,
+    "pass": true,
+    "use": "text in inputs and cards"
+  },
+  {
+    "tenant": "clinic",
+    "mode": "dark",
+    "pair": "fg-muted / bg",
+    "ratio": 7.74,
+    "min": 4.5,
+    "pass": true,
+    "use": "help text, captions on page"
+  },
+  {
+    "tenant": "clinic",
+    "mode": "dark",
+    "pair": "fg-muted / surface",
+    "ratio": 7.25,
+    "min": 4.5,
+    "pass": true,
+    "use": "placeholder, help text in cards"
+  },
+  {
+    "tenant": "clinic",
+    "mode": "dark",
+    "pair": "fg-muted / surface-2",
+    "ratio": 6.65,
+    "min": 4.5,
+    "pass": true,
+    "use": "muted text on secondary surfaces"
+  },
+  {
+    "tenant": "clinic",
+    "mode": "dark",
+    "pair": "primary-fg / primary",
+    "ratio": 7.86,
+    "min": 4.5,
+    "pass": true,
+    "use": "primary button label"
+  },
+  {
+    "tenant": "clinic",
+    "mode": "dark",
+    "pair": "primary-fg / primary-hover",
+    "ratio": 9.39,
+    "min": 4.5,
+    "pass": true,
+    "use": "primary button label, hover"
+  },
+  {
+    "tenant": "clinic",
+    "mode": "dark",
+    "pair": "primary-fg / primary-hi",
+    "ratio": 10.41,
+    "min": 4.5,
+    "pass": true,
+    "use": "primary button label on the gradient top (signature)"
+  },
+  {
+    "tenant": "clinic",
+    "mode": "dark",
+    "pair": "primary-fg / primary-press",
+    "ratio": 6.28,
+    "min": 4.5,
+    "pass": true,
+    "use": "primary button label on the hover gradient bottom (signature)"
+  },
+  {
+    "tenant": "clinic",
+    "mode": "dark",
+    "pair": "primary / surface",
+    "ratio": 7.51,
+    "min": 4.5,
+    "pass": true,
+    "use": "links, selected text"
+  },
+  {
+    "tenant": "clinic",
+    "mode": "dark",
+    "pair": "primary-soft-fg / primary-soft",
+    "ratio": 8.42,
+    "min": 4.5,
+    "pass": true,
+    "use": "selected row, info badge"
+  },
+  {
+    "tenant": "clinic",
+    "mode": "dark",
+    "pair": "danger-fg / danger",
+    "ratio": 6.08,
+    "min": 4.5,
+    "pass": true,
+    "use": "danger button label"
+  },
+  {
+    "tenant": "clinic",
+    "mode": "dark",
+    "pair": "danger-soft-fg / bg",
+    "ratio": 11.26,
+    "min": 4.5,
+    "pass": true,
+    "use": "field error message on page"
+  },
+  {
+    "tenant": "clinic",
+    "mode": "dark",
+    "pair": "danger-soft-fg / surface",
+    "ratio": 10.53,
+    "min": 4.5,
+    "pass": true,
+    "use": "field error message in card"
+  },
+  {
+    "tenant": "clinic",
+    "mode": "dark",
+    "pair": "danger-soft-fg / danger-soft",
+    "ratio": 8.27,
+    "min": 4.5,
+    "pass": true,
+    "use": "danger alert and badge"
+  },
+  {
+    "tenant": "clinic",
+    "mode": "dark",
+    "pair": "success-soft-fg / success-soft",
+    "ratio": 8.8,
+    "min": 4.5,
+    "pass": true,
+    "use": "success alert and badge"
+  },
+  {
+    "tenant": "clinic",
+    "mode": "dark",
+    "pair": "warning-soft-fg / warning-soft",
+    "ratio": 8.93,
+    "min": 4.5,
+    "pass": true,
+    "use": "warning alert and badge"
+  },
+  {
+    "tenant": "clinic",
+    "mode": "dark",
+    "pair": "border-strong / surface",
+    "ratio": 3.56,
+    "min": 3,
+    "pass": true,
+    "use": "input and checkbox border (non-text)"
+  },
+  {
+    "tenant": "clinic",
+    "mode": "dark",
+    "pair": "border-strong / bg",
+    "ratio": 3.81,
+    "min": 3,
+    "pass": true,
+    "use": "input border on page (non-text)"
+  },
+  {
+    "tenant": "clinic",
+    "mode": "dark",
+    "pair": "primary / surface",
+    "ratio": 7.51,
+    "min": 3,
+    "pass": true,
+    "use": "checked checkbox, focus border (non-text)"
+  },
+  {
+    "tenant": "clinic",
+    "mode": "dark",
+    "pair": "danger / surface",
+    "ratio": 5.74,
+    "min": 3,
+    "pass": true,
+    "use": "invalid border (non-text)"
+  },
+  {
+    "tenant": "clinic",
+    "mode": "dark",
+    "pair": "ring / surface",
+    "ratio": 5.24,
+    "min": 3,
+    "pass": true,
+    "use": "focus ring glow (non-text)"
+  },
+  {
+    "tenant": "clinic",
+    "mode": "dark",
+    "pair": "fg-muted / surface-3",
+    "ratio": 5.79,
+    "min": 3,
+    "pass": true,
+    "use": "switch thumb on off-track (non-text)"
+  },
+  {
+    "tenant": "warm",
+    "mode": "light",
+    "pair": "fg / bg",
+    "ratio": 16.64,
+    "min": 4.5,
+    "pass": true,
+    "use": "body text on page"
+  },
+  {
+    "tenant": "warm",
+    "mode": "light",
+    "pair": "fg / surface",
+    "ratio": 17.38,
+    "min": 4.5,
+    "pass": true,
+    "use": "text in inputs and cards"
+  },
+  {
+    "tenant": "warm",
+    "mode": "light",
+    "pair": "fg-muted / bg",
+    "ratio": 5.78,
+    "min": 4.5,
+    "pass": true,
+    "use": "help text, captions on page"
+  },
+  {
+    "tenant": "warm",
+    "mode": "light",
+    "pair": "fg-muted / surface",
+    "ratio": 6.04,
+    "min": 4.5,
+    "pass": true,
+    "use": "placeholder, help text in cards"
+  },
+  {
+    "tenant": "warm",
+    "mode": "light",
+    "pair": "fg-muted / surface-2",
+    "ratio": 5.45,
+    "min": 4.5,
+    "pass": true,
+    "use": "muted text on secondary surfaces"
+  },
+  {
+    "tenant": "warm",
+    "mode": "light",
+    "pair": "primary-fg / primary",
+    "ratio": 5.72,
+    "min": 4.5,
+    "pass": true,
+    "use": "primary button label"
+  },
+  {
+    "tenant": "warm",
+    "mode": "light",
+    "pair": "primary-fg / primary-hover",
+    "ratio": 7.07,
+    "min": 4.5,
+    "pass": true,
+    "use": "primary button label, hover"
+  },
+  {
+    "tenant": "warm",
+    "mode": "light",
+    "pair": "primary-fg / primary-hi",
+    "ratio": 5.25,
+    "min": 4.5,
+    "pass": true,
+    "use": "primary button label on the gradient top (signature)"
+  },
+  {
+    "tenant": "warm",
+    "mode": "light",
+    "pair": "primary-fg / primary-press",
+    "ratio": 8.75,
+    "min": 4.5,
+    "pass": true,
+    "use": "primary button label on the hover gradient bottom (signature)"
+  },
+  {
+    "tenant": "warm",
+    "mode": "light",
+    "pair": "primary / surface",
+    "ratio": 5.88,
+    "min": 4.5,
+    "pass": true,
+    "use": "links, selected text"
+  },
+  {
+    "tenant": "warm",
+    "mode": "light",
+    "pair": "primary-soft-fg / primary-soft",
+    "ratio": 7.57,
+    "min": 4.5,
+    "pass": true,
+    "use": "selected row, info badge"
+  },
+  {
+    "tenant": "warm",
+    "mode": "light",
+    "pair": "danger-fg / danger",
+    "ratio": 5.22,
+    "min": 4.5,
+    "pass": true,
+    "use": "danger button label"
+  },
+  {
+    "tenant": "warm",
+    "mode": "light",
+    "pair": "danger-soft-fg / bg",
+    "ratio": 7.78,
+    "min": 4.5,
+    "pass": true,
+    "use": "field error message on page"
+  },
+  {
+    "tenant": "warm",
+    "mode": "light",
+    "pair": "danger-soft-fg / surface",
+    "ratio": 8.13,
+    "min": 4.5,
+    "pass": true,
+    "use": "field error message in card"
+  },
+  {
+    "tenant": "warm",
+    "mode": "light",
+    "pair": "danger-soft-fg / danger-soft",
+    "ratio": 6.9,
+    "min": 4.5,
+    "pass": true,
+    "use": "danger alert and badge"
+  },
+  {
+    "tenant": "warm",
+    "mode": "light",
+    "pair": "success-soft-fg / success-soft",
+    "ratio": 7.71,
+    "min": 4.5,
+    "pass": true,
+    "use": "success alert and badge"
+  },
+  {
+    "tenant": "warm",
+    "mode": "light",
+    "pair": "warning-soft-fg / warning-soft",
+    "ratio": 6.73,
+    "min": 4.5,
+    "pass": true,
+    "use": "warning alert and badge"
+  },
+  {
+    "tenant": "warm",
+    "mode": "light",
+    "pair": "border-strong / surface",
+    "ratio": 3.66,
+    "min": 3,
+    "pass": true,
+    "use": "input and checkbox border (non-text)"
+  },
+  {
+    "tenant": "warm",
+    "mode": "light",
+    "pair": "border-strong / bg",
+    "ratio": 3.5,
+    "min": 3,
+    "pass": true,
+    "use": "input border on page (non-text)"
+  },
+  {
+    "tenant": "warm",
+    "mode": "light",
+    "pair": "primary / surface",
+    "ratio": 5.88,
+    "min": 3,
+    "pass": true,
+    "use": "checked checkbox, focus border (non-text)"
+  },
+  {
+    "tenant": "warm",
+    "mode": "light",
+    "pair": "danger / surface",
+    "ratio": 5.37,
+    "min": 3,
+    "pass": true,
+    "use": "invalid border (non-text)"
+  },
+  {
+    "tenant": "warm",
+    "mode": "light",
+    "pair": "ring / surface",
+    "ratio": 3.36,
+    "min": 3,
+    "pass": true,
+    "use": "focus ring glow (non-text)"
+  },
+  {
+    "tenant": "warm",
+    "mode": "light",
+    "pair": "fg-muted / surface-3",
+    "ratio": 4.9,
+    "min": 3,
+    "pass": true,
+    "use": "switch thumb on off-track (non-text)"
+  },
+  {
+    "tenant": "warm",
+    "mode": "dark",
+    "pair": "fg / bg",
+    "ratio": 16.51,
+    "min": 4.5,
+    "pass": true,
+    "use": "body text on page"
+  },
+  {
+    "tenant": "warm",
+    "mode": "dark",
+    "pair": "fg / surface",
+    "ratio": 15.48,
+    "min": 4.5,
+    "pass": true,
+    "use": "text in inputs and cards"
+  },
+  {
+    "tenant": "warm",
+    "mode": "dark",
+    "pair": "fg-muted / bg",
+    "ratio": 7.68,
+    "min": 4.5,
+    "pass": true,
+    "use": "help text, captions on page"
+  },
+  {
+    "tenant": "warm",
+    "mode": "dark",
+    "pair": "fg-muted / surface",
+    "ratio": 7.2,
+    "min": 4.5,
+    "pass": true,
+    "use": "placeholder, help text in cards"
+  },
+  {
+    "tenant": "warm",
+    "mode": "dark",
+    "pair": "fg-muted / surface-2",
+    "ratio": 6.62,
+    "min": 4.5,
+    "pass": true,
+    "use": "muted text on secondary surfaces"
+  },
+  {
+    "tenant": "warm",
+    "mode": "dark",
+    "pair": "primary-fg / primary",
+    "ratio": 7.2,
+    "min": 4.5,
+    "pass": true,
+    "use": "primary button label"
+  },
+  {
+    "tenant": "warm",
+    "mode": "dark",
+    "pair": "primary-fg / primary-hover",
+    "ratio": 8.4,
+    "min": 4.5,
+    "pass": true,
+    "use": "primary button label, hover"
+  },
+  {
+    "tenant": "warm",
+    "mode": "dark",
+    "pair": "primary-fg / primary-hi",
+    "ratio": 8.97,
+    "min": 4.5,
+    "pass": true,
+    "use": "primary button label on the gradient top (signature)"
+  },
+  {
+    "tenant": "warm",
+    "mode": "dark",
+    "pair": "primary-fg / primary-press",
+    "ratio": 5.72,
+    "min": 4.5,
+    "pass": true,
+    "use": "primary button label on the hover gradient bottom (signature)"
+  },
+  {
+    "tenant": "warm",
+    "mode": "dark",
+    "pair": "primary / surface",
+    "ratio": 6.84,
+    "min": 4.5,
+    "pass": true,
+    "use": "links, selected text"
+  },
+  {
+    "tenant": "warm",
+    "mode": "dark",
+    "pair": "primary-soft-fg / primary-soft",
+    "ratio": 8.24,
+    "min": 4.5,
+    "pass": true,
+    "use": "selected row, info badge"
+  },
+  {
+    "tenant": "warm",
+    "mode": "dark",
+    "pair": "danger-fg / danger",
+    "ratio": 6.08,
+    "min": 4.5,
+    "pass": true,
+    "use": "danger button label"
+  },
+  {
+    "tenant": "warm",
+    "mode": "dark",
+    "pair": "danger-soft-fg / bg",
+    "ratio": 11.29,
+    "min": 4.5,
+    "pass": true,
+    "use": "field error message on page"
+  },
+  {
+    "tenant": "warm",
+    "mode": "dark",
+    "pair": "danger-soft-fg / surface",
+    "ratio": 10.59,
+    "min": 4.5,
+    "pass": true,
+    "use": "field error message in card"
+  },
+  {
+    "tenant": "warm",
+    "mode": "dark",
+    "pair": "danger-soft-fg / danger-soft",
+    "ratio": 8.27,
+    "min": 4.5,
+    "pass": true,
+    "use": "danger alert and badge"
+  },
+  {
+    "tenant": "warm",
+    "mode": "dark",
+    "pair": "success-soft-fg / success-soft",
+    "ratio": 8.8,
+    "min": 4.5,
+    "pass": true,
+    "use": "success alert and badge"
+  },
+  {
+    "tenant": "warm",
+    "mode": "dark",
+    "pair": "warning-soft-fg / warning-soft",
+    "ratio": 8.93,
+    "min": 4.5,
+    "pass": true,
+    "use": "warning alert and badge"
+  },
+  {
+    "tenant": "warm",
+    "mode": "dark",
+    "pair": "border-strong / surface",
+    "ratio": 3.52,
+    "min": 3,
+    "pass": true,
+    "use": "input and checkbox border (non-text)"
+  },
+  {
+    "tenant": "warm",
+    "mode": "dark",
+    "pair": "border-strong / bg",
+    "ratio": 3.76,
+    "min": 3,
+    "pass": true,
+    "use": "input border on page (non-text)"
+  },
+  {
+    "tenant": "warm",
+    "mode": "dark",
+    "pair": "primary / surface",
+    "ratio": 6.84,
+    "min": 3,
+    "pass": true,
+    "use": "checked checkbox, focus border (non-text)"
+  },
+  {
+    "tenant": "warm",
+    "mode": "dark",
+    "pair": "danger / surface",
+    "ratio": 5.77,
+    "min": 3,
+    "pass": true,
+    "use": "invalid border (non-text)"
+  },
+  {
+    "tenant": "warm",
+    "mode": "dark",
+    "pair": "ring / surface",
+    "ratio": 4.8,
+    "min": 3,
+    "pass": true,
+    "use": "focus ring glow (non-text)"
+  },
+  {
+    "tenant": "warm",
+    "mode": "dark",
+    "pair": "fg-muted / surface-3",
+    "ratio": 5.79,
+    "min": 3,
+    "pass": true,
+    "use": "switch thumb on off-track (non-text)"
+  }
+]

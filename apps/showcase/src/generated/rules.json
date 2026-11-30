@@ -1,0 +1,299 @@
+{
+  "Accordion": [
+    "For long, secondary content the user opens when needed.",
+    "Safety information (allergies) starts open and is never hidden behind a closed section: use `type=\"multiple\"` and list it in `defaultValue`.",
+    "Several sections can be open at once: use `type=\"multiple\"`."
+  ],
+  "AlertDialogContent": [
+    "Needs an answer: the scrim does nothing, Esc cancels. X, Esc and the scrim never send a request.",
+    "The X is off by default. Turn it on (`showClose`) when both buttons act (Discard / Save): the X is then the only way out that sends nothing. Leave it off when the secondary button only closes (\"Keep appointment\" already closes). When both buttons act, make both AlertDialogAction (Discard as `variant=\"outline\"`) and mark the safe one with `autoFocus`.",
+    "Primary action on the right. Below 480px the buttons stack full width with the primary on top.",
+    "Default focus is Cancel (Radix default), or the AlertDialogAction marked `autoFocus`. Never on a destructive button: an accidental Enter must never destroy data. In a save dialog the focus belongs on Save, not Discard.",
+    "Bold only the facts that decide the click, with AlertDialogFacts inside AlertDialogDescription: who, when, and what can't be undone.",
+    "One button only acknowledges. If the user need not stop, use a toast instead.",
+    "When the action sends a request, keep the dialog open until it ends: control `open`, call `event.preventDefault()` in the action's `onClick` (it closes the dialog otherwise), set `loading` on it and `disabled` on Cancel, and ignore `onOpenChange` while it runs. Close on success; on failure stay open and show the error."
+  ],
+  "Alert": [
+    "Inline and persistent, about the page or section it sits in. It never closes by itself.",
+    "Danger is for problems that block work, for example unsaved changes."
+  ],
+  "AppShell": [
+    "Sidebar 220px for the main sections, one level only. Second-level navigation is Tabs inside the page.",
+    "App bar 56px with global search (⌘K) and the user menu.",
+    "The shell fills the screen (`h-dvh`) and never grows with its content: the sidebar and the page scroll on their own, and the app bar stays put. Inside a frame or preview, pass `h-full` (or another fixed height) in `className`.",
+    "The page scrolls inside `main`, not the window, so scroll restoration and `scrollTo` target the `[data-slot=app-shell-main]` element.",
+    "Page padding 24px, 16px below 640px. Below 640px the sidebar becomes a drawer behind the menu button.",
+    "Tables use the full width; forms and reading content cap at about 720px.",
+    "Error pages keep the AppShell around them, so navigation still works."
+  ],
+  "SideNavItem": [
+    "One item per main section, with an icon. The item of the current section is `active`.",
+    "Pass `asChild` with the router's link so navigation stays client-side."
+  ],
+  "AppBar": [
+    "56px high. Slots: menu button (automatic below 640px), search, right actions.",
+    "The menu button opens the AppShell drawer and only appears below 640px."
+  ],
+  "AuthLayout": [
+    "The frame for sign-in, register and password screens: a brand panel on the left, the form column on the right.",
+    "`logo` is an icon, shown in a tile; `brand` is the product name and names the panel for assistive technology. `headline` and `description` say what the product is for; `stat` is one key figure with its label; `footer` is one small line such as hosting or compliance.",
+    "Put an AuthHeader first in the form column, then the form."
+  ],
+  "AuthHeader": [
+    "The title of an auth screen, with one muted sentence below it.",
+    "The title is the page `<h1>` by default; use `headingLevel` only when the page already has one."
+  ],
+  "Avatar": [
+    "Avatars show 2 initials.",
+    "A group shows at most 3, then a count."
+  ],
+  "Badge": [
+    "Badge color follows status meaning: the same status has the same color in every product."
+  ],
+  "Breadcrumb": [
+    "Shows where the page sits in the hierarchy. The last item is the current page and is not a link.",
+    "Hidden on top-level pages.",
+    "`className` styles the inner list; other props go to the nav."
+  ],
+  "Button": [
+    "One primary button per view or area. Everything else is secondary, outline or ghost.",
+    "Only the primary button carries the gradient; one per view.",
+    "Danger only for actions that destroy data.",
+    "Icon-only buttons need an accessible label and a tooltip.",
+    "Loading keeps the button width and disables it, so it cannot be clicked twice.",
+    "Defaults to `type=\"button\"`; pass `type=\"submit\"` for the form's submit button."
+  ],
+  "Calendar": [
+    "The week starts on Monday.",
+    "Pass a `locale` to localise month and weekday names; the week start stays Monday unless `weekStartsOn` is set.",
+    "Selected values are local calendar dates (midnight in the user's time zone). Never serialise them with `toISOString()`; use `toLocalDateString` from date-picker.",
+    "Today has a dot under the number (light on a filled day, dark inside a range), the selected day a primary fill, and days outside the month are muted."
+  ],
+  "Card": [
+    "One card groups one object.",
+    "A card that contains buttons is not clickable as a whole."
+  ],
+  "Checkbox": [
+    "For independent options; each one can be on or off.",
+    "Indeterminate only on a parent \"select all\" when some children are checked.",
+    "Pass `label` so the whole label is clickable, not only the box. An optional muted `description` sits under the label, outside the `<label>`: clicking it does not toggle the box. With `label`, `className` styles the whole row (for example `col-span-full`); without it, the box. Without `label`, name the box with `aria-label` or wrap it in your own `<label>`."
+  ],
+  "Combobox": [
+    "Use when the list is long (more than about 10) or needs search.",
+    "Group headers for categories; ↑ ↓ and Enter work without a mouse."
+  ],
+  "DatePicker": [
+    "The week starts on Monday.",
+    "Typing a date is not supported in v1; pick from the calendar.",
+    "The value is a local calendar date (midnight in the user's time zone). Never serialise it with `toISOString()`, which shifts the day east of UTC; use `toLocalDateString(date)` (yyyy-MM-dd from local parts).",
+    "Clicking the selected day keeps it; there is no clear action. A product that needs one controls the picker and renders its own clear button that sets `value={null}` (the placeholder shows). `value={undefined}` means uncontrolled.",
+    "Uncontrolled use: pass `defaultValue`. Pass `name` to submit the value with a form.",
+    "For dates far from today (date of birth), pass `calendarProps={{ captionLayout: 'dropdown', startMonth, endMonth }}`."
+  ],
+  "DateRangePicker": [
+    "First click sets the start, second click the end. A click after that starts a new range.",
+    "Presets cover the common ranges (today, last 7 days, this month) and sit to the left of the calendar.",
+    "The input shows the range in words, and asks for the end date while it is missing.",
+    "Values are local calendar dates; never serialise them with `toISOString()` (use `toLocalDateString`).",
+    "Closing the popover after only the start click leaves `{ from }` as the value; treat a missing `to` as incomplete."
+  ],
+  "DescriptionList": [
+    "Label and value pairs for a detail page, such as a patient's date of birth, doctor and phone.",
+    "Pick 1 to 4 columns by how many pairs fit; the list collapses itself on narrow widths (inline: below 760px and 480px; stacked: below 360px and 160px).",
+    "Keep labels short nouns; the value is the data, not a sentence. Long values such as emails wrap.",
+    "`layout=\"inline\"` (default) puts the label left and the value right. `layout=\"stacked\"` puts a small label above a large value, for key figures such as vitals; add `unit`, which sits on its own line under the value so a long figure never splits from it."
+  ],
+  "DialogContent": [
+    "A plain Dialog (forms, details) always has an X. X, Esc and the scrim only close; they never send a request.",
+    "Primary action on the right, everywhere in the library. Below 480px the buttons stack full width with the primary on top.",
+    "Default focus never lands on a destructive button.",
+    "Bold only the facts that decide the click: who, when, and what can't be undone. The rest stays muted.",
+    "Long content scrolls inside DialogBody; the header and footer stay visible.",
+    "For a decision that needs an answer (destructive or irreversible), use AlertDialog.",
+    "When Save sends a request, keep the dialog open until it ends: control `open`, set `loading` on Save and `disabled` on Cancel and the fields, and ignore `onOpenChange` while it runs. Close on success; on failure stay open and show the error."
+  ],
+  "DropdownMenuContent": [
+    "For actions. Choosing a value is a Select.",
+    "The destructive item comes last, after a separator, in red (`variant=\"danger\"`). It opens a confirm dialog.",
+    "Row actions: leave out an action that does not apply to the row, rather than disabling it, since keyboard users skip disabled items without knowing why. When no action applies, leave out the menu button."
+  ],
+  "EmptyState": [
+    "Say what is empty and why, then offer the one action that fills it.",
+    "First use: a primary action. No results: offer to clear the search or filters. No permission: say who can grant it, with no button.",
+    "One icon, no illustration on data screens."
+  ],
+  "Field": [
+    "One message mode for every form: the slot under the control collapses to zero height when empty and grows open when a help or error message appears.",
+    "Errors replace the help text in the same slot.",
+    "Keep error text to one line, about 50 characters.",
+    "Validate on submit. After that, re-check the fields that show an error on every keystroke, so the error clears as soon as the input is fixed.",
+    "On submit with errors, focus moves to the first invalid field. Long forms (taller than one screen) also get an error summary at the top that links to each field.",
+    "Disabled means it cannot change right now; the help text says why.",
+    "Spacing: 6px label to control, 6px control to message when one shows, 16px between fields."
+  ],
+  "FileUpload": [
+    "The drop zone also opens the file browser on click or keyboard.",
+    "Allowed types and size limit are written before the user picks a file (use `hint`).",
+    "Each file shows its own state: uploading with progress, done, or failed with the reason. A failed file never blocks the others.",
+    "Uploading files can be cancelled; finished files can be removed.",
+    "Pass `multiple={false}` for a single file; extra dropped files are rejected with \"Only one file\".",
+    "Presentational: the product owns the upload and feeds `FileItem` the state."
+  ],
+  "FormSection": [
+    "Each section has a title and a short description on the left, fields on the right.",
+    "Fields cap at 560px, two per row, one per row below 480px."
+  ],
+  "ActionBar": [
+    "Sticks to the bottom of the scrolling area: save state on the left, Cancel and the primary action on the right.",
+    "The primary button stays enabled. Clicking it shows the errors, as on the form validation page.",
+    "Leaving with unsaved changes asks first, using the \"Save changes?\" AlertDialog."
+  ],
+  "InputGroup": [
+    "A leading icon says what the field is for (search, phone). It is never the only label.",
+    "The clear button appears only when the field has a value.",
+    "Units sit inside the field, on the right (kg, mmHg), so the number stays a plain number.",
+    "The label names the unit too (\"Weight (kg)\"); the addon is visual only and hidden from assistive tech.",
+    "Use either a clear button or a unit addon, not both: they share the right edge.",
+    "After Clear, focus returns to the input.",
+    "A character count shows when a limit exists; it replaces nothing and sits in the message slot.",
+    "The password toggle goes only on password fields, after the library Input (a raw input does not react). Never start with the password revealed.",
+    "The toggle keeps one label (\"Show password\"); its pressed state, not a changing name, says whether the password is visible."
+  ],
+  "Input": [
+    "Disabled means it cannot change right now; the field's help text says why.",
+    "The focus glow is the library's signature; do not override it per product."
+  ],
+  "Label": [
+    "The label is always visible above the control. A placeholder is an example, never the label.",
+    "Required fields carry a red *."
+  ],
+  "OtpInput": [
+    "Use it for a one-time code the user receives by email, SMS or an authenticator app.",
+    "The digit count comes from the backend; never guess it.",
+    "A paste of the full code fills every box, so never block it; a shorter paste fills from the focused box.",
+    "Label the group (\"Confirmation code\") with a Field label or aria-label; each box is named \"Digit n of N\".",
+    "Never submit automatically without a visible confirmation (a button or a progress state).",
+    "Show a wrong or expired code as a Field error and focus the first box by focusing the group (`ref.current?.focus()`)."
+  ],
+  "ListLayout": [
+    "Put the search first in `toolbar`; it grows up to 320px, and filters follow it. Below 480px the search takes a full row and the filters share the next row equally.",
+    "Children are the Table, or an EmptyState when nothing matches.",
+    "Show `summary` and `pagination` only when there are rows; leave them out for an empty result."
+  ],
+  "FormLayout": [
+    "Children are FormSections; the frame stacks them 24px apart in a column up to 768px wide.",
+    "`actions` holds Cancel (`type=\"button\"`) and one submit button; validation runs in JS, so the form sets `noValidate`.",
+    "The action bar sticks to the bottom of the scrolling area, so give the frame a scrolling parent with a height."
+  ],
+  "Page": [
+    "Padding 24px, 16px below 640px; 24px between the header and the content, on every page."
+  ],
+  "PageHeader": [
+    "Title is the list name or the object name. The description or meta line sits under it.",
+    "One primary action, on the right. Secondary actions sit to its left and fold into ⋯ below 640px.",
+    "Below 480px the actions take a full row and the primary action stretches to the right edge, so the edges line up.",
+    "Breadcrumb only on pages below the top level.",
+    "One h1 per page: use `headingLevel={2}` when the header sits inside a region that already has the page h1.",
+    "24px from the header to the content, on every page."
+  ],
+  "Pagination": [
+    "Always 7 slots, so Next never moves under the cursor while you click through.",
+    "The last page shows the total; \"10 11 12\" would only take space.",
+    "\"…\" always hides 2 or more pages; a single hidden page is shown as its number.",
+    "Expects 1 <= page <= pageCount.",
+    "Focus stays on the clicked control after re-render; if that control becomes disabled, focus moves to the current page."
+  ],
+  "PopoverContent": [
+    "Popover: interactive content. Opens on click and closes on Esc or a click outside."
+  ],
+  "RadioGroup": [
+    "One choice from 2 to 5 options. More than 5: use Select.",
+    "A disabled option says why, for example \"fully booked\".",
+    "The group needs a name: inside Field it is labelled by the field label, otherwise pass `aria-label` or `aria-labelledby`."
+  ],
+  "RadioGroupItem": [
+    "Pass `label` so the whole label is clickable, not only the dot. An optional muted `description` sits under the label, outside the `<label>`: clicking it does not select the item. With `label`, `className` styles the whole row; without it, the dot. Without `label`, name the item with `aria-label`."
+  ],
+  "ScrollArea": [
+    "A ScrollArea bounds a list inside a panel. The main page content never gets a second scrollbar.",
+    "A scrollable region is focusable, so it scrolls with the keyboard; give it an accessible name.",
+    "Set the height on the root (for example `className=\"max-h-42\"`)."
+  ],
+  "SegmentedControl": [
+    "SegmentedControl switches between 2 to 5 views of the same content (Day / Week / Month). It acts at once, with no Save.",
+    "More than 5 options, or a choice inside a form: use RadioGroup or Select.",
+    "It always has one active item: pass `value` or `defaultValue` (required by the type); clicking the active item does nothing."
+  ],
+  "ToggleGroup": [
+    "ToggleGroup turns several options on or off (opening days). Each button is independent."
+  ],
+  "SelectTrigger": [
+    "Select for more than 5 options, RadioGroup for fewer.",
+    "The open list marks the current value with a check. Unavailable options stay in the list, disabled, with the reason."
+  ],
+  "Separator": [
+    "Use a separator only when spacing alone cannot split the groups.",
+    "Decorative by default. Pass `decorative={false}` when it divides regions a screen reader should know about."
+  ],
+  "SettingRow": [
+    "Wrap the one control in FieldControl; for a Select, wrap the SelectTrigger.",
+    "Use it for settings that apply on change (Switch, SegmentedControl, ToggleGroup, Select). Fields that wait for a Save button belong in a Field inside a FormSection.",
+    "Title says what the setting is, in a few words; description says what changes when it is on, in one sentence.",
+    "Stack rows directly inside a FormSection; rows are divided by a line, and the last row has none.",
+    "When the row is too narrow, the control wraps under the text."
+  ],
+  "SheetContent": [
+    "For the details or edit form of one item from a list. The list stays visible on wide screens.",
+    "Opens from the right, 400px wide (640px for long forms), full width below 480px.",
+    "Always has an X (in SheetHeader). Primary action on the right in the footer.",
+    "Closing with unsaved changes asks first, using the \"Save changes?\" AlertDialog.",
+    "One level only. A sheet never opens another sheet."
+  ],
+  "Skeleton": [
+    "Skeleton when the layout is known (lists, cards). Spinner for actions or unknown layout.",
+    "Show after about 300ms, so fast loads do not flash.",
+    "The animation stops under reduced motion."
+  ],
+  "Slider": [
+    "Slider only when an approximate value is fine, and the current value is always shown."
+  ],
+  "StatePage": [
+    "Say what happened, whether data is safe, and one way forward.",
+    "Server errors show a reference code, so support can find the request.",
+    "Error pages keep the AppShell around them, so navigation still works.",
+    "One h1 per page: use `headingLevel={2}` when the state sits inside a region that already has the page h1."
+  ],
+  "Switch": [
+    "Takes effect immediately, with no Save button.",
+    "If the change waits for Save, use a Checkbox instead."
+  ],
+  "Table": [
+    "Presentation only. Sorting, filtering and data loading stay in each product; the table shows the sort direction and the selection.",
+    "Selecting rows swaps the toolbar for bulk actions in the same slot (TableToolbar), so the table never moves.",
+    "The header stays visible while the body scrolls (`stickyHeader` with `maxHeight`).",
+    "Row actions sit in the last column behind a ⋯ menu.",
+    "Filters above the table: below 480px the search takes a full row and the filters share the next row equally; no fixed widths there.",
+    "The wrapper scrolls, so it is a focusable region that needs an accessible name (`aria-label` or `aria-labelledby`).",
+    "Inside the wrapper, an EmptyState needs `className=\"border-0\"`."
+  ],
+  "Tabs": [
+    "Switch between views of the same object. Never for the steps of a flow.",
+    "← → move between tabs; Tab moves into the panel."
+  ],
+  "TimePicker": [
+    "Shows real slots, not a free clock. Booked slots are visible but disabled and struck through, so staff see why a time is missing.",
+    "Slot length comes from the appointment type (15 minutes here).",
+    "Times use 24-hour format, tabular figures.",
+    "Arrow keys move between free slots (left and right by one, up and down by a row), Home and End jump to the first and last free slot."
+  ],
+  "Toaster": [
+    "Confirms an action the user just took; it never asks for a response.",
+    "Closes by itself after about 4 seconds. A problem the user must act on is an Alert or a dialog.",
+    "Bottom right, at most 3 stacked.",
+    "Render one Toaster near the app root; call `toast.success('Saved')` from anywhere."
+  ],
+  "TooltipContent": [
+    "Tooltip: a short label for an icon-only control. Shows on hover and on keyboard focus. Never holds buttons or links.",
+    "Wrap the app (or the area) once in TooltipProvider; the open delay is 300ms."
+  ]
+}

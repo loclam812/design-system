@@ -1,0 +1,71 @@
+import type { ComponentType } from 'react'
+import { AppointmentsExample } from './appointments/appointments-example'
+import { BookingFormExample } from './booking-form/booking-form-example'
+import { PatientRecordExample } from './patient-record/patient-record-example'
+import { SettingsExample } from './settings/settings-example'
+import { SignInExample } from './sign-in/sign-in-example'
+
+export interface Example {
+  slug: string
+  title: string
+  summary: string
+  Screen: ComponentType<{ state?: string }>
+  /** Demo-only controls, shown above the preview and never inside the screen. */
+  states?: { value: string; label: string }[]
+  /** Demo-only hint shown above the preview, such as a test password. */
+  note?: string
+  files: { name: string; source: string }[]
+}
+
+const sources = import.meta.glob<string>(['./*/*.ts', './*/*.tsx', '!./*/*.test.*'], { query: '?raw', import: 'default', eager: true })
+
+function filesOf(...folders: string[]) {
+  return Object.entries(sources)
+    .filter(([path]) => folders.some((folder) => path.startsWith(`./${folder}/`)))
+    .map(([path, source]) => ({ name: path.slice(2), source }))
+    .sort((a, b) => Number(a.name.startsWith('_shared/')) - Number(b.name.startsWith('_shared/')) || a.name.localeCompare(b.name))
+}
+
+export const examples: Example[] = [
+  {
+    slug: 'sign-in',
+    title: 'Sign in, register, verify',
+    summary: 'A three-step account flow with inline validation, a one-time code and a calm success state.',
+    Screen: SignInExample,
+    note: 'Demo password: demo1234 (anything else shows the error). Demo code: 246810.',
+    files: filesOf('sign-in'),
+  },
+  {
+    slug: 'appointments',
+    title: 'Appointments',
+    summary: "Today's schedule: search, filters, status badges, row actions, pagination, and loading, empty and error states.",
+    Screen: AppointmentsExample,
+    states: [
+      { value: 'ready', label: 'Data' },
+      { value: 'loading', label: 'Loading' },
+      { value: 'error', label: 'Error' },
+    ],
+    files: filesOf('appointments', '_shared'),
+  },
+  {
+    slug: 'patient-record',
+    title: 'Patient record',
+    summary: 'An object page with allergy alert, tabs for overview, visits and documents, vitals and medication.',
+    Screen: PatientRecordExample,
+    files: filesOf('patient-record', '_shared'),
+  },
+  {
+    slug: 'booking-form',
+    title: 'Booking form',
+    summary: 'A sectioned form with patient search, date and time slots, validation on submit and a sticky action bar.',
+    Screen: BookingFormExample,
+    files: filesOf('booking-form', '_shared'),
+  },
+  {
+    slug: 'settings',
+    title: 'Settings',
+    summary: 'Settings that save as you toggle, plus a team table with an invite sheet and a remove confirmation.',
+    Screen: SettingsExample,
+    files: filesOf('settings', '_shared'),
+  },
+]

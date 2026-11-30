@@ -1,0 +1,31 @@
+import { render, screen } from '@testing-library/react'
+import { Alert, AlertDescription, AlertTitle } from './alert.js'
+
+describe('Alert', () => {
+  it('renders title and description', () => {
+    render(<Alert><AlertTitle>Unsaved changes</AlertTitle><AlertDescription>Save before leaving.</AlertDescription></Alert>)
+    expect(screen.getByText('Unsaved changes')).toBeInTheDocument()
+    expect(screen.getByText('Save before leaving.')).toBeInTheDocument()
+  })
+
+  it('has no live region by default, so it is not announced on every render', () => {
+    render(<Alert variant="danger" data-testid="a">Problem</Alert>)
+    expect(screen.getByTestId('a')).not.toHaveAttribute('role')
+  })
+
+  it.each(['danger', 'warning'] as const)('uses role="alert" for %s when live', (variant) => {
+    render(<Alert variant={variant} live>Problem</Alert>)
+    expect(screen.getByRole('alert')).toBeInTheDocument()
+  })
+
+  it.each(['info', 'success'] as const)('uses role="status" for %s when live', (variant) => {
+    render(<Alert variant={variant} live>Done</Alert>)
+    expect(screen.getByRole('status')).toBeInTheDocument()
+  })
+
+  it('applies the variant colors and hides the icon from assistive tech', () => {
+    render(<Alert variant="success" data-testid="a">Done</Alert>)
+    expect(screen.getByTestId('a')).toHaveClass('bg-success-soft', 'text-success-soft-fg')
+    expect(screen.getByTestId('a').querySelector('svg')).toHaveAttribute('aria-hidden', 'true')
+  })
+})

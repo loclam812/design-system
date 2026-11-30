@@ -1,0 +1,86 @@
+import { cva } from 'class-variance-authority'
+import { Check, Circle } from 'lucide-react'
+import { DropdownMenu as MenuPrimitive } from 'radix-ui'
+import type { ComponentProps } from 'react'
+import { cn } from '../../lib/cn.js'
+import { listGroupHeadingClasses, listRowClasses } from '../select/select.js'
+
+export const DropdownMenu = MenuPrimitive.Root
+export const DropdownMenuTrigger = MenuPrimitive.Trigger
+export const DropdownMenuGroup = MenuPrimitive.Group
+export const DropdownMenuRadioGroup = MenuPrimitive.RadioGroup
+
+const itemVariants = cva(
+  [listRowClasses, 'data-[disabled]:cursor-not-allowed data-[disabled]:text-fg-muted [&_svg:not([class*=size-])]:size-4 [&_svg]:shrink-0'],
+  {
+    variants: {
+      variant: {
+        default: 'data-[highlighted]:bg-surface-2',
+        danger: 'text-danger data-[highlighted]:bg-danger-soft data-[highlighted]:text-danger-soft-fg',
+      },
+    },
+    defaultVariants: { variant: 'default' },
+  },
+)
+
+/**
+ * Rules:
+ * - For actions. Choosing a value is a Select.
+ * - The destructive item comes last, after a separator, in red (`variant="danger"`). It opens a confirm dialog.
+ * - Row actions: leave out an action that does not apply to the row, rather than disabling it, since keyboard users skip disabled items without knowing why. When no action applies, leave out the menu button.
+ */
+export function DropdownMenuContent({ className, sideOffset = 6, align = 'start', ...props }: ComponentProps<typeof MenuPrimitive.Content>) {
+  return (
+    <MenuPrimitive.Portal>
+      <MenuPrimitive.Content
+        data-slot="dropdown-menu-content"
+        sideOffset={sideOffset}
+        align={align}
+        className={cn('z-50 max-h-(--radix-dropdown-menu-content-available-height) min-w-[220px] overflow-y-auto rounded-md border border-border bg-surface p-1 text-fg shadow-md focus-visible:outline-none', className)}
+        {...props}
+      />
+    </MenuPrimitive.Portal>
+  )
+}
+
+export function DropdownMenuItem({
+  className,
+  variant,
+  ...props
+}: ComponentProps<typeof MenuPrimitive.Item> & { variant?: 'default' | 'danger' }) {
+  return <MenuPrimitive.Item data-slot="dropdown-menu-item" className={cn(itemVariants({ variant }), className)} {...props} />
+}
+
+export function DropdownMenuCheckboxItem({ className, children, ...props }: ComponentProps<typeof MenuPrimitive.CheckboxItem>) {
+  return (
+    <MenuPrimitive.CheckboxItem data-slot="dropdown-menu-checkbox-item" className={cn(itemVariants(), 'relative pl-8', className)} {...props}>
+      <MenuPrimitive.ItemIndicator className="absolute left-2 text-primary">
+        <Check aria-hidden />
+      </MenuPrimitive.ItemIndicator>
+      {children}
+    </MenuPrimitive.CheckboxItem>
+  )
+}
+
+export function DropdownMenuRadioItem({ className, children, ...props }: ComponentProps<typeof MenuPrimitive.RadioItem>) {
+  return (
+    <MenuPrimitive.RadioItem data-slot="dropdown-menu-radio-item" className={cn(itemVariants(), 'relative pl-8', className)} {...props}>
+      <MenuPrimitive.ItemIndicator className="absolute left-2 text-primary">
+        <Circle className="size-2 fill-current" aria-hidden />
+      </MenuPrimitive.ItemIndicator>
+      {children}
+    </MenuPrimitive.RadioItem>
+  )
+}
+
+export function DropdownMenuLabel({ className, ...props }: ComponentProps<typeof MenuPrimitive.Label>) {
+  return <MenuPrimitive.Label data-slot="dropdown-menu-label" className={cn(listGroupHeadingClasses, className)} {...props} />
+}
+
+export function DropdownMenuSeparator({ className, ...props }: ComponentProps<typeof MenuPrimitive.Separator>) {
+  return <MenuPrimitive.Separator data-slot="dropdown-menu-separator" className={cn('-mx-1 my-1 h-px bg-border', className)} {...props} />
+}
+
+export function DropdownMenuShortcut({ className, ...props }: ComponentProps<'span'>) {
+  return <span data-slot="dropdown-menu-shortcut" className={cn('ml-auto font-mono text-caption text-fg-muted', className)} {...props} />
+}

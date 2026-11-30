@@ -1,0 +1,64 @@
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { Calendar } from './calendar.js'
+
+describe('Calendar', () => {
+  it('starts the week on Monday by default', () => {
+    render(<Calendar mode="single" defaultMonth={new Date(2026, 10, 1)} />)
+    expect(document.querySelector('thead th')).toHaveTextContent(/^Mo/)
+  })
+
+  it('calls onSelect with the picked day', async () => {
+    const onSelect = vi.fn()
+    render(<Calendar mode="single" defaultMonth={new Date(2026, 10, 1)} onSelect={onSelect} />)
+    await userEvent.click(screen.getByRole('button', { name: /November 20th, 2026/ }))
+    expect(onSelect.mock.calls[0]?.[0]).toEqual(new Date(2026, 10, 20))
+  })
+
+  it('draws square day cells', () => {
+    render(<Calendar mode="single" defaultMonth={new Date(2026, 10, 1)} />)
+    expect(screen.getByRole('button', { name: /November 25/ })).toHaveClass('size-8')
+  })
+
+  it('overlays the native month and year selects on their labels', () => {
+    render(<Calendar mode="single" captionLayout="dropdown" defaultMonth={new Date(1990, 0, 1)} startMonth={new Date(1920, 0)} endMonth={new Date(2026, 11)} />)
+    const selects = screen.getAllByRole('combobox')
+    expect(selects).toHaveLength(2)
+    for (const select of selects) {
+      expect(select).toHaveClass('absolute', 'opacity-0')
+      expect(select.parentElement).toHaveAttribute('data-disabled', 'false')
+      expect(select.parentElement).not.toHaveClass('data-disabled:opacity-50')
+      expect(select.parentElement?.querySelector('.lucide-chevron-down')).not.toBeNull()
+    }
+  })
+
+  it('joins a selected range into one continuous band', () => {
+    render(<Calendar mode="range" defaultMonth={new Date(2026, 10, 1)} selected={{ from: new Date(2026, 10, 14), to: new Date(2026, 10, 20) }} />)
+    expect(document.querySelector('table')).toHaveClass('border-spacing-x-0')
+    expect(screen.getByRole('button', { name: /November 14/ }).parentElement).toHaveClass('[&:not(.ds-range-end)>button]:rounded-r-none')
+    expect(screen.getByRole('button', { name: /November 20/ }).parentElement).toHaveClass('[&:not(.ds-range-start)>button]:rounded-l-none')
+  })
+
+  it('keeps a one-day range rounded on both sides', () => {
+    render(<Calendar mode="range" defaultMonth={new Date(2026, 10, 1)} selected={{ from: new Date(2026, 10, 14), to: new Date(2026, 10, 14) }} />)
+    const cell = screen.getByRole('button', { name: /November 14/ }).parentElement
+    expect(cell).toHaveClass('ds-range-start', 'ds-range-end', '[&:not(.ds-range-end)>button]:rounded-r-none', '[&:not(.ds-range-start)>button]:rounded-l-none')
+  })
+
+  it('marks today with a dot that turns light on a selected day', () => {
+    const today = new Date()
+    render(<Calendar mode="single" selected={today} defaultMonth={today} />)
+    const cell = document.querySelector('td[data-today]')!
+    expect(cell.className).toContain('[&>button]:after:bg-primary')
+    expect(cell.className).toContain('[&[data-selected]>button]:after:bg-primary-fg')
+    expect(cell.className).not.toContain('shadow-[inset')
+  })
+
+  it('keeps the today dot visible inside a range', () => {
+    const today = new Date()
+    const shift = (days: number) => new Date(today.getFullYear(), today.getMonth(), today.getDate() + days)
+    render(<Calendar mode="range" selected={{ from: shift(-2), to: shift(2) }} defaultMonth={today} />)
+    const cell = document.querySelector('td[data-today]')!
+    expect(cell.className).toContain('[&>button]:after:bg-primary-soft-fg!')
+  })
+})

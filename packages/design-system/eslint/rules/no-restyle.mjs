@@ -10,14 +10,11 @@ const LAYOUT = [
   'grid', 'gap', 'justify', 'items', 'content', 'place-items', 'place-content', '@container',
   'text-left', 'text-center', 'text-right', 'text-start', 'text-end',
 ]
-// AGENTS.md tells people to drop the EmptyState border inside a Table.
-const BUILT_IN_EXCEPTIONS = ['border-0']
-
 const matches = (utility, name) => utility === name || utility.startsWith(`${name}-`)
 
 function isAllowed(utility, allow) {
   const plain = utility.replace(/^-/, '')
-  if (LAYOUT.some((name) => matches(plain, name)) || BUILT_IN_EXCEPTIONS.includes(utility)) return true
+  if (LAYOUT.some((name) => matches(plain, name))) return true
   return allow.some((entry) => (entry.endsWith('-') ? utility.startsWith(entry) : utility === entry))
 }
 

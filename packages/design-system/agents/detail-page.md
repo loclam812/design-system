@@ -51,19 +51,19 @@ export default function DetailPage() {
           <TabsTrigger value="visits">Visits</TabsTrigger>
           <TabsTrigger value="documents">Documents</TabsTrigger>
         </TabsList>
-        <TabsContent value="overview" className="pt-4">
+        <TabsContent value="overview">
           <Card>
             <CardHeader><CardTitle>Recent visits</CardTitle></CardHeader>
             <CardContent>Check-up on Nov 12 with Dr. Hahn. Lab results reviewed on Nov 14.</CardContent>
           </Card>
         </TabsContent>
-        <TabsContent value="visits" className="pt-4">
+        <TabsContent value="visits">
           <Card>
             <CardHeader><CardTitle>Visit history</CardTitle></CardHeader>
             <CardContent>Past and upcoming visits.</CardContent>
           </Card>
         </TabsContent>
-        <TabsContent value="documents" className="pt-4">
+        <TabsContent value="documents">
           <Card>
             <CardHeader><CardTitle>Documents</CardTitle></CardHeader>
             <CardContent>Referrals, lab reports and consent forms.</CardContent>

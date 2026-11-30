@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableToolbar } from './table.js'
+import { EmptyState } from '../empty-state/empty-state.js'
+import { Table, TableBody, TableCell, TableEmpty, TableHead, TableHeader, TableRow, TableSelectCell, TableSelectHead, TableToolbar } from './table.js'
 
 describe('TableHead', () => {
   it('renders a sort button and sets aria-sort on the th', async () => {
@@ -90,5 +91,60 @@ describe('Table scroll container', () => {
   it('is a positioned box, so visually hidden header text cannot widen the page', () => {
     render(<Table aria-label="Appointments"><TableHeader><TableRow><TableHead>Time</TableHead></TableRow></TableHeader></Table>)
     expect(screen.getByRole('region', { name: 'Appointments' })).toHaveClass('relative')
+  })
+})
+
+describe('TableEmpty', () => {
+  it('spans every column and shows a borderless EmptyState while the headers stay', () => {
+    render(
+      <Table aria-label="Appointments">
+        <TableHeader><TableRow><TableHead>Time</TableHead><TableHead>Patient</TableHead></TableRow></TableHeader>
+        <TableBody>
+          <TableEmpty colSpan={2}><EmptyState title="No appointments match" /></TableEmpty>
+        </TableBody>
+      </Table>,
+    )
+    expect(screen.getByRole('columnheader', { name: 'Time' })).toBeInTheDocument()
+    const cell = screen.getByRole('cell')
+    expect(cell).toHaveAttribute('colspan', '2')
+    expect(cell).toHaveClass('p-0', '[&_[data-slot=empty-state]]:border-0')
+  })
+})
+
+describe('TableSelectHead and TableSelectCell', () => {
+  function Selection({ onCheckedChange = vi.fn(), onRowChange = vi.fn() }) {
+    return (
+      <Table aria-label="Appointments">
+        <TableHeader><TableRow><TableSelectHead checked="indeterminate" onCheckedChange={onCheckedChange} /><TableHead>Patient</TableHead></TableRow></TableHeader>
+        <TableBody>
+          <TableRow><TableSelectCell label="Select Anna Weber" checked onCheckedChange={onRowChange} /><TableCell>Anna Weber</TableCell></TableRow>
+        </TableBody>
+      </Table>
+    )
+  }
+
+  it('renders labelled checkboxes in a narrow first column', () => {
+    render(<Selection />)
+    const all = screen.getByRole('checkbox', { name: 'Select all rows' })
+    expect(all).toHaveAttribute('data-state', 'indeterminate')
+    expect(all.closest('th')).toHaveClass('w-10', 'pr-0')
+    const row = screen.getByRole('checkbox', { name: 'Select Anna Weber' })
+    expect(row).toBeChecked()
+    expect(row.closest('td')).toHaveClass('w-10', 'pr-0')
+  })
+
+  it('reports changes and leaves the selection state to the product', async () => {
+    const onCheckedChange = vi.fn()
+    const onRowChange = vi.fn()
+    render(<Selection onCheckedChange={onCheckedChange} onRowChange={onRowChange} />)
+    await userEvent.click(screen.getByRole('checkbox', { name: 'Select all rows' }))
+    await userEvent.click(screen.getByRole('checkbox', { name: 'Select Anna Weber' }))
+    expect(onCheckedChange).toHaveBeenCalledWith(true)
+    expect(onRowChange).toHaveBeenCalledWith(false)
+  })
+
+  it('lets the product rename the select-all label', () => {
+    render(<Table aria-label="T"><TableHeader><TableRow><TableSelectHead label="Alle Zeilen auswählen" checked={false} /></TableRow></TableHeader></Table>)
+    expect(screen.getByRole('checkbox', { name: 'Alle Zeilen auswählen' })).toBeInTheDocument()
   })
 })

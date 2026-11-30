@@ -8,6 +8,6 @@
     "design-system/no-arbitrary-value": "error",
     "design-system/no-raw-color": "error",
     "design-system/no-direct-primitive": "error",
-    "design-system/no-restyle": ["warn", { "allow": ["pt-4", "px-1.5", "text-primary", "p-0", "pr-0"] }]
+    "design-system/no-restyle": "warn"
   }
 }

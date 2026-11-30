@@ -19,6 +19,7 @@ export const formEntries: CatalogEntry[] = [
       ['variants', 'Variants and states'],
       ['sizes-icons', 'Sizes and icons'],
       ['as-link', 'As a link'],
+      ['link', 'Link variant: inline, beside a label, disabled'],
     ]),
     playground: {
       controls: [

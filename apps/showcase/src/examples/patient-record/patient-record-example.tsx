@@ -78,7 +78,7 @@ export function PatientRecordExample() {
             <TabsTrigger value="visits">Visits</TabsTrigger>
             <TabsTrigger value="documents">Documents</TabsTrigger>
           </TabsList>
-          <TabsContent value="overview" className="pt-4">
+          <TabsContent value="overview">
             <div className="grid items-start gap-6 @3xl:grid-cols-5">
               <div className="grid min-w-0 gap-4 @3xl:col-span-3">
                 <Card>
@@ -127,7 +127,7 @@ export function PatientRecordExample() {
               </Card>
             </div>
           </TabsContent>
-          <TabsContent value="visits" className="pt-4">
+          <TabsContent value="visits">
             <Table aria-label="Visits">
               <TableHeader>
                 <TableRow>
@@ -153,7 +153,7 @@ export function PatientRecordExample() {
               </TableBody>
             </Table>
           </TabsContent>
-          <TabsContent value="documents" className="pt-4">
+          <TabsContent value="documents">
             {documents.length === 0 ? (
               <EmptyState icon={<FileText />} title="No documents yet" description="Lab reports and referrals appear here once they are uploaded." />
             ) : (

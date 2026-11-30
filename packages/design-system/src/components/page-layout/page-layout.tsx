@@ -19,7 +19,7 @@ export interface ListLayoutProps extends Omit<ComponentProps<'div'>, 'title'> {
  *
  * Rules:
  * - Put the search first in `toolbar`; it grows up to 320px, and filters follow it. Below 480px the search takes a full row and the filters share the next row equally.
- * - Children are the Table, or an EmptyState when nothing matches.
+ * - Children are the Table. When a search or filter matches nothing, keep the Table and put a TableEmpty in its body; an EmptyState replaces the Table only when there is nothing yet (first use).
  * - Show `summary` and `pagination` only when there are rows; leave them out for an empty result.
  */
 export function ListLayout({ header, toolbar, summary, pagination, className, children, ...props }: ListLayoutProps) {

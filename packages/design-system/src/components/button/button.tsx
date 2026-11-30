@@ -19,6 +19,11 @@ export const buttonVariants = cva(
         outline: 'border-border-strong bg-surface text-fg not-disabled:hover:bg-surface-2',
         ghost: 'bg-transparent text-fg not-disabled:hover:bg-surface-2',
         danger: 'bg-danger text-danger-fg not-disabled:hover:bg-danger-hover focus-visible:ring-danger-ring',
+        link: [
+          'relative inline whitespace-normal rounded-sm border-0 text-primary underline-offset-4',
+          'not-disabled:hover:text-primary-hover not-disabled:hover:underline disabled:text-fg-muted disabled:opacity-100',
+          "before:absolute before:inset-x-0 before:top-1/2 before:h-6 before:-translate-y-1/2 before:content-['']",
+        ],
       },
       size: {
         sm: 'h-control-sm px-2.5 text-small',
@@ -31,6 +36,8 @@ export const buttonVariants = cva(
       { iconOnly: true, size: 'sm', className: 'w-control-sm' },
       { iconOnly: true, size: 'md', className: 'w-control' },
       { iconOnly: true, size: 'lg', className: 'w-control-lg' },
+      // A text link takes the size of the sentence it sits in, whatever size or iconOnly says.
+      { variant: 'link', className: 'h-auto w-auto p-0 text-[length:inherit] leading-[inherit] not-disabled:active:translate-y-0' },
     ],
     defaultVariants: { variant: 'primary', size: 'md', iconOnly: false },
   },
@@ -64,6 +71,9 @@ export type ButtonNativeProps = Extract<ButtonProps, { asChild?: false }>
  * - Loading keeps the button width and disables it, so it cannot be clicked twice.
  * - Defaults to `type="button"`; pass `type="submit"` for the form's submit button.
  * - A link (asChild) is never disabled or loading; render a Button without asChild for those states.
+ * - `variant="link"` is a text action inside a sentence or beside a field label ("Forgot password?"). It takes the
+ *   sentence's size; `size` and `iconOnly` do not change it. Its hit area is 24px high.
+ * - The link variant never shows a spinner: `loading` only disables it. Confirm the action with a toast.
  */
 export function Button({ className, variant, size, iconOnly, asChild = false, loading = false, disabled, type, children, ...props }: ButtonProps) {
   const classes = cn(buttonVariants({ variant, size, iconOnly }), className)
@@ -79,7 +89,7 @@ export function Button({ className, variant, size, iconOnly, asChild = false, lo
       aria-busy={loading || undefined}
       {...props}
     >
-      {loading && <Spinner />}
+      {loading && variant !== 'link' && <Spinner />}
       {children}
     </button>
   )

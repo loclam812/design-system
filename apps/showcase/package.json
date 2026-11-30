@@ -12,7 +12,7 @@
     "agents": "node scripts/build-agents.mjs",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "lint": "oxlint -c .oxlintrc.json src/demos src/examples/*/"
+    "lint": "oxlint -c .oxlintrc.json src/demos src/examples/*/ src/layouts"
   },
   "dependencies": {
     "design-system": "workspace:*",

@@ -79,7 +79,7 @@ export default function AuthPage() {
         <Field error={errors.password}>
           <div className="flex items-center justify-between">
             <FieldLabel>Password</FieldLabel>
-            <Button type="button" variant="ghost" size="sm" className="-my-1 px-1.5 text-primary">Forgot password?</Button>
+            <Button type="button" variant="link">Forgot password?</Button>
           </div>
           <InputGroup>
             <FieldControl>

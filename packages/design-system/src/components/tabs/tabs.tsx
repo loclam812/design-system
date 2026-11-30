@@ -47,7 +47,7 @@ export function TabsContent({ className, ...props }: ComponentProps<typeof TabsP
   return (
     <TabsPrimitive.Content
       data-slot="tabs-content"
-      className={cn('pt-3.5 text-fg-muted focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring', className)}
+      className={cn('pt-4 text-fg-muted focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring', className)}
       {...props}
     />
   )

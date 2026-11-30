@@ -1,4 +1,4 @@
-import { Button, EmptyState, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from 'design-system'
+import { Button, EmptyState, Table, TableBody, TableEmpty, TableHead, TableHeader, TableRow } from 'design-system'
 
 export default function Empty() {
   return (
@@ -11,11 +11,9 @@ export default function Empty() {
         </TableRow>
       </TableHeader>
       <TableBody>
-        <TableRow>
-          <TableCell colSpan={3} className="h-auto p-0">
-            <EmptyState className="border-0" title="No appointments match" description="Check the spelling, or search by insurance number." action={<Button size="sm" variant="outline">Clear search</Button>} />
-          </TableCell>
-        </TableRow>
+        <TableEmpty colSpan={3}>
+          <EmptyState title="No appointments match" description="Check the spelling, or search by insurance number." action={<Button size="sm" variant="outline">Clear search</Button>} />
+        </TableEmpty>
       </TableBody>
     </Table>
   )

@@ -67,4 +67,9 @@ describe('Tabs', () => {
     expect(tab).toHaveClass('focus-visible:outline-2', 'focus-visible:-outline-offset-2')
     expect(tab.className).not.toMatch(/focus-visible:ring/)
   })
+
+  it('puts a 16px gap between the tab list and the panel', () => {
+    render(<Example />)
+    expect(screen.getByRole('tabpanel')).toHaveClass('pt-4')
+  })
 })

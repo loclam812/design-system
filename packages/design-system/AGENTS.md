@@ -73,6 +73,8 @@ Triggers an action. One primary per view; the rest secondary, outline or ghost.
 - Loading keeps the button width and disables it, so it cannot be clicked twice.
 - Defaults to `type="button"`; pass `type="submit"` for the form's submit button.
 - A link (asChild) is never disabled or loading; render a Button without asChild for those states.
+- `variant="link"` is a text action inside a sentence or beside a field label ("Forgot password?"). It takes the sentence's size; `size` and `iconOnly` do not change it. Its hit area is 24px high.
+- The link variant never shows a spinner: `loading` only disables it. Confirm the action with a toast.
 
 ### ButtonGroup
 
@@ -439,7 +441,8 @@ Dense rows with sorting, selection and a bulk-action toolbar.
 - Row actions sit in the last column behind a ⋯ menu.
 - Filters above the table: below 480px the search takes a full row and the filters share the next row equally; no fixed widths there.
 - The wrapper scrolls, so it is a focusable region that needs an accessible name (`aria-label` or `aria-labelledby`).
-- Inside the wrapper, an EmptyState needs `className="border-0"`.
+- No results after a search or filter: a TableEmpty row holding an EmptyState, so the headers stay. Nothing yet (first use): an EmptyState in place of the table.
+- Row selection is the first column: TableSelectHead and TableSelectCell. The product keeps the selection; filtering to zero rows clears it.
 
 ### Card
 
@@ -576,7 +579,7 @@ Ready frames for a list page (header, toolbar, table, count and pagination) and 
 `dist/components/page-layout/page-layout.d.ts`
 
 - Put the search first in `toolbar`; it grows up to 320px, and filters follow it. Below 480px the search takes a full row and the filters share the next row equally.
-- Children are the Table, or an EmptyState when nothing matches.
+- Children are the Table. When a search or filter matches nothing, keep the Table and put a TableEmpty in its body; an EmptyState replaces the Table only when there is nothing yet (first use).
 - Show `summary` and `pagination` only when there are rows; leave them out for an empty result.
 - **FormLayout**: Children are FormSections; the frame stacks them 24px apart in a column up to 768px wide.
 - **FormLayout**: `actions` holds Cancel (`type="button"`) and one submit button; validation runs in JS, so the form sets `noValidate`.

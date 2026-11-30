@@ -96,7 +96,7 @@ export function RegisterForm({ onRegistered, onSignIn }: { onRegistered: (email:
       </form>
       <p className="text-body text-fg-muted">
         Already have an account?{' '}
-        <Button variant="ghost" size="sm" className="px-1.5 text-primary" onClick={onSignIn}>
+        <Button variant="link" onClick={onSignIn}>
           Sign in
         </Button>
       </p>

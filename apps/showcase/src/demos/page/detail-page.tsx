@@ -39,13 +39,13 @@ export default function DetailPage() {
           <TabsTrigger value="overview">Overview</TabsTrigger>
           <TabsTrigger value="visits">Visits</TabsTrigger>
         </TabsList>
-        <TabsContent value="overview" className="pt-4">
+        <TabsContent value="overview">
           <Card>
             <CardHeader><CardTitle>Recent visits</CardTitle></CardHeader>
             <CardContent>Check-up on Nov 12 with Dr. Hahn. Lab results reviewed on Nov 14.</CardContent>
           </Card>
         </TabsContent>
-        <TabsContent value="visits" className="pt-4">Past and upcoming visits.</TabsContent>
+        <TabsContent value="visits">Past and upcoming visits.</TabsContent>
       </Tabs>
     </Page>
   )

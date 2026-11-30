@@ -1,7 +1,7 @@
 import {
   Badge, Button, EmptyState, Input, InputGroup, InputGroupClear, InputGroupIcon, ListLayout, PageHeader, Pagination,
   SegmentedControl, SegmentedControlItem,
-  Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
+  Table, TableBody, TableCell, TableEmpty, TableHead, TableHeader, TableRow,
 } from 'design-system'
 import { Plus, Search } from 'lucide-react'
 import { useState } from 'react'
@@ -72,35 +72,35 @@ export default function ListPage() {
       summary={rows.length > 0 && `${rows.length} of ${appointments.length} appointments`}
       pagination={rows.length > 0 && pageCount > 1 && <Pagination page={current} pageCount={pageCount} onPageChange={setPage} />}
     >
-      {rows.length === 0 ? (
-        <EmptyState
-          icon={<Search />}
-          title="No appointments match these filters"
-          description="Check the spelling, or clear the filters."
-          action={<Button size="sm" variant="outline" onClick={clearFilters}>Clear filters</Button>}
-        />
-      ) : (
-        <Table aria-label="Appointments">
-          <TableHeader>
-            <TableRow>
-              <TableHead>Time</TableHead>
-              <TableHead>Patient</TableHead>
-              <TableHead>Type</TableHead>
-              <TableHead>Status</TableHead>
+      <Table aria-label="Appointments">
+        <TableHeader>
+          <TableRow>
+            <TableHead>Time</TableHead>
+            <TableHead>Patient</TableHead>
+            <TableHead>Type</TableHead>
+            <TableHead>Status</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {rows.length === 0 ? (
+            <TableEmpty colSpan={4}>
+              <EmptyState
+                icon={<Search />}
+                title="No appointments match these filters"
+                description="Check the spelling, or clear the filters."
+                action={<Button size="sm" variant="outline" onClick={clearFilters}>Clear filters</Button>}
+              />
+            </TableEmpty>
+          ) : visible.map((row) => (
+            <TableRow key={row.id}>
+              <TableCell numeric className="text-left">{row.time}</TableCell>
+              <TableCell><span className="font-medium">{row.patient}</span></TableCell>
+              <TableCell>{row.type}</TableCell>
+              <TableCell><Badge variant={statusVariant[row.status]}>{row.status}</Badge></TableCell>
             </TableRow>
-          </TableHeader>
-          <TableBody>
-            {visible.map((row) => (
-              <TableRow key={row.id}>
-                <TableCell numeric className="text-left">{row.time}</TableCell>
-                <TableCell className="font-medium">{row.patient}</TableCell>
-                <TableCell>{row.type}</TableCell>
-                <TableCell><Badge variant={statusVariant[row.status]}>{row.status}</Badge></TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      )}
+          ))}
+        </TableBody>
+      </Table>
     </ListLayout>
   )
 }

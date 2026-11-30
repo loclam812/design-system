@@ -262,17 +262,17 @@ export function SettingsExample() {
             <TabsTrigger value="scheduling">Scheduling</TabsTrigger>
             <TabsTrigger value="team">Team</TabsTrigger>
           </TabsList>
-          <TabsContent forceMount value="notifications" hidden={tab !== 'notifications'} className="pt-4">
+          <TabsContent forceMount value="notifications" hidden={tab !== 'notifications'}>
             <h2 className="text-h2">Notifications</h2>
             <p className="mt-1 text-small text-fg-muted">Changes save as you make them.</p>
             <Notifications />
           </TabsContent>
-          <TabsContent forceMount value="scheduling" hidden={tab !== 'scheduling'} className="pt-4">
+          <TabsContent forceMount value="scheduling" hidden={tab !== 'scheduling'}>
             <h2 className="text-h2">Scheduling</h2>
             <p className="mt-1 text-small text-fg-muted">Changes save as you make them.</p>
             <Scheduling />
           </TabsContent>
-          <TabsContent forceMount value="team" hidden={tab !== 'team'} className="pt-4">
+          <TabsContent forceMount value="team" hidden={tab !== 'team'}>
             <h2 className="text-h2">Team</h2>
             <p className="mt-1 text-small text-fg-muted">Who can sign in to Praxis Mitte.</p>
             <Team />

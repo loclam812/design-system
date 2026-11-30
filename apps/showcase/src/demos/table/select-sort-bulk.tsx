@@ -1,6 +1,6 @@
 import {
-  Button, Checkbox, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger,
-  Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableToolbar,
+  Button, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger,
+  Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableSelectCell, TableSelectHead, TableToolbar,
 } from 'design-system'
 import { MoreHorizontal } from 'lucide-react'
 import { useRef, useState } from 'react'
@@ -41,14 +41,11 @@ export default function SelectSortBulk() {
       <Table aria-label="Appointments" stickyHeader maxHeight={300}>
         <TableHeader>
           <TableRow>
-            <TableHead className="w-10 pr-0">
-              <Checkbox
-                ref={selectAll}
-                aria-label="Select all rows"
-                checked={all ? true : selected.length ? 'indeterminate' : false}
-                onCheckedChange={(v) => setSelected(v === true ? ROWS.map((r) => r.id) : [])}
-              />
-            </TableHead>
+            <TableSelectHead
+              ref={selectAll}
+              checked={all ? true : selected.length ? 'indeterminate' : false}
+              onCheckedChange={(v) => setSelected(v === true ? ROWS.map((r) => r.id) : [])}
+            />
             <TableHead sort={sort} onSort={() => setSort(sort === 'ascending' ? 'descending' : 'ascending')}>Time</TableHead>
             <TableHead>Patient</TableHead>
             <TableHead>Type</TableHead>
@@ -60,13 +57,11 @@ export default function SelectSortBulk() {
         <TableBody>
           {rows.map((row) => (
             <TableRow key={row.id} selected={selected.includes(row.id)}>
-              <TableCell className="w-10 pr-0">
-                <Checkbox
-                  aria-label={`Select ${row.patient}`}
-                  checked={selected.includes(row.id)}
-                  onCheckedChange={(v) => setSelected((s) => (v === true ? [...s, row.id] : s.filter((i) => i !== row.id)))}
-                />
-              </TableCell>
+              <TableSelectCell
+                label={`Select ${row.patient}`}
+                checked={selected.includes(row.id)}
+                onCheckedChange={(v) => setSelected((s) => (v === true ? [...s, row.id] : s.filter((i) => i !== row.id)))}
+              />
               <TableCell numeric className="text-left">{row.time}</TableCell>
               <TableCell>{row.patient}</TableCell>
               <TableCell>{row.type}</TableCell>

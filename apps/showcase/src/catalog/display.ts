@@ -18,7 +18,7 @@ export const displayEntries: CatalogEntry[] = [
     name: 'Table',
     group: 'Display',
     summary: 'Dense rows with sorting, selection and a bulk-action toolbar.',
-    exports: ['Table', 'TableBody', 'TableCell', 'TableHead', 'TableHeader', 'TableRow', 'TableToolbar'],
+    exports: ['Table', 'TableBody', 'TableCell', 'TableEmpty', 'TableHead', 'TableHeader', 'TableRow', 'TableSelectCell', 'TableSelectHead', 'TableToolbar'],
     Thumbnail: T.TableThumb,
     demos: demosOf('table', [['select-sort-bulk', 'Select, sort and bulk actions'], ['empty', 'Empty result']]),
   },

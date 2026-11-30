@@ -100,7 +100,7 @@ export function TimePicker(allProps: TimePickerProps) {
             className={cn(selectTriggerClasses, 'tabular-nums', className)}
             {...props}
           >
-            <span>{value ?? placeholder}</span>
+            <span>{value || placeholder}</span>
             <Clock className="size-4 shrink-0 text-fg-muted" aria-hidden />
           </button>
         </PopoverTrigger>

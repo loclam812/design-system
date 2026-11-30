@@ -43,6 +43,7 @@ Triggers an action. One primary per view; the rest secondary, outline or ghost.
 - Icon-only buttons need an accessible label and a tooltip.
 - Loading keeps the button width and disables it, so it cannot be clicked twice.
 - Defaults to `type="button"`; pass `type="submit"` for the form's submit button.
+- A link (asChild) is never disabled or loading; render a Button without asChild for those states.
 
 ### ButtonGroup
 

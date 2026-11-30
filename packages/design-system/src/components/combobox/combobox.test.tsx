@@ -103,4 +103,16 @@ describe('Combobox', () => {
     expect(trigger).toHaveClass('data-[state=open]:border-primary')
     expect(trigger.className).not.toContain('data-[state=open]:ring')
   })
+
+  it('leaves its value out of the form when disabled', () => {
+    const { container } = render(
+      <form>
+        <Combobox aria-label="Clinic" name="clinic" options={options} defaultValue="becker" disabled />
+        <Combobox aria-label="Doctor" name="doctor" options={options} defaultValue="klein" disabled={false} />
+      </form>,
+    )
+    const data = new FormData(container.querySelector('form')!)
+    expect(data.has('clinic')).toBe(false)
+    expect(data.get('doctor')).toBe('klein')
+  })
 })

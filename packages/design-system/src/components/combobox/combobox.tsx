@@ -40,6 +40,7 @@ export function Combobox({
   value,
   defaultValue,
   name,
+  disabled,
   onValueChange,
   placeholder = 'Select an option',
   searchPlaceholder = 'Search',
@@ -56,7 +57,7 @@ export function Combobox({
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
-      {name && <input type="hidden" name={name} value={current ?? ''} />}
+      {name && <input type="hidden" name={name} value={current ?? ''} disabled={disabled} />}
       <PopoverTrigger asChild>
         <button
           type="button"
@@ -64,6 +65,7 @@ export function Combobox({
           aria-expanded={open}
           data-slot="combobox-trigger"
           data-placeholder={selected ? undefined : ''}
+          disabled={disabled}
           className={cn(selectTriggerClasses, className)}
           {...props}
         >

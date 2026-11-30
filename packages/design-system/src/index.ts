@@ -1,7 +1,7 @@
 export { cn } from './lib/cn.js'
 export { PortalContainer } from './lib/portal-container.js'
 
-export { Button, ButtonGroup, buttonVariants, type ButtonProps } from './components/button/button.js'
+export { Button, ButtonGroup, buttonVariants, type ButtonNativeProps, type ButtonProps } from './components/button/button.js'
 export { Calendar, type CalendarOptions, type CalendarProps } from './components/calendar/calendar.js'
 export { Checkbox, type CheckboxProps } from './components/checkbox/checkbox.js'
 export { Combobox, type ComboboxOption, type ComboboxProps } from './components/combobox/combobox.js'

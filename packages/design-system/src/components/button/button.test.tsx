@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { Button, ButtonGroup, buttonVariants } from './button.js'
+import { AlertDialogAction } from '../alert-dialog/alert-dialog.js'
+import { Button, ButtonGroup, buttonVariants, type ButtonNativeProps } from './button.js'
 
 describe('Button', () => {
   it('gives only the primary variant the gradient', () => {
@@ -39,6 +40,18 @@ describe('Button', () => {
     const link = screen.getByRole('link', { name: 'Patients' })
     expect(link).toHaveAttribute('data-slot', 'button')
     expect(link).not.toHaveAttribute('type')
+  })
+
+  it('rejects disabled and loading together with asChild at the type level', () => {
+    // @ts-expect-error a link is never disabled
+    void <Button asChild disabled><a href="/x">Go</a></Button>
+    // @ts-expect-error a link is never loading
+    void <Button asChild loading><a href="/x">Go</a></Button>
+    void <AlertDialogAction disabled>Delete</AlertDialogAction>
+    const Wrapper = (props: Omit<ButtonNativeProps, 'onClick'>) => <Button onClick={() => {}} {...props} />
+    void <Wrapper disabled>Wrapped</Wrapper>
+    render(<Button asChild={false} disabled>Save</Button>)
+    expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled()
   })
 
   it('applies the variant classes', () => {

@@ -36,12 +36,24 @@ export const buttonVariants = cva(
   },
 )
 
-export interface ButtonProps extends ComponentProps<'button'>, VariantProps<typeof buttonVariants> {
-  /** Render the single child element (for example a link) with button styles. */
-  asChild?: boolean
-  /** Disables the button and shows a spinner; the width stays the same. */
-  loading?: boolean
-}
+type ButtonBaseProps = ComponentProps<'button'> & VariantProps<typeof buttonVariants>
+
+export type ButtonProps =
+  | (ButtonBaseProps & {
+      /** Render the single child element (for example a link) with button styles. */
+      asChild?: false
+      /** Disables the button and shows a spinner; the width stays the same. */
+      loading?: boolean
+    })
+  | (Omit<ButtonBaseProps, 'disabled'> & {
+      /** Render the single child element (for example a link) with button styles. */
+      asChild: true
+      loading?: never
+      disabled?: never
+    })
+
+/** The props of a native `<button>` Button: derive wrapper props from this, since `Omit` on the ButtonProps union loses `disabled` and `loading`. */
+export type ButtonNativeProps = Extract<ButtonProps, { asChild?: false }>
 
 /**
  * Rules:
@@ -51,6 +63,7 @@ export interface ButtonProps extends ComponentProps<'button'>, VariantProps<type
  * - Icon-only buttons need an accessible label and a tooltip.
  * - Loading keeps the button width and disables it, so it cannot be clicked twice.
  * - Defaults to `type="button"`; pass `type="submit"` for the form's submit button.
+ * - A link (asChild) is never disabled or loading; render a Button without asChild for those states.
  */
 export function Button({ className, variant, size, iconOnly, asChild = false, loading = false, disabled, type, children, ...props }: ButtonProps) {
   const classes = cn(buttonVariants({ variant, size, iconOnly }), className)

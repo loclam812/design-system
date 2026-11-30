@@ -1,5 +1,7 @@
 import type { ComponentType } from 'react'
 import { AppointmentsExample } from './appointments/appointments-example'
+import { NewPatientExample } from './new-patient/new-patient-example'
+import { TodayExample } from './today/today-example'
 import { BookingFormExample } from './booking-form/booking-form-example'
 import { PatientRecordExample } from './patient-record/patient-record-example'
 import { SettingsExample } from './settings/settings-example'
@@ -28,6 +30,19 @@ function filesOf(...folders: string[]) {
 }
 
 export const examples: Example[] = [
+  {
+    slug: 'today',
+    title: 'Today',
+    summary: 'A dashboard: key figures with their change, today\'s schedule and lab results, a failed widget with Retry.',
+    Screen: TodayExample,
+    states: [
+      { value: 'ready', label: 'Data' },
+      { value: 'partial', label: 'Lab service down' },
+      { value: 'loading', label: 'Loading' },
+      { value: 'error', label: 'Error' },
+    ],
+    files: filesOf('today', '_shared'),
+  },
   {
     slug: 'sign-in',
     title: 'Sign in, register, verify',
@@ -61,6 +76,14 @@ export const examples: Example[] = [
     summary: 'A sectioned form with patient search, date and time slots, validation on submit and a sticky action bar.',
     Screen: BookingFormExample,
     files: filesOf('booking-form', '_shared'),
+  },
+  {
+    slug: 'new-patient',
+    title: 'New patient',
+    summary: 'A three-step flow: a Stepper, validation on Next, Back that keeps values, and a server error on the last step.',
+    Screen: NewPatientExample,
+    note: 'Use insurance number TK 1048822 to see the server error.',
+    files: filesOf('new-patient', '_shared'),
   },
   {
     slug: 'settings',

@@ -49,6 +49,7 @@ Before building a page, read its layout file (summary, rules and source to copy)
 
 | Intent | Use when | Layout file |
 | --- | --- | --- |
+| Dashboard | Use when people start their day: key figures, what needs attention, and a way into each list. | `node_modules/design-system/agents/dashboard-page.md` |
 | List page | Use when people scan, search and act on many records of one kind. | `node_modules/design-system/agents/list-page.md` |
 | Detail page | Use when people read and act on one record, such as a patient or an order. | `node_modules/design-system/agents/detail-page.md` |
 | Form page | Use when people create or edit one record and save it in one step. | `node_modules/design-system/agents/form-page.md` |
@@ -289,6 +290,19 @@ A drop zone with per-file progress rows for uploads.
 - Pass `multiple={false}` for a single file; extra dropped files are rejected with "Only one file".
 - Presentational: the product owns the upload and feeds `FileItem` the state.
 
+### Stepper
+
+Where a person is in a flow of several screens: the full step list, or "Step n of N" in narrow columns.
+
+`dist/components/stepper/stepper.d.ts`
+
+- Use steps only when a later step depends on an earlier answer or a server check (an emailed code), or the form passes about 12 fields; otherwise one page of FormSections on FormLayout.
+- `variant="list"` for 3 or more steps; `variant="compact"` for 2 steps and narrow columns such as the auth form.
+- Put it above the step's heading. Back and Next are the step's own Buttons in its ActionBar (or under the form on the auth frame); Next validates the step, shows errors inline and focuses the first invalid field.
+- After Next or Back, move focus to the new step's heading. A Stepper that stays mounted announces the step change; one that mounts with its step does not, so the focused heading carries the change.
+- Only done steps can be chosen, through `onStepSelect`; values the person typed are kept when they go back.
+- A server error on the last step shows an Alert above its fields and keeps every value.
+
 ### Progress
 
 A bar for known progress, plus a Spinner for unknown waits.
@@ -420,14 +434,17 @@ Moves through long lists page by page, collapsing distant pages.
 
 ### DescriptionList
 
-Label and value pairs for detail pages, in 1 to 4 columns that collapse on narrow containers.
+Label and value pairs for detail pages, and the key figures of a dashboard with their change and a link.
 
 `dist/components/description-list/description-list.d.ts`
 
 - Label and value pairs for a detail page, such as a patient's date of birth, doctor and phone.
-- Pick 1 to 4 columns by how many pairs fit; the list collapses itself on narrow widths (inline: below 760px and 480px; stacked: below 360px and 160px).
+- Pick 1 to 4 columns by how many pairs fit; the list collapses itself on narrow widths (inline: below 760px and 480px; stacked: below 686px, 480px and 290px).
 - Keep labels short nouns; the value is the data, not a sentence. Long values such as emails wrap.
 - `layout="inline"` (default) puts the label left and the value right. `layout="stacked"` puts a small label above a large value, for key figures such as vitals; add `unit`, which sits on its own line under the value so a long figure never splits from it.
+- Key figures on a dashboard are stacked items in one Card, 2 to 6 of them; `columns={4}` when wide.
+- `change` holds the amount and the period only ("3 from last week", never "3 more"); `trend` draws the arrow and is read as "up" or "down". `tone` says whether the change is good or bad: it picks the colour, never the direction, and is read as "better" or "worse". Leave `tone` out when the change is neither.
+- `action` is one link to the list behind the figure, such as `<Button variant="link" asChild><a href="/queue">Open the queue</a></Button>`.
 
 ### Table
 
@@ -574,7 +591,7 @@ Page padding and a header with breadcrumb, meta, secondary and primary actions.
 
 ### Page layouts
 
-Ready frames for a list page, a form page, a detail page (header, alerts, tabs, main and side columns) and a settings page.
+Ready frames for a dashboard, a list page, a form page, a detail page and a settings page, plus main and side columns.
 
 `dist/components/page-layout/page-layout.d.ts`
 
@@ -584,16 +601,23 @@ Ready frames for a list page, a form page, a detail page (header, alerts, tabs, 
 - **FormLayout**: Children are FormSections; the frame stacks them 24px apart in a column up to 768px wide.
 - **FormLayout**: `actions` holds Cancel (`type="button"`) and one submit button; validation runs in JS, so the form sets `noValidate`.
 - **FormLayout**: The action bar sticks to the bottom of the scrolling area, so give the frame a scrolling parent with a height.
-- **DetailLayout**: Children are Tabs, with one Card, one Table or DetailColumns per tab body; a record with one part skips the Tabs.
+- **DetailLayout**: Children are Tabs, with one Card, one Table or PageColumns per tab body; a record with one part skips the Tabs.
 - **DetailLayout**: Safety-critical information goes in `alerts`, above the tabs, never inside one. At most two Alerts; they stack 16px apart.
 - **DetailLayout**: Keep the record identifiers that lists show in the header meta, and always give a breadcrumb back to the list.
 - **DetailLayout**: While loading, show Skeletons in the shape of the header and two cards, with a `role="status"` text for screen readers; not found, forbidden and errors render a StatePage instead of the frame.
-- **DetailColumns**: Below 768px the columns stack with the main column first; the header meta already says who the record is.
-- **DetailColumns**: Each column stacks its Cards 16px apart.
+- **PageColumns**: Use it for a detail tab with a summary, or the Card widgets of a dashboard: the main content in children, short facts in `aside`.
+- **PageColumns**: A Table needs 560px, more than the main column has below about 1060px: put a Table in the full row, never in a column.
+- **PageColumns**: Below 768px the columns stack with the main column first.
+- **PageColumns**: Each column stacks its Cards 16px apart.
 - **SettingsLayout**: Each change applies at once and is confirmed with a toast; there is no form and no Save button. A failed save puts the control back and shows `toast.error` with the reason.
 - **SettingsLayout**: Up to four groups: one FormSection each, on one page. From five groups: Tabs as children, each TabsContent holding FormSections with no extra heading, and the selected tab kept in the URL.
 - **SettingsLayout**: Each row is a SettingRow with one control in FieldControl; a control the person may not change is disabled, and its description says why.
 - **SettingsLayout**: Keep destructive or irreversible actions off the settings page.
+- **DashboardLayout**: `stats` is one Card with `<DescriptionList layout="stacked">` of 2 to 6 figures; each figure may carry a `change` with its `tone` and one `action` link to its list.
+- **DashboardLayout**: Children are the widgets, each a Card with a title: a Table widget takes the full row; Card widgets without a Table sit side by side in PageColumns.
+- **DashboardLayout**: A widget that fails shows its message and a Retry button inside its own Card; the rest of the page stays. Only when everything fails does a StatePage replace the frame.
+- **DashboardLayout**: A widget with nothing to show holds an EmptyState with one way forward, never a blank Card.
+- **DashboardLayout**: No charts yet: trends are the `change` text of a figure.
 
 ### FormSection
 

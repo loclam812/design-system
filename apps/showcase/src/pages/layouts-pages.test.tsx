@@ -13,7 +13,7 @@ async function renderAt(path: string) {
 describe('layouts section', () => {
   it('links to every layout from the index', async () => {
     await renderAt('/layouts')
-    expect(layouts).toHaveLength(6)
+    expect(layouts).toHaveLength(7)
     for (const layout of layouts) {
       expect(screen.getByRole('link', { name: new RegExp(layout.title) })).toHaveAttribute('href', `/layouts/${layout.slug}`)
     }
@@ -45,7 +45,7 @@ describe('layouts section', () => {
   })
 
   it('shows no previous link on the first layout and no next link on the last', async () => {
-    await renderAt('/layouts/list')
+    await renderAt('/layouts/dashboard')
     expect(within(screen.getByRole('navigation', { name: 'Layout navigation' })).getAllByRole('link')).toHaveLength(1)
   })
 

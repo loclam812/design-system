@@ -1,5 +1,6 @@
 import type { ComponentType } from 'react'
 import AuthPage from './auth-page'
+import DashboardPage from './dashboard-page'
 import DetailPage from './detail-page'
 import FormPage from './form-page'
 import ListPage from './list-page'
@@ -7,7 +8,7 @@ import SettingsPage from './settings-page'
 import StateScreen from './state-page'
 
 export interface Layout {
-  slug: 'list' | 'detail' | 'form' | 'settings' | 'state' | 'auth'
+  slug: 'dashboard' | 'list' | 'detail' | 'form' | 'settings' | 'state' | 'auth'
   title: string
   summary: string
   rules: string[]
@@ -22,6 +23,20 @@ function fileOf(name: string) {
 }
 
 export const layouts: Layout[] = [
+  {
+    slug: 'dashboard',
+    title: 'Dashboard',
+    summary: 'Use when people start their day: key figures, what needs attention, and a way into each list.',
+    rules: [
+      'Build the page on DashboardLayout: a PageHeader with the day or period, the key figures in `stats`, then the widgets.',
+      'Show 2 to 6 figures as stacked DescriptionItems in one Card; give a figure a `change` with a `tone` only when it is good or bad news, and one `action` link to its list.',
+      'Each widget is a Card with a title. A Table widget takes the full row; smaller Cards sit side by side in PageColumns.',
+      'A widget that fails shows its message and Retry inside its Card; a widget with nothing to show holds an EmptyState.',
+      'No charts: say the trend in the `change` text.',
+    ],
+    Screen: DashboardPage,
+    files: fileOf('dashboard-page.tsx'),
+  },
   {
     slug: 'list',
     title: 'List page',
@@ -43,7 +58,7 @@ export const layouts: Layout[] = [
     rules: [
       'Build the page on DetailLayout: a PageHeader with a breadcrumb, a leading Avatar when the record is a person, PageHeaderMeta and one primary action, then the alerts, then Tabs as children.',
       'Put safety-critical information in the alerts slot, so it sits above the tabs and never inside one.',
-      'Put each tab body in a Card or a Table; split a tab that has a summary into DetailColumns, main first and the summary in `aside`.',
+      'Put each tab body in a Card or a Table; split a tab that has a summary into PageColumns, main first and the summary in `aside`.',
       'Keep the same record identifiers in the header meta that people see in lists.',
       'While loading, show Skeletons with a `role="status"` text for screen readers; for not found, forbidden or an error, render a StatePage instead.',
     ],

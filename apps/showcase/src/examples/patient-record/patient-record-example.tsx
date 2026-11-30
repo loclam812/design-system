@@ -16,7 +16,7 @@ import {
   CardTitle,
   DescriptionItem,
   DescriptionList,
-  DetailColumns,
+  PageColumns,
   DetailLayout,
   EmptyState,
   PageHeader,
@@ -85,7 +85,7 @@ export function PatientRecordExample() {
             <TabsTrigger value="documents">Documents</TabsTrigger>
           </TabsList>
           <TabsContent value="overview">
-            <DetailColumns
+            <PageColumns
               aside={
                 <Card>
                   <CardHeader>
@@ -132,7 +132,7 @@ export function PatientRecordExample() {
                   </DescriptionList>
                 </CardContent>
               </Card>
-            </DetailColumns>
+            </PageColumns>
           </TabsContent>
           <TabsContent value="visits">
             <Table aria-label="Visits">

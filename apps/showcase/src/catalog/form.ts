@@ -277,6 +277,20 @@ export const formEntries: CatalogEntry[] = [
     ]),
   },
   {
+    slug: 'stepper',
+    name: 'Stepper',
+    group: 'Form',
+    summary: 'Where a person is in a flow of several screens: the full step list, or "Step n of N" in narrow columns.',
+    exports: ['Stepper'],
+    Thumbnail: T.StepperThumb,
+    demos: demosOf('stepper', [
+      ['list', 'Step list with Back and Next'],
+      ['compact', 'Compact, on the auth frame'],
+      ['narrow', 'The list in a 320px container'],
+      ['long-names', 'Five long German steps: only the current one is named below 760px'],
+    ]),
+  },
+  {
     slug: 'progress',
     name: 'Progress',
     group: 'Form',

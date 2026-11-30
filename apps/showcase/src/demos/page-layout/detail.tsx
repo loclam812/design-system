@@ -1,6 +1,6 @@
 import {
   Alert, AlertDescription, AlertTitle, Badge, Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbPage, Button, Card,
-  CardContent, CardHeader, CardTitle, DescriptionItem, DescriptionList, DetailColumns, DetailLayout, PageHeader,
+  CardContent, CardHeader, CardTitle, DescriptionItem, DescriptionList, PageColumns, DetailLayout, PageHeader,
   PageHeaderMeta, Tabs, TabsContent, TabsList, TabsTrigger,
 } from 'design-system'
 
@@ -40,7 +40,7 @@ export default function Detail() {
           <TabsTrigger value="history">History</TabsTrigger>
         </TabsList>
         <TabsContent value="overview">
-          <DetailColumns
+          <PageColumns
             aside={
               <Card>
                 <CardHeader><CardTitle>Summary</CardTitle></CardHeader>
@@ -57,7 +57,7 @@ export default function Detail() {
               <CardHeader><CardTitle>Items</CardTitle></CardHeader>
               <CardContent>Vaccine vials ×20, sample tubes ×200, gloves ×10 boxes.</CardContent>
             </Card>
-          </DetailColumns>
+          </PageColumns>
         </TabsContent>
         <TabsContent value="history">
           <Card>

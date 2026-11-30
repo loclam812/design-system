@@ -102,9 +102,12 @@
   ],
   "DescriptionList": [
     "Label and value pairs for a detail page, such as a patient's date of birth, doctor and phone.",
-    "Pick 1 to 4 columns by how many pairs fit; the list collapses itself on narrow widths (inline: below 760px and 480px; stacked: below 360px and 160px).",
+    "Pick 1 to 4 columns by how many pairs fit; the list collapses itself on narrow widths (inline: below 760px and 480px; stacked: below 686px, 480px and 290px).",
     "Keep labels short nouns; the value is the data, not a sentence. Long values such as emails wrap.",
-    "`layout=\"inline\"` (default) puts the label left and the value right. `layout=\"stacked\"` puts a small label above a large value, for key figures such as vitals; add `unit`, which sits on its own line under the value so a long figure never splits from it."
+    "`layout=\"inline\"` (default) puts the label left and the value right. `layout=\"stacked\"` puts a small label above a large value, for key figures such as vitals; add `unit`, which sits on its own line under the value so a long figure never splits from it.",
+    "Key figures on a dashboard are stacked items in one Card, 2 to 6 of them; `columns={4}` when wide.",
+    "`change` holds the amount and the period only (\"3 from last week\", never \"3 more\"); `trend` draws the arrow and is read as \"up\" or \"down\". `tone` says whether the change is good or bad: it picks the colour, never the direction, and is read as \"better\" or \"worse\". Leave `tone` out when the change is neither.",
+    "`action` is one link to the list behind the figure, such as `<Button variant=\"link\" asChild><a href=\"/queue\">Open the queue</a></Button>`."
   ],
   "DialogContent": [
     "A plain Dialog (forms, details) always has an X. X, Esc and the scrim only close; they never send a request.",
@@ -189,13 +192,15 @@
     "The action bar sticks to the bottom of the scrolling area, so give the frame a scrolling parent with a height."
   ],
   "DetailLayout": [
-    "Children are Tabs, with one Card, one Table or DetailColumns per tab body; a record with one part skips the Tabs.",
+    "Children are Tabs, with one Card, one Table or PageColumns per tab body; a record with one part skips the Tabs.",
     "Safety-critical information goes in `alerts`, above the tabs, never inside one. At most two Alerts; they stack 16px apart.",
     "Keep the record identifiers that lists show in the header meta, and always give a breadcrumb back to the list.",
     "While loading, show Skeletons in the shape of the header and two cards, with a `role=\"status\"` text for screen readers; not found, forbidden and errors render a StatePage instead of the frame."
   ],
-  "DetailColumns": [
-    "Below 768px the columns stack with the main column first; the header meta already says who the record is.",
+  "PageColumns": [
+    "Use it for a detail tab with a summary, or the Card widgets of a dashboard: the main content in children, short facts in `aside`.",
+    "A Table needs 560px, more than the main column has below about 1060px: put a Table in the full row, never in a column.",
+    "Below 768px the columns stack with the main column first.",
     "Each column stacks its Cards 16px apart."
   ],
   "SettingsLayout": [
@@ -203,6 +208,13 @@
     "Up to four groups: one FormSection each, on one page. From five groups: Tabs as children, each TabsContent holding FormSections with no extra heading, and the selected tab kept in the URL.",
     "Each row is a SettingRow with one control in FieldControl; a control the person may not change is disabled, and its description says why.",
     "Keep destructive or irreversible actions off the settings page."
+  ],
+  "DashboardLayout": [
+    "`stats` is one Card with `<DescriptionList layout=\"stacked\">` of 2 to 6 figures; each figure may carry a `change` with its `tone` and one `action` link to its list.",
+    "Children are the widgets, each a Card with a title: a Table widget takes the full row; Card widgets without a Table sit side by side in PageColumns.",
+    "A widget that fails shows its message and a Retry button inside its own Card; the rest of the page stays. Only when everything fails does a StatePage replace the frame.",
+    "A widget with nothing to show holds an EmptyState with one way forward, never a blank Card.",
+    "No charts yet: trends are the `change` text of a figure."
   ],
   "Page": [
     "Padding 24px, 16px below 640px; 24px between the header and the content, on every page."
@@ -281,6 +293,14 @@
     "Server errors show a reference code, so support can find the request.",
     "Error pages keep the AppShell around them, so navigation still works.",
     "One h1 per page: use `headingLevel={2}` when the state sits inside a region that already has the page h1."
+  ],
+  "Stepper": [
+    "Use steps only when a later step depends on an earlier answer or a server check (an emailed code), or the form passes about 12 fields; otherwise one page of FormSections on FormLayout.",
+    "`variant=\"list\"` for 3 or more steps; `variant=\"compact\"` for 2 steps and narrow columns such as the auth form.",
+    "Put it above the step's heading. Back and Next are the step's own Buttons in its ActionBar (or under the form on the auth frame); Next validates the step, shows errors inline and focuses the first invalid field.",
+    "After Next or Back, move focus to the new step's heading. A Stepper that stays mounted announces the step change; one that mounts with its step does not, so the focused heading carries the change.",
+    "Only done steps can be chosen, through `onStepSelect`; values the person typed are kept when they go back.",
+    "A server error on the last step shows an Alert above its fields and keeps every value."
   ],
   "Switch": [
     "Takes effect immediately, with no Save button.",

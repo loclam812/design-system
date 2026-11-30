@@ -10,6 +10,8 @@ import { AppointmentsExample } from './appointments/appointments-example'
 import { violations } from '../test/source-guards'
 import { examples } from './index'
 import { SignInExample } from './sign-in/sign-in-example'
+import { NewPatientExample } from './new-patient/new-patient-example'
+import { TodayExample } from './today/today-example'
 
 afterEach(() => vi.restoreAllMocks())
 
@@ -71,6 +73,14 @@ describe('register and verify', () => {
     await user.click(screen.getByRole('button', { name: 'Create an account' }))
     await user.click(screen.getByRole('button', { name: 'Continue' }))
     expect(screen.getByLabelText('Full name')).toHaveFocus()
+  })
+
+  it('moves focus to the heading of each step', async () => {
+    const user = userEvent.setup()
+    await reachVerify(user)
+    expect(screen.getByRole('heading', { name: 'Check your inbox' })).toHaveFocus()
+    await user.click(screen.getByRole('button', { name: 'Use a different email' }))
+    expect(screen.getByRole('heading', { name: 'Create your account' })).toHaveFocus()
   })
 
   it('confirms the email with a pasted code', async () => {
@@ -235,10 +245,109 @@ describe('example sources', () => {
 
   it('covers every example folder, shared files included', () => {
     const folders = new Set(Object.keys(sources).map((path) => path.split('/')[1]))
-    expect(folders).toEqual(new Set(['_shared', 'appointments', 'booking-form', 'patient-record', 'settings', 'sign-in', 'team']))
+    expect(folders).toEqual(new Set(['_shared', 'appointments', 'booking-form', 'patient-record', 'new-patient', 'settings', 'sign-in', 'team', 'today']))
   })
 
   it.each(Object.entries(sources))('%s is built only from library pieces', (_path, source) => {
     expect(violations(source, { allowRelativeImports: true })).toEqual([])
+  })
+})
+
+describe('today', () => {
+  it('opens on the key figures, each bad change in the danger tone, and a link into the queue', () => {
+    const { container } = render(<TodayExample />)
+    expect(container.querySelector('[data-slot=dashboard-layout]')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: 'Today' })).toBeInTheDocument()
+    expect(container.querySelectorAll('[data-slot=dashboard-layout-stats] [data-slot=description-item]')).toHaveLength(4)
+    const noShows = screen.getByText('No-shows this week').closest('[data-slot=description-item]')!
+    expect(noShows.querySelector('[data-slot=description-change]')).toHaveClass('text-danger-soft-fg')
+    expect(screen.getByRole('link', { name: 'Open the queue' })).toBeInTheDocument()
+    expect(screen.getByRole('region', { name: "Today's schedule" })).toBeInTheDocument()
+  })
+
+  it('keeps the page when one widget fails, and retries only that widget', async () => {
+    const user = userEvent.setup()
+    render(<TodayExample state="partial" />)
+    expect(screen.getByText(/Could not load lab results/)).toBeInTheDocument()
+    expect(screen.getByRole('region', { name: "Today's schedule" })).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Retry' }))
+    expect(screen.getByRole('button', { name: 'Retry' })).toHaveAttribute('aria-busy', 'true')
+  })
+
+  it('shows a StatePage with one h1 when everything fails', () => {
+    render(<TodayExample state="error" />)
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
+    expect(screen.queryByRole('region', { name: "Today's schedule" })).not.toBeInTheDocument()
+  })
+})
+
+async function fillPersonalDetails(user: ReturnType<typeof userEvent.setup>) {
+  await user.type(screen.getByLabelText(/Full name/), 'Clara Neumann')
+  await user.click(screen.getByRole('combobox', { name: /Date of birth/ }))
+  await user.click(screen.getByRole('button', { name: /January 15th, 1990/ }))
+}
+
+async function reachReview(user: ReturnType<typeof userEvent.setup>, insuranceNumber: string) {
+  render(<NewPatientExample />)
+  await fillPersonalDetails(user)
+  await user.click(screen.getByRole('button', { name: 'Next' }))
+  await user.type(screen.getByLabelText(/Insurance number/), insuranceNumber)
+  await user.click(screen.getByRole('button', { name: 'Next' }))
+}
+
+describe('new patient', () => {
+  it('leaves the step announcement to the Stepper', () => {
+    render(<NewPatientExample />)
+    expect(screen.queryByText('Step 1 of 3')).toBeNull()
+  })
+
+  it('announces a server error, holds navigation while saving, and drops the error once the number changes', async () => {
+    const user = userEvent.setup()
+    await reachReview(user, 'TK 1048822')
+    expect(screen.getByText('15 Jan 1990')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Create patient' }))
+    expect(screen.getByRole('button', { name: 'Back' })).toBeDisabled()
+    expect(screen.queryByRole('button', { name: 'Insurance, done' })).toBeNull()
+    expect(await screen.findByRole('alert')).toHaveTextContent('This insurance number belongs to Ana Weber.')
+    await user.click(screen.getByRole('button', { name: 'Back' }))
+    await user.clear(screen.getByLabelText(/Insurance number/))
+    await user.type(screen.getByLabelText(/Insurance number/), 'TK 1234567')
+    await user.click(screen.getByRole('button', { name: 'Next' }))
+    expect(screen.queryByRole('alert')).toBeNull()
+  })
+
+  it('stays on a step with errors and focuses the first invalid field', async () => {
+    const user = userEvent.setup()
+    render(<NewPatientExample />)
+    await user.click(screen.getByRole('button', { name: 'Next' }))
+    expect(screen.getByRole('listitem', { current: 'step' })).toHaveTextContent('Personal details')
+    expect(screen.getByLabelText(/Full name/)).toHaveFocus()
+  })
+
+  it('moves on with focus on the next heading, and keeps values when going back', async () => {
+    const user = userEvent.setup()
+    render(<NewPatientExample />)
+    await fillPersonalDetails(user)
+    await user.click(screen.getByRole('button', { name: 'Next' }))
+    expect(screen.getByRole('heading', { name: 'Insurance' })).toHaveFocus()
+    await user.click(screen.getByRole('button', { name: 'Back' }))
+    expect(screen.getByLabelText(/Full name/)).toHaveValue('Clara Neumann')
+    await user.click(screen.getByRole('button', { name: 'Next' }))
+    await user.click(screen.getByRole('button', { name: 'Personal details, done' }))
+    expect(screen.getByRole('heading', { name: 'Personal details' })).toHaveFocus()
+  })
+
+  it('shows a server error on the last step in an Alert and keeps every value', async () => {
+    const user = userEvent.setup()
+    render(<NewPatientExample />)
+    await fillPersonalDetails(user)
+    await user.click(screen.getByRole('button', { name: 'Next' }))
+    await user.type(screen.getByLabelText(/Insurance number/), 'TK 1048822')
+    await user.click(screen.getByRole('button', { name: 'Next' }))
+    await user.click(screen.getByRole('button', { name: 'Create patient' }))
+    expect(await screen.findByText('This insurance number belongs to Ana Weber.')).toBeInTheDocument()
+    expect(screen.getByRole('listitem', { current: 'step' })).toHaveTextContent('Review')
+    await user.click(screen.getByRole('button', { name: 'Insurance, done' }))
+    expect(screen.getByLabelText(/Insurance number/)).toHaveValue('TK 1048822')
   })
 })

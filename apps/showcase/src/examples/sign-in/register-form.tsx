@@ -1,4 +1,4 @@
-import { AuthHeader, Button, Checkbox, Field, FieldControl, FieldLabel, FieldMessage, Input, InputGroup, InputGroupPasswordToggle, Progress } from 'design-system'
+import { AuthHeader, Button, Checkbox, Field, FieldControl, FieldLabel, FieldMessage, Input, InputGroup, InputGroupPasswordToggle, Stepper } from 'design-system'
 import { ArrowRight } from 'lucide-react'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 
@@ -24,6 +24,13 @@ export function RegisterForm({ onRegistered, onSignIn }: { onRegistered: (email:
   const [loading, setLoading] = useState(false)
   const [attempt, setAttempt] = useState(0)
   const formRef = useRef<HTMLFormElement>(null)
+  const header = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    const heading = header.current?.querySelector<HTMLElement>('h1')
+    heading?.setAttribute('tabindex', '-1')
+    heading?.focus()
+  }, [])
 
   useEffect(() => {
     if (attempt > 0) formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus()
@@ -49,11 +56,8 @@ export function RegisterForm({ onRegistered, onSignIn }: { onRegistered: (email:
 
   return (
     <>
-      <div className="flex items-center gap-2 text-small text-fg-muted">
-        <Progress value={1} max={2} aria-label="Step 1 of 2" className="w-12" />
-        Step 1 of 2 · Your details
-      </div>
-      <AuthHeader title="Create your account" description="Takes about a minute. We'll email you a code to confirm." />
+      <Stepper variant="compact" steps={['Your details', 'Confirm email']} current={0} />
+      <AuthHeader ref={header} title="Create your account" description="Takes about a minute. We'll email you a code to confirm." />
       <form ref={formRef} noValidate onSubmit={submit} className="grid gap-4">
         <Field error={errors.name}>
           <FieldLabel>Full name</FieldLabel>

@@ -37,9 +37,9 @@ export const layoutEntries: CatalogEntry[] = [
     slug: 'page-layouts',
     name: 'Page layouts',
     group: 'Layout',
-    summary: 'Ready frames for a list page, a form page, a detail page (header, alerts, tabs, main and side columns) and a settings page.',
-    exports: ['ListLayout', 'FormLayout', 'DetailLayout', 'DetailColumns', 'SettingsLayout'],
-    ruleKeys: ['ListLayout', 'FormLayout', 'DetailLayout', 'DetailColumns', 'SettingsLayout'],
+    summary: 'Ready frames for a dashboard, a list page, a form page, a detail page and a settings page, plus main and side columns.',
+    exports: ['ListLayout', 'FormLayout', 'DetailLayout', 'PageColumns', 'SettingsLayout', 'DashboardLayout'],
+    ruleKeys: ['ListLayout', 'FormLayout', 'DetailLayout', 'PageColumns', 'SettingsLayout', 'DashboardLayout'],
     Thumbnail: T.PageLayoutsThumb,
     demos: demosOf('page-layout', [
       ['list', 'ListLayout', { frame: true }],
@@ -48,6 +48,8 @@ export const layoutEntries: CatalogEntry[] = [
       ['detail-loading', 'Detail page while loading', { frame: true }],
       ['settings', 'SettingsLayout: a failed save and a row the person may not change', { frame: true }],
       ['settings-tabs', 'SettingsLayout with five groups in tabs', { frame: true }],
+      ['dashboard', 'DashboardLayout: figures, main and side widgets', { frame: true }],
+      ['dashboard-partial', 'Dashboard with a failed widget and an empty one', { frame: true }],
     ]),
   },
   {

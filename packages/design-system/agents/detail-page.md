@@ -4,7 +4,7 @@ Use when people read and act on one record, such as a patient or an order.
 
 - Build the page on DetailLayout: a PageHeader with a breadcrumb, a leading Avatar when the record is a person, PageHeaderMeta and one primary action, then the alerts, then Tabs as children.
 - Put safety-critical information in the alerts slot, so it sits above the tabs and never inside one.
-- Put each tab body in a Card or a Table; split a tab that has a summary into DetailColumns, main first and the summary in `aside`.
+- Put each tab body in a Card or a Table; split a tab that has a summary into PageColumns, main first and the summary in `aside`.
 - Keep the same record identifiers in the header meta that people see in lists.
 - While loading, show Skeletons with a `role="status"` text for screen readers; for not found, forbidden or an error, render a StatePage instead.
 
@@ -13,7 +13,7 @@ Use when people read and act on one record, such as a patient or an order.
 ```tsx
 import {
   Alert, AlertDescription, AlertTitle, Avatar, AvatarFallback, Badge, Breadcrumb, BreadcrumbItem, BreadcrumbLink,
-  BreadcrumbPage, Button, Card, CardContent, CardHeader, CardTitle, DescriptionItem, DescriptionList, DetailColumns,
+  BreadcrumbPage, Button, Card, CardContent, CardHeader, CardTitle, DescriptionItem, DescriptionList, PageColumns,
   DetailLayout, PageHeader, PageHeaderMeta, Tabs, TabsContent, TabsList, TabsTrigger,
 } from 'design-system'
 
@@ -56,7 +56,7 @@ export default function DetailPage() {
           <TabsTrigger value="documents">Documents</TabsTrigger>
         </TabsList>
         <TabsContent value="overview">
-          <DetailColumns
+          <PageColumns
             aside={
               <Card>
                 <CardHeader><CardTitle>Summary</CardTitle></CardHeader>
@@ -73,7 +73,7 @@ export default function DetailPage() {
               <CardHeader><CardTitle>Recent visits</CardTitle></CardHeader>
               <CardContent>Check-up on Nov 12 with Dr. Hahn. Lab results reviewed on Nov 14.</CardContent>
             </Card>
-          </DetailColumns>
+          </PageColumns>
         </TabsContent>
         <TabsContent value="visits">
           <Card>

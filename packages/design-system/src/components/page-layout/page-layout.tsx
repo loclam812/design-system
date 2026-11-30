@@ -85,7 +85,7 @@ export interface DetailLayoutProps extends Omit<ComponentProps<'div'>, 'title'> 
  * The frame of a detail page: header, the safety alerts, then the record's parts (children).
  *
  * Rules:
- * - Children are Tabs, with one Card, one Table or DetailColumns per tab body; a record with one part skips the Tabs.
+ * - Children are Tabs, with one Card, one Table or PageColumns per tab body; a record with one part skips the Tabs.
  * - Safety-critical information goes in `alerts`, above the tabs, never inside one. At most two Alerts; they stack 16px apart.
  * - Keep the record identifiers that lists show in the header meta, and always give a breadcrumb back to the list.
  * - While loading, show Skeletons in the shape of the header and two cards, with a `role="status"` text for screen readers; not found, forbidden and errors render a StatePage instead of the frame.
@@ -100,23 +100,25 @@ export function DetailLayout({ header, alerts, className, children, ...props }: 
   )
 }
 
-export interface DetailColumnsProps extends ComponentProps<'div'> {
-  /** The side column: a summary Card or other short facts. */
+export interface PageColumnsProps extends ComponentProps<'div'> {
+  /** The side column: a summary Card, a task list or other short facts. */
   aside: ReactNode
 }
 
 /**
- * A tab body split into a main column (children) and a side column, 3/5 and 2/5 from 768px wide, by the nearest `@container`.
+ * A main column (children) and a side column, 3/5 and 2/5 from 768px wide, by the nearest `@container`.
  *
  * Rules:
- * - Below 768px the columns stack with the main column first; the header meta already says who the record is.
+ * - Use it for a detail tab with a summary, or the Card widgets of a dashboard: the main content in children, short facts in `aside`.
+ * - A Table needs 560px, more than the main column has below about 1060px: put a Table in the full row, never in a column.
+ * - Below 768px the columns stack with the main column first.
  * - Each column stacks its Cards 16px apart.
  */
-export function DetailColumns({ aside, className, children, ...props }: DetailColumnsProps) {
+export function PageColumns({ aside, className, children, ...props }: PageColumnsProps) {
   return (
-    <div data-slot="detail-columns" className={cn('grid items-start gap-6 @3xl:grid-cols-5', className)} {...props}>
-      <div data-slot="detail-columns-main" className="grid min-w-0 gap-4 @3xl:col-span-3">{children}</div>
-      <div data-slot="detail-columns-side" className="grid min-w-0 gap-4 @3xl:col-span-2">{aside}</div>
+    <div data-slot="page-columns" className={cn('grid items-start gap-6 @3xl:grid-cols-5', className)} {...props}>
+      <div data-slot="page-columns-main" className="grid min-w-0 gap-4 @3xl:col-span-3">{children}</div>
+      <div data-slot="page-columns-side" className="grid min-w-0 gap-4 @3xl:col-span-2">{aside}</div>
     </div>
   )
 }
@@ -145,6 +147,33 @@ export function SettingsLayout({ header, className, children, ...props }: Settin
       >
         {children}
       </div>
+    </Page>
+  )
+}
+
+export interface DashboardLayoutProps extends Omit<ComponentProps<'div'>, 'title'> {
+  /** A PageHeader with the day or period the page covers. */
+  header: ReactNode
+  /** One Card holding a stacked DescriptionList of the key figures. */
+  stats?: ReactNode
+}
+
+/**
+ * The frame of a dashboard: header, the key figures, then the widgets (children).
+ *
+ * Rules:
+ * - `stats` is one Card with `<DescriptionList layout="stacked">` of 2 to 6 figures; each figure may carry a `change` with its `tone` and one `action` link to its list.
+ * - Children are the widgets, each a Card with a title: a Table widget takes the full row; Card widgets without a Table sit side by side in PageColumns.
+ * - A widget that fails shows its message and a Retry button inside its own Card; the rest of the page stays. Only when everything fails does a StatePage replace the frame.
+ * - A widget with nothing to show holds an EmptyState with one way forward, never a blank Card.
+ * - No charts yet: trends are the `change` text of a figure.
+ */
+export function DashboardLayout({ header, stats, className, children, ...props }: DashboardLayoutProps) {
+  return (
+    <Page data-slot="dashboard-layout" className={className} {...props}>
+      {header}
+      {stats ? <div data-slot="dashboard-layout-stats" className="empty:hidden">{stats}</div> : null}
+      {children}
     </Page>
   )
 }

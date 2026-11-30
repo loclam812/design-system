@@ -1,4 +1,4 @@
-import { AuthHeader, Button, Progress, Field, FieldControl, FieldMessage, OtpInput } from 'design-system'
+import { AuthHeader, Button, Field, FieldControl, FieldMessage, OtpInput, Stepper } from 'design-system'
 import { ArrowRight } from 'lucide-react'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 
@@ -9,6 +9,13 @@ export function VerifyForm({ email, onVerified, onBack }: { email: string; onVer
   const group = useRef<HTMLDivElement>(null)
   const [code, setCode] = useState('')
   const [error, setError] = useState<string>()
+  const header = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    const heading = header.current?.querySelector<HTMLElement>('h1')
+    heading?.setAttribute('tabindex', '-1')
+    heading?.focus()
+  }, [])
   const [loading, setLoading] = useState(false)
   const [seconds, setSeconds] = useState(30)
 
@@ -38,11 +45,9 @@ export function VerifyForm({ email, onVerified, onBack }: { email: string; onVer
 
   return (
     <>
-      <div className="flex items-center gap-2 text-small text-fg-muted">
-        <Progress value={2} max={2} aria-label="Step 2 of 2" className="w-12" />
-        Step 2 of 2 · Confirm email
-      </div>
+      <Stepper variant="compact" steps={['Your details', 'Confirm email']} current={1} />
       <AuthHeader
+        ref={header}
         title="Check your inbox"
         description={
           <>

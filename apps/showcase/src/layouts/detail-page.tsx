@@ -1,6 +1,6 @@
 import {
   Alert, AlertDescription, AlertTitle, Avatar, AvatarFallback, Badge, Breadcrumb, BreadcrumbItem, BreadcrumbLink,
-  BreadcrumbPage, Button, Card, CardContent, CardHeader, CardTitle, DescriptionItem, DescriptionList, DetailColumns,
+  BreadcrumbPage, Button, Card, CardContent, CardHeader, CardTitle, DescriptionItem, DescriptionList, PageColumns,
   DetailLayout, PageHeader, PageHeaderMeta, Tabs, TabsContent, TabsList, TabsTrigger,
 } from 'design-system'
 
@@ -43,7 +43,7 @@ export default function DetailPage() {
           <TabsTrigger value="documents">Documents</TabsTrigger>
         </TabsList>
         <TabsContent value="overview">
-          <DetailColumns
+          <PageColumns
             aside={
               <Card>
                 <CardHeader><CardTitle>Summary</CardTitle></CardHeader>
@@ -60,7 +60,7 @@ export default function DetailPage() {
               <CardHeader><CardTitle>Recent visits</CardTitle></CardHeader>
               <CardContent>Check-up on Nov 12 with Dr. Hahn. Lab results reviewed on Nov 14.</CardContent>
             </Card>
-          </DetailColumns>
+          </PageColumns>
         </TabsContent>
         <TabsContent value="visits">
           <Card>

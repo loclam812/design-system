@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { createRef } from 'react'
 import { PageHeader } from '../page/page.js'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../tabs/tabs.js'
-import { DetailColumns, DetailLayout, FormLayout, ListLayout, SettingsLayout } from './page-layout.js'
+import { DashboardLayout, DetailLayout, FormLayout, ListLayout, PageColumns, SettingsLayout } from './page-layout.js'
 
 describe('ListLayout', () => {
   it('renders header, toolbar, content and footer in that order', () => {
@@ -95,12 +95,12 @@ describe('DetailLayout', () => {
   })
 })
 
-describe('DetailColumns', () => {
+describe('PageColumns', () => {
   it('splits main and side 3/5 and 2/5 from 768px and keeps the side last when stacked', () => {
-    const { container } = render(<DetailColumns aside={<p>Summary</p>}><p>Vitals</p></DetailColumns>)
+    const { container } = render(<PageColumns aside={<p>Summary</p>}><p>Vitals</p></PageColumns>)
     expect(container.firstChild).toHaveClass('grid', 'items-start', 'gap-6', '@3xl:grid-cols-5')
-    const main = container.querySelector('[data-slot=detail-columns-main]')
-    const side = container.querySelector('[data-slot=detail-columns-side]')
+    const main = container.querySelector('[data-slot=page-columns-main]')
+    const side = container.querySelector('[data-slot=page-columns-side]')
     expect(main).toHaveClass('min-w-0', '@3xl:col-span-3')
     expect(side).toHaveClass('min-w-0', '@3xl:col-span-2')
     expect(main).toHaveTextContent('Vitals')
@@ -148,5 +148,23 @@ describe('SettingsLayout', () => {
     }
     expect(styled('grid')).toEqual(['active'])
     expect(styled('gap-6')).not.toContain('nested')
+  })
+})
+
+describe('DashboardLayout', () => {
+  it('renders the header, then the figures, then the widgets', () => {
+    render(
+      <DashboardLayout header={<PageHeader title="Today" />} stats={<p>Figures</p>}>
+        <p>Widgets</p>
+      </DashboardLayout>,
+    )
+    inOrder([screen.getByRole('heading', { name: 'Today' }), screen.getByText('Figures'), screen.getByText('Widgets')])
+    expect(screen.getByText('Figures').parentElement).toHaveAttribute('data-slot', 'dashboard-layout-stats')
+  })
+
+  it('leaves out the figures slot when there are none', () => {
+    const { container } = render(<DashboardLayout header={<PageHeader title="Today" />}>widgets</DashboardLayout>)
+    expect(container.querySelector('[data-slot=dashboard-layout]')).toBeInTheDocument()
+    expect(container.querySelector('[data-slot=dashboard-layout-stats]')).toBeNull()
   })
 })

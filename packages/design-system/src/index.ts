@@ -15,6 +15,7 @@ export { InputGroup, InputGroupAddon, InputGroupClear, InputGroupIcon, InputGrou
 export { Label, type LabelProps } from './components/label/label.js'
 export { Popover, PopoverAnchor, PopoverContent, PopoverTrigger } from './components/popover/popover.js'
 export { Progress } from './components/progress/progress.js'
+export { Stepper, type StepperProps } from './components/stepper/stepper.js'
 export { RadioGroup, RadioGroupItem, type RadioGroupItemProps } from './components/radio-group/radio-group.js'
 export {
   SegmentedControl,
@@ -138,8 +139,9 @@ export {
 export { ActionBar, FormSection, type ActionBarProps, type FormSectionProps } from './components/form-section/form-section.js'
 export { Page, PageHeader, PageHeaderMeta, type PageHeaderProps, type SecondaryAction } from './components/page/page.js'
 export {
-  DetailColumns, DetailLayout, FormLayout, ListLayout, SettingsLayout,
-  type DetailColumnsProps, type DetailLayoutProps, type FormLayoutProps, type ListLayoutProps, type SettingsLayoutProps,
+  DashboardLayout, DetailLayout, FormLayout, ListLayout, PageColumns, SettingsLayout,
+  type DashboardLayoutProps, type DetailLayoutProps, type FormLayoutProps, type ListLayoutProps, type PageColumnsProps,
+  type SettingsLayoutProps,
 } from './components/page-layout/page-layout.js'
 export { StatePage, type StatePageProps } from './components/state-page/state-page.js'
 export { OtpInput, type OtpInputProps } from './components/otp-input/otp-input.js'

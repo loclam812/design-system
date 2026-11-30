@@ -7,11 +7,11 @@ export const displayEntries: CatalogEntry[] = [
     slug: 'description-list',
     name: 'DescriptionList',
     group: 'Display',
-    summary: 'Label and value pairs for detail pages, in 1 to 4 columns that collapse on narrow containers.',
+    summary: 'Label and value pairs for detail pages, and the key figures of a dashboard with their change and a link.',
     exports: ['DescriptionItem', 'DescriptionList'],
     ruleKeys: ['DescriptionList'],
     Thumbnail: T.DescriptionListThumb,
-    demos: demosOf('description-list', [['patient-details', 'Patient details', { frame: true }], ['vitals', 'Stacked layout for key figures', { frame: true }]]),
+    demos: demosOf('description-list', [['patient-details', 'Patient details', { frame: true }], ['vitals', 'Stacked layout for key figures', { frame: true }], ['key-figures', 'Dashboard figures: change, tone and a link', { frame: true }]]),
   },
   {
     slug: 'table',

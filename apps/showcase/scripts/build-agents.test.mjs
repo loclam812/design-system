@@ -38,6 +38,16 @@ describe('renderAgents', () => {
     expect(index).not.toContain('return <div />')
   })
 
+  it('tells agents to run the lint, after the golden rules', () => {
+    const check = index.indexOf('## Check your work')
+    expect(check).toBeGreaterThan(index.indexOf('## Golden rules'))
+    expect(check).toBeLessThan(index.indexOf('## Pick a layout'))
+    const section = index.slice(check, index.indexOf('## Pick a layout'))
+    expect(section).toContain('design-system/eslint')
+    expect(section).toContain('jsPlugins')
+    expect(section).toContain("Run the project's lint before finishing; fix every `design-system/*` error; treat `no-restyle` warnings as a sign a token or variant is missing.")
+  })
+
   it('puts the recipe source verbatim in its own file, named', () => {
     expect(recipe).toContain('# List page')
     expect(recipe).toContain('- One primary action in the header.')

@@ -11,7 +11,7 @@ export default function FormPage() {
     <div className="flex min-h-dvh flex-col">
       <Page className="flex-1">
         <PageHeader headingLevel={3} title="New patient" description="Fields marked required must be filled before saving." />
-        <div className="grid max-w-[820px] gap-6" onChange={touch}>
+        <div className="grid max-w-205 gap-6" onChange={touch}>
           <FormSection title="Personal details" description="As printed on the insurance card.">
             <Field required><FieldLabel>First name</FieldLabel><FieldControl><Input autoComplete="off" /></FieldControl></Field>
             <Field required><FieldLabel>Last name</FieldLabel><FieldControl><Input autoComplete="off" /></FieldControl></Field>

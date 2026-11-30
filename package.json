@@ -6,6 +6,7 @@
     "dev": "pnpm --filter showcase dev",
     "build": "pnpm --filter design-system build",
     "test": "pnpm -r test",
-    "typecheck": "pnpm -r typecheck"
+    "typecheck": "pnpm -r typecheck",
+    "lint": "pnpm -r lint"
   }
 }

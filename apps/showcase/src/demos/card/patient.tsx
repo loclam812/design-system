@@ -7,7 +7,7 @@ export default function Patient() {
         <CardTitle>Anna Meyer</CardTitle>
         <CardDescription>Next visit Monday, 09:30</CardDescription>
       </CardHeader>
-      <CardContent className="text-body">Follow-up after the knee operation.</CardContent>
+      <CardContent><p className="text-body">Follow-up after the knee operation.</p></CardContent>
       <CardFooter className="justify-end">
         <Button size="sm" variant="outline">Reschedule</Button>
         <Button size="sm">Open record</Button>

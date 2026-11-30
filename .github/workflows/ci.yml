@@ -26,6 +26,7 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm test
       - run: pnpm build
+      - run: pnpm lint
       - run: pnpm --filter showcase --if-present build
       - name: Generated showcase data is up to date
         run: |

@@ -144,7 +144,7 @@ export function PatientRecordExample() {
                     <TableCell>{v.date}</TableCell>
                     <TableCell>{v.type}</TableCell>
                     <TableCell>{v.doctor}</TableCell>
-                    <TableCell className="text-fg-muted">{v.summary}</TableCell>
+                    <TableCell><span className="text-fg-muted">{v.summary}</span></TableCell>
                     <TableCell>
                       <Badge variant={v.status === 'Upcoming' ? 'primary' : 'success'}>{v.status}</Badge>
                     </TableCell>
@@ -169,7 +169,7 @@ export function PatientRecordExample() {
                 <TableBody>
                   {documents.map((d) => (
                     <TableRow key={d.name}>
-                      <TableCell className="font-medium">{d.name}</TableCell>
+                      <TableCell><span className="font-medium">{d.name}</span></TableCell>
                       <TableCell>{d.kind}</TableCell>
                       <TableCell>{d.added}</TableCell>
                       <TableCell>{d.size}</TableCell>

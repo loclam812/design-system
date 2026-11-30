@@ -14,6 +14,35 @@ Build screens by composing these components and layouts. Never re-create them.
 
 Tokens (Tailwind utilities, nothing else): colours `bg|text|border-{bg, surface, surface-2, surface-3, fg, fg-muted, border, border-strong, primary, primary-hover, primary-press, primary-hi, glow, primary-fg, primary-soft, primary-soft-fg, ring, danger, danger-hover, danger-fg, danger-soft, danger-soft-fg, danger-ring, success, success-soft, success-soft-fg, warning, warning-soft, warning-soft-fg, scrim}`; type `text-{display, h1, h2, body, small, caption}`; radius `rounded-{sm, md, lg}`; shadow `shadow-{sm, md, lg, primary}`; control height `h-{control-sm, control, control-lg}`; spacing Tailwind default scale (`p-4`, `gap-2`), never `[...]` values.
 
+## Check your work
+
+Run the project's lint before finishing; fix every `design-system/*` error; treat `no-restyle` warnings as a sign a token or variant is missing.
+
+Turn the lint on once per project. ESLint (`eslint.config.js`); for `.ts` and `.tsx` files, list `typescript-eslint`'s config before it so ESLint has a TypeScript parser:
+
+```js
+import designSystem from 'design-system/eslint'
+
+export default [designSystem.configs.recommended]
+```
+
+oxlint (`.oxlintrc.json`), which also covers TypeScript 7 projects:
+
+```json
+{
+  "jsPlugins": ["design-system/eslint"],
+  "rules": {
+    "design-system/no-raw-element": "error",
+    "design-system/no-arbitrary-value": "error",
+    "design-system/no-raw-color": "error",
+    "design-system/no-direct-primitive": "error",
+    "design-system/no-restyle": "warn"
+  }
+}
+```
+
+A project allows extra classes on components with `'design-system/no-restyle': ['warn', { allow: ['text-fg-muted'] }]` (an entry ending in `-` matches by prefix). Brand differences belong in the theme inputs, not in `className`.
+
 ## Pick a layout
 
 Before building a page, read its layout file (summary, rules and source to copy).

@@ -1,4 +1,5 @@
-import { render, screen, within } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
+import { toast } from 'design-system'
 import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { describe, expect, it, vi } from 'vitest'
@@ -105,11 +106,13 @@ describe('HomePage', () => {
   })
 
   it('shows a toast when the library card books', async () => {
+    const success = vi.spyOn(toast, 'success')
     await renderHome()
     const system = screen.getByRole('region', { name: 'Design-system card' })
     const button = within(system).getByRole('button', { name: 'Confirm booking' })
     await userEvent.setup().click(button)
-    expect(await screen.findByText('Appointment booked')).toBeInTheDocument()
+    await waitFor(() => expect(success).toHaveBeenCalledWith('Appointment booked', expect.anything()))
+    success.mockRestore()
   })
 
   it('renders the example preview inert and hidden from assistive tech', async () => {

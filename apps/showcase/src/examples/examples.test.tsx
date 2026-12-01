@@ -13,7 +13,7 @@ import { SignInExample } from './sign-in/sign-in-example'
 import { NewPatientExample } from './new-patient/new-patient-example'
 import { TodayExample } from './today/today-example'
 import { LabResultsExample } from './lab-results/lab-results-example'
-import { Toaster } from 'design-system'
+import { toast } from 'design-system'
 
 afterEach(() => vi.restoreAllMocks())
 
@@ -506,13 +506,14 @@ describe('lab results', () => {
 
   it('moves to the next result after Mark reviewed, with a toast and focus on its heading', async () => {
     const user = userEvent.setup()
-    render(<><Toaster /><LabResultsExample /></>)
+    const success = vi.spyOn(toast, 'success')
+    render(<LabResultsExample />)
     await user.click(screen.getByRole('link', { name: /Ana Weber/ }))
     await user.click(screen.getByRole('button', { name: 'Mark reviewed' }))
     expect(screen.queryByRole('link', { name: /Ana Weber/ })).toBeNull()
     expect(screen.getByRole('link', { name: /Jonas Keller/ })).toHaveAttribute('aria-current', 'page')
     expect(screen.getByRole('heading', { level: 2, name: 'Blood count' })).toHaveFocus()
-    expect(await screen.findByText('Fasting glucose for Ana Weber marked reviewed')).toBeInTheDocument()
+    expect(success).toHaveBeenCalledWith('Fasting glucose for Ana Weber marked reviewed')
   })
 
   it('ends on an empty queue once every result is reviewed', async () => {

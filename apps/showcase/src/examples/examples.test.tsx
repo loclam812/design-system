@@ -163,6 +163,19 @@ describe('team', () => {
     expect(screen.getByText('5 people')).toBeInTheDocument()
   })
 
+  it('invites someone into several teams with a MultiSelect', async () => {
+    const user = userEvent.setup()
+    render(<TeamExample />)
+    await user.click(screen.getByRole('button', { name: 'Invite teammate' }))
+    await user.click(screen.getByRole('combobox', { name: 'Teams' }))
+    await user.click(screen.getByRole('option', { name: 'Front desk' }))
+    await user.click(screen.getByRole('option', { name: 'Billing' }))
+    await user.keyboard('{Escape}')
+    const teams = screen.getByRole('combobox', { name: 'Teams' })
+    expect(teams).toHaveTextContent('Front desk')
+    expect(teams).toHaveTextContent('Billing')
+  })
+
   it("removes a member from the row's ⋯ menu, never from a bare button", async () => {
     const user = userEvent.setup()
     render(<TeamExample />)
@@ -417,7 +430,8 @@ describe('new patient', () => {
     const user = userEvent.setup()
     await reachReview(user, 'TK 1234567')
     await user.click(screen.getByRole('button', { name: 'Create patient' }))
-    expect(await screen.findByRole('heading', { name: 'Clara Neumann was added' })).toHaveFocus()
+    const done = await screen.findByRole('heading', { name: 'Clara Neumann was added' })
+    await waitFor(() => expect(done).toHaveFocus())
     expect(screen.getByRole('button', { name: 'Open record' })).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Add another' }))
     expect(screen.getByLabelText(/Full name/)).toHaveValue('')

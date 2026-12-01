@@ -31,7 +31,7 @@ import {
   ToggleGroup,
   ToggleGroupItem,
 } from 'design-system'
-import { CalendarDays, ChevronDown, ChevronLeft, ChevronRight, Clock, Plus, Search } from 'lucide-react'
+import { CalendarDays, ChevronDown, ChevronLeft, ChevronRight, Clock, Plus, Search, X } from 'lucide-react'
 
 const fakeTrigger = 'flex h-control w-56 items-center justify-between rounded-md border border-border-strong bg-surface px-3 text-body'
 
@@ -309,3 +309,20 @@ export function FormValidationThumb() {
     </FieldGroup>
   )
 }
+
+export function MultiSelectThumb() {
+  const chip = 'inline-flex items-center gap-1 rounded-sm bg-surface-2 px-1.5 py-0.5 text-small'
+  return (
+    <Stack>
+      <div className={`${fakeTrigger} h-auto py-1`}>
+        <span className="flex flex-wrap gap-1">
+          <span className={chip}>Shirts <X className="size-3 text-fg-muted" /></span>
+          <span className={chip}>Linen <X className="size-3 text-fg-muted" /></span>
+          <span className="text-small text-fg-muted">+2 more</span>
+        </span>
+        <ChevronDown className="size-4 text-fg-muted" />
+      </div>
+    </Stack>
+  )
+}
+

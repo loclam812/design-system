@@ -10,6 +10,7 @@ export {
   CommandError, CommandGroup, CommandItem, CommandLoading, CommandPalette, CommandPaletteTrigger,
   type CommandGroupProps, type CommandItemProps, type CommandPaletteProps, type CommandPaletteTriggerProps,
 } from './components/command-palette/command-palette.js'
+export { MultiSelect, type MultiSelectOption, type MultiSelectProps } from './components/multi-select/multi-select.js'
 export { DatePicker, toLocalDateString, type DatePickerProps } from './components/date-picker/date-picker.js'
 export { DateRangePicker, type DateRangePickerProps, type DateRangePreset } from './components/date-range-picker/date-range-picker.js'
 export { Field, FieldControl, FieldGroup, FieldLabel, FieldMessage, type FieldGroupProps, type FieldProps } from './components/field/field.js'

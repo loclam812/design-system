@@ -19,6 +19,7 @@ import {
   FieldMessage,
   Input,
   ListLayout,
+  MultiSelect,
   PageHeader,
   Select,
   SelectContent,
@@ -45,11 +46,14 @@ import { useRef, useState, type FormEvent, type MouseEvent } from 'react'
 import { ClinicShell } from '../_shared/clinic-shell'
 import { members as seed, type Member, type Role } from './data'
 
+const teamOptions = ['Front desk', 'Cardiology', 'Pediatrics', 'Lab', 'Billing', 'Night shift', 'Weekend', 'Telehealth'].map((team) => ({ value: team, label: team }))
+
 export function TeamExample() {
   const [members, setMembers] = useState<Member[]>(seed)
   const [inviteOpen, setInviteOpen] = useState(false)
   const [email, setEmail] = useState('')
   const [role, setRole] = useState<Role>('Reception')
+  const [teams, setTeams] = useState<string[]>([])
   const [emailError, setEmailError] = useState<string>()
   const emailRef = useRef<HTMLInputElement>(null)
   const [removing, setRemoving] = useState<Member>()
@@ -78,6 +82,7 @@ export function TeamExample() {
     setMembers((current) => [...current, { name: email.split('@')[0]!, email, role, status: 'Invited' }])
     setInviteOpen(false)
     setEmail('')
+    setTeams([])
     setEmailError(undefined)
     toast.success(`Invitation sent to ${email}`)
   }
@@ -173,6 +178,13 @@ export function TeamExample() {
                     <SelectItem value="Admin">Admin</SelectItem>
                   </SelectContent>
                 </Select>
+              </Field>
+              <Field help="Optional. They see the schedules of these teams.">
+                <FieldLabel>Teams</FieldLabel>
+                <FieldControl>
+                  <MultiSelect options={teamOptions} value={teams} onValueChange={setTeams} placeholder="Choose teams" />
+                </FieldControl>
+                <FieldMessage />
               </Field>
             </SheetBody>
             <SheetFooter>

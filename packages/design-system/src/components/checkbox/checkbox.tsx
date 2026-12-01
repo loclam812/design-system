@@ -12,7 +12,7 @@ export interface CheckboxProps extends ComponentProps<typeof CheckboxPrimitive.R
 
 /**
  * Rules:
- * - For independent options; each one can be on or off.
+ * - For independent options; each one can be on or off. A list of up to about 7; from 8, or when search helps, use MultiSelect.
  * - Indeterminate only on a parent "select all" when some children are checked.
  * - Pass `label` so the whole label is clickable, not only the box. An optional muted `description` sits under the label, outside the `<label>`: clicking it does not toggle the box. With `label`, `className` styles the whole row (for example `col-span-full`); without it, the box. Without `label`, name the box with `aria-label` or wrap it in your own `<label>`.
  */

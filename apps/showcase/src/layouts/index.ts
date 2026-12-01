@@ -2,13 +2,14 @@ import type { ComponentType } from 'react'
 import AuthPage from './auth-page'
 import DashboardPage from './dashboard-page'
 import DetailPage from './detail-page'
+import FlowPage from './flow-page'
 import FormPage from './form-page'
 import ListPage from './list-page'
 import SettingsPage from './settings-page'
 import StateScreen from './state-page'
 
 export interface Layout {
-  slug: 'dashboard' | 'list' | 'detail' | 'form' | 'settings' | 'state' | 'auth'
+  slug: 'dashboard' | 'list' | 'detail' | 'form' | 'flow' | 'settings' | 'state' | 'auth'
   title: string
   summary: string
   rules: string[]
@@ -77,6 +78,20 @@ export const layouts: Layout[] = [
     ],
     Screen: FormPage,
     files: fileOf('form-page.tsx'),
+  },
+  {
+    slug: 'flow',
+    title: 'Multi-step flow',
+    summary: 'Use when people create one record in ordered steps: a later step depends on an earlier answer, a server check sits between steps, or the form passes about 12 fields.',
+    rules: [
+      'Build the page on FormLayout and pass the Stepper in `stepper`; each step is one or two FormSections.',
+      'Next validates the step, shows errors inline and focuses the first invalid field; after Next or Back, focus moves to the new step heading.',
+      'Cancel on every step (left), Back from step 2, Next or the final Create (right); Cancel with anything typed asks "Discard …?" first.',
+      'Values stay when people go back or choose a done step; a server error on the last step shows an Alert above the fields and keeps them.',
+      'After Create, open the record the flow made, with a success toast. Keep the step in state, not the URL.',
+    ],
+    Screen: FlowPage,
+    files: fileOf('flow-page.tsx'),
   },
   {
     slug: 'settings',

@@ -69,6 +69,19 @@ describe('FormLayout', () => {
     expect(body).toHaveTextContent('fields')
     expect(body.contains(screen.getByRole('group', { name: 'Form actions' }))).toBe(false)
   })
+
+  it('puts a flow stepper between the header and the sections, inside the scrolling body', () => {
+    render(
+      <FormLayout header={<PageHeader title="New patient" />} stepper={<nav aria-label="Steps" />} actions={null}>
+        <p>Step fields</p>
+      </FormLayout>,
+    )
+    const body = document.querySelector('[data-slot=form-layout-body]')!
+    const order = [screen.getByRole('heading', { name: 'New patient' }), screen.getByRole('navigation', { name: 'Steps' }), screen.getByText('Step fields')]
+    expect(order.every((node) => body.contains(node))).toBe(true)
+    expect(order[0]!.compareDocumentPosition(order[1]!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(order[1]!.compareDocumentPosition(order[2]!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  })
 })
 
 const inOrder = (nodes: Element[]) => {

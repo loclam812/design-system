@@ -4,8 +4,8 @@ import { violations } from '../test/source-guards'
 import { findLayout, layouts } from './index'
 
 describe('layouts', () => {
-  it('lists seven layouts in order', () => {
-    expect(layouts.map((l) => l.slug)).toEqual(['dashboard', 'list', 'detail', 'form', 'settings', 'state', 'auth'])
+  it('lists eight layouts in order', () => {
+    expect(layouts.map((l) => l.slug)).toEqual(['dashboard', 'list', 'detail', 'form', 'flow', 'settings', 'state', 'auth'])
     for (const layout of layouts) {
       expect(layout.files).toHaveLength(1)
       expect(layout.rules.length).toBeGreaterThanOrEqual(3)

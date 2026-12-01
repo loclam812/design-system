@@ -1,6 +1,14 @@
 import {
   Alert,
   AlertDescription,
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
   AlertTitle,
   Button,
   DatePicker,
@@ -14,9 +22,10 @@ import {
   FormSection,
   Input,
   PageHeader,
+  StatePage,
   Stepper,
-  toast,
 } from 'design-system'
+import { CircleCheck } from 'lucide-react'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { ClinicShell } from '../_shared/clinic-shell'
 
@@ -46,6 +55,8 @@ export function NewPatientExample() {
   const [attempt, setAttempt] = useState(0)
   const [saving, setSaving] = useState(false)
   const [serverError, setServerError] = useState<string>()
+  const [discarding, setDiscarding] = useState(false)
+  const [created, setCreated] = useState<string>()
   const moved = useRef(false)
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
 
@@ -69,6 +80,19 @@ export function NewPatientExample() {
     setStep(next)
   }
 
+  const typed = Boolean(values.name || values.born || values.insuranceNumber)
+
+  function restart() {
+    setValues(empty)
+    setDiscarding(false)
+    setCreated(undefined)
+    go(0)
+  }
+
+  function cancel() {
+    if (typed) setDiscarding(true)
+  }
+
   function change<K extends keyof Values>(key: K, value: Values[K]) {
     setValues((current) => ({ ...current, [key]: value }))
     if (errors[key]) setErrors((current) => ({ ...current, [key]: check(step, { ...values, [key]: value })[key] }))
@@ -89,9 +113,7 @@ export function NewPatientExample() {
       setSaving(false)
       const owner = insuranceInUse[values.insuranceNumber.trim()]
       if (owner) return setServerError(`This insurance number belongs to ${owner}.`)
-      toast.success(`${values.name} added to the patient list`)
-      setValues(empty)
-      go(0)
+      setCreated(values.name)
     }, 600)
   }
 
@@ -105,6 +127,24 @@ export function NewPatientExample() {
     </Field>
   )
 
+  if (created) {
+    return (
+      <ClinicShell active="patients">
+        <StatePage
+          icon={<CircleCheck />}
+          title={`${created} was added`}
+          description="The record is ready. In the product this step opens it directly."
+          actions={
+            <>
+              <Button type="button">Open record</Button>
+              <Button type="button" variant="outline" onClick={restart}>Add another</Button>
+            </>
+          }
+        />
+      </ClinicShell>
+    )
+  }
+
   return (
     <ClinicShell active="patients">
       <FormLayout
@@ -112,16 +152,15 @@ export function NewPatientExample() {
         onSubmit={submit}
         header={<PageHeader title="New patient" description="Fields marked with * are required." />}
         status={Object.values(errors).some(Boolean) ? 'Fix the errors above' : undefined}
+        stepper={<Stepper steps={steps} current={step} onStepSelect={saving ? undefined : go} />}
         actions={
           <>
-            {step === 0
-              ? <Button type="button" variant="outline">Cancel</Button>
-              : <Button type="button" variant="outline" disabled={saving} onClick={() => go(step - 1)}>Back</Button>}
+            <Button type="button" variant="ghost" className="order-first" disabled={saving} onClick={cancel}>Cancel</Button>
+            {step > 0 && <Button type="button" variant="outline" disabled={saving} onClick={() => go(step - 1)}>Back</Button>}
             <Button type="submit" loading={saving}>{step === steps.length - 1 ? 'Create patient' : 'Next'}</Button>
           </>
         }
       >
-        <Stepper steps={steps} current={step} onStepSelect={saving ? undefined : go} />
         {step === 2 && serverError && (
           <Alert variant="danger" live>
             <AlertTitle>Could not create the patient</AlertTitle>
@@ -161,6 +200,18 @@ export function NewPatientExample() {
           </FormSection>
         )}
       </FormLayout>
+      <AlertDialog open={discarding} onOpenChange={setDiscarding}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Discard new patient?</AlertDialogTitle>
+            <AlertDialogDescription>What you typed is lost. Nothing was saved yet.</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Keep editing</AlertDialogCancel>
+            <AlertDialogAction variant="danger" onClick={restart}>Discard</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </ClinicShell>
   )
 }

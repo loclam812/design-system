@@ -13,7 +13,7 @@ async function renderAt(path: string) {
 describe('layouts section', () => {
   it('links to every layout from the index', async () => {
     await renderAt('/layouts')
-    expect(layouts).toHaveLength(7)
+    expect(layouts).toHaveLength(8)
     for (const layout of layouts) {
       expect(screen.getByRole('link', { name: new RegExp(layout.title) })).toHaveAttribute('href', `/layouts/${layout.slug}`)
     }

@@ -52,6 +52,8 @@ export interface FormLayoutProps extends Omit<ComponentProps<'form'>, 'title'> {
   actions: ReactNode
   /** Save state on the left of the action bar, for example "Unsaved changes". */
   status?: ReactNode
+  /** A Stepper, for a flow of several steps; it sits between the header and the step's sections. */
+  stepper?: ReactNode
 }
 
 /**
@@ -61,13 +63,17 @@ export interface FormLayoutProps extends Omit<ComponentProps<'form'>, 'title'> {
  * - Children are FormSections; the frame stacks them 24px apart in a column up to 768px wide.
  * - `actions` holds Cancel (`type="button"`) and one submit button; validation runs in JS, so the form sets `noValidate`.
  * - The frame fills its parent's height: the sections scroll above the ActionBar, which stays outside the scrolling area, so it never moves while the page scrolls or bounces. Make it the only child of a parent with a height, such as AppShell's main; put banners inside it, above the sections.
+ * - A flow of several steps passes its Stepper in `stepper`, never among the children, so it always sits between the header and the step.
+ * - In a flow, `actions` holds Cancel on every step (left, `className="order-first"`, before the save state), Back from step 2, and Next or the final Create (right). Cancel or browser Back with anything typed asks "Discard …?" in an AlertDialog first.
+ * - After the final step, go to the record the flow created, with a success toast. The current step lives in state, not the URL, while the values live in memory.
  */
-export function FormLayout({ header, actions, status, className, children, ...props }: FormLayoutProps) {
+export function FormLayout({ header, actions, status, stepper, className, children, ...props }: FormLayoutProps) {
   return (
     <form data-slot="form-layout" noValidate className={cn('flex h-full min-h-0 flex-col', className)} {...props}>
       <div data-slot="form-layout-body" className="min-h-0 flex-1 scroll-py-4 overflow-y-auto overscroll-contain">
         <Page>
           {header}
+          {stepper ? <div data-slot="form-layout-stepper" className="max-w-3xl">{stepper}</div> : null}
           <div className="grid max-w-3xl gap-6">{children}</div>
         </Page>
       </div>

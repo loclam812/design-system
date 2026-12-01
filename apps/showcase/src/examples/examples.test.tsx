@@ -336,6 +336,46 @@ describe('new patient', () => {
     expect(screen.queryByRole('alert')).toBeNull()
   })
 
+  it('puts the Stepper in the frame slot and offers Cancel on every step', async () => {
+    const user = userEvent.setup()
+    const { container } = render(<NewPatientExample />)
+    expect(container.querySelector('[data-slot=form-layout-stepper] [data-slot=stepper]')).toBeInTheDocument()
+    await fillPersonalDetails(user)
+    await user.click(screen.getByRole('button', { name: 'Next' }))
+    expect(screen.getByRole('button', { name: 'Cancel' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Back' })).toBeInTheDocument()
+  })
+
+  it('asks before discarding what was typed, and keeps it on Keep editing', async () => {
+    const user = userEvent.setup()
+    render(<NewPatientExample />)
+    await user.type(screen.getByLabelText(/Full name/), 'Clara Neumann')
+    await user.click(screen.getByRole('button', { name: 'Cancel' }))
+    const dialog = screen.getByRole('alertdialog', { name: 'Discard new patient?' })
+    await user.click(within(dialog).getByRole('button', { name: 'Keep editing' }))
+    expect(screen.getByLabelText(/Full name/)).toHaveValue('Clara Neumann')
+    await user.click(screen.getByRole('button', { name: 'Cancel' }))
+    await user.click(screen.getByRole('button', { name: 'Discard' }))
+    expect(screen.getByLabelText(/Full name/)).toHaveValue('')
+  })
+
+  it('cancels without asking when nothing was typed', async () => {
+    const user = userEvent.setup()
+    render(<NewPatientExample />)
+    await user.click(screen.getByRole('button', { name: 'Cancel' }))
+    expect(screen.queryByRole('alertdialog')).toBeNull()
+  })
+
+  it('ends on a done screen with the next actions', async () => {
+    const user = userEvent.setup()
+    await reachReview(user, 'TK 1234567')
+    await user.click(screen.getByRole('button', { name: 'Create patient' }))
+    expect(await screen.findByRole('heading', { name: 'Clara Neumann was added' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Open record' })).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Add another' }))
+    expect(screen.getByLabelText(/Full name/)).toHaveValue('')
+  })
+
   it('stays on a step with errors and focuses the first invalid field', async () => {
     const user = userEvent.setup()
     render(<NewPatientExample />)

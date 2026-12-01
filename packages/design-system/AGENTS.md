@@ -53,6 +53,7 @@ Before building a page, read its layout file (summary, rules and source to copy)
 | List page | Use when people scan, search and act on many records of one kind. | `node_modules/design-system/agents/list-page.md` |
 | Detail page | Use when people read and act on one record, such as a patient or an order. | `node_modules/design-system/agents/detail-page.md` |
 | Form page | Use when people create or edit one record and save it in one step. | `node_modules/design-system/agents/form-page.md` |
+| Multi-step flow | Use when people create one record in ordered steps: a later step depends on an earlier answer, a server check sits between steps, or the form passes about 12 fields. | `node_modules/design-system/agents/flow-page.md` |
 | Settings page | Use when people tune preferences that take effect as soon as they change. | `node_modules/design-system/agents/settings-page.md` |
 | State page | Use when a page cannot show its content: not found, forbidden, an error, or nothing yet. | `node_modules/design-system/agents/state-page.md` |
 | Auth page | Use when people sign in, register or verify before they reach the app. | `node_modules/design-system/agents/auth-page.md` |
@@ -601,6 +602,9 @@ Ready frames for a dashboard, a list page, a form page, a detail page and a sett
 - **FormLayout**: Children are FormSections; the frame stacks them 24px apart in a column up to 768px wide.
 - **FormLayout**: `actions` holds Cancel (`type="button"`) and one submit button; validation runs in JS, so the form sets `noValidate`.
 - **FormLayout**: The frame fills its parent's height: the sections scroll above the ActionBar, which stays outside the scrolling area, so it never moves while the page scrolls or bounces. Make it the only child of a parent with a height, such as AppShell's main; put banners inside it, above the sections.
+- **FormLayout**: A flow of several steps passes its Stepper in `stepper`, never among the children, so it always sits between the header and the step.
+- **FormLayout**: In a flow, `actions` holds Cancel on every step (left, `className="order-first"`, before the save state), Back from step 2, and Next or the final Create (right). Cancel or browser Back with anything typed asks "Discard …?" in an AlertDialog first.
+- **FormLayout**: After the final step, go to the record the flow created, with a success toast. The current step lives in state, not the URL, while the values live in memory.
 - **DetailLayout**: Children are Tabs, with one Card, one Table or PageColumns per tab body; a record with one part skips the Tabs.
 - **DetailLayout**: Safety-critical information goes in `alerts`, above the tabs, never inside one. At most two Alerts; they stack 16px apart.
 - **DetailLayout**: Keep the record identifiers that lists show in the header meta, and always give a breadcrumb back to the list.

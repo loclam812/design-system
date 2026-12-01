@@ -6,13 +6,13 @@ import {
 import { CircleCheck } from 'lucide-react'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 
-const steps = ['Personal details', 'Insurance', 'Review']
-const empty = { name: '', insurance: '' }
+const steps = ['Company', 'Workspace', 'Review']
+const empty = { company: '', workspace: '' }
 type Values = typeof empty
 
 const requiredOn: Record<number, { key: keyof Values; message: string } | undefined> = {
-  0: { key: 'name', message: 'Enter the full name.' },
-  1: { key: 'insurance', message: 'Enter the insurance number from the card.' },
+  0: { key: 'company', message: 'Enter the company name.' },
+  1: { key: 'workspace', message: 'Choose a workspace address.' },
 }
 
 export default function FlowPage() {
@@ -24,7 +24,7 @@ export default function FlowPage() {
   const [discarding, setDiscarding] = useState(false)
   const [created, setCreated] = useState(false)
   const doneRef = useRef<HTMLDivElement>(null)
-  const typed = Boolean(values.name || values.insurance)
+  const typed = Boolean(values.company || values.workspace)
 
   useEffect(() => {
     if (!typed || created) return
@@ -61,7 +61,7 @@ export default function FlowPage() {
 
   function leave() {
     restart()
-    toast('Left the new patient flow', { description: 'In the product, Cancel returns to the patient list.' })
+    toast('Left the workspace setup', { description: 'In the product, Cancel returns to where the setup started.' })
   }
 
   function submit(event: FormEvent) {
@@ -81,9 +81,9 @@ export default function FlowPage() {
       <div ref={doneRef} className="contents">
         <StatePage
           icon={<CircleCheck />}
-          title={`${values.name} was added`}
-          description="In the product, open the record the flow created here, with a success toast."
-          actions={<Button variant="outline" onClick={restart}>Add another</Button>}
+          title={`${values.company} is ready`}
+          description="In the product, open the workspace the flow created here, with a success toast."
+          actions={<Button variant="outline" onClick={restart}>Set up another</Button>}
         />
       </div>
     )
@@ -110,23 +110,23 @@ export default function FlowPage() {
       <FormLayout
         ref={formRef}
         onSubmit={submit}
-        header={<PageHeader title="New patient" description="Fields marked with * are required." />}
+        header={<PageHeader title="New workspace" description="Fields marked with * are required." />}
         leading={<Button type="button" variant="ghost" onClick={() => (typed ? setDiscarding(true) : leave())}>Cancel</Button>}
         stepper={<Stepper steps={steps} current={step} onStepSelect={go} />}
         actions={
           <>
             {step > 0 && <Button type="button" variant="outline" onClick={() => go(step - 1)}>Back</Button>}
-            <Button type="submit">{step === steps.length - 1 ? 'Create patient' : 'Next'}</Button>
+            <Button type="submit">{step === steps.length - 1 ? 'Create workspace' : 'Next'}</Button>
           </>
         }
       >
-        {step === 0 && <FormSection title="Personal details" description="As written on the insurance card.">{field('name', 'Full name')}</FormSection>}
-        {step === 1 && <FormSection title="Insurance" description="The number from the card.">{field('insurance', 'Insurance number')}</FormSection>}
+        {step === 0 && <FormSection title="Company" description="The name your team knows it by.">{field('company', 'Company name')}</FormSection>}
+        {step === 1 && <FormSection title="Workspace" description="The address people use to sign in.">{field('workspace', 'Workspace address')}</FormSection>}
         {step === 2 && (
-          <FormSection title="Review" description="Check the details before you create the record.">
+          <FormSection title="Review" description="Check the details before you create the workspace.">
             <DescriptionList className="col-span-full">
-              <DescriptionItem label="Full name">{values.name}</DescriptionItem>
-              <DescriptionItem label="Insurance number">{values.insurance}</DescriptionItem>
+              <DescriptionItem label="Company name">{values.company}</DescriptionItem>
+              <DescriptionItem label="Workspace address">{values.workspace}</DescriptionItem>
             </DescriptionList>
           </FormSection>
         )}
@@ -134,7 +134,7 @@ export default function FlowPage() {
       <AlertDialog open={discarding} onOpenChange={setDiscarding}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Discard new patient?</AlertDialogTitle>
+            <AlertDialogTitle>Discard new workspace?</AlertDialogTitle>
             <AlertDialogDescription>What you typed is lost. Nothing was saved yet.</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

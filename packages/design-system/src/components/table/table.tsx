@@ -18,6 +18,7 @@ export type TableProps = ComponentProps<'div'> & {
  * - Selecting rows swaps the toolbar for bulk actions in the same slot (TableToolbar), so the table never moves.
  * - The header stays visible while the body scrolls (`stickyHeader` with `maxHeight`).
  * - Row actions sit in the last column behind a ⋯ menu.
+ * - Amounts, counts and other numbers: `numeric` on the TableHead and on its TableCells, so the column and its header align right.
  * - Filters above the table: below 480px the search takes a full row and the filters share the next row equally; no fixed widths there.
  * - The wrapper scrolls, so it is a focusable region that needs an accessible name (`aria-label` or `aria-labelledby`).
  * - No results after a search or filter: a TableEmpty row holding an EmptyState, so the headers stay. Nothing yet (first use): an EmptyState in place of the table.
@@ -75,9 +76,11 @@ export interface TableHeadProps extends ComponentProps<'th'> {
   /** Current direction; `false` for a sortable column that is not sorted. Omit for a plain column. */
   sort?: 'ascending' | 'descending' | false
   onSort?: () => void
+  /** Right aligned, over a column of `numeric` cells. */
+  numeric?: boolean
 }
 
-export function TableHead({ className, sort, onSort, children, ...props }: TableHeadProps) {
+export function TableHead({ className, sort, onSort, numeric, children, ...props }: TableHeadProps) {
   const sortable = sort !== undefined || onSort !== undefined
   const Icon = sort === 'ascending' ? ArrowUp : sort === 'descending' ? ArrowDown : ChevronsUpDown
   return (
@@ -86,7 +89,8 @@ export function TableHead({ className, sort, onSort, children, ...props }: Table
       scope="col"
       aria-sort={sortable ? (sort || 'none') : undefined}
       className={cn(
-        'h-control whitespace-nowrap border-b border-border bg-surface-2 px-3 text-left text-caption text-fg-muted',
+        'h-control whitespace-nowrap border-b border-border bg-surface-2 px-3 text-caption text-fg-muted',
+        numeric ? 'text-right' : 'text-left',
         className,
       )}
       {...props}

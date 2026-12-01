@@ -4,7 +4,7 @@ import {
 } from 'design-system'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 
-const missingName = 'Enter the patient name.'
+const missingName = 'Enter the product name.'
 
 export default function FormPage() {
   const formRef = useRef<HTMLFormElement>(null)
@@ -32,39 +32,39 @@ export default function FormPage() {
     <FormLayout
       ref={formRef}
       onSubmit={submit}
-      header={<PageHeader title="New appointment" description="Fields marked with * are required." />}
+      header={<PageHeader title="New product" description="Fields marked with * are required." />}
       status={error ? 'Fix the errors above' : 'No changes yet'}
       actions={
         <>
           <Button type="button" variant="outline">Cancel</Button>
-          <Button type="submit">Book appointment</Button>
+          <Button type="submit">Create product</Button>
         </>
       }
     >
-      <FormSection title="Who and what" description="The patient and the reason for the visit.">
+      <FormSection title="Basics" description="The name and the kind of product.">
         <Field required error={error} className="col-span-full">
-          <FieldLabel>Patient</FieldLabel>
+          <FieldLabel>Product name</FieldLabel>
           <FieldControl>
-            <Input placeholder="Full name" value={name} onChange={(e) => change(e.target.value)} />
+            <Input placeholder="Linen shirt" value={name} onChange={(e) => change(e.target.value)} />
           </FieldControl>
           <FieldMessage />
         </Field>
         <Field>
-          <FieldLabel>Appointment type</FieldLabel>
+          <FieldLabel>Kind</FieldLabel>
           <FieldControl>
             <RadioGroup>
-              <RadioGroupItem value="check-up" label="Check-up" />
-              <RadioGroupItem value="follow-up" label="Follow-up" />
-              <RadioGroupItem value="vaccination" label="Vaccination" />
+              <RadioGroupItem value="physical" label="Physical" />
+              <RadioGroupItem value="digital" label="Digital" />
+              <RadioGroupItem value="service" label="Service" />
             </RadioGroup>
           </FieldControl>
         </Field>
       </FormSection>
-      <FormSection title="Notes" description="Anything the doctor should know before the visit.">
+      <FormSection title="Description" description="What buyers read on the product page.">
         <Field className="col-span-full">
-          <FieldLabel>Reason for visit</FieldLabel>
+          <FieldLabel>Description</FieldLabel>
           <FieldControl>
-            <Textarea placeholder="Symptoms or questions" />
+            <Textarea placeholder="Materials, sizes or what is included" />
           </FieldControl>
         </Field>
       </FormSection>

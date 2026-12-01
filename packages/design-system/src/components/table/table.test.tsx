@@ -4,6 +4,12 @@ import { EmptyState } from '../empty-state/empty-state.js'
 import { Table, TableBody, TableCell, TableEmpty, TableHead, TableHeader, TableRow, TableSelectCell, TableSelectHead, TableToolbar } from './table.js'
 
 describe('TableHead', () => {
+  it('right-aligns a numeric column header to match its cells', () => {
+    render(<table><thead><tr><TableHead numeric>Total</TableHead></tr></thead></table>)
+    expect(screen.getByRole('columnheader', { name: 'Total' })).toHaveClass('text-right')
+    expect(screen.getByRole('columnheader', { name: 'Total' })).not.toHaveClass('text-left')
+  })
+
   it('renders a sort button and sets aria-sort on the th', async () => {
     const onSort = vi.fn()
     const { rerender } = render(

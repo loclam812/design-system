@@ -15,14 +15,14 @@ import {
   Alert, AlertDescription, AlertTitle, AuthHeader, AuthLayout, Button, Field, FieldControl, FieldLabel, FieldMessage, Input,
   InputGroup, InputGroupPasswordToggle,
 } from 'design-system'
-import { ArrowRight, Stethoscope } from 'lucide-react'
+import { ArrowRight, Boxes } from 'lucide-react'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 
 const demoPassword = 'demo1234'
 
 function validate(email: string, password: string) {
   const errors: { email?: string; password?: string } = {}
-  if (!/^\S+@\S+\.\S+$/.test(email)) errors.email = 'Enter an email like name@clinic.de.'
+  if (!/^\S+@\S+\.\S+$/.test(email)) errors.email = 'Enter an email like name@company.com.'
   if (!password) errors.password = 'Enter your password.'
   return errors
 }
@@ -55,13 +55,13 @@ export default function AuthPage() {
 
   return (
     <AuthLayout
-      logo={<Stethoscope />}
-      brand="Praxis Mitte"
-      headline="A calmer front desk, every morning."
-      description="Appointments, patient records and reminders in one quiet place."
+      logo={<Boxes />}
+      brand="Northwind"
+      headline="Everything your team needs, in one place."
+      description="Orders, customers and support in one quiet workspace."
       footer="Hosted in Germany. GDPR-compliant."
     >
-      <AuthHeader title="Welcome back" description="Sign in to see today's schedule." />
+      <AuthHeader title="Welcome back" description="Sign in to your workspace." />
       {rejected && (
         <Alert variant="danger" live>
           <AlertTitle>That email and password don't match.</AlertTitle>
@@ -72,7 +72,7 @@ export default function AuthPage() {
         <Field error={errors.email}>
           <FieldLabel>Email</FieldLabel>
           <FieldControl>
-            <Input type="email" autoComplete="username" placeholder="name@clinic.de" value={values.email} onChange={(e) => change({ email: e.target.value })} />
+            <Input type="email" autoComplete="username" placeholder="name@company.com" value={values.email} onChange={(e) => change({ email: e.target.value })} />
           </FieldControl>
           <FieldMessage />
         </Field>

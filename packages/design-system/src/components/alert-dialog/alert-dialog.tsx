@@ -18,7 +18,7 @@ export interface AlertDialogContentProps
  * Rules:
  * - Needs an answer: the scrim does nothing, Esc cancels. X, Esc and the scrim never send a request.
  * - The X is off by default. Turn it on (`showClose`) when both buttons act (Discard / Save): the X is then the only way out that sends nothing.
- *   Leave it off when the secondary button only closes ("Keep appointment" already closes).
+ *   Leave it off when the secondary button only closes ("Keep subscription" already closes).
  *   When both buttons act, make both AlertDialogAction (Discard as `variant="outline"`) and mark the safe one with `autoFocus`.
  * - Primary action on the right. Below 480px the buttons stack full width with the primary on top.
  * - Default focus is Cancel (Radix default), or the AlertDialogAction marked `autoFocus`. Never on a destructive button:

@@ -37,8 +37,8 @@ export interface TimePickerProps extends Omit<ComponentProps<'button'>, 'value' 
 
 /**
  * Rules:
- * - Shows real slots, not a free clock. Booked slots are visible but disabled and struck through, so staff see why a time is missing.
- * - Slot length comes from the appointment type (15 minutes here).
+ * - Shows real slots, not a free clock. Booked slots are visible but disabled and struck through, so people see why a time is missing.
+ * - Slot length comes from what is being booked (15 minutes in the demo).
  * - Times use 24-hour format, tabular figures.
  * - Arrow keys move between free slots (left and right by one, up and down by a row), Home and End jump to the first and last free slot.
  */

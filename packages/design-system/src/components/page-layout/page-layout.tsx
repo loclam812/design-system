@@ -8,7 +8,7 @@ export interface ListLayoutProps extends Omit<ComponentProps<'div'>, 'title'> {
   header: ReactNode
   /** Search first, then filters: an InputGroup, SegmentedControl or Select. */
   toolbar?: ReactNode
-  /** The count under the table, for example "8 of 24 appointments". */
+  /** The count under the table, for example "8 of 24 orders". */
   summary?: ReactNode
   /** A Pagination, right of the summary. */
   pagination?: ReactNode

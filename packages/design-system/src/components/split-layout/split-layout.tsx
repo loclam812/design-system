@@ -4,7 +4,7 @@ import { cn } from '../../lib/cn.js'
 import { focusRingInset } from '../../lib/focus.js'
 
 export interface SplitLayoutProps extends Omit<ComponentProps<'div'>, 'title'> {
-  /** Names the list pane for screen readers, for example "Lab results". */
+  /** Names the list pane for screen readers, for example "Review queue". */
   listLabel: string
   /** The list title with its count and a search; it stays put while the rows scroll. */
   listHeader?: ReactNode
@@ -24,7 +24,7 @@ export interface SplitLayoutProps extends Omit<ComponentProps<'div'>, 'title'> {
  * - Use it when people work through many records one after another and act on each (a review queue, an inbox). To find one record, use ListLayout and a detail page.
  * - The page h1 sits outside both panes (visually hidden with `sr-only` when the list title repeats it), so it stays when one pane shows; the list title is an h2 and the record title an h2.
  * - `list` holds a SplitList of SplitListItems, links that put the record in the URL; `listHeader` holds the title with the count and a search. The list pane is 320px wide; the detail takes the rest.
- * - `children` is the open record, or an EmptyState ("Choose a result to review it") when none is open; never open the first row by itself. With an empty queue, render no children: the list then takes the full width with its own EmptyState.
+ * - `children` is the open record, or an EmptyState ("Choose an item to review it") when none is open; never open the first row by itself. With an empty queue, render no children: the list then takes the full width with its own EmptyState.
  * - Choosing a row opens the record and moves focus to its heading; Back (below 768px) returns focus to the open row, which stays marked. The list is one Tab stop; the arrow keys, Home and End move between rows.
  * - With a filter on, the next record comes from the rows shown; when the open record is outside the filter, say so above it; when no row matches, show an EmptyState with Clear filter.
  * - Below 768px one pane shows: the list, or the record when `detailOpen`. Pass the "Back to …" link in `back`, for example `<Button variant="link" asChild>`; the frame shows it only then.

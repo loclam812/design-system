@@ -5,7 +5,7 @@ export default function Queue() {
     <SplitLayout
       listLabel="Lab results"
       detailOpen
-      listHeader={<p className="font-display text-h3 font-semibold">Lab results · 3</p>}
+      listHeader={<p className="font-display text-h2 font-semibold">Lab results · 3</p>}
       list={
         <SplitList>
           <SplitListItem href="#r1" current title="Ana Weber" meta="Fasting glucose · 08:10" badge={<Badge variant="warning">High</Badge>} />

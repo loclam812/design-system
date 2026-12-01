@@ -6,7 +6,7 @@ import { Button, ButtonGroup, buttonVariants, type ButtonNativeProps } from './b
 describe('Button', () => {
   it('keeps an icon in a link on the line of its text', () => {
     render(<Button variant="link">Back to results</Button>)
-    expect(screen.getByRole('button')).toHaveClass('[&_svg]:inline-block', '[&_svg]:align-text-bottom')
+    expect(screen.getByRole('button')).toHaveClass('has-[>svg]:inline-flex', 'has-[>svg]:items-center', 'has-[>svg]:gap-1')
   })
 
   it('gives only the primary variant the gradient', () => {

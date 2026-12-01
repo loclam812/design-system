@@ -1,5 +1,5 @@
 import { Slot } from 'radix-ui'
-import type { ComponentProps, ReactNode } from 'react'
+import { type ComponentProps, type KeyboardEvent, type ReactNode, useLayoutEffect, useRef } from 'react'
 import { cn } from '../../lib/cn.js'
 import { focusRingInset } from '../../lib/focus.js'
 
@@ -18,29 +18,31 @@ export interface SplitLayoutProps extends Omit<ComponentProps<'div'>, 'title'> {
 
 /**
  * A queue beside the record people work on: a list pane and a detail pane, each scrolling on its own.
- * It collapses by its own width (an `@container`): below 768px one pane shows.
+ * It collapses by its own width (the `@container/split`): below 768px one pane shows. Each pane is a container too, so its content lays out by the pane's width.
  *
  * Rules:
  * - Use it when people work through many records one after another and act on each (a review queue, an inbox). To find one record, use ListLayout and a detail page.
  * - `list` holds a SplitList of SplitListItems, links that put the record in the URL; `listHeader` holds the title with the count and a search. The list pane is 320px wide; the detail takes the rest.
- * - `children` is the open record, or an EmptyState ("Choose a result to review it") when none is open; never open the first row by itself.
+ * - `children` is the open record, or an EmptyState ("Choose a result to review it") when none is open; never open the first row by itself. With an empty queue, render no children: the list then takes the full width with its own EmptyState.
+ * - Choosing a row opens the record and moves focus to its heading; Back (below 768px) returns focus to the open row, which stays marked. The list is one Tab stop; the arrow keys, Home and End move between rows.
+ * - With a filter on, the next record comes from the rows shown; when the open record is outside the filter, say so above it; when no row matches, show an EmptyState with Clear filter.
  * - Below 768px one pane shows: the list, or the record when `detailOpen`. Pass the "Back to …" link in `back`, for example `<Button variant="link" asChild>`; the frame shows it only then.
  * - An action that removes the record from the list opens the next one, moves focus to its heading and shows a toast; after the last one, the list shows its EmptyState.
  * - The record pane reads and acts; editing opens a Dialog or the form page, so moving to another row never loses input.
  */
 export function SplitLayout({ listLabel, listHeader, list, detailOpen, back, className, children, ...props }: SplitLayoutProps) {
   return (
-    <div data-slot="split-layout" data-detail={detailOpen ? 'open' : 'closed'} className={cn('group/split @container h-full min-h-0', className)} {...props}>
-      <div className="grid h-full min-h-0 grid-cols-[20rem_minmax(0,1fr)] @max-[767px]:grid-cols-1">
+    <div data-slot="split-layout" data-detail={detailOpen ? 'open' : 'closed'} className={cn('group/split @container/split h-full min-h-0', className)} {...props}>
+      <div className="grid h-full min-h-0 grid-cols-[20rem_minmax(0,1fr)] @max-[768px]/split:grid-cols-1 has-[>[data-slot=split-layout-detail]:empty]:grid-cols-1">
         <section
           aria-label={listLabel}
-          className="flex min-h-0 flex-col border-r border-border bg-surface @max-[767px]:border-r-0 group-data-[detail=open]/split:@max-[767px]:hidden"
+          className="@container flex min-h-0 flex-col border-r border-border bg-surface @max-[768px]/split:border-r-0 group-data-[detail=open]/split:@max-[768px]/split:hidden"
         >
           {listHeader && <div data-slot="split-layout-list-header" className="grid gap-3 border-b border-border p-4">{listHeader}</div>}
           <div data-slot="split-layout-rows" className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-2">{list}</div>
         </section>
-        <div data-slot="split-layout-detail" className="min-h-0 overflow-y-auto overscroll-contain group-data-[detail=closed]/split:@max-[767px]:hidden">
-          {back && <div data-slot="split-layout-back" className="hidden px-6 pt-4 @max-[767px]:block @max-[640px]:px-4">{back}</div>}
+        <div data-slot="split-layout-detail" className="@container min-h-0 overflow-y-auto overscroll-contain empty:hidden group-data-[detail=closed]/split:@max-[768px]/split:hidden">
+          {back && children ? <div data-slot="split-layout-back" className="hidden px-6 pt-4 @max-[768px]/split:block @max-[640px]:px-4">{back}</div> : null}
           {children}
         </div>
       </div>
@@ -48,8 +50,36 @@ export function SplitLayout({ listLabel, listHeader, list, detailOpen, back, cla
   )
 }
 
-export function SplitList({ className, ...props }: ComponentProps<'ul'>) {
-  return <ul data-slot="split-list" className={cn('grid list-none gap-0.5 p-0', className)} {...props} />
+const keyTargets: Record<string, (index: number, last: number) => number> = {
+  ArrowDown: (index) => index + 1,
+  ArrowUp: (index) => index - 1,
+  Home: () => 0,
+  End: (_, last) => last,
+}
+
+/** The rows of a SplitLayout queue: one Tab stop (the open row, or the first), moved with the arrow keys, Home and End. */
+export function SplitList({ className, onKeyDown, ...props }: Omit<ComponentProps<'ul'>, 'ref'>) {
+  const ref = useRef<HTMLUListElement>(null)
+  const rows = () => [...(ref.current?.querySelectorAll<HTMLElement>('[data-slot=split-list-item]') ?? [])]
+  const stopAt = (stop: HTMLElement | undefined) => rows().forEach((row) => (row.tabIndex = row === stop ? 0 : -1))
+
+  useLayoutEffect(() => {
+    const all = rows()
+    stopAt(all.find((row) => row.getAttribute('aria-current') === 'page') ?? all[0])
+  })
+
+  function move(event: KeyboardEvent<HTMLUListElement>) {
+    onKeyDown?.(event)
+    const all = rows()
+    const index = all.indexOf(event.target as HTMLElement)
+    const target = all[keyTargets[event.key]?.(index, all.length - 1) ?? -1]
+    if (index === -1 || !target) return
+    event.preventDefault()
+    stopAt(target)
+    target.focus()
+  }
+
+  return <ul ref={ref} data-slot="split-list" onKeyDown={move} className={cn('grid list-none grid-cols-[minmax(0,1fr)] gap-0.5 p-0', className)} {...props} />
 }
 
 export interface SplitListItemProps extends Omit<ComponentProps<'a'>, 'title'> {
@@ -86,7 +116,7 @@ export function SplitListItem({ title, meta, badge, current, asChild, className,
     className,
   )
   return (
-    <li>
+    <li className="min-w-0">
       {asChild ? (
         <Slot.Root data-slot="split-list-item" aria-current={current ? 'page' : undefined} className={classes} {...props}>
           <Slot.Slottable>{children}</Slot.Slottable>

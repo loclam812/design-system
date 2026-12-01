@@ -6,7 +6,7 @@ export default function NothingOpen() {
     <SplitLayout
       listLabel="Lab results"
       detailOpen={false}
-      listHeader={<p className="font-display text-h3 font-semibold">Lab results · 2</p>}
+      listHeader={<p className="font-display text-h2 font-semibold">Lab results · 2</p>}
       list={
         <SplitList>
           <SplitListItem href="#r1" title="Ana Weber" meta="Fasting glucose · 08:10" />

@@ -41,11 +41,16 @@ function LabResults({ failed }: { failed: boolean }) {
             <Button variant="outline" size="sm" loading={retrying} onClick={retry}>Retry</Button>
           </div>
         ) : (
-          <DescriptionList>
-            {labResults.map((r) => (
-              <DescriptionItem key={r.patient} label={r.patient}>{r.test}</DescriptionItem>
-            ))}
-          </DescriptionList>
+          <div className="grid gap-3">
+            <DescriptionList>
+              {labResults.map((r) => (
+                <DescriptionItem key={r.patient} label={r.patient}>{r.test}</DescriptionItem>
+              ))}
+            </DescriptionList>
+            <Button variant="link" asChild className="justify-self-start">
+              <a href="#lab-results">Open the review queue</a>
+            </Button>
+          </div>
         )}
       </CardContent>
     </Card>

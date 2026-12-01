@@ -64,8 +64,8 @@ export interface FormLayoutProps extends Omit<ComponentProps<'form'>, 'title'> {
  * - `actions` holds Cancel (`type="button"`) and one submit button; validation runs in JS, so the form sets `noValidate`.
  * - The frame fills its parent's height: the sections scroll above the ActionBar, which stays outside the scrolling area, so it never moves while the page scrolls or bounces. Make it the only child of a parent with a height, such as AppShell's main; put banners inside it, above the sections.
  * - A flow of several steps passes its Stepper in `stepper`, never among the children, so it always sits between the header and the step.
- * - In a flow, `actions` holds Cancel on every step (left, `className="order-first"`, before the save state), Back from step 2, and Next or the final Create (right). Cancel or browser Back with anything typed asks "Discard …?" in an AlertDialog first.
- * - After the final step, go to the record the flow created, with a success toast. The current step lives in state, not the URL, while the values live in memory.
+ * - In a flow, `actions` holds Cancel on every step (left, `className="order-first"`, before the save state), Back from step 2, and Next or the final Create (right). Cancel with nothing typed leaves the flow; with anything typed it asks "Discard …?" in an AlertDialog first, and so does in-app navigation (a router blocker such as react-router `useBlocker`). Closing the tab with anything typed gets the browser's own prompt (`beforeunload`).
+ * - After the final step, go to the record the flow created, with a success toast, and move focus to its heading. The current step lives in state, not the URL, while the values live in memory.
  */
 export function FormLayout({ header, actions, status, stepper, className, children, ...props }: FormLayoutProps) {
   return (

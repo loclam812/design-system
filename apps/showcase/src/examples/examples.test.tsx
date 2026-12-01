@@ -361,18 +361,33 @@ describe('new patient', () => {
     expect(screen.getByLabelText(/Full name/)).toHaveValue('')
   })
 
-  it('cancels without asking when nothing was typed', async () => {
+  it('leaves at once on Cancel when nothing was typed', async () => {
     const user = userEvent.setup()
-    render(<NewPatientExample />)
+    const onLeave = vi.fn()
+    render(<NewPatientExample onLeave={onLeave} />)
     await user.click(screen.getByRole('button', { name: 'Cancel' }))
     expect(screen.queryByRole('alertdialog')).toBeNull()
+    expect(onLeave).toHaveBeenCalledOnce()
+  })
+
+  it('asks the browser to confirm closing the tab only while something is typed', async () => {
+    const user = userEvent.setup()
+    render(<NewPatientExample />)
+    const closeTab = () => {
+      const event = new Event('beforeunload', { cancelable: true })
+      window.dispatchEvent(event)
+      return event.defaultPrevented
+    }
+    expect(closeTab()).toBe(false)
+    await user.type(screen.getByLabelText(/Full name/), 'C')
+    expect(closeTab()).toBe(true)
   })
 
   it('ends on a done screen with the next actions', async () => {
     const user = userEvent.setup()
     await reachReview(user, 'TK 1234567')
     await user.click(screen.getByRole('button', { name: 'Create patient' }))
-    expect(await screen.findByRole('heading', { name: 'Clara Neumann was added' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Clara Neumann was added' })).toHaveFocus()
     expect(screen.getByRole('button', { name: 'Open record' })).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Add another' }))
     expect(screen.getByLabelText(/Full name/)).toHaveValue('')
@@ -415,6 +430,8 @@ describe('new patient', () => {
 })
 
 describe('lab results', () => {
+  beforeEach(() => history.replaceState(null, '', '/'))
+
   it('opens on the queue with nothing chosen', () => {
     render(<LabResultsExample />)
     expect(screen.getByRole('heading', { level: 1, name: 'Lab results' })).toBeInTheDocument()
@@ -422,13 +439,43 @@ describe('lab results', () => {
     expect(document.querySelector('[aria-current=page][data-slot=split-list-item]')).toBeNull()
   })
 
-  it('opens a result beside the queue and marks its row', async () => {
+  it('opens a result beside the queue, puts it in the URL and moves focus to its heading', async () => {
     const user = userEvent.setup()
     render(<LabResultsExample />)
     await user.click(screen.getByRole('link', { name: /Ana Weber/ }))
-    expect(screen.getByRole('heading', { level: 2, name: 'Fasting glucose' })).toBeInTheDocument()
+    expect(location.hash).toBe('#r1')
+    expect(screen.getByRole('heading', { level: 2, name: 'Fasting glucose' })).toHaveFocus()
     expect(screen.getByRole('link', { name: /Ana Weber/ })).toHaveAttribute('aria-current', 'page')
-    expect(screen.getByRole('link', { name: 'Back to results' })).toBeInTheDocument()
+  })
+
+  it('goes Back to the queue with the row still marked and focused', async () => {
+    const user = userEvent.setup()
+    render(<LabResultsExample />)
+    await user.click(screen.getByRole('link', { name: /Ana Weber/ }))
+    await user.click(screen.getByRole('link', { name: 'Back to results' }))
+    const row = screen.getByRole('link', { name: /Ana Weber/ })
+    expect(row).toHaveAttribute('aria-current', 'page')
+    expect(row).toHaveFocus()
+  })
+
+  it('reviews within the filter, and offers Clear filter when nothing matches', async () => {
+    const user = userEvent.setup()
+    render(<LabResultsExample />)
+    await user.type(screen.getByRole('searchbox', { name: 'Filter by patient' }), 'ana')
+    await user.click(screen.getByRole('link', { name: /Ana Weber/ }))
+    await user.click(screen.getByRole('button', { name: 'Mark reviewed' }))
+    expect(screen.queryByRole('heading', { level: 2, name: 'Blood count' })).toBeNull()
+    expect(screen.getByText('No result matches the filter')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Clear filter' }))
+    expect(screen.getByRole('link', { name: /Jonas Keller/ })).toBeInTheDocument()
+  })
+
+  it('says so when the open result is outside the filter', async () => {
+    const user = userEvent.setup()
+    render(<LabResultsExample />)
+    await user.click(screen.getByRole('link', { name: /Jonas Keller/ }))
+    await user.type(screen.getByRole('searchbox', { name: 'Filter by patient' }), 'ana')
+    expect(screen.getByText('Not in the current filter.')).toBeInTheDocument()
   })
 
   it('moves to the next result after Mark reviewed, with a toast and focus on its heading', async () => {
@@ -448,6 +495,7 @@ describe('lab results', () => {
     await user.click(screen.getAllByRole('link').find((link) => link.getAttribute('data-slot') === 'split-list-item')!)
     for (let i = 0; i < 8; i++) await user.click(screen.getByRole('button', { name: 'Mark reviewed' }))
     expect(screen.getByText('All results reviewed')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: 'Lab results' })).toHaveFocus()
   })
 })
 

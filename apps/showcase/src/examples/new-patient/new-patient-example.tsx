@@ -24,6 +24,7 @@ import {
   PageHeader,
   StatePage,
   Stepper,
+  toast,
 } from 'design-system'
 import { CircleCheck } from 'lucide-react'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
@@ -47,7 +48,9 @@ function check(step: number, values: Values): Errors {
   return {}
 }
 
-export function NewPatientExample() {
+const leaveToList = () => toast('Left the new patient flow', { description: 'In the product, Cancel returns to the patient list.' })
+
+export function NewPatientExample({ onLeave = leaveToList }: { state?: string; onLeave?: () => void }) {
   const formRef = useRef<HTMLFormElement>(null)
   const [step, setStep] = useState(0)
   const [values, setValues] = useState<Values>(empty)
@@ -81,6 +84,20 @@ export function NewPatientExample() {
   }
 
   const typed = Boolean(values.name || values.born || values.insuranceNumber)
+  const doneRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (!typed || created) return
+    const warn = (event: BeforeUnloadEvent) => event.preventDefault()
+    window.addEventListener('beforeunload', warn)
+    return () => window.removeEventListener('beforeunload', warn)
+  }, [typed, created])
+
+  useEffect(() => {
+    const heading = doneRef.current?.querySelector<HTMLElement>('h1')
+    heading?.setAttribute('tabindex', '-1')
+    heading?.focus()
+  }, [created])
 
   function restart() {
     setValues(empty)
@@ -89,8 +106,14 @@ export function NewPatientExample() {
     go(0)
   }
 
+  function leave() {
+    restart()
+    onLeave()
+  }
+
   function cancel() {
     if (typed) setDiscarding(true)
+    else leave()
   }
 
   function change<K extends keyof Values>(key: K, value: Values[K]) {
@@ -130,17 +153,19 @@ export function NewPatientExample() {
   if (created) {
     return (
       <ClinicShell active="patients">
-        <StatePage
-          icon={<CircleCheck />}
-          title={`${created} was added`}
-          description="The record is ready. In the product this step opens it directly."
-          actions={
-            <>
-              <Button type="button">Open record</Button>
-              <Button type="button" variant="outline" onClick={restart}>Add another</Button>
-            </>
-          }
-        />
+        <div ref={doneRef} className="contents">
+          <StatePage
+            icon={<CircleCheck />}
+            title={`${created} was added`}
+            description="The record is ready. In the product this step opens it directly."
+            actions={
+              <>
+                <Button type="button" onClick={() => toast('Opening the record', { description: 'In the product, this step opens the new record directly.' })}>Open record</Button>
+                <Button type="button" variant="outline" onClick={restart}>Add another</Button>
+              </>
+            }
+          />
+        </div>
       </ClinicShell>
     )
   }
@@ -208,7 +233,7 @@ export function NewPatientExample() {
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Keep editing</AlertDialogCancel>
-            <AlertDialogAction variant="danger" onClick={restart}>Discard</AlertDialogAction>
+            <AlertDialogAction variant="danger" onClick={leave}>Discard</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

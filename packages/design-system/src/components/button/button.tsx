@@ -25,7 +25,7 @@ export const buttonVariants = cva(
           'relative inline whitespace-normal rounded-sm border-0 text-primary underline-offset-4',
           'not-disabled:hover:text-primary-hover not-disabled:hover:underline disabled:text-fg-muted disabled:opacity-100',
           "before:absolute before:inset-x-0 before:top-1/2 before:h-6 before:-translate-y-1/2 before:content-['']",
-          '[&_svg]:inline-block [&_svg]:align-text-bottom [&>svg:first-child]:mr-1 [&>svg:last-child]:ml-1',
+          'has-[>svg]:inline-flex has-[>svg]:items-center has-[>svg]:gap-1',
         ],
       },
       size: {

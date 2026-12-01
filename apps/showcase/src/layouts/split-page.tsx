@@ -10,80 +10,106 @@ const referrals = [
   { id: 'f2', patient: 'Jonas Keller', from: 'Dr. Ito, dermatology', reason: 'Mole check', urgent: false },
   { id: 'f3', patient: 'Mira Schulz', from: 'Dr. Haas, orthopaedics', reason: 'Knee pain after a fall', urgent: false },
 ]
+type Referral = (typeof referrals)[number]
+
+const readHash = () => decodeURIComponent(window.location.hash.slice(1)) || undefined
+
+function useOpenId() {
+  const [id, setId] = useState(readHash)
+  useEffect(() => {
+    const sync = () => setId(readHash())
+    window.addEventListener('hashchange', sync)
+    return () => window.removeEventListener('hashchange', sync)
+  }, [])
+  function select(next?: string) {
+    history.replaceState(null, '', next ? `#${next}` : window.location.pathname + window.location.search)
+    setId(next)
+  }
+  return [id, select] as const
+}
 
 export default function SplitPage() {
   const [queue, setQueue] = useState(referrals)
-  const [openId, setOpenId] = useState<string>()
-  const detailRef = useRef<HTMLDivElement>(null)
-  const moved = useRef(false)
+  const [openId, select] = useOpenId()
+  const [showDetail, setShowDetail] = useState(Boolean(openId))
+  const rootRef = useRef<HTMLDivElement>(null)
+  const focusNext = useRef<string | undefined>(undefined)
   const open = queue.find((item) => item.id === openId)
 
   useEffect(() => {
-    if (!moved.current) return
-    moved.current = false
-    const heading = detailRef.current?.querySelector<HTMLElement>('h2')
-    heading?.setAttribute('tabindex', '-1')
-    heading?.focus()
-  }, [openId])
+    const selector = focusNext.current
+    focusNext.current = undefined
+    const target = selector ? rootRef.current?.querySelector<HTMLElement>(selector) : undefined
+    if (target && !target.matches('a')) target.setAttribute('tabindex', '-1')
+    target?.focus()
+  })
 
-  function accept(item: (typeof referrals)[number]) {
+  function choose(id: string) {
+    select(id)
+    setShowDetail(true)
+    focusNext.current = '[data-slot=split-layout-detail] h2'
+  }
+
+  function accept(item: Referral) {
     const index = queue.indexOf(item)
     const rest = queue.filter((other) => other !== item)
     const next = rest[index] ?? rest[index - 1]
     setQueue(rest)
-    moved.current = Boolean(next)
-    setOpenId(next?.id)
+    select(next?.id)
+    setShowDetail(Boolean(next))
+    focusNext.current = next ? '[data-slot=split-layout-detail] h2' : '[data-slot=split-layout-list-header] h1'
     toast.success(`Referral for ${item.patient} accepted`)
   }
 
   return (
-    <SplitLayout
-      listLabel="Referrals"
-      detailOpen={Boolean(open)}
-      back={
-        <Button variant="link" asChild>
-          <a
-            href="#referrals"
-            onClick={(event) => {
-              event.preventDefault()
-              setOpenId(undefined)
-            }}
-          >
-            <ArrowLeft aria-hidden />
-            Back to referrals
-          </a>
-        </Button>
-      }
-      listHeader={
-        <div className="flex items-center justify-between gap-2">
-          <h1 className="font-display text-h2 font-semibold">Referrals</h1>
-          <Badge dot={false}>{queue.length} to triage</Badge>
-        </div>
-      }
-      list={
-        queue.length === 0 ? (
-          <EmptyState icon={<CircleCheck />} title="All referrals triaged" description="New referrals appear here." />
-        ) : (
-          <SplitList>
-            {queue.map((item) => (
-              <SplitListItem
-                key={item.id}
-                href={`#${item.id}`}
-                onClick={(event) => {
-                  event.preventDefault()
-                  setOpenId(item.id)
-                }}
-                current={item.id === openId}
-                title={item.patient}
-                meta={item.from}
-                badge={item.urgent && <Badge variant="danger">Urgent</Badge>}
-              />
-            ))}
-          </SplitList>
-        )
-      }
-    >
-      <div ref={detailRef} className="h-full">
+    <div ref={rootRef} className="h-full">
+      <SplitLayout
+        listLabel="Referrals"
+        detailOpen={showDetail && Boolean(open)}
+        back={
+          <Button variant="link" asChild>
+            <a
+              href="#referrals"
+              onClick={(event) => {
+                event.preventDefault()
+                setShowDetail(false)
+                focusNext.current = '[data-slot=split-list-item][aria-current=page]'
+              }}
+            >
+              <ArrowLeft aria-hidden />
+              Back to referrals
+            </a>
+          </Button>
+        }
+        listHeader={
+          <div className="flex items-center justify-between gap-2">
+            <h1 className="font-display text-h2 font-semibold">Referrals</h1>
+            <Badge dot={false}>{queue.length} to triage</Badge>
+          </div>
+        }
+        list={
+          queue.length === 0 ? (
+            <EmptyState icon={<CircleCheck />} title="All referrals triaged" description="New referrals appear here." />
+          ) : (
+            <SplitList>
+              {queue.map((item) => (
+                <SplitListItem
+                  key={item.id}
+                  href={`#${item.id}`}
+                  onClick={(event) => {
+                    event.preventDefault()
+                    choose(item.id)
+                  }}
+                  current={item.id === openId}
+                  title={item.patient}
+                  meta={item.from}
+                  badge={item.urgent && <Badge variant="danger">Urgent</Badge>}
+                />
+              ))}
+            </SplitList>
+          )
+        }
+      >
         {open ? (
           <Page>
             <PageHeader headingLevel={2} title={open.patient} description={open.from} actions={<Button onClick={() => accept(open)}>Accept</Button>} />
@@ -101,7 +127,7 @@ export default function SplitPage() {
             <EmptyState icon={<Inbox />} title="Choose a referral to triage it" description="The queue lists every open referral." />
           </div>
         ) : null}
-      </div>
-    </SplitLayout>
+      </SplitLayout>
+    </div>
   )
 }

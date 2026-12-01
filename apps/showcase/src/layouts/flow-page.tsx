@@ -1,7 +1,7 @@
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter,
   AlertDialogHeader, AlertDialogTitle, Button, DescriptionItem, DescriptionList, Field, FieldControl, FieldLabel,
-  FieldMessage, FormLayout, FormSection, Input, PageHeader, StatePage, Stepper,
+  FieldMessage, FormLayout, FormSection, Input, PageHeader, StatePage, Stepper, toast,
 } from 'design-system'
 import { CircleCheck } from 'lucide-react'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
@@ -23,6 +23,21 @@ export default function FlowPage() {
   const [error, setError] = useState<string>()
   const [discarding, setDiscarding] = useState(false)
   const [created, setCreated] = useState(false)
+  const doneRef = useRef<HTMLDivElement>(null)
+  const typed = Boolean(values.name || values.insurance)
+
+  useEffect(() => {
+    if (!typed || created) return
+    const warn = (event: BeforeUnloadEvent) => event.preventDefault()
+    window.addEventListener('beforeunload', warn)
+    return () => window.removeEventListener('beforeunload', warn)
+  }, [typed, created])
+
+  useEffect(() => {
+    const heading = doneRef.current?.querySelector<HTMLElement>('h1')
+    heading?.setAttribute('tabindex', '-1')
+    heading?.focus()
+  }, [created])
 
   useEffect(() => {
     if (!moved.current) return
@@ -44,6 +59,11 @@ export default function FlowPage() {
     go(0)
   }
 
+  function leave() {
+    restart()
+    toast('Left the new patient flow', { description: 'In the product, Cancel returns to the patient list.' })
+  }
+
   function submit(event: FormEvent) {
     event.preventDefault()
     const required = requiredOn[step]
@@ -58,12 +78,14 @@ export default function FlowPage() {
 
   if (created) {
     return (
-      <StatePage
-        icon={<CircleCheck />}
-        title={`${values.name} was added`}
-        description="In the product, open the record the flow created here, with a success toast."
-        actions={<Button variant="outline" onClick={restart}>Add another</Button>}
-      />
+      <div ref={doneRef} className="contents">
+        <StatePage
+          icon={<CircleCheck />}
+          title={`${values.name} was added`}
+          description="In the product, open the record the flow created here, with a success toast."
+          actions={<Button variant="outline" onClick={restart}>Add another</Button>}
+        />
+      </div>
     )
   }
 
@@ -71,7 +93,13 @@ export default function FlowPage() {
     <Field required error={error} className="col-span-full">
       <FieldLabel>{label}</FieldLabel>
       <FieldControl>
-        <Input value={values[key]} onChange={(e) => setValues({ ...values, [key]: e.target.value })} />
+        <Input
+          value={values[key]}
+          onChange={(e) => {
+            setValues({ ...values, [key]: e.target.value })
+            if (error && e.target.value.trim()) setError(undefined)
+          }}
+        />
       </FieldControl>
       <FieldMessage />
     </Field>
@@ -86,7 +114,7 @@ export default function FlowPage() {
         stepper={<Stepper steps={steps} current={step} onStepSelect={go} />}
         actions={
           <>
-            <Button type="button" variant="ghost" className="order-first" onClick={() => (values.name || values.insurance) && setDiscarding(true)}>
+            <Button type="button" variant="ghost" className="order-first" onClick={() => (typed ? setDiscarding(true) : leave())}>
               Cancel
             </Button>
             {step > 0 && <Button type="button" variant="outline" onClick={() => go(step - 1)}>Back</Button>}
@@ -113,7 +141,7 @@ export default function FlowPage() {
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Keep editing</AlertDialogCancel>
-            <AlertDialogAction variant="danger" onClick={restart}>Discard</AlertDialogAction>
+            <AlertDialogAction variant="danger" onClick={leave}>Discard</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

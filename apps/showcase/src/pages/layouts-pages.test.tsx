@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { describe, expect, it, vi } from 'vitest'
 import { findLayout, layouts } from '../layouts'
+import { toast } from 'design-system'
 import { routes } from '../routes'
 
 async function renderAt(path: string) {
@@ -60,8 +61,10 @@ describe('layouts section', () => {
     const user = userEvent.setup()
     await renderAt('/layouts/dashboard')
     vi.spyOn(navigator.clipboard, 'writeText').mockRejectedValue(new Error('denied'))
+    const error = vi.spyOn(toast, 'error')
     await user.click(screen.getByRole('button', { name: 'Copy recipe' }))
-    expect(await screen.findByText('Could not copy the recipe')).toBeInTheDocument()
+    await waitFor(() => expect(error).toHaveBeenCalledWith('Could not copy the recipe', expect.anything()))
+    error.mockRestore()
   })
 
   it('draws the preview in the screen text colour', async () => {

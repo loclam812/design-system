@@ -50,8 +50,8 @@ describe('appointments', () => {
   it('shows the empty state with Clear filters when no name matches, and recovers', async () => {
     const user = userEvent.setup()
     render(<AppointmentsExample />)
-    await user.type(screen.getByRole('textbox', { name: 'Search patients' }), 'Zzyzx')
-    expect(screen.getByText('No appointments match "Zzyzx"')).toBeInTheDocument()
+    await user.type(screen.getByRole('searchbox', { name: 'Search patients' }), 'Zzyzx')
+    expect(await screen.findByText('No appointments match "Zzyzx"')).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Clear filters' }))
     expect(screen.getByRole('region', { name: 'Appointments' })).toBeInTheDocument()
   })

@@ -12,85 +12,111 @@ Use when people scan, search and act on many records of one kind.
 
 ```tsx
 import {
-  Badge, Button, EmptyState, Input, InputGroup, InputGroupClear, InputGroupIcon, ListLayout, PageHeader, Pagination,
-  SegmentedControl, SegmentedControlItem,
-  Table, TableBody, TableCell, TableEmpty, TableHead, TableHeader, TableRow,
+  Badge, Button, EmptyState, FilterBar, FilterDateRange, FilterMultiSelect, FilterSelect, ListLayout, PageHeader, Pagination,
+  Table, TableBody, TableCell, TableEmpty, TableHead, TableHeader, TableRow, toLocalDateString,
 } from 'design-system'
 import { Plus, Search } from 'lucide-react'
 import { useState } from 'react'
 
 const pageSize = 3
 const statusVariant = { Pending: 'neutral', Shipped: 'primary', Delivered: 'success' } as const
+const statuses = ['Pending', 'Shipped', 'Delivered'].map((name) => ({ value: name, label: name }))
+const categories = ['Shoes', 'Bags', 'Accessories'].map((name) => ({ value: name, label: name }))
 
 const orders = [
-  { id: 'ORD-1021', total: '€ 84.00', customer: 'Ana Weber', items: '2 items', status: 'Pending' },
-  { id: 'ORD-1022', total: '€ 129.50', customer: 'Jonas Keller', items: '1 item', status: 'Shipped' },
-  { id: 'ORD-1023', total: '€ 42.90', customer: 'Mira Schulz', items: '3 items', status: 'Pending' },
-  { id: 'ORD-1024', total: '€ 310.00', customer: 'Tom Richter', items: '5 items', status: 'Delivered' },
-  { id: 'ORD-1025', total: '€ 18.40', customer: 'Lena Fischer', items: '1 item', status: 'Pending' },
+  { id: 'ORD-1021', total: '€ 84.00', customer: 'Ana Weber', category: 'Shoes', placed: '2026-11-03', status: 'Pending' },
+  { id: 'ORD-1022', total: '€ 129.50', customer: 'Jonas Keller', category: 'Bags', placed: '2026-11-09', status: 'Shipped' },
+  { id: 'ORD-1023', total: '€ 42.90', customer: 'Mira Schulz', category: 'Accessories', placed: '2026-11-14', status: 'Pending' },
+  { id: 'ORD-1024', total: '€ 310.00', customer: 'Tom Richter', category: 'Shoes', placed: '2026-11-21', status: 'Delivered' },
+  { id: 'ORD-1025', total: '€ 18.40', customer: 'Lena Fischer', category: 'Accessories', placed: '2026-11-28', status: 'Pending' },
 ] as const
 
-export default function ListPage() {
-  const [query, setQuery] = useState('')
-  const [status, setStatus] = useState('all')
-  const [page, setPage] = useState(1)
+const parseDay = (value: string | null) => {
+  const [year, month, day] = (value ?? '').split('-').map(Number)
+  return year && month && day ? new Date(year, month - 1, day) : undefined
+}
 
-  const rows = orders.filter(
-    (row) => (status === 'all' || row.status === status) && row.customer.toLowerCase().includes(query.trim().toLowerCase()),
-  )
+function useUrlFilters() {
+  const [params, setParams] = useState(() => new URLSearchParams(window.location.search))
+  function update(changes: Record<string, string | string[] | undefined>) {
+    const next = new URLSearchParams(params)
+    for (const [key, value] of Object.entries(changes)) {
+      next.delete(key)
+      for (const item of [value ?? []].flat()) if (item) next.append(key, item)
+    }
+    history.replaceState(null, '', `${window.location.pathname}${next.size > 0 ? `?${next}` : ''}${window.location.hash}`)
+    setParams(next)
+  }
+  return [params, update] as const
+}
+
+export default function ListPage() {
+  const [params, update] = useUrlFilters()
+  const [page, setPage] = useState(1)
+  const query = params.get('q') ?? ''
+  const status = params.get('status') ?? undefined
+  const category = params.getAll('category')
+  const from = parseDay(params.get('start'))
+  const to = parseDay(params.get('end'))
+
+  const rows = orders.filter((row) => {
+    const placed = parseDay(row.placed)!
+    return (
+      (status === undefined || row.status === status) &&
+      (category.length === 0 || category.includes(row.category)) &&
+      (!from || placed >= from) &&
+      (!to || placed <= to) &&
+      row.customer.toLowerCase().includes(query.trim().toLowerCase())
+    )
+  })
   const pageCount = Math.max(1, Math.ceil(rows.length / pageSize))
   const current = Math.min(page, pageCount)
   const visible = rows.slice((current - 1) * pageSize, current * pageSize)
 
-  function changeQuery(value: string) {
-    setQuery(value)
+  function change(changes: Parameters<typeof update>[0]) {
+    update(changes)
     setPage(1)
   }
 
-  function changeStatus(value: string) {
-    setStatus(value)
-    setPage(1)
-  }
-
-  function clearFilters() {
-    changeQuery('')
-    changeStatus('all')
-  }
+  const clearFilters = () => change({ q: undefined, status: undefined, category: undefined, start: undefined, end: undefined })
 
   return (
     <ListLayout
       header={
         <PageHeader
           title="Orders"
-          description="Open orders this week"
+          description="Orders this month"
           secondaryActions={[{ label: 'Export', onSelect: () => {} }]}
           actions={<Button><Plus aria-hidden />New order</Button>}
         />
       }
       toolbar={
-        <>
-          <InputGroup>
-            <InputGroupIcon><Search /></InputGroupIcon>
-            <Input aria-label="Search customers" placeholder="Customer name" value={query} onChange={(e) => changeQuery(e.target.value)} />
-            <InputGroupClear aria-label="Clear search" value={query} onClear={() => changeQuery('')} />
-          </InputGroup>
-          <SegmentedControl aria-label="Status" value={status} onValueChange={changeStatus}>
-            <SegmentedControlItem value="all">All</SegmentedControlItem>
-            <SegmentedControlItem value="Pending">Pending</SegmentedControlItem>
-            <SegmentedControlItem value="Shipped">Shipped</SegmentedControlItem>
-            <SegmentedControlItem value="Delivered">Delivered</SegmentedControlItem>
-          </SegmentedControl>
-        </>
+        <FilterBar
+          searchLabel="Search customers"
+          searchPlaceholder="Customer name"
+          searchValue={query}
+          onSearchChange={(value) => change({ q: value })}
+          onClearAll={clearFilters}
+          results={rows.length}
+        >
+          <FilterSelect label="Status" options={statuses} value={status} onValueChange={(value) => change({ status: value })} />
+          <FilterMultiSelect label="Category" options={categories} value={category} onValueChange={(value) => change({ category: value })} />
+          <FilterDateRange
+            label="Order date"
+            value={from ? { from, to } : undefined}
+            onValueChange={(range) => change({ start: range?.from && toLocalDateString(range.from), end: range?.to && toLocalDateString(range.to) })}
+          />
+        </FilterBar>
       }
       summary={rows.length > 0 && `${rows.length} of ${orders.length} orders`}
-      pagination={rows.length > 0 && pageCount > 1 && <Pagination page={current} pageCount={pageCount} onPageChange={setPage} />}
+      pagination={rows.length > pageSize && <Pagination page={current} pageCount={pageCount} onPageChange={setPage} />}
     >
       <Table aria-label="Orders">
         <TableHeader>
           <TableRow>
             <TableHead>Order</TableHead>
             <TableHead>Customer</TableHead>
-            <TableHead>Items</TableHead>
+            <TableHead>Category</TableHead>
             <TableHead numeric>Total</TableHead>
             <TableHead>Status</TableHead>
           </TableRow>
@@ -109,7 +135,7 @@ export default function ListPage() {
             <TableRow key={row.id}>
               <TableCell>{row.id}</TableCell>
               <TableCell><span className="font-medium">{row.customer}</span></TableCell>
-              <TableCell>{row.items}</TableCell>
+              <TableCell>{row.category}</TableCell>
               <TableCell numeric>{row.total}</TableCell>
               <TableCell><Badge variant={statusVariant[row.status]}>{row.status}</Badge></TableCell>
             </TableRow>

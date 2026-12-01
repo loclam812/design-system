@@ -492,6 +492,19 @@ Dense rows with sorting, selection and a bulk-action toolbar.
 - No results after a search or filter: a TableEmpty row holding an EmptyState, so the headers stay. Nothing yet (first use): an EmptyState in place of the table.
 - Row selection is the first column: TableSelectHead and TableSelectCell. The product keeps the selection; filtering to zero rows clears it.
 
+### Timeline
+
+What happened to one record, who did it and when: newest first, grouped by day.
+
+`dist/components/timeline/timeline.d.ts`
+
+- Use it for the history of one record (an order, a customer, a ticket). For an audit log people sort and filter, use a Table. Conversations with replies are not a timeline.
+- Newest first, always; the timeline sorts what it is given. Day headings say Today, Yesterday, then the date; each event shows its time of day.
+- Each event is one sentence in `title`, with the person who did it first in `<strong>`; a system event names no person. Add `change` (from → to), `badge` (the status it set) or `note`, never more than one.
+- Notes show three lines, then Show more.
+- Pass about 20 events, then `onShowOlder` appends the next page; set `showingOlder` while it loads and `olderError` when it fails. Focus moves to the first older event once it loads.
+- Loading, error and empty are built in (`loading`, `error` with `onRetry`, no events); do not wrap it in another EmptyState.
+
 ### Card
 
 Groups one object and its actions on a raised surface.

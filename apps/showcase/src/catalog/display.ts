@@ -23,6 +23,15 @@ export const displayEntries: CatalogEntry[] = [
     demos: demosOf('table', [['select-sort-bulk', 'Select, sort and bulk actions'], ['empty', 'Empty result']]),
   },
   {
+    slug: 'timeline',
+    name: 'Timeline',
+    group: 'Display',
+    summary: 'What happened to one record, who did it and when: newest first, grouped by day.',
+    exports: ['Timeline'],
+    Thumbnail: T.TimelineThumb,
+    demos: demosOf('timeline', [['customer-activity', 'Customer activity with Show older', { frame: true }], ['ticket-history', 'Ticket history in a narrow pane', { frame: true }], ['states', 'Loading, empty and error', { frame: true }]]),
+  },
+  {
     slug: 'card',
     name: 'Card',
     group: 'Display',

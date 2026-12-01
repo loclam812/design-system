@@ -129,6 +129,7 @@ export {
   type TableToolbarProps,
 } from './components/table/table.js'
 export { Tabs, TabsContent, TabsList, TabsTrigger } from './components/tabs/tabs.js'
+export { type TimelineEvent, Timeline, type TimelineProps } from './components/timeline/timeline.js'
 export { Toaster, toast } from './components/toast/toast.js'
 export { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './components/tooltip/tooltip.js'
 export {

@@ -1,8 +1,22 @@
 import {
   Alert, AlertDescription, AlertTitle, Avatar, AvatarFallback, Badge, Breadcrumb, BreadcrumbItem, BreadcrumbLink,
   BreadcrumbPage, Button, Card, CardContent, CardHeader, CardTitle, DescriptionItem, DescriptionList, PageColumns,
-  DetailLayout, PageHeader, PageHeaderMeta, Tabs, TabsContent, TabsList, TabsTrigger,
+  DetailLayout, PageHeader, PageHeaderMeta, Tabs, TabsContent, TabsList, TabsTrigger, Timeline, type TimelineEvent,
 } from 'design-system'
+
+const daysAgo = (days: number, hours: number, minutes: number) => {
+  const date = new Date()
+  date.setDate(date.getDate() - days)
+  date.setHours(hours, minutes, 0, 0)
+  return date
+}
+
+const activity: TimelineEvent[] = [
+  { id: 'a1', kind: 'status', at: daysAgo(0, 9, 41), title: 'Payment for invoice INV-2041 failed', badge: <Badge variant="danger">Declined</Badge> },
+  { id: 'a2', kind: 'change', at: daysAgo(1, 14, 5), title: <><strong>Lena Hahn</strong> changed the plan</>, change: { from: 'Starter', to: 'Business' } },
+  { id: 'a3', kind: 'note', at: daysAgo(1, 11, 20), title: <><strong>Jonas Keller</strong> added a note</>, note: 'Customer asked for an invoice with their VAT number.' },
+  { id: 'a4', kind: 'system', at: daysAgo(19, 10, 2), title: 'Order ORD-1031 placed' },
+]
 
 export default function DetailPage() {
   return (
@@ -41,6 +55,7 @@ export default function DetailPage() {
           <TabsTrigger value="overview">Overview</TabsTrigger>
           <TabsTrigger value="orders">Orders</TabsTrigger>
           <TabsTrigger value="documents">Documents</TabsTrigger>
+          <TabsTrigger value="activity">Activity</TabsTrigger>
         </TabsList>
         <TabsContent value="overview">
           <PageColumns
@@ -72,6 +87,12 @@ export default function DetailPage() {
           <Card>
             <CardHeader><CardTitle>Documents</CardTitle></CardHeader>
             <CardContent>Invoices, contracts and signed forms.</CardContent>
+          </Card>
+        </TabsContent>
+        <TabsContent value="activity">
+          <Card>
+            <CardHeader><CardTitle>Activity</CardTitle></CardHeader>
+            <CardContent><Timeline aria-label="Activity" events={activity} /></CardContent>
           </Card>
         </TabsContent>
       </Tabs>

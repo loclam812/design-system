@@ -24,7 +24,7 @@ export default function DetailPage() {
         <PageHeader
           breadcrumb={
             <Breadcrumb>
-              <BreadcrumbItem><BreadcrumbLink href="/patients">Patients</BreadcrumbLink></BreadcrumbItem>
+              <BreadcrumbItem><BreadcrumbLink href="/customers">Customers</BreadcrumbLink></BreadcrumbItem>
               <BreadcrumbItem><BreadcrumbPage>Ana Weber</BreadcrumbPage></BreadcrumbItem>
             </Breadcrumb>
           }
@@ -32,27 +32,27 @@ export default function DetailPage() {
           title="Ana Weber"
           meta={
             <PageHeaderMeta>
-              <span>P-4471</span>
+              <span>C-4471</span>
               <span aria-hidden>·</span>
-              <span>TK 1048822</span>
+              <span>Business plan</span>
               <Badge variant="success">Active</Badge>
             </PageHeaderMeta>
           }
-          secondaryActions={[{ label: 'Print summary', onSelect: () => {} }]}
-          actions={<Button>Book appointment</Button>}
+          secondaryActions={[{ label: 'Export data', onSelect: () => {} }]}
+          actions={<Button>New order</Button>}
         />
       }
       alerts={
         <Alert variant="warning">
-          <AlertTitle>Allergies</AlertTitle>
-          <AlertDescription>Penicillin, latex. Check before prescribing or examining.</AlertDescription>
+          <AlertTitle>Payment failed</AlertTitle>
+          <AlertDescription>The last invoice was declined. Check the card on file before the next renewal.</AlertDescription>
         </Alert>
       }
     >
       <Tabs defaultValue="overview">
         <TabsList>
           <TabsTrigger value="overview">Overview</TabsTrigger>
-          <TabsTrigger value="visits">Visits</TabsTrigger>
+          <TabsTrigger value="orders">Orders</TabsTrigger>
           <TabsTrigger value="documents">Documents</TabsTrigger>
         </TabsList>
         <TabsContent value="overview">
@@ -62,29 +62,29 @@ export default function DetailPage() {
                 <CardHeader><CardTitle>Summary</CardTitle></CardHeader>
                 <CardContent>
                   <DescriptionList>
-                    <DescriptionItem label="Born">Mar 4, 1968</DescriptionItem>
-                    <DescriptionItem label="Doctor">Dr. Hahn</DescriptionItem>
+                    <DescriptionItem label="Customer since">Mar 4, 2021</DescriptionItem>
+                    <DescriptionItem label="Account manager">Lena Hahn</DescriptionItem>
                   </DescriptionList>
                 </CardContent>
               </Card>
             }
           >
             <Card>
-              <CardHeader><CardTitle>Recent visits</CardTitle></CardHeader>
-              <CardContent>Check-up on Nov 12 with Dr. Hahn. Lab results reviewed on Nov 14.</CardContent>
+              <CardHeader><CardTitle>Recent orders</CardTitle></CardHeader>
+              <CardContent>Order ORD-1031 on Nov 12. Refund for order ORD-1024 issued on Nov 14.</CardContent>
             </Card>
           </PageColumns>
         </TabsContent>
-        <TabsContent value="visits">
+        <TabsContent value="orders">
           <Card>
-            <CardHeader><CardTitle>Visit history</CardTitle></CardHeader>
-            <CardContent>Past and upcoming visits.</CardContent>
+            <CardHeader><CardTitle>Order history</CardTitle></CardHeader>
+            <CardContent>Past and open orders.</CardContent>
           </Card>
         </TabsContent>
         <TabsContent value="documents">
           <Card>
             <CardHeader><CardTitle>Documents</CardTitle></CardHeader>
-            <CardContent>Referrals, lab reports and consent forms.</CardContent>
+            <CardContent>Invoices, contracts and signed forms.</CardContent>
           </Card>
         </TabsContent>
       </Tabs>

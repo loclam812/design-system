@@ -5,12 +5,12 @@ import {
 import { ArrowLeft, CircleCheck, Inbox } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 
-const referrals = [
-  { id: 'f1', patient: 'Ana Weber', from: 'Dr. Lind, cardiology', reason: 'Chest pain on effort', urgent: true },
-  { id: 'f2', patient: 'Jonas Keller', from: 'Dr. Ito, dermatology', reason: 'Mole check', urgent: false },
-  { id: 'f3', patient: 'Mira Schulz', from: 'Dr. Haas, orthopaedics', reason: 'Knee pain after a fall', urgent: false },
+const tickets = [
+  { id: 't1', customer: 'Ana Weber', subject: 'Charged twice for one order', message: 'My card shows two payments for order ORD-1021.', urgent: true },
+  { id: 't2', customer: 'Jonas Keller', subject: 'Change delivery address', message: 'Please send order ORD-1022 to my office instead.', urgent: false },
+  { id: 't3', customer: 'Mira Schulz', subject: 'Invoice for my company', message: 'I need an invoice with our VAT number.', urgent: false },
 ]
-type Referral = (typeof referrals)[number]
+type Ticket = (typeof tickets)[number]
 
 const readHash = () => decodeURIComponent(window.location.hash.slice(1)) || undefined
 
@@ -29,7 +29,7 @@ function useOpenId() {
 }
 
 export default function SplitPage() {
-  const [queue, setQueue] = useState(referrals)
+  const [queue, setQueue] = useState(tickets)
   const [openId, select] = useOpenId()
   const [showDetail, setShowDetail] = useState(Boolean(openId))
   const rootRef = useRef<HTMLDivElement>(null)
@@ -50,7 +50,7 @@ export default function SplitPage() {
     focusNext.current = '[data-slot=split-layout-detail] h2'
   }
 
-  function accept(item: Referral) {
+  function resolve(item: Ticket) {
     const index = queue.indexOf(item)
     const rest = queue.filter((other) => other !== item)
     const next = rest[index] ?? rest[index - 1]
@@ -58,19 +58,19 @@ export default function SplitPage() {
     select(next?.id)
     setShowDetail(Boolean(next))
     focusNext.current = next ? '[data-slot=split-layout-detail] h2' : '[data-slot=split-layout-list-header] h2'
-    toast.success(`Referral for ${item.patient} accepted`)
+    toast.success(`Ticket from ${item.customer} resolved`)
   }
 
   return (
     <div ref={rootRef} className="h-full">
-      <h1 className="sr-only">Referrals</h1>
+      <h1 className="sr-only">Support inbox</h1>
       <SplitLayout
-        listLabel="Referrals"
+        listLabel="Support inbox"
         detailOpen={showDetail && Boolean(open)}
         back={
           <Button variant="link" asChild>
             <a
-              href="#referrals"
+              href="#inbox"
               onClick={(event) => {
                 event.preventDefault()
                 setShowDetail(false)
@@ -78,19 +78,19 @@ export default function SplitPage() {
               }}
             >
               <ArrowLeft aria-hidden />
-              Back to referrals
+              Back to inbox
             </a>
           </Button>
         }
         listHeader={
           <div className="flex items-center justify-between gap-2">
             <h2 className="font-display text-h2 font-semibold">Queue</h2>
-            <Badge dot={false}>{queue.length} to triage</Badge>
+            <Badge dot={false}>{queue.length} open</Badge>
           </div>
         }
         list={
           queue.length === 0 ? (
-            <EmptyState icon={<CircleCheck />} title="All referrals triaged" description="New referrals appear here." />
+            <EmptyState icon={<CircleCheck />} title="All tickets resolved" description="New tickets appear here." />
           ) : (
             <SplitList>
               {queue.map((item) => (
@@ -102,8 +102,8 @@ export default function SplitPage() {
                     choose(item.id)
                   }}
                   current={item.id === openId}
-                  title={item.patient}
-                  meta={item.from}
+                  title={item.customer}
+                  meta={item.subject}
                   badge={item.urgent && <Badge variant="danger">Urgent</Badge>}
                 />
               ))}
@@ -113,11 +113,11 @@ export default function SplitPage() {
       >
         {open ? (
           <Page>
-            <PageHeader headingLevel={2} title={open.patient} description={open.from} actions={<Button onClick={() => accept(open)}>Accept</Button>} />
+            <PageHeader headingLevel={2} title={open.subject} description={open.customer} actions={<Button onClick={() => resolve(open)}>Resolve</Button>} />
             <Card>
               <CardContent>
                 <DescriptionList>
-                  <DescriptionItem label="Reason">{open.reason}</DescriptionItem>
+                  <DescriptionItem label="Message">{open.message}</DescriptionItem>
                   <DescriptionItem label="Priority">{open.urgent ? 'Urgent' : 'Routine'}</DescriptionItem>
                 </DescriptionList>
               </CardContent>
@@ -125,7 +125,7 @@ export default function SplitPage() {
           </Page>
         ) : queue.length > 0 ? (
           <div className="grid h-full place-items-center p-6">
-            <EmptyState icon={<Inbox />} title="Choose a referral to triage it" description="The queue lists every open referral." />
+            <EmptyState icon={<Inbox />} title="Choose a ticket to answer it" description="The inbox lists every open ticket." />
           </div>
         ) : null}
       </SplitLayout>

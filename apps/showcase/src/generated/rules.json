@@ -150,7 +150,7 @@
     "Fields cap at 560px, two per row, one per row below 480px."
   ],
   "ActionBar": [
-    "Save state on the left, Cancel and the primary action on the right; a multi-step flow moves Cancel to the far left with `className=\"order-first\"`. In FormLayout it sits under the scrolling sections; on its own it sticks to the bottom of the scrolling area.",
+    "Save state on the left, Cancel and the primary action on the right; a multi-step flow puts Cancel in `leading`, before the save state. In FormLayout it sits under the scrolling sections; on its own it sticks to the bottom of the scrolling area.",
     "The primary button stays enabled. Clicking it shows the errors, as on the form validation page.",
     "Leaving with unsaved changes asks first, using the \"Save changes?\" AlertDialog."
   ],
@@ -191,7 +191,7 @@
     "`actions` holds Cancel (`type=\"button\"`) and one submit button; validation runs in JS, so the form sets `noValidate`.",
     "The frame fills its parent's height: the sections scroll above the ActionBar, which stays outside the scrolling area, so it never moves while the page scrolls or bounces. Make it the only child of a parent with a height, such as AppShell's main; put banners inside it, above the sections.",
     "A flow of several steps passes its Stepper in `stepper`, never among the children, so it always sits between the header and the step.",
-    "In a flow, `actions` holds Cancel on every step (left, `className=\"order-first\"`, before the save state), Back from step 2, and Next or the final Create (right). Cancel with nothing typed leaves the flow; with anything typed it asks \"Discard …?\" in an AlertDialog first, and so does in-app navigation (a router blocker such as react-router `useBlocker`). Closing the tab with anything typed gets the browser's own prompt (`beforeunload`).",
+    "In a flow, `leading` holds Cancel on every step (far left), and `actions` holds Back from step 2 and Next or the final Create (right). Cancel with nothing typed leaves the flow; with anything typed it asks \"Discard …?\" in an AlertDialog first, and so does in-app navigation (a router blocker such as react-router `useBlocker`). Closing the tab with anything typed gets the browser's own prompt (`beforeunload`).",
     "After the final step, go to the record the flow created, with a success toast, and move focus to its heading. The current step lives in state, not the URL, while the values live in memory."
   ],
   "DetailLayout": [
@@ -293,6 +293,7 @@
   ],
   "SplitLayout": [
     "Use it when people work through many records one after another and act on each (a review queue, an inbox). To find one record, use ListLayout and a detail page.",
+    "The page h1 sits outside both panes (visually hidden with `sr-only` when the list title repeats it), so it stays when one pane shows; the list title is an h2 and the record title an h2.",
     "`list` holds a SplitList of SplitListItems, links that put the record in the URL; `listHeader` holds the title with the count and a search. The list pane is 320px wide; the detail takes the rest.",
     "`children` is the open record, or an EmptyState (\"Choose a result to review it\") when none is open; never open the first row by itself. With an empty queue, render no children: the list then takes the full width with its own EmptyState.",
     "Choosing a row opens the record and moves focus to its heading; Back (below 768px) returns focus to the open row, which stays marked. The list is one Tab stop; the arrow keys, Home and End move between rows.",
@@ -317,7 +318,8 @@
     "Put it above the step's heading. Back and Next are the step's own Buttons in its ActionBar (or under the form on the auth frame); Next validates the step, shows errors inline and focuses the first invalid field.",
     "After Next or Back, move focus to the new step's heading. A Stepper that stays mounted announces the step change; one that mounts with its step does not, so the focused heading carries the change.",
     "Only done steps can be chosen, through `onStepSelect`; values the person typed are kept when they go back.",
-    "A server error on the last step shows an Alert above its fields and keeps every value."
+    "A server error on the last step shows an Alert above its fields and keeps every value.",
+    "In another language, pass `labels` with its `nav`, `step` and `done` words (for example \"Schritt 2 von 3\"); never rebuild the text around it."
   ],
   "Switch": [
     "Takes effect immediately, with no Save button.",

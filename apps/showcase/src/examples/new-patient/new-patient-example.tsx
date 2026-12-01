@@ -177,10 +177,10 @@ export function NewPatientExample({ onLeave = leaveToList }: { state?: string; o
         onSubmit={submit}
         header={<PageHeader title="New patient" description="Fields marked with * are required." />}
         status={Object.values(errors).some(Boolean) ? 'Fix the errors above' : undefined}
+        leading={<Button type="button" variant="ghost" disabled={saving} onClick={cancel}>Cancel</Button>}
         stepper={<Stepper steps={steps} current={step} onStepSelect={saving ? undefined : go} />}
         actions={
           <>
-            <Button type="button" variant="ghost" className="order-first" disabled={saving} onClick={cancel}>Cancel</Button>
             {step > 0 && <Button type="button" variant="outline" disabled={saving} onClick={() => go(step - 1)}>Back</Button>}
             <Button type="submit" loading={saving}>{step === steps.length - 1 ? 'Create patient' : 'Next'}</Button>
           </>

@@ -70,12 +70,13 @@ export default function SplitPage() {
     setQueue(rest)
     select(next?.id)
     setShowDetail(Boolean(next))
-    focusNext.current = next ? '[data-slot=split-layout-detail] h2' : '[data-slot=split-layout-list-header] h1'
+    focusNext.current = next ? '[data-slot=split-layout-detail] h2' : '[data-slot=split-layout-list-header] h2'
     toast.success(`Referral for ${item.patient} accepted`)
   }
 
   return (
     <div ref={rootRef} className="h-full">
+      <h1 className="sr-only">Referrals</h1>
       <SplitLayout
         listLabel="Referrals"
         detailOpen={showDetail && Boolean(open)}
@@ -96,7 +97,7 @@ export default function SplitPage() {
         }
         listHeader={
           <div className="flex items-center justify-between gap-2">
-            <h1 className="font-display text-h2 font-semibold">Referrals</h1>
+            <h2 className="font-display text-h2 font-semibold">Queue</h2>
             <Badge dot={false}>{queue.length} to triage</Badge>
           </div>
         }

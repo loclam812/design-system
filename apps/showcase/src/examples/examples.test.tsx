@@ -162,6 +162,16 @@ describe('team', () => {
     expect(within(screen.getByRole('region', { name: 'Team members' })).getAllByRole('row')).toHaveLength(6)
     expect(screen.getByText('5 people')).toBeInTheDocument()
   })
+
+  it("removes a member from the row's ⋯ menu, never from a bare button", async () => {
+    const user = userEvent.setup()
+    render(<TeamExample />)
+    expect(screen.queryByRole('button', { name: 'Remove' })).toBeNull()
+    const [actions] = screen.getAllByRole('button', { name: /^Actions for / })
+    await user.click(actions!)
+    await user.click(screen.getByRole('menuitem', { name: 'Remove' }))
+    expect(screen.getByRole('alertdialog', { name: /^Remove / })).toBeInTheDocument()
+  })
 })
 
 describe('appointments error view', () => {
@@ -269,6 +279,12 @@ describe('example sources', () => {
 })
 
 describe('today', () => {
+  it('loads with skeleton figures laid out by the same rules as the figures', () => {
+    const { container } = render(<TodayExample state="loading" />)
+    const figures = container.querySelector('[data-slot=description-list][data-layout=stacked]')
+    expect(figures?.querySelectorAll('[data-slot=skeleton]')).toHaveLength(8)
+  })
+
   it('opens on the key figures, each bad change in the danger tone, and a link into the queue', () => {
     const { container } = render(<TodayExample />)
     expect(container.querySelector('[data-slot=dashboard-layout]')).toBeInTheDocument()
@@ -359,6 +375,16 @@ describe('new patient', () => {
     await user.click(screen.getByRole('button', { name: 'Cancel' }))
     await user.click(screen.getByRole('button', { name: 'Discard' }))
     expect(screen.getByLabelText(/Full name/)).toHaveValue('')
+  })
+
+  it('lands on the first step heading after Discard from a later step', async () => {
+    const user = userEvent.setup()
+    render(<NewPatientExample onLeave={() => {}} />)
+    await fillPersonalDetails(user)
+    await user.click(screen.getByRole('button', { name: 'Next' }))
+    await user.click(screen.getByRole('button', { name: 'Cancel' }))
+    await user.click(screen.getByRole('button', { name: 'Discard' }))
+    await waitFor(() => expect(screen.getByRole('heading', { name: 'Personal details', level: 2 })).toHaveFocus())
   })
 
   it('leaves at once on Cancel when nothing was typed', async () => {
@@ -495,7 +521,7 @@ describe('lab results', () => {
     await user.click(screen.getAllByRole('link').find((link) => link.getAttribute('data-slot') === 'split-list-item')!)
     for (let i = 0; i < 8; i++) await user.click(screen.getByRole('button', { name: 'Mark reviewed' }))
     expect(screen.getByText('All results reviewed')).toBeInTheDocument()
-    expect(screen.getByRole('heading', { level: 1, name: 'Lab results' })).toHaveFocus()
+    expect(screen.getByRole('heading', { level: 2, name: 'Results' })).toHaveFocus()
   })
 })
 

@@ -9,6 +9,10 @@ import {
   AlertDialogTitle,
   Badge,
   Button,
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
   Field,
   FieldControl,
   FieldLabel,
@@ -36,7 +40,7 @@ import {
   TableRow,
   toast,
 } from 'design-system'
-import { Plus } from 'lucide-react'
+import { MoreHorizontal, Plus } from 'lucide-react'
 import { useRef, useState, type FormEvent, type MouseEvent } from 'react'
 import { ClinicShell } from '../_shared/clinic-shell'
 import { members as seed, type Member, type Role } from './data'
@@ -121,9 +125,18 @@ export function TeamExample() {
                   {m.role === 'Admin' ? (
                     <span className="text-small text-fg-muted">Practice owner</span>
                   ) : (
-                    <Button variant="ghost" size="sm" onClick={() => setRemoving(m)}>
-                      Remove
-                    </Button>
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button variant="ghost" size="sm" iconOnly aria-label={`Actions for ${m.name}`}>
+                          <MoreHorizontal aria-hidden />
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end">
+                        <DropdownMenuItem variant="danger" onSelect={() => setRemoving(m)}>
+                          Remove
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
                   )}
                 </TableCell>
               </TableRow>

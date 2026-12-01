@@ -23,13 +23,13 @@ export default function Dashboard() {
       <PageColumns
         aside={
           <Card>
-            <CardHeader><CardTitle>To review</CardTitle></CardHeader>
+            <CardHeader><CardTitle headingLevel={4}>To review</CardTitle></CardHeader>
             <CardContent>Seven lab results and two referrals.</CardContent>
           </Card>
         }
       >
         <Card>
-          <CardHeader><CardTitle>Schedule</CardTitle></CardHeader>
+          <CardHeader><CardTitle headingLevel={4}>Schedule</CardTitle></CardHeader>
           <CardContent>Fourteen appointments, the first at 08:30.</CardContent>
         </Card>
       </PageColumns>

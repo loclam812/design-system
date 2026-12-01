@@ -12,12 +12,12 @@ export default function FormPage() {
       <Page className="flex-1">
         <PageHeader headingLevel={3} title="New patient" description="Fields marked required must be filled before saving." />
         <div className="grid max-w-205 gap-6" onChange={touch}>
-          <FormSection title="Personal details" description="As printed on the insurance card.">
+          <FormSection headingLevel={4} title="Personal details" description="As printed on the insurance card.">
             <Field required><FieldLabel>First name</FieldLabel><FieldControl><Input autoComplete="off" /></FieldControl></Field>
             <Field required><FieldLabel>Last name</FieldLabel><FieldControl><Input autoComplete="off" /></FieldControl></Field>
             <Field className="col-span-full"><FieldLabel>Date of birth</FieldLabel><FieldControl><Input placeholder="DD.MM.YYYY" /></FieldControl></Field>
           </FormSection>
-          <FormSection title="Care team" description="Who looks after this patient.">
+          <FormSection headingLevel={4} title="Care team" description="Who looks after this patient.">
             <Field className="col-span-full">
               <FieldLabel>Primary doctor</FieldLabel>
               <Select onValueChange={touch}>

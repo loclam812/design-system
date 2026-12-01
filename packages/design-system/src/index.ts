@@ -16,7 +16,7 @@ export { InputGroup, InputGroupAddon, InputGroupClear, InputGroupIcon, InputGrou
 export { Label, type LabelProps } from './components/label/label.js'
 export { Popover, PopoverAnchor, PopoverContent, PopoverTrigger } from './components/popover/popover.js'
 export { Progress } from './components/progress/progress.js'
-export { Stepper, type StepperProps } from './components/stepper/stepper.js'
+export { Stepper, type StepperLabels, type StepperProps } from './components/stepper/stepper.js'
 export { RadioGroup, RadioGroupItem, type RadioGroupItemProps } from './components/radio-group/radio-group.js'
 export {
   SegmentedControl,
@@ -60,7 +60,7 @@ export {
 export { Avatar, AvatarFallback, AvatarGroup, AvatarImage, type AvatarProps } from './components/avatar/avatar.js'
 export { Badge, badgeVariants, type BadgeProps } from './components/badge/badge.js'
 export { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbPage } from './components/breadcrumb/breadcrumb.js'
-export { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from './components/card/card.js'
+export { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, type CardTitleProps } from './components/card/card.js'
 export {
   Dialog,
   DialogBody,

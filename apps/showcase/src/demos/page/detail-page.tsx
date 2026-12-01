@@ -39,7 +39,7 @@ export default function DetailPage() {
         </TabsList>
         <TabsContent value="overview">
           <Card>
-            <CardHeader><CardTitle>Recent visits</CardTitle></CardHeader>
+            <CardHeader><CardTitle headingLevel={4}>Recent visits</CardTitle></CardHeader>
             <CardContent>Check-up on Nov 12 with Dr. Hahn. Lab results reviewed on Nov 14.</CardContent>
           </Card>
         </TabsContent>

@@ -2,6 +2,12 @@ import { render, screen } from '@testing-library/react'
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from './card.js'
 
 describe('Card', () => {
+  it('titles a card at the heading level its page needs', () => {
+    render(<><CardTitle>Vitals</CardTitle><CardTitle headingLevel={4}>Medication</CardTitle></>)
+    expect(screen.getByRole('heading', { level: 3, name: 'Vitals' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 4, name: 'Medication' })).toBeInTheDocument()
+  })
+
   it('renders its parts', () => {
     render(
       <Card>

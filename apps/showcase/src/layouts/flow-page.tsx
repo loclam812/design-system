@@ -111,12 +111,10 @@ export default function FlowPage() {
         ref={formRef}
         onSubmit={submit}
         header={<PageHeader title="New patient" description="Fields marked with * are required." />}
+        leading={<Button type="button" variant="ghost" onClick={() => (typed ? setDiscarding(true) : leave())}>Cancel</Button>}
         stepper={<Stepper steps={steps} current={step} onStepSelect={go} />}
         actions={
           <>
-            <Button type="button" variant="ghost" className="order-first" onClick={() => (typed ? setDiscarding(true) : leave())}>
-              Cancel
-            </Button>
             {step > 0 && <Button type="button" variant="outline" onClick={() => go(step - 1)}>Back</Button>}
             <Button type="submit">{step === steps.length - 1 ? 'Create patient' : 'Next'}</Button>
           </>

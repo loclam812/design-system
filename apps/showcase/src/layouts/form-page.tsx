@@ -1,10 +1,11 @@
 import {
   Button, Field, FieldControl, FieldLabel, FieldMessage, FormLayout, FormSection, Input, PageHeader,
-  RadioGroup, RadioGroupItem, Textarea,
+  MultiSelect, RadioGroup, RadioGroupItem, Textarea,
 } from 'design-system'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 
 const missingName = 'Enter the product name.'
+const categories = ['Shirts', 'Trousers', 'Jackets', 'Knitwear', 'Bags', 'Belts', 'Scarves', 'Shoes'].map((name) => ({ value: name.toLowerCase(), label: name }))
 
 export default function FormPage() {
   const formRef = useRef<HTMLFormElement>(null)
@@ -58,6 +59,13 @@ export default function FormPage() {
               <RadioGroupItem value="service" label="Service" />
             </RadioGroup>
           </FieldControl>
+        </Field>
+        <Field className="col-span-full" help="Shoppers find the product under each one.">
+          <FieldLabel>Categories</FieldLabel>
+          <FieldControl>
+            <MultiSelect options={categories} defaultValue={['shirts']} placeholder="Choose categories" />
+          </FieldControl>
+          <FieldMessage />
         </Field>
       </FormSection>
       <FormSection title="Description" description="What buyers read on the product page.">

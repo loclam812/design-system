@@ -33,7 +33,7 @@ const itemClasses = [listRowClasses, 'data-[selected=true]:bg-surface-2']
 
 /**
  * Rules:
- * - Use when the list is long (more than about 10) or needs search.
+ * - Use when the list is long (more than about 10) or needs search. It holds one value; for several, use MultiSelect.
  * - Group headers for categories; ↑ ↓ and Enter work without a mouse.
  */
 export function Combobox({

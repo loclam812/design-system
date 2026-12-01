@@ -220,6 +220,19 @@ export const formEntries: CatalogEntry[] = [
     demos: demosOf('combobox', [['grouped-doctors', 'Grouped doctors']]),
   },
   {
+    slug: 'multi-select',
+    name: 'MultiSelect',
+    group: 'Form',
+    summary: 'Pick several values from a searchable list; the picks show as removable chips.',
+    exports: ['MultiSelect'],
+    Thumbnail: T.MultiSelectThumb,
+    demos: demosOf('multi-select', [
+      ['categories', 'Grouped categories in a Field'],
+      ['tags', 'Tags that people can add'],
+      ['maximum', 'A maximum of three'],
+    ]),
+  },
+  {
     slug: 'date-picker',
     name: 'DatePicker',
     group: 'Form',

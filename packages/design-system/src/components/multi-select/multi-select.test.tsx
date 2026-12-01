@@ -1,0 +1,123 @@
+import { render, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { useState } from 'react'
+import { Field, FieldControl, FieldLabel, FieldMessage } from '../field/field.js'
+import { MultiSelect, type MultiSelectOption } from './multi-select.js'
+
+beforeAll(() => {
+  Element.prototype.scrollIntoView = vi.fn()
+  globalThis.ResizeObserver ??= class {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  }
+})
+
+const regions: MultiSelectOption[] = [
+  { value: 'by', label: 'Bavaria' },
+  { value: 'be', label: 'Berlin' },
+  { value: 'sn', label: 'Saxony' },
+  { value: 'st', label: 'Saxony-Anhalt' },
+  { value: 'he', label: 'Hesse' },
+]
+
+function Regions(props: Partial<Parameters<typeof MultiSelect>[0]> & { initial?: string[] }) {
+  const { initial = [], ...rest } = props
+  const [value, setValue] = useState<string[]>(initial)
+  return <MultiSelect aria-label="Regions" placeholder="Choose regions" options={regions} value={value} onValueChange={setValue} {...rest} />
+}
+
+describe('MultiSelect', () => {
+  it('stays open while picking, clears the search after each pick, and shows picks as chips', async () => {
+    const user = userEvent.setup()
+    render(<Regions />)
+    await user.click(screen.getByRole('combobox', { name: /Regions/ }))
+    await user.type(screen.getByRole('combobox', { name: 'Search' }), 'sax')
+    await user.click(screen.getByRole('option', { name: /^Saxony(,|$)/ }))
+    expect(screen.getByRole('combobox', { name: 'Search' })).toHaveValue('')
+    await user.click(screen.getByRole('option', { name: /^Berlin/ }))
+    expect(screen.getByRole('option', { name: 'Berlin, selected' })).toHaveAttribute('data-picked', 'true')
+    expect(screen.getByRole('listbox')).toHaveAttribute('aria-multiselectable', 'true')
+    expect(screen.getByText('2 selected')).toBeInTheDocument()
+    await user.keyboard('{Escape}')
+    const trigger = screen.getByRole('combobox', { name: /Regions/ })
+    expect(within(trigger).getByText('Saxony')).toBeInTheDocument()
+    expect(within(trigger).getByText('Berlin')).toBeInTheDocument()
+  })
+
+  it('removes a chip with its × without opening the list, and the last one with Backspace', async () => {
+    const user = userEvent.setup()
+    render(<Regions initial={['by', 'be', 'sn']} />)
+    await user.click(screen.getByTitle('Remove Berlin'))
+    expect(screen.queryByRole('listbox')).toBeNull()
+    const trigger = screen.getByRole('combobox', { name: /Regions/ })
+    expect(trigger).not.toHaveTextContent('Berlin')
+    trigger.focus()
+    await user.keyboard('{Backspace}')
+    expect(trigger).not.toHaveTextContent('Saxony')
+    expect(trigger).toHaveTextContent('Bavaria')
+  })
+
+  it('shows three chips, then "+N more"', () => {
+    render(<Regions initial={['by', 'be', 'sn', 'st', 'he']} />)
+    const trigger = screen.getByRole('combobox', { name: /Regions/ })
+    expect(trigger).toHaveTextContent('+2 more')
+    expect(trigger).not.toHaveTextContent('Hesse')
+  })
+
+  it('disables the rest at the maximum and says so', async () => {
+    const user = userEvent.setup()
+    render(<Regions initial={['by', 'be']} max={2} />)
+    await user.click(screen.getByRole('combobox', { name: /Regions/ }))
+    expect(screen.getByRole('option', { name: 'Hesse' })).toHaveAttribute('aria-disabled', 'true')
+    expect(screen.getByRole('option', { name: 'Berlin, selected' })).not.toHaveAttribute('aria-disabled', 'true')
+    expect(screen.getByText('Up to 2')).toBeInTheDocument()
+  })
+
+  it('clears every pick from the footer', async () => {
+    const user = userEvent.setup()
+    render(<Regions initial={['by', 'be']} />)
+    await user.click(screen.getByRole('combobox', { name: /Regions/ }))
+    await user.click(screen.getByRole('button', { name: 'Clear' }))
+    expect(screen.queryByText('2 selected')).toBeNull()
+    expect(screen.getByRole('option', { name: 'Bavaria' })).not.toHaveAttribute('data-picked')
+  })
+
+  it('offers "Add" for free text only when creatable', async () => {
+    const user = userEvent.setup()
+    const onValueChange = vi.fn()
+    const { unmount } = render(<MultiSelect aria-label="Tags" options={[]} onValueChange={onValueChange} />)
+    await user.click(screen.getByRole('combobox', { name: /Tags/ }))
+    await user.type(screen.getByRole('combobox', { name: 'Search' }), 'summer')
+    expect(screen.queryByRole('option', { name: /Add/ })).toBeNull()
+    expect(screen.getByText('No results for "summer"')).toBeInTheDocument()
+    unmount()
+    render(<MultiSelect aria-label="Tags" options={[]} creatable onValueChange={onValueChange} />)
+    await user.click(screen.getByRole('combobox', { name: /Tags/ }))
+    await user.type(screen.getByRole('combobox', { name: 'Search' }), 'summer')
+    await user.click(screen.getByRole('option', { name: 'Add "summer"' }))
+    expect(onValueChange).toHaveBeenLastCalledWith(['summer'])
+  })
+
+  it('submits each pick under its name and takes its label, error and required state from Field', () => {
+    const { container } = render(
+      <form>
+        <Field required error="Choose at least one region.">
+          <FieldLabel>Regions</FieldLabel>
+          <FieldControl><MultiSelect name="regions" options={regions} defaultValue={['by', 'he']} /></FieldControl>
+          <FieldMessage />
+        </Field>
+      </form>,
+    )
+    expect([...container.querySelectorAll('input[name=regions]')].map((input) => (input as HTMLInputElement).value)).toEqual(['by', 'he'])
+    const trigger = screen.getByRole('combobox', { name: /Regions/ })
+    expect(trigger).toHaveAttribute('aria-invalid', 'true')
+    expect(trigger).toHaveAccessibleDescription('Choose at least one region.')
+  })
+
+  it('has no remove buttons while disabled', () => {
+    render(<Regions initial={['by']} disabled />)
+    expect(screen.queryByTitle('Remove Bavaria')).toBeNull()
+    expect(screen.getByRole('combobox', { name: /Regions/ })).toBeDisabled()
+  })
+})

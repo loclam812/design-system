@@ -164,7 +164,7 @@ A yes/no choice, with an indeterminate state for select-all lists.
 
 `dist/components/checkbox/checkbox.d.ts`
 
-- For independent options; each one can be on or off.
+- For independent options; each one can be on or off. A list of up to about 7; from 8, or when search helps, use MultiSelect.
 - Indeterminate only on a parent "select all" when some children are checked.
 - Pass `label` so the whole label is clickable, not only the box. An optional muted `description` sits under the label, outside the `<label>`: clicking it does not toggle the box. With `label`, `className` styles the whole row (for example `col-span-full`); without it, the box. Without `label`, name the box with `aria-label` or wrap it in your own `<label>`.
 
@@ -229,8 +229,21 @@ A searchable select for long or grouped lists.
 
 `dist/components/combobox/combobox.d.ts`
 
-- Use when the list is long (more than about 10) or needs search.
+- Use when the list is long (more than about 10) or needs search. It holds one value; for several, use MultiSelect.
 - Group headers for categories; ↑ ↓ and Enter work without a mouse.
+
+### MultiSelect
+
+Pick several values from a searchable list; the picks show as removable chips.
+
+`dist/components/multi-select/multi-select.d.ts`
+
+- Up to about 7 options: a Checkbox list (or a ToggleGroup for short labels in a row). From 8, or when search helps: MultiSelect. One value: Select or Combobox.
+- Picks show as chips in the field: three, then "+N more". Each chip's × removes it without opening the list; Backspace on the field removes the last one.
+- The list stays open while people pick; the search clears after each pick and picked options stay in place, checked. The footer shows the count and Clear.
+- `max` disables the other options once it is reached and says so in the footer.
+- Free text only with `creatable` (tags): an "Add "…"" row appears when nothing matches exactly. Without it, values come only from `options`.
+- Wrap it in FieldControl like any field; errors show under it (form validation rule).
 
 ### DatePicker
 

@@ -1,0 +1,202 @@
+import { Command, defaultFilter } from 'cmdk'
+import { Check, ChevronDown, Plus, X } from 'lucide-react'
+import { type ComponentProps, type KeyboardEvent, useState } from 'react'
+import { cn } from '../../lib/cn.js'
+import { focusRing } from '../../lib/focus.js'
+import { Popover, PopoverContent, PopoverTrigger } from '../popover/popover.js'
+import { listRowClasses, selectTriggerClasses } from '../select/select.js'
+
+export interface MultiSelectOption {
+  value: string
+  label: string
+  group?: string
+}
+
+export interface MultiSelectProps extends Omit<ComponentProps<'button'>, 'value' | 'defaultValue' | 'onChange' | 'name'> {
+  options: MultiSelectOption[]
+  value?: string[]
+  defaultValue?: string[]
+  onValueChange?: (value: string[]) => void
+  /** Renders one hidden input per pick under this name, so the picks submit with a native form. */
+  name?: string
+  placeholder?: string
+  /** Accessible name of the search field. */
+  searchLabel?: string
+  /** The most picks allowed; the other options are disabled once it is reached. */
+  max?: number
+  /** Lets people add a value that is not in `options` (tags). */
+  creatable?: boolean
+}
+
+const chipsShown = 3
+
+const scoreLabel = (_value: string, search: string, keywords: string[] = []) =>
+  Math.max(0, ...keywords.map((keyword) => defaultFilter(keyword, search)))
+
+const rowClasses = cn(listRowClasses, 'data-[selected=true]:bg-surface-2 data-[disabled=true]:cursor-not-allowed data-[disabled=true]:opacity-50')
+
+/**
+ * Picks several values from a list, with search; the picks show as chips in the field.
+ *
+ * Rules:
+ * - Up to about 7 options: a Checkbox list (or a ToggleGroup for short labels in a row). From 8, or when search helps: MultiSelect. One value: Select or Combobox.
+ * - Picks show as chips in the field: three, then "+N more". Each chip's × removes it without opening the list; Backspace on the field removes the last one.
+ * - The list stays open while people pick; the search clears after each pick and picked options stay in place, checked. The footer shows the count and Clear.
+ * - `max` disables the other options once it is reached and says so in the footer.
+ * - Free text only with `creatable` (tags): an "Add "…"" row appears when nothing matches exactly. Without it, values come only from `options`.
+ * - Wrap it in FieldControl like any field; errors show under it (form validation rule).
+ */
+export function MultiSelect({
+  options,
+  value,
+  defaultValue = [],
+  onValueChange,
+  name,
+  placeholder = 'Choose',
+  searchLabel = 'Search',
+  max,
+  creatable = false,
+  disabled,
+  className,
+  onKeyDown,
+  ...props
+}: MultiSelectProps) {
+  const [open, setOpen] = useState(false)
+  const [search, setSearch] = useState('')
+  const [uncontrolled, setUncontrolled] = useState(defaultValue)
+  const picked = value ?? uncontrolled
+  const labelOf = (item: string) => options.find((option) => option.value === item)?.label ?? item
+  const full = max !== undefined && picked.length >= max
+  const groups = [...new Set(options.map((option) => option.group))]
+  const typed = search.trim()
+  const canAdd = creatable && typed !== '' && !picked.includes(typed) && !options.some((option) => option.label.toLowerCase() === typed.toLowerCase())
+
+  function change(next: string[]) {
+    setUncontrolled(next)
+    onValueChange?.(next)
+  }
+
+  function toggle(item: string) {
+    change(picked.includes(item) ? picked.filter((current) => current !== item) : [...picked, item])
+    setSearch('')
+  }
+
+  function removeLast(event: KeyboardEvent<HTMLButtonElement>) {
+    onKeyDown?.(event)
+    if (event.defaultPrevented || event.key !== 'Backspace' || open || picked.length === 0) return
+    event.preventDefault()
+    change(picked.slice(0, -1))
+  }
+
+  return (
+    <Popover
+      open={open}
+      onOpenChange={(next) => {
+        setOpen(next)
+        if (!next) setSearch('')
+      }}
+    >
+      {name && picked.map((item) => <input key={item} type="hidden" name={name} value={item} disabled={disabled} />)}
+      <PopoverTrigger asChild>
+        <button
+          type="button"
+          role="combobox"
+          aria-expanded={open}
+          data-slot="multi-select-trigger"
+          data-placeholder={picked.length === 0 ? '' : undefined}
+          disabled={disabled}
+          onKeyDown={removeLast}
+          className={cn(selectTriggerClasses, 'h-auto min-h-control py-1', className)}
+          {...props}
+        >
+          <span className="flex min-w-0 flex-1 flex-wrap items-center gap-1">
+            {picked.length === 0 && <span>{placeholder}</span>}
+            {picked.slice(0, chipsShown).map((item) => (
+              <span key={item} data-slot="multi-select-chip" className="inline-flex max-w-full items-center gap-1 rounded-sm bg-surface-2 px-1.5 py-0.5 text-small text-fg">
+                <span className="truncate">{labelOf(item)}</span>
+                {!disabled && (
+                  <span
+                    aria-hidden="true"
+                    title={`Remove ${labelOf(item)}`}
+                    onPointerDown={(event) => event.preventDefault()}
+                    onClick={(event) => {
+                      event.preventDefault()
+                      event.stopPropagation()
+                      change(picked.filter((current) => current !== item))
+                    }}
+                    className="-mr-0.5 grid size-4 cursor-pointer place-items-center rounded-sm text-fg-muted hover:bg-surface-3 hover:text-fg"
+                  >
+                    <X className="size-3" />
+                  </span>
+                )}
+              </span>
+            ))}
+            {picked.length > chipsShown && <span className="text-small text-fg-muted">+{picked.length - chipsShown} more</span>}
+          </span>
+          <ChevronDown className="size-3 shrink-0 text-fg-muted" aria-hidden />
+        </button>
+      </PopoverTrigger>
+      <PopoverContent className="w-(--radix-popover-trigger-width) min-w-56 p-1">
+        <Command label={searchLabel} filter={scoreLabel}>
+          <Command.Input
+            value={search}
+            onValueChange={setSearch}
+            placeholder={searchLabel}
+            className={cn('mb-1 h-control-sm w-full rounded-sm border border-border-strong bg-surface px-2 text-body placeholder:text-fg-muted', focusRing)}
+          />
+          <Command.List aria-multiselectable="true" className="max-h-60 overflow-y-auto">
+            <Command.Empty className="px-2 py-3 text-center text-small text-fg-muted">No results for "{typed}"</Command.Empty>
+            {canAdd && (
+              <Command.Item value={`create:${typed}`} forceMount onSelect={() => toggle(typed)} disabled={full} className={rowClasses}>
+                <Plus className="size-4 text-fg-muted" aria-hidden />
+                Add "{typed}"
+              </Command.Item>
+            )}
+            {groups.map((group) => (
+              <Command.Group key={group ?? ''} heading={group} className="[&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:pb-0.5 [&_[cmdk-group-heading]]:pt-1.5 [&_[cmdk-group-heading]]:text-[11px] [&_[cmdk-group-heading]]:uppercase [&_[cmdk-group-heading]]:tracking-[.06em] [&_[cmdk-group-heading]]:text-fg-muted">
+                {options
+                  .filter((option) => option.group === group)
+                  .map((option) => {
+                    const isPicked = picked.includes(option.value)
+                    return (
+                      <Command.Item
+                        key={option.value}
+                        value={option.value}
+                        keywords={[option.label]}
+                        disabled={full && !isPicked}
+                        data-picked={isPicked || undefined}
+                        onSelect={() => toggle(option.value)}
+                        className={rowClasses}
+                      >
+                        <span
+                          aria-hidden="true"
+                          className={cn(
+                            'grid size-4 shrink-0 place-items-center rounded-[min(4px,var(--radius-sm))] border border-border-strong',
+                            isPicked && 'border-primary bg-primary text-primary-fg',
+                          )}
+                        >
+                          {isPicked && <Check className="size-3" />}
+                        </span>
+                        {option.label}
+                        {isPicked && <span className="sr-only">, selected</span>}
+                      </Command.Item>
+                    )
+                  })}
+              </Command.Group>
+            ))}
+          </Command.List>
+          {(picked.length > 0 || max !== undefined) && (
+            <div className="mt-1 flex items-center justify-between gap-2 border-t border-border px-2 pt-1.5 text-small text-fg-muted">
+              <span>{full ? `Up to ${max}` : `${picked.length} selected`}</span>
+              {picked.length > 0 && (
+                <button type="button" onClick={() => change([])} className={cn('rounded-sm px-1 font-medium text-primary hover:underline', focusRing)}>
+                  Clear
+                </button>
+              )}
+            </div>
+          )}
+        </Command>
+      </PopoverContent>
+    </Popover>
+  )
+}

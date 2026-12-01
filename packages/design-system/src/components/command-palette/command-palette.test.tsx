@@ -1,0 +1,164 @@
+import { fireEvent, render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { useState } from 'react'
+import { CommandError, CommandGroup, CommandItem, CommandLoading, CommandPalette, CommandPaletteTrigger } from './command-palette.js'
+
+beforeAll(() => {
+  Element.prototype.scrollIntoView = vi.fn()
+  globalThis.ResizeObserver ??= class {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  }
+})
+
+function Palette({ onRun = (_target: string) => {}, loading = false, failed = false, onRetry = () => {}, initialOpen = false }) {
+  const [open, setOpen] = useState(initialOpen)
+  return (
+    <>
+      <CommandPaletteTrigger onClick={() => setOpen(true)} />
+      <CommandPalette open={open} onOpenChange={setOpen} loading={loading}>
+        <CommandGroup heading="Pages">
+          <CommandItem value="customers" onSelect={() => onRun('customers')}>Customers</CommandItem>
+          <CommandItem value="orders" onSelect={() => onRun('orders')}>Orders</CommandItem>
+        </CommandGroup>
+        <CommandGroup heading="Records" remote>
+          {loading && <CommandLoading />}
+          {failed && <CommandError onRetry={onRetry}>Could not search records.</CommandError>}
+          {!loading && !failed && <CommandItem value="record-ana" onSelect={() => onRun('ana')}>Ana Weber</CommandItem>}
+        </CommandGroup>
+      </CommandPalette>
+    </>
+  )
+}
+
+describe('CommandPalette', () => {
+  it('opens with Ctrl+K, with focus in the search field, and closes with Escape', async () => {
+    const user = userEvent.setup()
+    const platform = vi.spyOn(navigator, 'platform', 'get').mockReturnValue('Win32')
+    render(<Palette />)
+    fireEvent.keyDown(document, { key: 'k', metaKey: true })
+    expect(screen.queryByRole('dialog')).toBeNull()
+    fireEvent.keyDown(document, { key: 'k', ctrlKey: true })
+    const search = await screen.findByRole('combobox', { name: 'Search pages, records and actions' })
+    expect(search).toHaveFocus()
+    await user.keyboard('{Escape}')
+    expect(screen.queryByRole('dialog')).toBeNull()
+    platform.mockRestore()
+  })
+
+  it('leaves the shortcut alone when something else already handled it', () => {
+    render(<Palette />)
+    const event = new KeyboardEvent('keydown', { key: 'k', ctrlKey: true, bubbles: true, cancelable: true })
+    event.preventDefault()
+    document.dispatchEvent(event)
+    expect(screen.queryByRole('dialog')).toBeNull()
+  })
+
+  it('ignores the shortcut when it is turned off, for a second palette on the page', () => {
+    const onOpenChange = vi.fn()
+    render(<CommandPalette open={false} onOpenChange={onOpenChange} shortcut={false}><CommandGroup heading="Pages"><CommandItem value="orders">Orders</CommandItem></CommandGroup></CommandPalette>)
+    fireEvent.keyDown(document, { key: 'k', ctrlKey: true })
+    fireEvent.keyDown(document, { key: 'k', metaKey: true })
+    expect(onOpenChange).not.toHaveBeenCalled()
+  })
+
+  it('filters local items as people type, but never the remote group the product fetched', async () => {
+    const user = userEvent.setup()
+    render(<Palette initialOpen />)
+    await user.type(screen.getByRole('combobox'), 'ord')
+    expect(screen.getByRole('option', { name: 'Orders' })).toBeInTheDocument()
+    expect(screen.queryByRole('option', { name: 'Customers' })).toBeNull()
+    expect(screen.getByRole('option', { name: 'Ana Weber' })).toBeInTheDocument()
+  })
+
+  it('matches what people read, the title and keywords, never the id in value', async () => {
+    const user = userEvent.setup()
+    render(
+      <CommandPalette open onOpenChange={() => {}}>
+        <CommandGroup heading="Pages">
+          <CommandItem value="page-orders">Orders</CommandItem>
+          <CommandItem value="page-lab" keywords={['tests']}>Lab results</CommandItem>
+        </CommandGroup>
+      </CommandPalette>,
+    )
+    await user.type(screen.getByRole('combobox'), 'page')
+    expect(screen.queryByRole('option')).toBeNull()
+    await user.clear(screen.getByRole('combobox'))
+    await user.type(screen.getByRole('combobox'), 'tests')
+    expect(screen.getByRole('option', { name: 'Lab results' })).toBeInTheDocument()
+  })
+
+  it('hides a remote group that has nothing to show: no items, no loading row, no error row', () => {
+    render(
+      <CommandPalette open onOpenChange={() => {}}>
+        <CommandGroup heading="Customers" remote />
+      </CommandPalette>,
+    )
+    expect(document.querySelector('[cmdk-group]')).toHaveClass('[&:not(:has([cmdk-item],[role=status]))]:hidden')
+  })
+
+  it('closes first, then runs the chosen item', async () => {
+    const user = userEvent.setup()
+    const order: string[] = []
+    function Spy() {
+      const [open, setOpen] = useState(true)
+      return (
+        <CommandPalette open={open} onOpenChange={(next) => { order.push(`open:${next}`); setOpen(next) }}>
+          <CommandGroup heading="Actions">
+            <CommandItem value="create" onSelect={() => order.push('run')}>Create order</CommandItem>
+          </CommandGroup>
+        </CommandPalette>
+      )
+    }
+    render(<Spy />)
+    await user.keyboard('{Enter}')
+    expect(order).toEqual(['open:false', 'run'])
+  })
+
+  it('says what found nothing, unless results are still loading', async () => {
+    const user = userEvent.setup()
+    const { rerender } = render(<CommandPalette open onOpenChange={() => {}}><CommandGroup heading="Pages"><CommandItem value="orders">Orders</CommandItem></CommandGroup></CommandPalette>)
+    await user.type(screen.getByRole('combobox'), 'zz')
+    expect(screen.getByText('No results for "zz"')).toBeInTheDocument()
+    rerender(<CommandPalette open onOpenChange={() => {}} loading><CommandGroup heading="Pages"><CommandItem value="orders">Orders</CommandItem></CommandGroup></CommandPalette>)
+    expect(screen.queryByText('No results for "zz"')).toBeNull()
+  })
+
+  it('shows a polite loading row and an error row with Retry in a remote group', async () => {
+    const user = userEvent.setup()
+    const onRetry = vi.fn()
+    const { unmount } = render(<Palette initialOpen loading />)
+    expect(screen.getByRole('status')).toHaveTextContent('Searching…')
+    unmount()
+    render(<Palette initialOpen failed onRetry={onRetry} />)
+    await user.click(screen.getByRole('button', { name: 'Retry' }))
+    expect(onRetry).toHaveBeenCalledOnce()
+  })
+
+  it('renders an item with its meta line and shortcut hint', () => {
+    render(
+      <CommandPalette open onOpenChange={() => {}}>
+        <CommandGroup heading="Actions">
+          <CommandItem value="create" meta="Opens a new order" shortcut="⌘N">Create order</CommandItem>
+        </CommandGroup>
+      </CommandPalette>,
+    )
+    const item = screen.getByRole('option', { name: /Create order/ })
+    expect(item).toHaveTextContent('Create orderOpens a new order⌘N')
+  })
+})
+
+describe('CommandPaletteTrigger', () => {
+  it('looks like a search field and names the platform shortcut', () => {
+    const platform = vi.spyOn(navigator, 'platform', 'get')
+    platform.mockReturnValue('MacIntel')
+    const { unmount } = render(<CommandPaletteTrigger />)
+    expect(screen.getByRole('button', { name: 'Search' })).toHaveTextContent('⌘K')
+    unmount()
+    platform.mockReturnValue('Win32')
+    render(<CommandPaletteTrigger />)
+    expect(screen.getByRole('button', { name: 'Search' })).toHaveTextContent('Ctrl K')
+    platform.mockRestore()
+  })
+})

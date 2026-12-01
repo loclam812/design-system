@@ -6,6 +6,10 @@ export { Button, ButtonGroup, buttonVariants, type ButtonNativeProps, type Butto
 export { Calendar, type CalendarOptions, type CalendarProps } from './components/calendar/calendar.js'
 export { Checkbox, type CheckboxProps } from './components/checkbox/checkbox.js'
 export { Combobox, type ComboboxOption, type ComboboxProps } from './components/combobox/combobox.js'
+export {
+  CommandError, CommandGroup, CommandItem, CommandLoading, CommandPalette, CommandPaletteTrigger,
+  type CommandGroupProps, type CommandItemProps, type CommandPaletteProps, type CommandPaletteTriggerProps,
+} from './components/command-palette/command-palette.js'
 export { DatePicker, toLocalDateString, type DatePickerProps } from './components/date-picker/date-picker.js'
 export { DateRangePicker, type DateRangePickerProps, type DateRangePreset } from './components/date-range-picker/date-range-picker.js'
 export { Field, FieldControl, FieldGroup, FieldLabel, FieldMessage, type FieldGroupProps, type FieldProps } from './components/field/field.js'

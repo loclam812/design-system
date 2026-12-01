@@ -340,6 +340,20 @@ A modal window for forms and details. Esc, X and the scrim only close it.
 - For a decision that needs an answer (destructive or irreversible), use AlertDialog.
 - When Save sends a request, keep the dialog open until it ends: control `open`, set `loading` on Save and `disabled` on Cancel and the fields, and ignore `onOpenChange` while it runs. Close on success; on failure stay open and show the error.
 
+### CommandPalette
+
+Jump to a page, open a record or run an action by typing, from anywhere with ⌘K or Ctrl+K.
+
+`dist/components/command-palette/command-palette.d.ts`
+
+- Use it for going somewhere or running something. To pick a value for a form, use Combobox.
+- Open it from the AppBar `search` slot with CommandPaletteTrigger; the shortcut also opens it unless the focused element already handled ⌘K (a rich text editor). Mount one palette per app; any other copy (a preview) sets `shortcut={false}`.
+- Groups in this order: Recent, Pages, Records, Actions. With an empty query, show up to 5 Recent items and a few suggested Actions; give a group at most 8 items and let the list scroll.
+- Records from a server go in a `remote` group, which the palette does not filter: fetch on `onQueryChange`, set `loading` while it runs, and show CommandLoading, then the items or a CommandError with Retry.
+- Choosing an item closes the palette, then runs it. An action that needs a confirm or more input opens the product's AlertDialog or Dialog after the palette closes; there are no nested pages.
+- Below 640px the palette fills the width at the top of the screen, with Cancel.
+- A `shortcut` on an item is a hint only; the product binds the key itself.
+
 ### AlertDialog
 
 A modal that needs an answer: destructive or irreversible decisions.
@@ -568,7 +582,7 @@ The application frame: side navigation, app bar and a responsive drawer.
 `dist/components/app-shell/app-shell.d.ts`
 
 - Sidebar 220px for the main sections, one level only. Second-level navigation is Tabs inside the page.
-- App bar 56px with global search (⌘K) and the user menu.
+- App bar 56px with global search and the user menu: the `search` slot holds a CommandPaletteTrigger that opens the CommandPalette (also on ⌘K / Ctrl+K).
 - The shell fills the screen (`h-dvh`) and never grows with its content: the sidebar and the page scroll on their own, and the app bar stays put. Inside a frame or preview, pass `h-full` (or another fixed height) in `className`.
 - The page scrolls inside `main`, not the window, so scroll restoration and `scrollTo` target the `[data-slot=app-shell-main]` element. A FormLayout page scrolls its own `[data-slot=form-layout-body]` instead.
 - Page padding 24px, 16px below 640px. Below 640px the sidebar becomes a drawer behind the menu button.

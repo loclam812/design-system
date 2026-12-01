@@ -1,10 +1,12 @@
 import {
-  AppBar, AppShell, Avatar, AvatarFallback, Button, Input, InputGroup, InputGroupIcon, Page, PageHeader,
-  SideNav, SideNavFooter, SideNavItem, SideNavLabel,
+  AppBar, AppShell, Avatar, AvatarFallback, Button, CommandGroup, CommandItem, CommandPalette, CommandPaletteTrigger, Page,
+  PageHeader, SideNav, SideNavFooter, SideNavItem, SideNavLabel,
 } from 'design-system'
-import { CalendarDays, HelpCircle, Search, Settings, Users } from 'lucide-react'
+import { CalendarDays, HelpCircle, Settings, Users } from 'lucide-react'
+import { useState } from 'react'
 
 export default function Default() {
+  const [open, setOpen] = useState(false)
   return (
     <AppShell
       className="h-full"
@@ -19,12 +21,7 @@ export default function Default() {
       }
       appBar={
         <AppBar
-          search={
-            <InputGroup>
-              <InputGroupIcon><Search /></InputGroupIcon>
-              <Input aria-label="Search" placeholder="Search patients (⌘K)" />
-            </InputGroup>
-          }
+          search={<CommandPaletteTrigger onClick={() => setOpen(true)} />}
           actions={
             <>
               <Button variant="ghost" size="sm" iconOnly aria-label="Help"><HelpCircle /></Button>
@@ -37,6 +34,13 @@ export default function Default() {
       <Page>
         <PageHeader headingLevel={3} title="Patients" description="148 active patients" />
       </Page>
+      <CommandPalette open={open} onOpenChange={setOpen}>
+        <CommandGroup heading="Pages">
+          <CommandItem value="calendar" icon={<CalendarDays />}>Calendar</CommandItem>
+          <CommandItem value="people" icon={<Users />}>People</CommandItem>
+          <CommandItem value="settings" icon={<Settings />}>Settings</CommandItem>
+        </CommandGroup>
+      </CommandPalette>
     </AppShell>
   )
 }

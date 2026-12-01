@@ -23,18 +23,16 @@ export const medications = [
 ]
 
 export interface Visit {
-  date: string
+  at: Date
   type: string
   doctor: string
   summary: string
-  status: 'Completed' | 'Upcoming'
 }
 
 export const visits: Visit[] = [
-  { date: 'Nov 24, 2026', type: 'Check-up', doctor: 'Dr. Hahn', summary: 'Annual check-up and blood pressure review.', status: 'Upcoming' },
-  { date: 'Nov 12, 2026', type: 'Follow-up', doctor: 'Dr. Hahn', summary: 'Thyroid levels discussed, dose unchanged.', status: 'Completed' },
-  { date: 'Aug 30, 2026', type: 'Blood test', doctor: 'Dr. Okafor', summary: 'Fasting panel and TSH.', status: 'Completed' },
-  { date: 'Mar 18, 2026', type: 'Vaccination', doctor: 'Dr. Lindqvist', summary: 'Tetanus and diphtheria booster.', status: 'Completed' },
+  { at: new Date(2026, 10, 12, 10, 30), type: 'follow-up', doctor: 'Dr. Hahn', summary: 'Thyroid levels discussed, dose unchanged.' },
+  { at: new Date(2026, 7, 30, 8, 15), type: 'blood test', doctor: 'Dr. Okafor', summary: 'Fasting panel and TSH.' },
+  { at: new Date(2026, 2, 18, 14, 0), type: 'vaccination', doctor: 'Dr. Lindqvist', summary: 'Tetanus and diphtheria booster.' },
 ]
 
 export const documents = [

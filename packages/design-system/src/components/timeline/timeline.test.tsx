@@ -1,0 +1,104 @@
+import { render, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { useState } from 'react'
+import { Timeline, type TimelineEvent } from './timeline.js'
+
+const now = new Date(2026, 11, 1, 15, 0)
+
+const events: TimelineEvent[] = [
+  { id: 'e1', kind: 'system', at: new Date(2026, 10, 12, 11, 2), title: 'Order ORD-1031 placed' },
+  { id: 'e2', kind: 'change', at: new Date(2026, 11, 1, 14, 5), title: <><strong>Lena Hahn</strong> changed the plan</>, change: { from: 'Starter', to: 'Business' } },
+  { id: 'e3', kind: 'note', at: new Date(2026, 10, 30, 16, 20), title: <><strong>Jonas Keller</strong> added a note</>, note: 'Customer asked for an invoice with their VAT number.' },
+  { id: 'e4', kind: 'status', at: new Date(2026, 11, 1, 9, 41), title: 'Status set', badge: <span>Paid</span> },
+]
+
+const days = () => [...document.querySelectorAll('[data-slot=timeline-day]')].map((day) => day.textContent)
+
+describe('Timeline', () => {
+  it('lists events newest first, under day headings, with the time of day', () => {
+    render(<Timeline aria-label="Activity" events={events} now={now} locale="en-GB" />)
+    expect(days()).toEqual(['Today', 'Yesterday', 'Thu 12 Nov'])
+    const items = within(screen.getByRole('list', { name: 'Activity' })).getAllByRole('article')
+    expect(items.map((item) => item.querySelector('time')?.textContent)).toEqual(['14:05', '09:41', '16:20', '11:02'])
+    expect(items[0]!.querySelector('time')).toHaveAttribute('datetime', events[1]!.at.toISOString())
+  })
+
+  it('writes the time the way the locale does: 09:41 on a 24-hour clock, 9:41 AM on a 12-hour one', () => {
+    const { unmount } = render(<Timeline aria-label="Activity" events={[events[3]!]} now={now} locale="de-DE" />)
+    expect(document.querySelector('time')).toHaveTextContent('09:41')
+    unmount()
+    render(<Timeline aria-label="Activity" events={[events[3]!]} now={now} locale="en-US" />)
+    expect(document.querySelector('time')).toHaveTextContent('9:41 AM')
+    expect(document.querySelector('time')?.textContent).not.toMatch(/^0/)
+  })
+
+  it('shows a change as from → to, a status as its Badge, and a note under the line', () => {
+    render(<Timeline aria-label="Activity" events={events} now={now} locale="en-GB" />)
+    expect(screen.getByText('Starter').closest('[data-slot=timeline-change]')).toHaveTextContent('Starter → Business')
+    expect(screen.getByText('Paid')).toBeInTheDocument()
+    expect(screen.getByText(/VAT number/).closest('[data-slot=timeline-note]')).toHaveClass('line-clamp-3')
+  })
+
+  it('offers Show more only for a note that overflows three lines, and expands it in place', async () => {
+    const user = userEvent.setup()
+    const scroll = vi.spyOn(HTMLElement.prototype, 'scrollHeight', 'get').mockReturnValue(120)
+    const client = vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(60)
+    render(<Timeline aria-label="Activity" events={events} now={now} locale="en-GB" />)
+    await user.click(screen.getByRole('button', { name: 'Show more' }))
+    expect(screen.getByText(/VAT number/).closest('[data-slot=timeline-note]')).not.toHaveClass('line-clamp-3')
+    expect(screen.getByRole('button', { name: 'Show less' })).toBeInTheDocument()
+    scroll.mockRestore()
+    client.mockRestore()
+  })
+
+  it('says when nothing has happened yet', () => {
+    render(<Timeline aria-label="Activity" events={[]} now={now} />)
+    expect(screen.getByText('No activity yet')).toBeInTheDocument()
+  })
+
+  it('shows loading politely, and an error with Retry', async () => {
+    const user = userEvent.setup()
+    const onRetry = vi.fn()
+    const { rerender } = render(<Timeline aria-label="Activity" events={[]} loading />)
+    expect(screen.getByRole('status')).toHaveTextContent('Loading activity')
+    rerender(<Timeline aria-label="Activity" events={[]} error onRetry={onRetry} />)
+    await user.click(screen.getByRole('button', { name: 'Retry' }))
+    expect(onRetry).toHaveBeenCalledOnce()
+  })
+
+  it('appends older events with Show older, which shows its own loading and error', async () => {
+    const user = userEvent.setup()
+    const onShowOlder = vi.fn()
+    const { rerender } = render(<Timeline aria-label="Activity" events={events} now={now} onShowOlder={onShowOlder} />)
+    await user.click(screen.getByRole('button', { name: 'Show older' }))
+    expect(onShowOlder).toHaveBeenCalledOnce()
+    rerender(<Timeline aria-label="Activity" events={events} now={now} onShowOlder={onShowOlder} showingOlder />)
+    expect(screen.getByRole('button', { name: /Show older/ })).toHaveAttribute('aria-busy', 'true')
+    rerender(<Timeline aria-label="Activity" events={events} now={now} onShowOlder={onShowOlder} olderError />)
+    expect(screen.getByText('Could not load older activity.')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Retry' }))
+    expect(onShowOlder).toHaveBeenCalledTimes(2)
+  })
+
+  it('moves focus to the first older event once it loads, so focus survives the button leaving', async () => {
+    const user = userEvent.setup()
+    const latest = events.slice(1)
+    const older = events.slice(0, 1)
+    function Paged() {
+      const [shown, setShown] = useState(latest)
+      const done = shown.length > latest.length
+      return <Timeline aria-label="Activity" events={shown} now={now} onShowOlder={done ? undefined : () => setShown([...latest, ...older])} />
+    }
+    render(<Paged />)
+    await user.click(screen.getByRole('button', { name: 'Show older' }))
+    expect(screen.queryByRole('button', { name: 'Show older' })).toBeNull()
+    expect(document.activeElement).toHaveTextContent('Order ORD-1031 placed')
+    expect(document.activeElement).toHaveAttribute('data-slot', 'timeline-event')
+  })
+
+  it('moves the time under the event below 480px', () => {
+    render(<Timeline aria-label="Activity" events={events} now={now} />)
+    expect(document.querySelector('[data-slot=timeline]')).toHaveClass('@container')
+    expect(document.querySelector('[data-slot=timeline-event]')).toHaveClass('@max-[480px]:flex-col')
+  })
+})

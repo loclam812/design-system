@@ -12,8 +12,8 @@ Use when people work through many records one after another and act on each, suc
 
 ```tsx
 import {
-  Badge, Button, Card, CardContent, DescriptionItem, DescriptionList, EmptyState, Page, PageHeader, SplitLayout,
-  SplitList, SplitListItem, toast,
+  Badge, Button, Card, CardContent, CardHeader, CardTitle, DescriptionItem, DescriptionList, EmptyState, Page, PageHeader, SplitLayout,
+  SplitList, SplitListItem, Timeline, type TimelineEvent, toast,
 } from 'design-system'
 import { ArrowLeft, CircleCheck, Inbox } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
@@ -24,6 +24,17 @@ const tickets = [
   { id: 't3', customer: 'Mira Schulz', subject: 'Invoice for my company', message: 'I need an invoice with our VAT number.', urgent: false },
 ]
 type Ticket = (typeof tickets)[number]
+
+const today = (hours: number, minutes: number) => {
+  const date = new Date()
+  date.setHours(hours, minutes, 0, 0)
+  return date
+}
+
+const ticketHistory = (ticket: Ticket): TimelineEvent[] => [
+  { id: `${ticket.id}-assigned`, kind: 'change', at: today(9, 20), title: <><strong>Tom Berg</strong> reassigned the ticket</>, change: { from: 'Tom Berg', to: 'Sara Lind' } },
+  { id: `${ticket.id}-opened`, kind: 'system', at: today(9, 14), title: `Ticket opened from an email by ${ticket.customer}` },
+]
 
 const readHash = () => decodeURIComponent(window.location.hash.slice(1)) || undefined
 
@@ -134,6 +145,10 @@ export default function SplitPage() {
                   <DescriptionItem label="Priority">{open.urgent ? 'Urgent' : 'Routine'}</DescriptionItem>
                 </DescriptionList>
               </CardContent>
+            </Card>
+            <Card>
+              <CardHeader><CardTitle>History</CardTitle></CardHeader>
+              <CardContent><Timeline aria-label="Ticket history" events={ticketHistory(open)} /></CardContent>
             </Card>
           </Page>
         ) : queue.length > 0 ? (

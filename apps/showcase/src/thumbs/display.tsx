@@ -2,7 +2,7 @@ import {
   Accordion, AccordionContent, AccordionItem, AccordionTrigger, Alert, AlertDescription, AlertTitle, Avatar,
   AvatarFallback, AvatarGroup, Badge, Button, Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle,
   DescriptionItem, DescriptionList,
-  EmptyState, ScrollArea, Separator, Skeleton, Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
+  EmptyState, ScrollArea, Separator, Skeleton, Table, TableBody, TableCell, TableHead, TableHeader, TableRow, Timeline,
 } from 'design-system'
 import { CalendarDays, Plus } from 'lucide-react'
 
@@ -138,5 +138,21 @@ export function DescriptionListThumb() {
         </DescriptionList>
       </CardContent>
     </Card>
+  )
+}
+
+export function TimelineThumb() {
+  const now = new Date(2026, 11, 1, 15, 0)
+  return (
+    <div className="w-64 rounded-lg border border-border bg-surface p-4">
+      <Timeline
+        aria-label="Activity"
+        now={now}
+        events={[
+          { id: '1', kind: 'change', at: new Date(2026, 11, 1, 14, 5), title: <><strong>Lena</strong> changed the plan</>, change: { from: 'Starter', to: 'Business' } },
+          { id: '2', kind: 'status', at: new Date(2026, 11, 1, 9, 41), title: 'Invoice paid', badge: <Badge variant="success">Paid</Badge> },
+        ]}
+      />
+    </div>
   )
 }

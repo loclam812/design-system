@@ -31,6 +31,7 @@ import {
   TabsContent,
   TabsList,
   TabsTrigger,
+  Timeline,
   toast,
 } from 'design-system'
 import { FileText } from 'lucide-react'
@@ -135,30 +136,16 @@ export function PatientRecordExample() {
             </PageColumns>
           </TabsContent>
           <TabsContent value="visits">
-            <Table aria-label="Visits">
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Date</TableHead>
-                  <TableHead>Type</TableHead>
-                  <TableHead>Doctor</TableHead>
-                  <TableHead>Notes</TableHead>
-                  <TableHead>Status</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {visits.map((v) => (
-                  <TableRow key={v.date}>
-                    <TableCell>{v.date}</TableCell>
-                    <TableCell>{v.type}</TableCell>
-                    <TableCell>{v.doctor}</TableCell>
-                    <TableCell><span className="text-fg-muted">{v.summary}</span></TableCell>
-                    <TableCell>
-                      <Badge variant={v.status === 'Upcoming' ? 'primary' : 'success'}>{v.status}</Badge>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
+            <Timeline
+              aria-label="Visits"
+              events={visits.map((visit) => ({
+                id: visit.at.toISOString(),
+                kind: 'note',
+                at: visit.at,
+                title: <><strong>{visit.doctor}</strong> saw the patient for a {visit.type}</>,
+                note: visit.summary,
+              }))}
+            />
           </TabsContent>
           <TabsContent value="documents">
             {documents.length === 0 ? (

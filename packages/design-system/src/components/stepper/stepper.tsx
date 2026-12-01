@@ -1,5 +1,5 @@
 import { Check } from 'lucide-react'
-import type { ComponentProps } from 'react'
+import { type ComponentProps, useEffect, useRef, useState } from 'react'
 import { cn } from '../../lib/cn.js'
 import { focusRing } from '../../lib/focus.js'
 import { Progress } from '../progress/progress.js'
@@ -11,9 +11,22 @@ export interface StepperProps extends Omit<ComponentProps<'nav'>, 'children'> {
   current: number
   /** Called with the index of a done step the person chose. Without it, done steps are plain text. */
   onStepSelect?: (index: number) => void
+  /** The words it reads and shows, for another language. */
+  labels?: Partial<StepperLabels>
   /** `list` shows every step, names only the current one below 760px and collapses to `compact` below 480px; `compact` is "Step n of N · name" with a bar. */
   variant?: 'list' | 'compact'
 }
+
+export interface StepperLabels {
+  /** Names the navigation landmark. */
+  nav: string
+  /** "Step 2 of 3", shown in the compact form and announced on a change. */
+  step: (current: number, total: number) => string
+  /** Read after a done step's name. */
+  done: string
+}
+
+const defaultLabels: StepperLabels = { nav: 'Steps', step: (current, total) => `Step ${current} of ${total}`, done: 'done' }
 
 type StepState = 'done' | 'current' | 'upcoming'
 
@@ -36,14 +49,27 @@ const markerClasses: Record<StepState, string> = {
  * - After Next or Back, move focus to the new step's heading. A Stepper that stays mounted announces the step change; one that mounts with its step does not, so the focused heading carries the change.
  * - Only done steps can be chosen, through `onStepSelect`; values the person typed are kept when they go back.
  * - A server error on the last step shows an Alert above its fields and keeps every value.
+ * - In another language, pass `labels` with its `nav`, `step` and `done` words (for example "Schritt 2 von 3"); never rebuild the text around it.
  */
-export function Stepper({ steps, current, onStepSelect, variant = 'list', className, ...props }: StepperProps) {
+export function Stepper({ steps, current, onStepSelect, variant = 'list', labels, className, ...props }: StepperProps) {
   const total = steps.length
+  const index = Math.min(Math.max(current, 0), total - 1)
+  const name = steps[index]
+  const words = { ...defaultLabels, ...labels }
+  const stepText = words.step(index + 1, total)
+  const [announcement, setAnnouncement] = useState('')
+  const announced = useRef(index)
+
+  useEffect(() => {
+    if (announced.current === index) return
+    announced.current = index
+    setAnnouncement(`${stepText}, ${name}`)
+  }, [index, stepText, name])
+
   if (total === 0) return null
-  current = Math.min(Math.max(current, 0), total - 1)
-  const name = steps[current]
+  current = index
   return (
-    <nav data-slot="stepper" aria-label="Steps" className={cn('min-w-0', className)} {...props}>
+    <nav data-slot="stepper" aria-label={words.nav} className={cn('min-w-0', className)} {...props}>
       {variant === 'list' && (
         <ol className="flex items-center gap-2 @max-[480px]:hidden">
           {steps.map((step, index) => {
@@ -59,7 +85,7 @@ export function Stepper({ steps, current, onStepSelect, variant = 'list', classN
             const label = (
               <span data-slot="stepper-label" className={cn('min-w-0 wrap-break-word hyphens-auto text-small', state === 'current' ? 'font-medium text-fg' : 'text-fg-muted @max-[760px]:sr-only')}>
                 {step}
-                {state === 'done' && <span className="sr-only">, done</span>}
+                {state === 'done' && <span className="sr-only">, {words.done}</span>}
               </span>
             )
             return (
@@ -98,11 +124,9 @@ export function Stepper({ steps, current, onStepSelect, variant = 'list', classN
         className={cn('items-center gap-2 text-small text-fg-muted', variant === 'list' ? 'hidden @max-[480px]:flex' : 'flex')}
       >
         <Progress value={current + 1} max={total} className="w-12 shrink-0" />
-        <span className="min-w-0">Step {current + 1} of {total} · {name}</span>
+        <span className="min-w-0">{stepText} · {name}</span>
       </div>
-      <span className="sr-only" aria-live="polite">
-        Step {current + 1} of {total}, {name}
-      </span>
+      <span className="sr-only" aria-live="polite">{announcement}</span>
     </nav>
   )
 }

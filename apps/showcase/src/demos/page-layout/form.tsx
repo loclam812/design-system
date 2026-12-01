@@ -15,14 +15,14 @@ export default function Form() {
       actions={<><Button type="button" variant="outline">Cancel</Button><Button type="submit">Book appointment</Button></>}
       onSubmit={submit}
     >
-      <FormSection title="Patient" description="Who the appointment is for.">
+      <FormSection headingLevel={4} title="Patient" description="Who the appointment is for.">
         <Field required error={error} className="col-span-full">
           <FieldLabel>Patient</FieldLabel>
           <FieldControl><Input name="patient" placeholder="Full name" /></FieldControl>
           <FieldMessage />
         </Field>
       </FormSection>
-      <FormSection title="Notes" description="Anything the doctor should know.">
+      <FormSection headingLevel={4} title="Notes" description="Anything the doctor should know.">
         <Field className="col-span-full">
           <FieldLabel>Reason for visit</FieldLabel>
           <FieldControl><Textarea placeholder="Symptoms or questions" /></FieldControl>

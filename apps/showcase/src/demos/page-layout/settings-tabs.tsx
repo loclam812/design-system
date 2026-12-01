@@ -38,7 +38,7 @@ export default function SettingsTabs() {
         </TabsList>
         {groups.map((g) => (
           <TabsContent key={g.value} value={g.value}>
-            <FormSection title={g.part} description="Changes are saved as you make them.">
+            <FormSection headingLevel={4} title={g.part} description="Changes are saved as you make them.">
               <SettingRow title={g.row} description="Applies to the whole practice.">
                 <FieldControl><Switch checked={on[g.value] ?? false} onCheckedChange={change(g.value)} /></FieldControl>
               </SettingRow>

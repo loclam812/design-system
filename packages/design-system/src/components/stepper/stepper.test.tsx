@@ -47,11 +47,20 @@ describe('Stepper', () => {
     expect(screen.getByRole('progressbar', { hidden: true })).toHaveAttribute('aria-valuenow', '1')
   })
 
-  it('announces the step politely when it changes', () => {
+  it('announces the step politely when it changes, and stays quiet on the first render', () => {
     const { rerender } = render(<Stepper steps={steps} current={0} />)
-    rerender(<Stepper steps={steps} current={1} />)
     const live = document.querySelector('[aria-live=polite]')
+    expect(live).toBeEmptyDOMElement()
+    rerender(<Stepper steps={steps} current={1} />)
     expect(live).toHaveTextContent('Step 2 of 3, Insurance')
+  })
+
+  it('reads its own words from labels, for another language', () => {
+    const labels = { nav: 'Schritte', step: (current: number, total: number) => `Schritt ${current} von ${total}`, done: 'erledigt' }
+    const { container } = render(<Stepper steps={['Angaben', 'Versicherung']} current={1} labels={labels} onStepSelect={() => {}} />)
+    expect(screen.getByRole('navigation', { name: 'Schritte' })).toBeInTheDocument()
+    expect(container.querySelector('[data-slot=stepper-compact]')).toHaveTextContent('Schritt 2 von 2 · Versicherung')
+    expect(screen.getByRole('button', { name: 'Angaben, erledigt' })).toBeInTheDocument()
   })
 
   it('names only the current step below 760px and lets long names wrap', () => {

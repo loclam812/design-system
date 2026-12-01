@@ -16,12 +16,12 @@ export default function Settings() {
   }
   return (
     <SettingsLayout header={<PageHeader headingLevel={3} title="Settings" description="Changes are saved as you make them." />}>
-      <FormSection title="Calendar" description="Where appointments appear.">
+      <FormSection headingLevel={4} title="Calendar" description="Where appointments appear.">
         <SettingRow title="Sync to the practice calendar" description="This save fails on purpose: the switch goes back and a toast says why.">
           <FieldControl><Switch checked={sync} onCheckedChange={changeSync} /></FieldControl>
         </SettingRow>
       </FormSection>
-      <FormSection title="Payments" description="How patients pay for private services.">
+      <FormSection headingLevel={4} title="Payments" description="How patients pay for private services.">
         <SettingRow title="Online payments" description="Only the practice owner can change this.">
           <FieldControl><Switch disabled /></FieldControl>
         </SettingRow>

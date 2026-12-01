@@ -92,7 +92,7 @@ export function LabResultsExample() {
     focusNext.current = undefined
     if (target === 'detail') focusHeading(rootRef.current, '[data-slot=split-layout-detail] h2')
     if (target === 'row') rootRef.current?.querySelector<HTMLElement>('[data-slot=split-list-item][aria-current=page]')?.focus()
-    if (target === 'list') focusHeading(rootRef.current, '[data-slot=split-layout-list-header] h1')
+    if (target === 'list') focusHeading(rootRef.current, '[data-slot=split-layout-list-header] h2')
   })
 
   function choose(id: string) {
@@ -149,6 +149,7 @@ export function LabResultsExample() {
   return (
     <ClinicShell active="lab-results">
       <div ref={rootRef} className="h-full">
+        <h1 className="sr-only">Lab results</h1>
         <SplitLayout
           listLabel="Lab results"
           detailOpen={showDetail && Boolean(open)}
@@ -169,7 +170,7 @@ export function LabResultsExample() {
           listHeader={
             <>
               <div className="flex items-center justify-between gap-2">
-                <h1 className="font-display text-h2 font-semibold">Lab results</h1>
+                <h2 className="font-display text-h2 font-semibold">Results</h2>
                 <Badge dot={false}>{queue.length} to review</Badge>
               </div>
               {queue.length > 0 && (

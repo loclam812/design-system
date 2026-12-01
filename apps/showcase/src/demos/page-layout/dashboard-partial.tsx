@@ -15,7 +15,7 @@ export default function DashboardPartial() {
       <PageColumns
         aside={
           <Card>
-            <CardHeader><CardTitle>Lab results</CardTitle></CardHeader>
+            <CardHeader><CardTitle headingLevel={4}>Lab results</CardTitle></CardHeader>
             <CardContent className="grid justify-items-start gap-3">
               <p role="status">{retrying ? <><Spinner /> Loading lab results</> : 'Could not load lab results. The lab service is not answering.'}</p>
               <Button variant="outline" size="sm" loading={retrying} onClick={retry}>Retry</Button>
@@ -24,7 +24,7 @@ export default function DashboardPartial() {
         }
       >
         <Card>
-          <CardHeader><CardTitle>Schedule</CardTitle></CardHeader>
+          <CardHeader><CardTitle headingLevel={4}>Schedule</CardTitle></CardHeader>
           <CardContent>
             <EmptyState
               icon={<CalendarDays aria-hidden />}

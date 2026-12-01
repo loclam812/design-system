@@ -43,7 +43,7 @@ export default function Detail() {
           <PageColumns
             aside={
               <Card>
-                <CardHeader><CardTitle>Summary</CardTitle></CardHeader>
+                <CardHeader><CardTitle headingLevel={4}>Summary</CardTitle></CardHeader>
                 <CardContent>
                   <DescriptionList>
                     <DescriptionItem label="Supplier">MedLab GmbH</DescriptionItem>
@@ -54,14 +54,14 @@ export default function Detail() {
             }
           >
             <Card>
-              <CardHeader><CardTitle>Items</CardTitle></CardHeader>
+              <CardHeader><CardTitle headingLevel={4}>Items</CardTitle></CardHeader>
               <CardContent>Vaccine vials ×20, sample tubes ×200, gloves ×10 boxes.</CardContent>
             </Card>
           </PageColumns>
         </TabsContent>
         <TabsContent value="history">
           <Card>
-            <CardHeader><CardTitle>History</CardTitle></CardHeader>
+            <CardHeader><CardTitle headingLevel={4}>History</CardTitle></CardHeader>
             <CardContent>Ordered Nov 1, delivered Nov 8, invoiced Nov 8.</CardContent>
           </Card>
         </TabsContent>

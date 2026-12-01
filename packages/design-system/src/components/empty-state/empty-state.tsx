@@ -18,7 +18,7 @@ export function EmptyState({ className, icon, title, description, action, ...pro
   return (
     <div
       data-slot="empty-state"
-      className={cn('grid content-center justify-items-center gap-2 rounded-lg border border-dashed border-border px-4 py-7 text-center', className)}
+      className={cn('grid content-center justify-items-center gap-2 rounded-lg border border-dashed border-border px-4 py-7 text-center in-data-[slot=card]:border-0', className)}
       {...props}
     >
       {icon && (

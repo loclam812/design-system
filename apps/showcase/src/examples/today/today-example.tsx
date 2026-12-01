@@ -62,8 +62,10 @@ function Loading() {
     <DashboardLayout header={header} aria-busy="true">
       <span role="status" className="sr-only">Loading today</span>
       <Card>
-        <CardContent className="grid grid-cols-2 gap-4 @3xl:grid-cols-4">
-          {[0, 1, 2, 3].map((i) => <div key={i} className="grid gap-2"><Skeleton className="w-20" /><Skeleton className="h-7 w-12" /></div>)}
+        <CardContent>
+          <DescriptionList layout="stacked" columns={4}>
+            {[0, 1, 2, 3].map((i) => <DescriptionItem key={i} label={<Skeleton className="w-20" />}><Skeleton className="h-7 w-12" /></DescriptionItem>)}
+          </DescriptionList>
         </CardContent>
       </Card>
       <Card><CardContent className="grid gap-3"><Skeleton /><Skeleton /><Skeleton className="w-5/6" /></CardContent></Card>

@@ -12,8 +12,8 @@ Use when people work through many records one after another and act on each, suc
 
 ```tsx
 import {
-  Badge, Button, Card, CardContent, CardHeader, CardTitle, DescriptionItem, DescriptionList, EmptyState, Page, PageHeader, SplitLayout,
-  SplitList, SplitListItem, Timeline, type TimelineEvent, toast,
+  Alert, AlertDescription, Badge, Button, Card, CardContent, CardHeader, CardTitle, DescriptionItem, DescriptionList, EmptyState, Page, PageHeader, SplitLayout,
+  FilterBar, FilterSelect, SplitList, SplitListItem, Timeline, type TimelineEvent, toast,
 } from 'design-system'
 import { ArrowLeft, CircleCheck, Inbox } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
@@ -24,6 +24,11 @@ const tickets = [
   { id: 't3', customer: 'Mira Schulz', subject: 'Invoice for my company', message: 'I need an invoice with our VAT number.', urgent: false },
 ]
 type Ticket = (typeof tickets)[number]
+
+const priorities = [
+  { value: 'urgent', label: 'Urgent' },
+  { value: 'routine', label: 'Routine' },
+]
 
 const today = (hours: number, minutes: number) => {
   const date = new Date()
@@ -58,6 +63,8 @@ export default function SplitPage() {
   const [showDetail, setShowDetail] = useState(Boolean(openId))
   const rootRef = useRef<HTMLDivElement>(null)
   const focusNext = useRef<string | undefined>(undefined)
+  const [priority, setPriority] = useState<string>()
+  const shown = queue.filter((item) => priority === undefined || (priority === 'urgent') === item.urgent)
   const open = queue.find((item) => item.id === openId)
 
   useEffect(() => {
@@ -75,10 +82,10 @@ export default function SplitPage() {
   }
 
   function resolve(item: Ticket) {
-    const index = queue.indexOf(item)
-    const rest = queue.filter((other) => other !== item)
-    const next = rest[index] ?? rest[index - 1]
-    setQueue(rest)
+    const index = shown.indexOf(item)
+    const rest = shown.filter((other) => other !== item)
+    const next = index === -1 ? rest[0] : (rest[index] ?? rest[index - 1])
+    setQueue(queue.filter((other) => other !== item))
     select(next?.id)
     setShowDetail(Boolean(next))
     focusNext.current = next ? '[data-slot=split-layout-detail] h2' : '[data-slot=split-layout-list-header] h2'
@@ -107,17 +114,31 @@ export default function SplitPage() {
           </Button>
         }
         listHeader={
-          <div className="flex items-center justify-between gap-2">
-            <h2 className="font-display text-h2 font-semibold">Queue</h2>
-            <Badge dot={false}>{queue.length} open</Badge>
+          <div className="grid gap-3">
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="font-display text-h2 font-semibold">Queue</h2>
+              <Badge dot={false}>{queue.length} open</Badge>
+            </div>
+            {queue.length > 0 && (
+              <FilterBar onClearAll={() => setPriority(undefined)} results={shown.length}>
+                <FilterSelect label="Priority" options={priorities} value={priority} onValueChange={setPriority} />
+              </FilterBar>
+            )}
           </div>
         }
         list={
           queue.length === 0 ? (
             <EmptyState icon={<CircleCheck />} title="All tickets resolved" description="New tickets appear here." />
+          ) : shown.length === 0 ? (
+            <EmptyState
+              icon={<Inbox />}
+              title="No tickets match this filter"
+              description="Other tickets are still open."
+              action={<Button size="sm" variant="outline" onClick={() => setPriority(undefined)}>Clear filter</Button>}
+            />
           ) : (
             <SplitList>
-              {queue.map((item) => (
+              {shown.map((item) => (
                 <SplitListItem
                   key={item.id}
                   href={`#${item.id}`}
@@ -137,6 +158,11 @@ export default function SplitPage() {
       >
         {open ? (
           <Page>
+            {!shown.includes(open) && (
+              <Alert>
+                <AlertDescription>The Priority filter hides this ticket from the list.</AlertDescription>
+              </Alert>
+            )}
             <PageHeader headingLevel={2} title={open.subject} description={open.customer} actions={<Button onClick={() => resolve(open)}>Resolve</Button>} />
             <Card>
               <CardContent>

@@ -487,10 +487,24 @@ Dense rows with sorting, selection and a bulk-action toolbar.
 - The header stays visible while the body scrolls (`stickyHeader` with `maxHeight`).
 - Row actions sit in the last column behind a ⋯ menu.
 - Amounts, counts and other numbers: `numeric` on the TableHead and on its TableCells, so the column and its header align right.
-- Filters above the table: below 480px the search takes a full row and the filters share the next row equally; no fixed widths there.
+- Filters above the table: a FilterBar in ListLayout's `toolbar`; it folds its filters into "Filters (n)" below 480px.
 - The wrapper scrolls, so it is a focusable region that needs an accessible name (`aria-label` or `aria-labelledby`).
 - No results after a search or filter: a TableEmpty row holding an EmptyState, so the headers stay. Nothing yet (first use): an EmptyState in place of the table.
 - Row selection is the first column: TableSelectHead and TableSelectCell. The product keeps the selection; filtering to zero rows clears it.
+
+### FilterBar
+
+Narrows a list: a search, filters that show their value and a ×, and Clear all; folds into a Sheet when narrow.
+
+`dist/components/filter-bar/filter-bar.d.ts`
+
+- Put it alone in ListLayout's `toolbar`, or above a SplitLayout list. For a search with no filters, use an InputGroup.
+- Filters apply at once; the search waits about 300ms after typing stops. A slow server shows the table loading; the bar never waits or locks.
+- An active filter's trigger shows its value ("Status: Shipped", "Category: Shoes +1") and a × that removes it; focus returns to the trigger. Clear all removes every filter and the search, then focuses the search.
+- Three kinds: FilterSelect (one of), FilterMultiSelect (any of) and FilterDateRange. A filter list gets a search from 8 options.
+- Keep the values in the URL (search params) so a reload or a shared link shows the same list; the bar is controlled.
+- The count stays in ListLayout's `summary`; pass `results` for the Sheet's "Show n results". No match: a TableEmpty with Clear filters.
+- A filter whose options come from a server takes `loading`, and `error` with `onRetry`.
 
 ### Timeline
 
@@ -639,7 +653,7 @@ Ready frames for a dashboard, a list page, a form page, a detail page and a sett
 
 `dist/components/page-layout/page-layout.d.ts`
 
-- **ListLayout**: Put the search first in `toolbar`; it grows up to 320px, and filters follow it. Below 480px the search takes a full row and the filters share the next row equally.
+- **ListLayout**: Put a FilterBar alone in `toolbar` when the list has filters; a search with no filters is an InputGroup that grows up to 320px. Below 480px the FilterBar folds its filters into "Filters (n)".
 - **ListLayout**: Children are the Table. When a search or filter matches nothing, keep the Table and put a TableEmpty in its body; an EmptyState replaces the Table only when there is nothing yet (first use).
 - **ListLayout**: Show `summary` and `pagination` only when there are rows; leave them out for an empty result.
 - **FormLayout**: Children are FormSections; the frame stacks them 24px apart in a column up to 768px wide.

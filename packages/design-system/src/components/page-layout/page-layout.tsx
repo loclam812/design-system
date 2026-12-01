@@ -18,7 +18,7 @@ export interface ListLayoutProps extends Omit<ComponentProps<'div'>, 'title'> {
  * The frame of a list page: header, toolbar, the table (children) and a footer with the count and pagination.
  *
  * Rules:
- * - Put the search first in `toolbar`; it grows up to 320px, and filters follow it. Below 480px the search takes a full row and the filters share the next row equally.
+ * - Put a FilterBar alone in `toolbar` when the list has filters; a search with no filters is an InputGroup that grows up to 320px. Below 480px the FilterBar folds its filters into "Filters (n)".
  * - Children are the Table. When a search or filter matches nothing, keep the Table and put a TableEmpty in its body; an EmptyState replaces the Table only when there is nothing yet (first use).
  * - Show `summary` and `pagination` only when there are rows; leave them out for an empty result.
  */
@@ -29,7 +29,7 @@ export function ListLayout({ header, toolbar, summary, pagination, className, ch
       {toolbar ? (
         <div
           data-slot="list-layout-toolbar"
-          className="flex flex-wrap items-center gap-2 [&>:first-child]:max-w-xs [&>:first-child]:flex-1 @max-[480px]:[&>*]:flex-1 @max-[480px]:[&>:first-child]:max-w-none @max-[480px]:[&>:first-child]:basis-full"
+          className="flex flex-wrap items-center gap-2 [&>:first-child:not([data-slot=filter-bar])]:max-w-xs [&>:first-child]:flex-1 @max-[480px]:[&>*]:flex-1 @max-[480px]:[&>:first-child]:max-w-none @max-[480px]:[&>:first-child]:basis-full"
         >
           {toolbar}
         </div>

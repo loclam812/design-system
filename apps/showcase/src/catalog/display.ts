@@ -23,6 +23,16 @@ export const displayEntries: CatalogEntry[] = [
     demos: demosOf('table', [['select-sort-bulk', 'Select, sort and bulk actions'], ['empty', 'Empty result']]),
   },
   {
+    slug: 'filter-bar',
+    name: 'FilterBar',
+    group: 'Display',
+    summary: 'Narrows a list: a search, filters that show their value and a ×, and Clear all; folds into a Sheet when narrow.',
+    exports: ['FilterBar', 'FilterDateRange', 'FilterMultiSelect', 'FilterSelect'],
+    ruleKeys: ['FilterBar'],
+    Thumbnail: T.FilterBarThumb,
+    demos: demosOf('filter-bar', [['orders', 'Orders: one of, any of with search, a date range', { frame: true }], ['server-options', 'Options from a server: loading, error and Retry', { frame: true }]]),
+  },
+  {
     slug: 'timeline',
     name: 'Timeline',
     group: 'Display',

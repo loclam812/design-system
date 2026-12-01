@@ -39,6 +39,61 @@ function isSameDay(a: Date, b: Date) {
   return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate()
 }
 
+/** The range in words: "1 Nov – 30 Nov 2026", or the start and a prompt for the end while it is missing. */
+export function formatRange(range: DateRange | undefined, locale?: string, chooseEndDate = 'choose an end date') {
+  const { from, to } = range ?? {}
+  const fullDate = new Intl.DateTimeFormat(locale, { dateStyle: 'medium' })
+  if (from && !to) return `${fullDate.format(from)} – ${chooseEndDate}`
+  if (!from || !to) return ''
+  if (isSameDay(from, to)) return fullDate.format(from)
+  if (from.getFullYear() !== to.getFullYear()) return `${fullDate.format(from)} – ${fullDate.format(to)}`
+  return `${new Intl.DateTimeFormat(locale, { month: 'short', day: 'numeric' }).format(from)} – ${fullDate.format(to)}`
+}
+
+/** Presets beside a range calendar; `onPick` says `done` once a preset or a full range is picked. */
+export function DateRangePanel({
+  current,
+  presets = [],
+  calendarProps,
+  onPick,
+}: {
+  current: DateRange | undefined
+  presets?: DateRangePreset[]
+  calendarProps?: CalendarOptions
+  onPick: (range: DateRange | undefined, done: boolean) => void
+}) {
+  return (
+    <div className="flex w-fit flex-wrap gap-1">
+      {presets.length > 0 && (
+        <div className="grid min-w-30 content-start gap-0.5 p-1">
+          {presets.map((preset) => (
+            <Button
+              key={preset.label}
+              variant="ghost"
+              size="sm"
+              aria-pressed={matchesPreset(current, preset.range)}
+              className="justify-start aria-pressed:bg-primary-soft aria-pressed:text-primary-soft-fg"
+              onClick={() => onPick(preset.range, true)}
+            >
+              {preset.label}
+            </Button>
+          ))}
+        </div>
+      )}
+      <Calendar
+        autoFocus
+        className="p-1"
+        defaultMonth={current?.from}
+        {...calendarProps}
+        mode="range"
+        resetOnSelect
+        selected={current}
+        onSelect={(range) => onPick(range, Boolean(range?.from && range.to))}
+      />
+    </div>
+  )
+}
+
 /**
  * Rules:
  * - First click sets the start, second click the end. A click after that starts a new range.
@@ -65,21 +120,8 @@ export function DateRangePicker(allProps: DateRangePickerProps) {
   const [open, setOpen] = useState(false)
   const [internal, setInternal] = useState(defaultValue)
   const current = (value !== undefined ? value : internal) ?? undefined
-  const monthDay = new Intl.DateTimeFormat(locale, {
-    month: 'short',
-    day: 'numeric',
-  })
-  const fullDate = new Intl.DateTimeFormat(locale, { dateStyle: 'medium' })
   const { from, to } = current ?? {}
-  let text = ''
-  if (from && !to) text = `${fullDate.format(from)} – ${labels?.chooseEndDate ?? 'choose an end date'}`
-  else if (from && to && isSameDay(from, to)) text = fullDate.format(from)
-  else if (from && to) {
-    text =
-      from.getFullYear() === to.getFullYear()
-        ? `${monthDay.format(from)} – ${fullDate.format(to)}`
-        : `${fullDate.format(from)} – ${fullDate.format(to)}`
-  }
+  const text = formatRange(current, locale, labels?.chooseEndDate)
   return (
     <>
       <Popover open={open} onOpenChange={setOpen}>
@@ -99,39 +141,15 @@ export function DateRangePicker(allProps: DateRangePickerProps) {
             <CalendarIcon className="size-4 shrink-0 text-fg-muted" aria-hidden />
           </button>
         </PopoverTrigger>
-        <PopoverContent className="flex w-fit flex-wrap gap-1 p-2">
-          {presets.length > 0 && (
-            <div className="grid min-w-30 content-start gap-0.5 p-1">
-              {presets.map((preset) => (
-                <Button
-                  key={preset.label}
-                  variant="ghost"
-                  size="sm"
-                  aria-pressed={matchesPreset(current, preset.range)}
-                  className="justify-start aria-pressed:bg-primary-soft aria-pressed:text-primary-soft-fg"
-                  onClick={() => {
-                    setInternal(preset.range)
-                    onValueChange?.(preset.range)
-                    setOpen(false)
-                  }}
-                >
-                  {preset.label}
-                </Button>
-              ))}
-            </div>
-          )}
-          <Calendar
-            autoFocus
-            className="p-1"
-            defaultMonth={from}
-            {...calendarProps}
-            mode="range"
-            resetOnSelect
-            selected={current}
-            onSelect={(range) => {
+        <PopoverContent className="w-fit p-2">
+          <DateRangePanel
+            current={current}
+            presets={presets}
+            calendarProps={calendarProps}
+            onPick={(range, done) => {
               setInternal(range)
               onValueChange?.(range)
-              if (range?.from && range.to) setOpen(false)
+              if (done) setOpen(false)
             }}
           />
         </PopoverContent>

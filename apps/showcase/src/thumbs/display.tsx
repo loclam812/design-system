@@ -2,7 +2,7 @@ import {
   Accordion, AccordionContent, AccordionItem, AccordionTrigger, Alert, AlertDescription, AlertTitle, Avatar,
   AvatarFallback, AvatarGroup, Badge, Button, Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle,
   DescriptionItem, DescriptionList,
-  EmptyState, ScrollArea, Separator, Skeleton, Table, TableBody, TableCell, TableHead, TableHeader, TableRow, Timeline,
+  EmptyState, FilterBar, FilterMultiSelect, FilterSelect, ScrollArea, Separator, Skeleton, Table, TableBody, TableCell, TableHead, TableHeader, TableRow, Timeline,
 } from 'design-system'
 import { CalendarDays, Plus } from 'lucide-react'
 
@@ -153,6 +153,17 @@ export function TimelineThumb() {
           { id: '2', kind: 'status', at: new Date(2026, 11, 1, 9, 41), title: 'Invoice paid', badge: <Badge variant="success">Paid</Badge> },
         ]}
       />
+    </div>
+  )
+}
+
+export function FilterBarThumb() {
+  return (
+    <div className="w-80 rounded-lg border border-border bg-surface p-4">
+      <FilterBar onClearAll={() => {}}>
+        <FilterSelect label="Status" options={[{ value: 'shipped', label: 'Shipped' }]} value="shipped" onValueChange={() => {}} />
+        <FilterMultiSelect label="Category" options={[]} value={[]} onValueChange={() => {}} />
+      </FilterBar>
     </div>
   )
 }

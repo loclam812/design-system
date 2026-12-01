@@ -19,7 +19,7 @@ export type TableProps = ComponentProps<'div'> & {
  * - The header stays visible while the body scrolls (`stickyHeader` with `maxHeight`).
  * - Row actions sit in the last column behind a ⋯ menu.
  * - Amounts, counts and other numbers: `numeric` on the TableHead and on its TableCells, so the column and its header align right.
- * - Filters above the table: below 480px the search takes a full row and the filters share the next row equally; no fixed widths there.
+ * - Filters above the table: a FilterBar in ListLayout's `toolbar`; it folds its filters into "Filters (n)" below 480px.
  * - The wrapper scrolls, so it is a focusable region that needs an accessible name (`aria-label` or `aria-labelledby`).
  * - No results after a search or filter: a TableEmpty row holding an EmptyState, so the headers stay. Nothing yet (first use): an EmptyState in place of the table.
  * - Row selection is the first column: TableSelectHead and TableSelectCell. The product keeps the selection; filtering to zero rows clears it.

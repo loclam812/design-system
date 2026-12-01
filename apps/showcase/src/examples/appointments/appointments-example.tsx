@@ -16,19 +16,13 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
   EmptyState,
-  Input,
-  InputGroup,
-  InputGroupClear,
-  InputGroupIcon,
+  FilterBar,
+  FilterMultiSelect,
+  FilterSelect,
   ListLayout,
   Page,
   PageHeader,
   Pagination,
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
   Skeleton,
   StatePage,
   Table,
@@ -57,8 +51,8 @@ export function AppointmentsExample({ state = 'ready' }: { state?: string }) {
   const [rows, setRows] = useState<Appointment[]>(seed)
   const [view, setView] = useState<View>(state as View)
   const [query, setQuery] = useState('')
-  const [doctor, setDoctor] = useState('all')
-  const [status, setStatus] = useState('all')
+  const [doctor, setDoctor] = useState<string>()
+  const [status, setStatus] = useState<string[]>([])
   const [page, setPage] = useState(1)
   const [cancelling, setCancelling] = useState<Appointment>()
   const [pending, setPending] = useState(false)
@@ -71,19 +65,18 @@ export function AppointmentsExample({ state = 'ready' }: { state?: string }) {
 
   const filtered = rows.filter(
     (row) =>
-      (doctor === 'all' || row.doctor === doctor) &&
-      (status === 'all' || row.status === status) &&
+      (doctor === undefined || row.doctor === doctor) &&
+      (status.length === 0 || status.includes(row.status)) &&
       `${row.patient} ${row.id}`.toLowerCase().includes(query.trim().toLowerCase()),
   )
   const pageCount = Math.max(1, Math.ceil(filtered.length / pageSize))
   const current = Math.min(page, pageCount)
   const visible = filtered.slice((current - 1) * pageSize, current * pageSize)
-  const filtering = query !== '' || doctor !== 'all' || status !== 'all'
 
   function clearFilters() {
     setQuery('')
-    setDoctor('all')
-    setStatus('all')
+    setDoctor(undefined)
+    setStatus([])
     setPage(1)
   }
 
@@ -117,66 +110,36 @@ export function AppointmentsExample({ state = 'ready' }: { state?: string }) {
   )
 
   const toolbar = (
-    <>
-      <InputGroup>
-        <InputGroupIcon>
-          <Search />
-        </InputGroupIcon>
-        <Input
-          aria-label="Search patients"
-          placeholder="Patient name or appointment ID"
-          value={query}
-          onChange={(e) => {
-            setQuery(e.target.value)
-            setPage(1)
-          }}
-        />
-        <InputGroupClear aria-label="Clear search" value={query} onClear={() => setQuery('')} />
-      </InputGroup>
-      <Select
+    <FilterBar
+      searchLabel="Search patients"
+      searchPlaceholder="Patient name or appointment ID"
+      searchValue={query}
+      onSearchChange={(value) => {
+        setQuery(value)
+        setPage(1)
+      }}
+      onClearAll={clearFilters}
+      results={filtered.length}
+    >
+      <FilterSelect
+        label="Doctor"
+        options={doctors.map((name) => ({ value: name, label: name }))}
         value={doctor}
-        onValueChange={(v) => {
-          setDoctor(v)
+        onValueChange={(value) => {
+          setDoctor(value)
           setPage(1)
         }}
-      >
-        <SelectTrigger aria-label="Doctor" className="w-auto min-w-40">
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value="all">All doctors</SelectItem>
-          {doctors.map((name) => (
-            <SelectItem key={name} value={name}>
-              {name}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
-      <Select
+      />
+      <FilterMultiSelect
+        label="Status"
+        options={statuses.map((name) => ({ value: name, label: name }))}
         value={status}
-        onValueChange={(v) => {
-          setStatus(v)
+        onValueChange={(value) => {
+          setStatus(value)
           setPage(1)
         }}
-      >
-        <SelectTrigger aria-label="Status" className="w-auto min-w-40">
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value="all">All statuses</SelectItem>
-          {statuses.map((name) => (
-            <SelectItem key={name} value={name}>
-              {name}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
-      {filtering && visible.length > 0 && (
-        <Button variant="ghost" onClick={clearFilters}>
-          Clear filters
-        </Button>
-      )}
-    </>
+      />
+    </FilterBar>
   )
 
   if (view === 'error') {

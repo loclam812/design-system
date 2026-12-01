@@ -291,6 +291,18 @@
   "Slider": [
     "Slider only when an approximate value is fine, and the current value is always shown."
   ],
+  "SplitLayout": [
+    "Use it when people work through many records one after another and act on each (a review queue, an inbox). To find one record, use ListLayout and a detail page.",
+    "`list` holds a SplitList of SplitListItems, links that put the record in the URL; `listHeader` holds the title with the count and a search. The list pane is 320px wide; the detail takes the rest.",
+    "`children` is the open record, or an EmptyState (\"Choose a result to review it\") when none is open; never open the first row by itself.",
+    "Below 768px one pane shows: the list, or the record when `detailOpen`. Pass the \"Back to …\" link in `back`, for example `<Button variant=\"link\" asChild>`; the frame shows it only then.",
+    "An action that removes the record from the list opens the next one, moves focus to its heading and shows a toast; after the last one, the list shows its EmptyState.",
+    "The record pane reads and acts; editing opens a Dialog or the form page, so moving to another row never loses input."
+  ],
+  "SplitListItem": [
+    "One title, one meta line and at most one Badge; the title truncates, never wraps the row taller.",
+    "Mark the open record with `current`; keep the row a link so every record has a URL."
+  ],
   "StatePage": [
     "Say what happened, whether data is safe, and one way forward.",
     "Server errors show a reference code, so support can find the request.",

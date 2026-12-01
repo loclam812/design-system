@@ -53,6 +53,19 @@ export const layoutEntries: CatalogEntry[] = [
     ]),
   },
   {
+    slug: 'split-layout',
+    name: 'SplitLayout',
+    group: 'Layout',
+    summary: 'A review queue beside the open record: a list pane and a detail pane that scroll on their own, one pane on narrow screens.',
+    exports: ['SplitLayout', 'SplitList', 'SplitListItem'],
+    ruleKeys: ['SplitLayout', 'SplitListItem'],
+    Thumbnail: T.SplitLayoutThumb,
+    demos: demosOf('split-layout', [
+      ['queue', 'A review queue with one result open', { frame: true }],
+      ['nothing-open', 'Nothing open yet', { frame: true }],
+    ]),
+  },
+  {
     slug: 'form-section',
     name: 'FormSection',
     group: 'Layout',

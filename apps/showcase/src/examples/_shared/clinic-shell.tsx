@@ -1,13 +1,14 @@
 import { AppBar, AppShell, Avatar, AvatarFallback, Button, Input, InputGroup, InputGroupIcon, SideNav, SideNavFooter, SideNavItem, SideNavLabel } from 'design-system'
-import { CalendarDays, CalendarPlus, CircleHelp, LayoutDashboard, Search, Settings, UserCog, Users } from 'lucide-react'
+import { CalendarDays, CalendarPlus, CircleHelp, FlaskConical, LayoutDashboard, Search, Settings, UserCog, Users } from 'lucide-react'
 import type { ReactNode } from 'react'
 
-export type ClinicSection = 'today' | 'appointments' | 'patients' | 'booking' | 'team' | 'settings'
+export type ClinicSection = 'today' | 'appointments' | 'patients' | 'lab-results' | 'booking' | 'team' | 'settings'
 
 const items = [
   { id: 'today', label: 'Today', icon: LayoutDashboard },
   { id: 'appointments', label: 'Appointments', icon: CalendarDays },
   { id: 'patients', label: 'Patients', icon: Users },
+  { id: 'lab-results', label: 'Lab results', icon: FlaskConical },
   { id: 'booking', label: 'New booking', icon: CalendarPlus },
   { id: 'team', label: 'Team', icon: UserCog },
   { id: 'settings', label: 'Settings', icon: Settings },

@@ -144,6 +144,7 @@ export {
   type DashboardLayoutProps, type DetailLayoutProps, type FormLayoutProps, type ListLayoutProps, type PageColumnsProps,
   type SettingsLayoutProps,
 } from './components/page-layout/page-layout.js'
+export { SplitLayout, SplitList, SplitListItem, type SplitLayoutProps, type SplitListItemProps } from './components/split-layout/split-layout.js'
 export { StatePage, type StatePageProps } from './components/state-page/state-page.js'
 export { OtpInput, type OtpInputProps } from './components/otp-input/otp-input.js'
 export { AuthHeader, AuthLayout, type AuthHeaderProps, type AuthLayoutProps } from './components/auth-layout/auth-layout.js'

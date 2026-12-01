@@ -12,6 +12,8 @@ import { examples } from './index'
 import { SignInExample } from './sign-in/sign-in-example'
 import { NewPatientExample } from './new-patient/new-patient-example'
 import { TodayExample } from './today/today-example'
+import { LabResultsExample } from './lab-results/lab-results-example'
+import { Toaster } from 'design-system'
 
 afterEach(() => vi.restoreAllMocks())
 
@@ -258,7 +260,7 @@ describe('example sources', () => {
 
   it('covers every example folder, shared files included', () => {
     const folders = new Set(Object.keys(sources).map((path) => path.split('/')[1]))
-    expect(folders).toEqual(new Set(['_shared', 'appointments', 'booking-form', 'patient-record', 'new-patient', 'settings', 'sign-in', 'team', 'today']))
+    expect(folders).toEqual(new Set(['_shared', 'appointments', 'booking-form', 'lab-results', 'patient-record', 'new-patient', 'settings', 'sign-in', 'team', 'today']))
   })
 
   it.each(Object.entries(sources))('%s is built only from library pieces', (_path, source) => {
@@ -411,3 +413,41 @@ describe('new patient', () => {
     expect(screen.getByLabelText(/Insurance number/)).toHaveValue('TK 1048822')
   })
 })
+
+describe('lab results', () => {
+  it('opens on the queue with nothing chosen', () => {
+    render(<LabResultsExample />)
+    expect(screen.getByRole('heading', { level: 1, name: 'Lab results' })).toBeInTheDocument()
+    expect(screen.getByText('Choose a result to review it')).toBeInTheDocument()
+    expect(document.querySelector('[aria-current=page][data-slot=split-list-item]')).toBeNull()
+  })
+
+  it('opens a result beside the queue and marks its row', async () => {
+    const user = userEvent.setup()
+    render(<LabResultsExample />)
+    await user.click(screen.getByRole('link', { name: /Ana Weber/ }))
+    expect(screen.getByRole('heading', { level: 2, name: 'Fasting glucose' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /Ana Weber/ })).toHaveAttribute('aria-current', 'page')
+    expect(screen.getByRole('link', { name: 'Back to results' })).toBeInTheDocument()
+  })
+
+  it('moves to the next result after Mark reviewed, with a toast and focus on its heading', async () => {
+    const user = userEvent.setup()
+    render(<><Toaster /><LabResultsExample /></>)
+    await user.click(screen.getByRole('link', { name: /Ana Weber/ }))
+    await user.click(screen.getByRole('button', { name: 'Mark reviewed' }))
+    expect(screen.queryByRole('link', { name: /Ana Weber/ })).toBeNull()
+    expect(screen.getByRole('link', { name: /Jonas Keller/ })).toHaveAttribute('aria-current', 'page')
+    expect(screen.getByRole('heading', { level: 2, name: 'Blood count' })).toHaveFocus()
+    expect(await screen.findByText('Fasting glucose for Ana Weber marked reviewed')).toBeInTheDocument()
+  })
+
+  it('ends on an empty queue once every result is reviewed', async () => {
+    const user = userEvent.setup()
+    render(<LabResultsExample />)
+    await user.click(screen.getAllByRole('link').find((link) => link.getAttribute('data-slot') === 'split-list-item')!)
+    for (let i = 0; i < 8; i++) await user.click(screen.getByRole('button', { name: 'Mark reviewed' }))
+    expect(screen.getByText('All results reviewed')).toBeInTheDocument()
+  })
+})
+

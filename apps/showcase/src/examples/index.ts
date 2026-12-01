@@ -3,6 +3,7 @@ import { AppointmentsExample } from './appointments/appointments-example'
 import { NewPatientExample } from './new-patient/new-patient-example'
 import { TodayExample } from './today/today-example'
 import { BookingFormExample } from './booking-form/booking-form-example'
+import { LabResultsExample } from './lab-results/lab-results-example'
 import { PatientRecordExample } from './patient-record/patient-record-example'
 import { SettingsExample } from './settings/settings-example'
 import { SignInExample } from './sign-in/sign-in-example'
@@ -89,6 +90,18 @@ export const examples: Example[] = [
       'Shrink the preview to Phone: the summary column moves under the main one.',
     ],
     files: filesOf('patient-record', '_shared'),
+  },
+  {
+    slug: 'lab-results',
+    title: 'Lab results',
+    summary: 'A review queue beside the open result: flags, a filter, and Mark reviewed that moves on to the next one.',
+    Screen: LabResultsExample,
+    tryThis: [
+      'Choose a result, then Mark reviewed: the next one opens, its heading takes focus and a toast confirms.',
+      'Shrink the preview to Phone: one pane shows at a time, with Back to results above the open result.',
+      'Review every result: the queue ends on its empty state.',
+    ],
+    files: filesOf('lab-results', '_shared'),
   },
   {
     slug: 'booking-form',

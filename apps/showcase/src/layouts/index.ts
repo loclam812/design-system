@@ -6,10 +6,11 @@ import FlowPage from './flow-page'
 import FormPage from './form-page'
 import ListPage from './list-page'
 import SettingsPage from './settings-page'
+import SplitPage from './split-page'
 import StateScreen from './state-page'
 
 export interface Layout {
-  slug: 'dashboard' | 'list' | 'detail' | 'form' | 'flow' | 'settings' | 'state' | 'auth'
+  slug: 'dashboard' | 'list' | 'detail' | 'split' | 'form' | 'flow' | 'settings' | 'state' | 'auth'
   title: string
   summary: string
   rules: string[]
@@ -65,6 +66,20 @@ export const layouts: Layout[] = [
     ],
     Screen: DetailPage,
     files: fileOf('detail-page.tsx'),
+  },
+  {
+    slug: 'split',
+    title: 'Split view',
+    summary: 'Use when people work through many records one after another and act on each, such as a review queue or an inbox.',
+    rules: [
+      'Build the page on SplitLayout: the queue in `list` as a SplitList of SplitListItems, its title, count and search in `listHeader`, the open record as children.',
+      'Each row is a link that puts the record in the URL; mark the open one `current`.',
+      'With nothing open, the record pane shows an EmptyState; never open the first row by itself.',
+      'An action that takes the record out of the queue opens the next one, focuses its heading and shows a toast.',
+      'The record pane reads and acts; editing opens a Dialog or the form page. Below 768px one pane shows, with "Back to …" above the record.',
+    ],
+    Screen: SplitPage,
+    files: fileOf('split-page.tsx'),
   },
   {
     slug: 'form',

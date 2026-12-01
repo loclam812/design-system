@@ -52,6 +52,7 @@ Before building a page, read its layout file (summary, rules and source to copy)
 | Dashboard | Use when people start their day: key figures, what needs attention, and a way into each list. | `node_modules/design-system/agents/dashboard-page.md` |
 | List page | Use when people scan, search and act on many records of one kind. | `node_modules/design-system/agents/list-page.md` |
 | Detail page | Use when people read and act on one record, such as a patient or an order. | `node_modules/design-system/agents/detail-page.md` |
+| Split view | Use when people work through many records one after another and act on each, such as a review queue or an inbox. | `node_modules/design-system/agents/split-page.md` |
 | Form page | Use when people create or edit one record and save it in one step. | `node_modules/design-system/agents/form-page.md` |
 | Multi-step flow | Use when people create one record in ordered steps: a later step depends on an earlier answer, a server check sits between steps, or the form passes about 12 fields. | `node_modules/design-system/agents/flow-page.md` |
 | Settings page | Use when people tune preferences that take effect as soon as they change. | `node_modules/design-system/agents/settings-page.md` |
@@ -622,6 +623,21 @@ Ready frames for a dashboard, a list page, a form page, a detail page and a sett
 - **DashboardLayout**: A widget that fails shows its message and a Retry button inside its own Card; the rest of the page stays. Only when everything fails does a StatePage replace the frame.
 - **DashboardLayout**: A widget with nothing to show holds an EmptyState with one way forward, never a blank Card.
 - **DashboardLayout**: No charts yet: trends are the `change` text of a figure.
+
+### SplitLayout
+
+A review queue beside the open record: a list pane and a detail pane that scroll on their own, one pane on narrow screens.
+
+`dist/components/split-layout/split-layout.d.ts`
+
+- Use it when people work through many records one after another and act on each (a review queue, an inbox). To find one record, use ListLayout and a detail page.
+- `list` holds a SplitList of SplitListItems, links that put the record in the URL; `listHeader` holds the title with the count and a search. The list pane is 320px wide; the detail takes the rest.
+- `children` is the open record, or an EmptyState ("Choose a result to review it") when none is open; never open the first row by itself.
+- Below 768px one pane shows: the list, or the record when `detailOpen`. Pass the "Back to …" link in `back`, for example `<Button variant="link" asChild>`; the frame shows it only then.
+- An action that removes the record from the list opens the next one, moves focus to its heading and shows a toast; after the last one, the list shows its EmptyState.
+- The record pane reads and acts; editing opens a Dialog or the form page, so moving to another row never loses input.
+- **SplitListItem**: One title, one meta line and at most one Badge; the title truncates, never wraps the row taller.
+- **SplitListItem**: Mark the open record with `current`; keep the row a link so every record has a URL.
 
 ### FormSection
 

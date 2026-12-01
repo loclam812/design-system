@@ -13,7 +13,7 @@ async function renderAt(path: string) {
 describe('layouts section', () => {
   it('links to every layout from the index', async () => {
     await renderAt('/layouts')
-    expect(layouts).toHaveLength(8)
+    expect(layouts).toHaveLength(9)
     for (const layout of layouts) {
       expect(screen.getByRole('link', { name: new RegExp(layout.title) })).toHaveAttribute('href', `/layouts/${layout.slug}`)
     }
@@ -79,7 +79,7 @@ describe('layouts section', () => {
     await renderAt('/layouts/detail')
     const nav = screen.getByRole('navigation', { name: 'Layout navigation' })
     expect(within(nav).getByRole('link', { name: 'List page' })).toHaveAttribute('href', '/layouts/list')
-    expect(within(nav).getByRole('link', { name: 'Form page' })).toHaveAttribute('href', '/layouts/form')
+    expect(within(nav).getByRole('link', { name: 'Split view' })).toHaveAttribute('href', '/layouts/split')
   })
 
   it('shows no previous link on the first layout and no next link on the last', async () => {

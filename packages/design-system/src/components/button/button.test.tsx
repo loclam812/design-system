@@ -4,6 +4,11 @@ import { AlertDialogAction } from '../alert-dialog/alert-dialog.js'
 import { Button, ButtonGroup, buttonVariants, type ButtonNativeProps } from './button.js'
 
 describe('Button', () => {
+  it('keeps an icon in a link on the line of its text', () => {
+    render(<Button variant="link">Back to results</Button>)
+    expect(screen.getByRole('button')).toHaveClass('[&_svg]:inline-block', '[&_svg]:align-text-bottom')
+  })
+
   it('gives only the primary variant the gradient', () => {
     render(<><Button>Primary</Button><Button variant="danger">Danger</Button><Button variant="secondary">Secondary</Button></>)
     expect(screen.getByRole('button', { name: 'Primary' })).toHaveClass('bg-linear-to-b', 'from-primary-hi', 'to-primary-hover')

@@ -56,7 +56,7 @@ export const layouts: Layout[] = [
   {
     slug: 'detail',
     title: 'Detail page',
-    summary: 'Use when people read and act on one record, such as a patient or an order.',
+    summary: 'Use when people read and act on one record, such as a customer or an order.',
     rules: [
       'Build the page on DetailLayout: a PageHeader with a breadcrumb, a leading Avatar when the record is a person, PageHeaderMeta and one primary action, then the alerts, then Tabs as children.',
       'Put safety-critical information in the alerts slot, so it sits above the tabs and never inside one.',

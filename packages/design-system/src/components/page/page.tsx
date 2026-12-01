@@ -26,7 +26,7 @@ export interface SecondaryAction {
 export interface PageHeaderProps extends Omit<ComponentProps<'div'>, 'title'> {
   title: ReactNode
   description?: ReactNode
-  /** A PageHeaderMeta line under the title, for the IDs and status staff look up. */
+  /** A PageHeaderMeta line under the title, for the IDs and status people look up. */
   meta?: ReactNode
   /** A Breadcrumb, only on pages below the top level. */
   breadcrumb?: ReactNode

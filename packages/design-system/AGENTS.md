@@ -51,7 +51,7 @@ Before building a page, read its layout file (summary, rules and source to copy)
 | --- | --- | --- |
 | Dashboard | Use when people start their day: key figures, what needs attention, and a way into each list. | `node_modules/design-system/agents/dashboard-page.md` |
 | List page | Use when people scan, search and act on many records of one kind. | `node_modules/design-system/agents/list-page.md` |
-| Detail page | Use when people read and act on one record, such as a patient or an order. | `node_modules/design-system/agents/detail-page.md` |
+| Detail page | Use when people read and act on one record, such as a customer or an order. | `node_modules/design-system/agents/detail-page.md` |
 | Split view | Use when people work through many records one after another and act on each, such as a review queue or an inbox. | `node_modules/design-system/agents/split-page.md` |
 | Form page | Use when people create or edit one record and save it in one step. | `node_modules/design-system/agents/form-page.md` |
 | Multi-step flow | Use when people create one record in ordered steps: a later step depends on an earlier answer, a server check sits between steps, or the form passes about 12 fields. | `node_modules/design-system/agents/flow-page.md` |
@@ -263,8 +263,8 @@ Pick a time from a list of slots, some of which can be unavailable.
 
 `dist/components/time-picker/time-picker.d.ts`
 
-- Shows real slots, not a free clock. Booked slots are visible but disabled and struck through, so staff see why a time is missing.
-- Slot length comes from the appointment type (15 minutes here).
+- Shows real slots, not a free clock. Booked slots are visible but disabled and struck through, so people see why a time is missing.
+- Slot length comes from what is being booked (15 minutes in the demo).
 - Times use 24-hour format, tabular figures.
 - Arrow keys move between free slots (left and right by one, up and down by a row), Home and End jump to the first and last free slot.
 
@@ -347,7 +347,7 @@ A modal that needs an answer: destructive or irreversible decisions.
 `dist/components/alert-dialog/alert-dialog.d.ts`
 
 - Needs an answer: the scrim does nothing, Esc cancels. X, Esc and the scrim never send a request.
-- The X is off by default. Turn it on (`showClose`) when both buttons act (Discard / Save): the X is then the only way out that sends nothing. Leave it off when the secondary button only closes ("Keep appointment" already closes). When both buttons act, make both AlertDialogAction (Discard as `variant="outline"`) and mark the safe one with `autoFocus`.
+- The X is off by default. Turn it on (`showClose`) when both buttons act (Discard / Save): the X is then the only way out that sends nothing. Leave it off when the secondary button only closes ("Keep subscription" already closes). When both buttons act, make both AlertDialogAction (Discard as `variant="outline"`) and mark the safe one with `autoFocus`.
 - Primary action on the right. Below 480px the buttons stack full width with the primary on top.
 - Default focus is Cancel (Radix default), or the AlertDialogAction marked `autoFocus`. Never on a destructive button: an accidental Enter must never destroy data. In a save dialog the focus belongs on Save, not Discard.
 - Bold only the facts that decide the click, with AlertDialogFacts inside AlertDialogDescription: who, when, and what can't be undone.
@@ -441,10 +441,10 @@ Label and value pairs for detail pages, and the key figures of a dashboard with 
 
 `dist/components/description-list/description-list.d.ts`
 
-- Label and value pairs for a detail page, such as a patient's date of birth, doctor and phone.
+- Label and value pairs for a detail page, such as a customer's email, plan and phone, or an order's date, total and status.
 - Pick 1 to 4 columns by how many pairs fit; the list collapses itself on narrow widths (inline: below 760px and 480px; stacked: below 686px, 480px and 290px).
 - Keep labels short nouns; the value is the data, not a sentence. Long values such as emails wrap.
-- `layout="inline"` (default) puts the label left and the value right. `layout="stacked"` puts a small label above a large value, for key figures such as vitals; add `unit`, which follows the value in small text, joined to it so the two stay on one line wherever the figure fits.
+- `layout="inline"` (default) puts the label left and the value right. `layout="stacked"` puts a small label above a large value, for key figures such as totals or readings; add `unit`, which follows the value in small text, joined to it so the two stay on one line wherever the figure fits.
 - Key figures on a dashboard are stacked items in one Card, 2 to 6 of them; `columns={4}` when wide.
 - `change` holds the amount and the period only ("3 from last week", never "3 more"); `trend` draws the arrow and is read as "up" or "down". `tone` says whether the change is good or bad: it picks the colour, never the direction, and is read as "better" or "worse". Leave `tone` out when the change is neither.
 - `action` is one link to the list behind the figure, such as `<Button variant="link" asChild><a href="/queue">Open the queue</a></Button>`.
@@ -516,7 +516,7 @@ Collapsible sections for secondary detail.
 `dist/components/accordion/accordion.d.ts`
 
 - For long, secondary content the user opens when needed.
-- Safety information (allergies) starts open and is never hidden behind a closed section: use `type="multiple"` and list it in `defaultValue`.
+- Information people must not miss (a safety warning, a contract term) starts open and is never hidden behind a closed section: use `type="multiple"` and list it in `defaultValue`.
 - Several sections can be open at once: use `type="multiple"`.
 
 ### Separator
@@ -634,7 +634,7 @@ A review queue beside the open record: a list pane and a detail pane that scroll
 - Use it when people work through many records one after another and act on each (a review queue, an inbox). To find one record, use ListLayout and a detail page.
 - The page h1 sits outside both panes (visually hidden with `sr-only` when the list title repeats it), so it stays when one pane shows; the list title is an h2 and the record title an h2.
 - `list` holds a SplitList of SplitListItems, links that put the record in the URL; `listHeader` holds the title with the count and a search. The list pane is 320px wide; the detail takes the rest.
-- `children` is the open record, or an EmptyState ("Choose a result to review it") when none is open; never open the first row by itself. With an empty queue, render no children: the list then takes the full width with its own EmptyState.
+- `children` is the open record, or an EmptyState ("Choose an item to review it") when none is open; never open the first row by itself. With an empty queue, render no children: the list then takes the full width with its own EmptyState.
 - Choosing a row opens the record and moves focus to its heading; Back (below 768px) returns focus to the open row, which stays marked. The list is one Tab stop; the arrow keys, Home and End move between rows.
 - With a filter on, the next record comes from the rows shown; when the open record is outside the filter, say so above it; when no row matches, show an EmptyState with Clear filter.
 - Below 768px one pane shows: the list, or the record when `detailOpen`. Pass the "Back to …" link in `back`, for example `<Button variant="link" asChild>`; the frame shows it only then.

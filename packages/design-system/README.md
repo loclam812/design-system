@@ -95,7 +95,7 @@ The package ships `AGENTS.md` (golden rules, tokens, the layout picker and every
 In a monorepo the path is relative to the file that holds the line: use the `node_modules` of the workspace
 package that depends on the library.
 
-Ask for screens by intent, e.g. "a list page of today's appointments with a status filter". Review the result
+Ask for screens by intent, e.g. "a list page of open orders with a status filter". Review the result
 against the checklist in section 3, as you would a person's code.
 
 ## 5. Lint

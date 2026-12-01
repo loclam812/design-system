@@ -7,7 +7,7 @@ import { focusRingInset } from '../../lib/focus.js'
 /**
  * Rules:
  * - For long, secondary content the user opens when needed.
- * - Safety information (allergies) starts open and is never hidden behind a closed section: use `type="multiple"` and list it in `defaultValue`.
+ * - Information people must not miss (a safety warning, a contract term) starts open and is never hidden behind a closed section: use `type="multiple"` and list it in `defaultValue`.
  * - Several sections can be open at once: use `type="multiple"`.
  */
 export function Accordion({ className, ...props }: ComponentProps<typeof AccordionPrimitive.Root>) {

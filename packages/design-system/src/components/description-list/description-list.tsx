@@ -30,10 +30,10 @@ export interface DescriptionListProps extends ComponentProps<'dl'> {
  * inline lists: 3 and 4 columns become 2 below 760px, and any count becomes 1 below 480px. Stacked key figures sit in a Card on the page, so their points match the page's: 4 become 2 below 686px (a 768px page), 3 become 2 below 480px, and any count becomes 1 below 290px (a 360px page). `className` styles the wrapper.
  *
  * Rules:
- * - Label and value pairs for a detail page, such as a patient's date of birth, doctor and phone.
+ * - Label and value pairs for a detail page, such as a customer's email, plan and phone, or an order's date, total and status.
  * - Pick 1 to 4 columns by how many pairs fit; the list collapses itself on narrow widths (inline: below 760px and 480px; stacked: below 686px, 480px and 290px).
  * - Keep labels short nouns; the value is the data, not a sentence. Long values such as emails wrap.
- * - `layout="inline"` (default) puts the label left and the value right. `layout="stacked"` puts a small label above a large value, for key figures such as vitals; add `unit`, which follows the value in small text, joined to it so the two stay on one line wherever the figure fits.
+ * - `layout="inline"` (default) puts the label left and the value right. `layout="stacked"` puts a small label above a large value, for key figures such as totals or readings; add `unit`, which follows the value in small text, joined to it so the two stay on one line wherever the figure fits.
  * - Key figures on a dashboard are stacked items in one Card, 2 to 6 of them; `columns={4}` when wide.
  * - `change` holds the amount and the period only ("3 from last week", never "3 more"); `trend` draws the arrow and is read as "up" or "down". `tone` says whether the change is good or bad: it picks the colour, never the direction, and is read as "better" or "worse". Leave `tone` out when the change is neither.
  * - `action` is one link to the list behind the figure, such as `<Button variant="link" asChild><a href="/queue">Open the queue</a></Button>`.

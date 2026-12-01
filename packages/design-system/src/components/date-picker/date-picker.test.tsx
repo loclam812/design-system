@@ -3,6 +3,8 @@ import userEvent from '@testing-library/user-event'
 import { Field, FieldControl, FieldLabel, FieldMessage } from '../field/field.js'
 import { DatePicker, toLocalDateString } from './date-picker.js'
 
+const openRingWhenNothingInsideIsFocused = '[:where(body:not(:has([data-slot=popover-content]_:focus-visible)))_&]:data-[state=open]:ring-2'
+
 beforeAll(() => {
   Element.prototype.scrollIntoView = vi.fn()
   globalThis.ResizeObserver = class {
@@ -36,6 +38,14 @@ describe('DatePicker', () => {
     await userEvent.click(screen.getByRole('button', { name: /November 3rd, 2026/ }))
     expect(onValueChange).not.toHaveBeenCalledWith(undefined)
     expect(onValueChange.mock.calls[0]?.[0]).toEqual(new Date(2026, 10, 3))
+  })
+
+  it('keeps the focus look on its trigger while open, until a part inside the popup shows focus', async () => {
+    render(<DatePicker aria-label="Date" value={new Date(2026, 10, 3)} />)
+    const trigger = screen.getByRole('combobox', { name: 'Date' })
+    await userEvent.click(trigger)
+    expect(trigger).toHaveAttribute('data-state', 'open')
+    expect(trigger.className).toContain(openRingWhenNothingInsideIsFocused)
   })
 
   it('focuses the selected day when it opens', async () => {

@@ -50,6 +50,13 @@ describe('component page', () => {
     expect(screen.getByRole('link', { name: /^Field/ })).toHaveAttribute('href', '/components/field')
   })
 
+  it('shows code in a usage rule as code, without backticks', async () => {
+    await renderAt('/components/date-picker')
+    const rules = screen.getByRole('region', { name: 'Usage rules' })
+    expect(rules.querySelector('code')).not.toBeNull()
+    expect(rules).not.toHaveTextContent('`')
+  })
+
   it('toggles a demo to its code', async () => {
     const user = userEvent.setup()
     await renderAt('/components/switch')

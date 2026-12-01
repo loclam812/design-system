@@ -55,20 +55,22 @@ export interface FormLayoutProps extends Omit<ComponentProps<'form'>, 'title'> {
 }
 
 /**
- * The frame of a form page: one `<form>` holding the header, the FormSections (children) and a sticky ActionBar.
+ * The frame of a form page: one `<form>` holding the header and the FormSections (children), which scroll, and the ActionBar under them.
  *
  * Rules:
  * - Children are FormSections; the frame stacks them 24px apart in a column up to 768px wide.
  * - `actions` holds Cancel (`type="button"`) and one submit button; validation runs in JS, so the form sets `noValidate`.
- * - The action bar sticks to the bottom of the scrolling area, so give the frame a scrolling parent with a height.
+ * - The frame fills its parent's height: the sections scroll above the ActionBar, which stays outside the scrolling area, so it never moves while the page scrolls or bounces. Make it the only child of a parent with a height, such as AppShell's main; put banners inside it, above the sections.
  */
 export function FormLayout({ header, actions, status, className, children, ...props }: FormLayoutProps) {
   return (
-    <form data-slot="form-layout" noValidate className={cn('flex min-h-full flex-col', className)} {...props}>
-      <Page className="flex-1">
-        {header}
-        <div className="grid max-w-3xl gap-6">{children}</div>
-      </Page>
+    <form data-slot="form-layout" noValidate className={cn('flex h-full min-h-0 flex-col', className)} {...props}>
+      <div data-slot="form-layout-body" className="min-h-0 flex-1 scroll-py-4 overflow-y-auto overscroll-contain">
+        <Page>
+          {header}
+          <div className="grid max-w-3xl gap-6">{children}</div>
+        </Page>
+      </div>
       <ActionBar status={status}>{actions}</ActionBar>
     </form>
   )

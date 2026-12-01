@@ -1,5 +1,5 @@
-import { AppBar, AppShell, Avatar, AvatarFallback, SideNav, SideNavFooter, SideNavItem, SideNavLabel } from 'design-system'
-import { CalendarDays, CalendarPlus, LayoutDashboard, Settings, UserCog, Users } from 'lucide-react'
+import { AppBar, AppShell, Avatar, AvatarFallback, Button, Input, InputGroup, InputGroupIcon, SideNav, SideNavFooter, SideNavItem, SideNavLabel } from 'design-system'
+import { CalendarDays, CalendarPlus, CircleHelp, LayoutDashboard, Search, Settings, UserCog, Users } from 'lucide-react'
 import type { ReactNode } from 'react'
 
 export type ClinicSection = 'today' | 'appointments' | 'patients' | 'booking' | 'team' | 'settings'
@@ -31,8 +31,19 @@ export function ClinicShell({ active, children }: { active: ClinicSection; child
       </SideNavFooter>
     </SideNav>
   )
+  const appBar = (
+    <AppBar
+      search={
+        <InputGroup>
+          <InputGroupIcon><Search /></InputGroupIcon>
+          <Input type="search" aria-label="Search the practice" placeholder="Search the practice" />
+        </InputGroup>
+      }
+      actions={<Button variant="ghost" size="sm" iconOnly aria-label="Help"><CircleHelp /></Button>}
+    />
+  )
   return (
-    <AppShell className="h-full" nav={nav} appBar={<AppBar />}>
+    <AppShell className="h-full" nav={nav} appBar={appBar}>
       {children}
     </AppShell>
   )

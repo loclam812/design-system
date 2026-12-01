@@ -1,6 +1,7 @@
 import { Switch as SwitchPrimitive } from 'radix-ui'
 import type { ComponentProps } from 'react'
 import { cn } from '../../lib/cn.js'
+import { focusRing } from '../../lib/focus.js'
 
 /**
  * Rules:
@@ -14,7 +15,8 @@ export function Switch({ className, ...props }: ComponentProps<typeof SwitchPrim
       className={cn(
         'relative inline-flex h-5 w-9 shrink-0 items-center rounded-full border border-border-strong bg-surface-3 transition-colors',
         'data-[state=checked]:border-primary data-[state=checked]:bg-primary',
-        'focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring',
+        "before:absolute before:inset-x-0 before:-inset-y-1 before:content-['']",
+        focusRing,
         'cursor-pointer disabled:cursor-not-allowed disabled:opacity-50',
         className,
       )}

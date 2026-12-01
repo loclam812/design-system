@@ -287,7 +287,7 @@ export const formEntries: CatalogEntry[] = [
       ['list', 'Step list with Back and Next'],
       ['compact', 'Compact, on the auth frame'],
       ['narrow', 'The list in a 320px container'],
-      ['long-names', 'Five long German steps: only the current one is named below 760px'],
+      ['long-names', 'Five long German steps: only the current one is named below 760px', { frame: true }],
     ]),
   },
   {

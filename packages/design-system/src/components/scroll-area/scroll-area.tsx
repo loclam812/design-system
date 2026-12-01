@@ -1,6 +1,7 @@
 import { ScrollArea as ScrollAreaPrimitive } from 'radix-ui'
 import type { ComponentProps } from 'react'
 import { cn } from '../../lib/cn.js'
+import { focusRingInset } from '../../lib/focus.js'
 
 export type ScrollAreaProps = Omit<ComponentProps<typeof ScrollAreaPrimitive.Root>, 'aria-label' | 'aria-labelledby'> &
   ({ 'aria-label': string; 'aria-labelledby'?: never } | { 'aria-labelledby': string; 'aria-label'?: never })
@@ -24,7 +25,7 @@ export function ScrollArea({ className, children, 'aria-label': ariaLabel, 'aria
         tabIndex={0}
         aria-label={ariaLabel}
         aria-labelledby={ariaLabelledBy}
-        className="size-full max-h-[inherit] rounded-[inherit] focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-inset focus-visible:ring-ring"
+        className={cn('size-full max-h-[inherit] rounded-[inherit]', focusRingInset)}
       >
         {children}
       </ScrollAreaPrimitive.Viewport>

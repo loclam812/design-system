@@ -17,6 +17,8 @@ export interface Example {
   states?: { value: string; label: string }[]
   /** Demo-only hint shown above the preview, such as a test password. */
   note?: string
+  /** Two or three things to do in the preview that show what the screen handles. */
+  tryThis: string[]
   files: { name: string; source: string }[]
 }
 
@@ -41,6 +43,10 @@ export const examples: Example[] = [
       { value: 'loading', label: 'Loading' },
       { value: 'error', label: 'Error' },
     ],
+    tryThis: [
+      'Switch the state to Lab service down: only the lab card fails, and its Retry stays inside that card.',
+      'Switch to Loading, then Error: skeletons first, and a full-page message only when everything fails.',
+    ],
     files: filesOf('today', '_shared'),
   },
   {
@@ -49,6 +55,11 @@ export const examples: Example[] = [
     summary: 'A three-step account flow with inline validation, a one-time code and a calm success state.',
     Screen: SignInExample,
     note: 'Demo password: demo1234 (anything else shows the error). Demo code: 246810.',
+    tryThis: [
+      'Press Sign in with the form empty: both errors show and focus lands on Email.',
+      'Create an account, then paste the six-digit code into the first box.',
+      'Type a wrong code: the error is tied to the boxes and focus goes back to the first one.',
+    ],
     files: filesOf('sign-in'),
   },
   {
@@ -61,6 +72,11 @@ export const examples: Example[] = [
       { value: 'loading', label: 'Loading' },
       { value: 'error', label: 'Error' },
     ],
+    tryThis: [
+      'Search for a name nobody has: the empty state offers Clear filters.',
+      "Open a row's ⋯ menu: it lists only the actions that apply to that appointment.",
+      'Cancel an appointment: the dialog stays open with a loading button until the request ends.',
+    ],
     files: filesOf('appointments', '_shared'),
   },
   {
@@ -68,13 +84,22 @@ export const examples: Example[] = [
     title: 'Patient record',
     summary: 'An object page with allergy alert, tabs for overview, visits and documents, vitals and medication.',
     Screen: PatientRecordExample,
+    tryThis: [
+      'Switch to Visits and Documents: the allergy alert stays above the tabs, never behind one.',
+      'Shrink the preview to Phone: the summary column moves under the main one.',
+    ],
     files: filesOf('patient-record', '_shared'),
   },
   {
     slug: 'booking-form',
     title: 'Booking form',
-    summary: 'A sectioned form with patient search, date and time slots, validation on submit and a sticky action bar.',
+    summary: 'A sectioned form with patient search, date and time slots, validation on submit and an action bar that stays put.',
     Screen: BookingFormExample,
+    tryThis: [
+      'Press Book appointment with nothing filled in: every error shows and focus lands on the first.',
+      'Open Time before you choose a doctor: the field says why it is not ready yet.',
+      'Scroll the form: the action bar stays put under the scrolling sections.',
+    ],
     files: filesOf('booking-form', '_shared'),
   },
   {
@@ -83,6 +108,10 @@ export const examples: Example[] = [
     summary: 'A three-step flow: a Stepper, validation on Next, Back that keeps values, and a server error on the last step.',
     Screen: NewPatientExample,
     note: 'Use insurance number TK 1048822 to see the server error.',
+    tryThis: [
+      'Press Next on an empty step: errors show inline and focus lands on the first one.',
+      'Go back a step: everything you typed is still there.',
+    ],
     files: filesOf('new-patient', '_shared'),
   },
   {
@@ -90,6 +119,10 @@ export const examples: Example[] = [
     title: 'Settings',
     summary: 'Settings that save as you toggle, grouped in FormSections on one page.',
     Screen: SettingsExample,
+    tryThis: [
+      'Toggle a setting: it saves at once and confirms with a toast, with no Save button.',
+      "Shrink the preview to Phone: each setting's control moves under its label.",
+    ],
     files: filesOf('settings', '_shared'),
   },
   {
@@ -97,6 +130,10 @@ export const examples: Example[] = [
     title: 'Team',
     summary: 'A list page of staff accounts, with an invite sheet and a remove confirmation.',
     Screen: TeamExample,
+    tryThis: [
+      'Invite an address that is already on the team: the sheet says so and keeps your input.',
+      'Remove a member: the confirmation waits for the request before it closes.',
+    ],
     files: filesOf('team', '_shared'),
   },
 ]

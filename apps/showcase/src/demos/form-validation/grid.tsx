@@ -19,7 +19,6 @@ type Values = { name: string; email: string; insurance: string; type: string; co
 type Errors = Partial<Record<keyof Values, string>>
 
 const EMPTY: Values = { name: '', email: '', insurance: '', type: '', consent: false }
-const VALID: Values = { name: 'Anna Weber', email: 'anna.weber@example.com', insurance: 'A123456789', type: 'Follow-up', consent: true }
 const TYPES = ['General check-up', 'Follow-up', 'Blood test']
 const ORDER: (keyof Values)[] = ['name', 'email', 'insurance', 'type', 'consent']
 
@@ -110,7 +109,6 @@ function Demo({ layout }: { layout: 'horizontal' | 'vertical' }) {
         </Field>
       </FieldGroup>
       <div className="flex flex-wrap items-center gap-2">
-        <Button variant="ghost" size="sm" onClick={() => { setValues(VALID); setErrors({}); setBooked(false) }}>Demo: fill valid data</Button>
         <Button variant="outline" type="reset">Reset</Button>
         <Button type="submit">Book appointment</Button>
         {booked && <span role="status" className="text-small text-success-soft-fg">Appointment booked.</span>}

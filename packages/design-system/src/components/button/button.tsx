@@ -2,12 +2,14 @@ import { cva, type VariantProps } from 'class-variance-authority'
 import { Slot } from 'radix-ui'
 import type { ComponentProps } from 'react'
 import { cn } from '../../lib/cn.js'
+import { focusRing } from '../../lib/focus.js'
 import { Spinner } from '../spinner/spinner.js'
 
 export const buttonVariants = cva(
   [
     'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md border border-transparent font-medium leading-none',
-    'transition-[color,background-color,border-color,--tw-gradient-from,--tw-gradient-to,translate] focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring',
+    'transition-[color,background-color,border-color,--tw-gradient-from,--tw-gradient-to,translate]',
+    focusRing,
     'cursor-pointer disabled:not-aria-busy:cursor-not-allowed aria-busy:cursor-progress disabled:opacity-50 aria-busy:opacity-85 not-disabled:active:translate-y-px',
     '[&_svg]:size-4 [&_svg]:shrink-0',
   ],
@@ -18,7 +20,7 @@ export const buttonVariants = cva(
         secondary: 'border-border bg-surface-2 text-fg not-disabled:hover:bg-surface-3',
         outline: 'border-border-strong bg-surface text-fg not-disabled:hover:bg-surface-2',
         ghost: 'bg-transparent text-fg not-disabled:hover:bg-surface-2',
-        danger: 'bg-danger text-danger-fg not-disabled:hover:bg-danger-hover focus-visible:ring-danger-ring',
+        danger: 'bg-danger text-danger-fg not-disabled:hover:bg-danger-hover focus-visible:ring-danger-ring focus-visible:shadow-none',
         link: [
           'relative inline whitespace-normal rounded-sm border-0 text-primary underline-offset-4',
           'not-disabled:hover:text-primary-hover not-disabled:hover:underline disabled:text-fg-muted disabled:opacity-100',

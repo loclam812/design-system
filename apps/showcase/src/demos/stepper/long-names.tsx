@@ -4,7 +4,7 @@ const steps = ['Persönliche Angaben', 'Versicherungsangaben', 'Krankengeschicht
 
 export default function LongNames() {
   return (
-    <div lang="de" className="@container w-full max-w-2xl rounded-md border border-border p-4">
+    <div lang="de" className="p-4">
       <Stepper steps={steps} current={1} />
     </div>
   )

@@ -1,15 +1,4 @@
-import {
-  Badge,
-  Button,
-  SegmentedControl,
-  SegmentedControlItem,
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from 'design-system'
+import { Badge, Button, SegmentedControl, SegmentedControlItem, Table, TableBody, TableCell, TableHead, TableHeader, TableRow, focusRing } from 'design-system'
 import { type ReactNode, useEffect, useRef, useState } from 'react'
 import { contrastRows, contrastSummary } from '../contrast'
 import { tenants, useSiteTheme, type Tenant } from '../theme'
@@ -74,7 +63,7 @@ function Swatch({ token, version, onCopied }: { token: string; version: string; 
         type="button"
         onClick={copy}
         aria-label={`Copy ${token}: ${value}`}
-        className="group -m-1 grid w-[calc(100%+0.5rem)] cursor-pointer gap-1.5 rounded-md p-1 text-left focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring"
+        className={`group -m-1 grid w-[calc(100%+0.5rem)] cursor-pointer gap-1.5 rounded-md p-1 text-left ${focusRing}`}
       >
         <span
           ref={sample}

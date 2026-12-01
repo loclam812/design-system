@@ -64,12 +64,13 @@ describe('Tabs', () => {
   it('draws the focus frame over the underline, not on top of it', () => {
     render(<Example />)
     const tab = screen.getByRole('tab', { name: 'Overview' })
-    expect(tab).toHaveClass('focus-visible:outline-2', 'focus-visible:-outline-offset-2')
-    expect(tab.className).not.toMatch(/focus-visible:ring/)
+    expect(tab).toHaveClass('focus-visible:ring-2', 'focus-visible:ring-inset')
+    expect(tab.className).not.toMatch(/focus-visible:outline-[0-9]/)
   })
 
   it('puts a 16px gap between the tab list and the panel', () => {
     render(<Example />)
     expect(screen.getByRole('tabpanel')).toHaveClass('pt-4')
+    expect(screen.getByRole('tabpanel').className).not.toContain('text-fg-muted')
   })
 })

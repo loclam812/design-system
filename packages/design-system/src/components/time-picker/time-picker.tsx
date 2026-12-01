@@ -1,6 +1,7 @@
 import { Clock } from 'lucide-react'
 import { type ComponentProps, type KeyboardEvent, useRef, useState } from 'react'
 import { cn } from '../../lib/cn.js'
+import { focusRing } from '../../lib/focus.js'
 import { Popover, PopoverContent, PopoverTrigger } from '../popover/popover.js'
 import { selectTriggerClasses } from '../select/select.js'
 
@@ -132,7 +133,7 @@ export function TimePicker(allProps: TimePickerProps) {
                   aria-label={booked ? bookedLabel(slot) : undefined}
                   className={cn(
                     'h-[calc(var(--spacing-control-sm)-2px)] rounded-sm border border-border bg-surface text-[13px] tabular-nums text-fg hover:bg-surface-2',
-                    'focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring',
+                    focusRing,
                     'aria-selected:border-primary aria-selected:bg-primary aria-selected:font-semibold aria-selected:text-primary-fg aria-selected:hover:bg-primary-hover',
                     'cursor-pointer disabled:cursor-not-allowed disabled:border-transparent disabled:bg-surface-2 disabled:text-fg-muted disabled:line-through disabled:hover:bg-surface-2',
                   )}

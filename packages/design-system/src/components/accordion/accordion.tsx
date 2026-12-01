@@ -2,6 +2,7 @@ import { ChevronDown } from 'lucide-react'
 import { Accordion as AccordionPrimitive } from 'radix-ui'
 import type { ComponentProps } from 'react'
 import { cn } from '../../lib/cn.js'
+import { focusRingInset } from '../../lib/focus.js'
 
 /**
  * Rules:
@@ -30,7 +31,7 @@ export function AccordionTrigger({ className, children, ...props }: ComponentPro
         data-slot="accordion-trigger"
         className={cn(
           'group flex flex-1 items-center gap-2 px-3.5 py-3 text-left text-body font-medium transition-colors hover:bg-surface-2',
-          'focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-inset focus-visible:ring-ring',
+          focusRingInset,
           'cursor-pointer disabled:cursor-not-allowed disabled:opacity-50',
           className,
         )}

@@ -73,7 +73,7 @@ export const layouts: Layout[] = [
       'Group fields into FormSections, each with a title and a short description.',
       'Wrap every input in Field with FieldLabel, FieldControl and FieldMessage.',
       'Validate on submit, show errors inline and focus the first invalid field.',
-      'Build the page on FormLayout: it holds the form, the sections and a sticky ActionBar with Cancel and one submit button.',
+      'Build the page on FormLayout: it holds the form, the sections, which scroll, and the ActionBar under them with Cancel and one submit button.',
     ],
     Screen: FormPage,
     files: fileOf('form-page.tsx'),

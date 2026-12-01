@@ -45,7 +45,7 @@ export interface ActionBarProps extends ComponentProps<'div'> {
 
 /**
  * Rules:
- * - Sticks to the bottom of the scrolling area: save state on the left, Cancel and the primary action on the right.
+ * - Save state on the left, Cancel and the primary action on the right. In FormLayout it sits under the scrolling sections; on its own it sticks to the bottom of the scrolling area.
  * - The primary button stays enabled. Clicking it shows the errors, as on the form validation page.
  * - Leaving with unsaved changes asks first, using the "Save changes?" AlertDialog.
  */

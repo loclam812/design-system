@@ -1,6 +1,7 @@
 import { Check } from 'lucide-react'
 import type { ComponentProps } from 'react'
 import { cn } from '../../lib/cn.js'
+import { focusRing } from '../../lib/focus.js'
 import { Progress } from '../progress/progress.js'
 
 export interface StepperProps extends Omit<ComponentProps<'nav'>, 'children'> {
@@ -72,7 +73,7 @@ export function Stepper({ steps, current, onStepSelect, variant = 'list', classN
                   <button
                     type="button"
                     onClick={() => onStepSelect(index)}
-                    className="flex min-w-0 items-center gap-2 rounded-sm text-left focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring [&:hover>[data-slot=stepper-label]]:text-fg [&:hover>[data-slot=stepper-label]]:underline"
+                    className={cn('flex min-w-0 items-center gap-2 rounded-sm text-left [&:hover>[data-slot=stepper-label]]:text-fg [&:hover>[data-slot=stepper-label]]:underline', focusRing)}
                   >
                     {marker}
                     {label}

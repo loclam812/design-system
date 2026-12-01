@@ -125,7 +125,7 @@ Single-line text input and multi-line Textarea.
 `dist/components/input/input.d.ts`
 
 - Disabled means it cannot change right now; the field's help text says why.
-- The focus glow is the library's signature; do not override it per product.
+- Every focusable part has the same focus: a 2px ring with a soft glow, drawn inside where an edge would clip the glow. It is the library's signature; do not override it per product. A custom focusable element takes `focusRing`.
 
 ### OtpInput
 
@@ -441,7 +441,7 @@ Label and value pairs for detail pages, and the key figures of a dashboard with 
 - Label and value pairs for a detail page, such as a patient's date of birth, doctor and phone.
 - Pick 1 to 4 columns by how many pairs fit; the list collapses itself on narrow widths (inline: below 760px and 480px; stacked: below 686px, 480px and 290px).
 - Keep labels short nouns; the value is the data, not a sentence. Long values such as emails wrap.
-- `layout="inline"` (default) puts the label left and the value right. `layout="stacked"` puts a small label above a large value, for key figures such as vitals; add `unit`, which sits on its own line under the value so a long figure never splits from it.
+- `layout="inline"` (default) puts the label left and the value right. `layout="stacked"` puts a small label above a large value, for key figures such as vitals; add `unit`, which follows the value in small text, joined to it so the two stay on one line wherever the figure fits.
 - Key figures on a dashboard are stacked items in one Card, 2 to 6 of them; `columns={4}` when wide.
 - `change` holds the amount and the period only ("3 from last week", never "3 more"); `trend` draws the arrow and is read as "up" or "down". `tone` says whether the change is good or bad: it picks the colour, never the direction, and is read as "better" or "worse". Leave `tone` out when the change is neither.
 - `action` is one link to the list behind the figure, such as `<Button variant="link" asChild><a href="/queue">Open the queue</a></Button>`.
@@ -566,7 +566,7 @@ The application frame: side navigation, app bar and a responsive drawer.
 - Sidebar 220px for the main sections, one level only. Second-level navigation is Tabs inside the page.
 - App bar 56px with global search (⌘K) and the user menu.
 - The shell fills the screen (`h-dvh`) and never grows with its content: the sidebar and the page scroll on their own, and the app bar stays put. Inside a frame or preview, pass `h-full` (or another fixed height) in `className`.
-- The page scrolls inside `main`, not the window, so scroll restoration and `scrollTo` target the `[data-slot=app-shell-main]` element.
+- The page scrolls inside `main`, not the window, so scroll restoration and `scrollTo` target the `[data-slot=app-shell-main]` element. A FormLayout page scrolls its own `[data-slot=form-layout-body]` instead.
 - Page padding 24px, 16px below 640px. Below 640px the sidebar becomes a drawer behind the menu button.
 - Tables use the full width; forms and reading content cap at about 720px.
 - Error pages keep the AppShell around them, so navigation still works.
@@ -600,7 +600,7 @@ Ready frames for a dashboard, a list page, a form page, a detail page and a sett
 - **ListLayout**: Show `summary` and `pagination` only when there are rows; leave them out for an empty result.
 - **FormLayout**: Children are FormSections; the frame stacks them 24px apart in a column up to 768px wide.
 - **FormLayout**: `actions` holds Cancel (`type="button"`) and one submit button; validation runs in JS, so the form sets `noValidate`.
-- **FormLayout**: The action bar sticks to the bottom of the scrolling area, so give the frame a scrolling parent with a height.
+- **FormLayout**: The frame fills its parent's height: the sections scroll above the ActionBar, which stays outside the scrolling area, so it never moves while the page scrolls or bounces. Make it the only child of a parent with a height, such as AppShell's main; put banners inside it, above the sections.
 - **DetailLayout**: Children are Tabs, with one Card, one Table or PageColumns per tab body; a record with one part skips the Tabs.
 - **DetailLayout**: Safety-critical information goes in `alerts`, above the tabs, never inside one. At most two Alerts; they stack 16px apart.
 - **DetailLayout**: Keep the record identifiers that lists show in the header meta, and always give a breadcrumb back to the list.
@@ -627,7 +627,7 @@ Groups related fields with a title, and pins save actions in an ActionBar.
 
 - Each section has a title and a short description on the left, fields on the right.
 - Fields cap at 560px, two per row, one per row below 480px.
-- **ActionBar**: Sticks to the bottom of the scrolling area: save state on the left, Cancel and the primary action on the right.
+- **ActionBar**: Save state on the left, Cancel and the primary action on the right. In FormLayout it sits under the scrolling sections; on its own it sticks to the bottom of the scrolling area.
 - **ActionBar**: The primary button stays enabled. Clicking it shows the errors, as on the form validation page.
 - **ActionBar**: Leaving with unsaved changes asks first, using the "Save changes?" AlertDialog.
 

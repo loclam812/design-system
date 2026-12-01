@@ -1,6 +1,7 @@
 import { CheckCircle2, FileText, TriangleAlert, Upload, X } from 'lucide-react'
 import { type ChangeEvent, type ComponentProps, type DragEvent, useId, useState } from 'react'
 import { cn } from '../../lib/cn.js'
+import { focusRing, focusWithinRing } from '../../lib/focus.js'
 import { Progress } from '../progress/progress.js'
 
 export interface RejectedFile {
@@ -96,10 +97,10 @@ export function FileUpload({ label, accept, maxSize, hint, multiple = true, inva
       className={cn(
         'grid w-full cursor-pointer justify-items-center gap-1.5 rounded-lg border-[1.5px] border-dashed border-border-strong bg-surface-2 px-4 py-6 text-center transition-colors',
         'not-has-[:disabled]:hover:border-primary not-has-[:disabled]:hover:bg-primary-soft data-[drag-over]:border-primary data-[drag-over]:bg-primary-soft',
-        'has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-ring',
+        focusWithinRing,
         'has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-50',
         invalid && 'border-danger',
-        'has-[[aria-invalid=true]]:border-danger has-[[aria-invalid=true]:focus-visible]:ring-danger-ring',
+        'has-[[aria-invalid=true]]:border-danger has-[[aria-invalid=true]:focus-visible]:ring-danger-ring has-[[aria-invalid=true]:focus-visible]:shadow-none',
         className,
       )}
     >
@@ -174,7 +175,7 @@ export function FileItem({ name, state, progress = 0, meta, error, onCancel, onR
           type="button"
           aria-label={action.label}
           onClick={action.onClick}
-          className="inline-grid size-control-sm shrink-0 cursor-pointer place-content-center rounded-md text-fg-muted hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring"
+          className={cn('inline-grid size-control-sm shrink-0 cursor-pointer place-content-center rounded-md text-fg-muted hover:bg-surface-2', focusRing)}
         >
           <X className="size-4" aria-hidden />
         </button>

@@ -234,6 +234,19 @@ describe('example pages', () => {
     expect(error).not.toHaveBeenCalled()
   })
 
+  it('gives every example two or three things to try', () => {
+    for (const example of examples) expect(example.tryThis.length, example.slug).toBeGreaterThanOrEqual(2)
+  })
+
+  it('shows what to try and links each library component the screen is built from', async () => {
+    render(<RouterProvider router={createMemoryRouter(routes, { initialEntries: ['/examples/today'] })} />)
+    const tryThis = await screen.findByRole('region', { name: 'Try this' })
+    expect(within(tryThis).getAllByRole('listitem')).toHaveLength(examples[0]!.tryThis.length)
+    const builtFrom = screen.getByRole('region', { name: 'Built from' })
+    expect(within(builtFrom).getByRole('link', { name: 'Table' })).toHaveAttribute('href', '/components/table')
+    expect(within(builtFrom).getByRole('link', { name: 'AppShell' })).toHaveAttribute('href', '/components/app-shell')
+  })
+
   it('shows Not found for an unknown example', async () => {
     render(<RouterProvider router={createMemoryRouter(routes, { initialEntries: ['/examples/nope'] })} />)
     expect(await screen.findByRole('link', { name: 'Back to examples' })).toBeInTheDocument()
@@ -263,6 +276,13 @@ describe('today', () => {
     expect(noShows.querySelector('[data-slot=description-change]')).toHaveClass('text-danger-soft-fg')
     expect(screen.getByRole('link', { name: 'Open the queue' })).toBeInTheDocument()
     expect(screen.getByRole('region', { name: "Today's schedule" })).toBeInTheDocument()
+  })
+
+  it('fills the app bar with search and help, so it is never an empty strip', () => {
+    render(<TodayExample />)
+    const appBar = screen.getByRole('banner')
+    expect(within(appBar).getByRole('searchbox', { name: 'Search the practice' })).toBeInTheDocument()
+    expect(within(appBar).getByRole('button', { name: 'Help' })).toBeInTheDocument()
   })
 
   it('keeps the page when one widget fails, and retries only that widget', async () => {

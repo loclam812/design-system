@@ -1,6 +1,7 @@
 import { ArrowDown, ArrowUp, ChevronsUpDown } from 'lucide-react'
 import type { ComponentProps, ReactNode } from 'react'
 import { cn } from '../../lib/cn.js'
+import { focusRing } from '../../lib/focus.js'
 import { Button } from '../button/button.js'
 import { Checkbox, type CheckboxProps } from '../checkbox/checkbox.js'
 
@@ -29,7 +30,8 @@ export function Table({ className, stickyHeader, maxHeight, style, children, ...
       role="region"
       tabIndex={0}
       className={cn(
-        'relative w-full overflow-auto rounded-md border border-border focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring',
+        'relative w-full overflow-auto rounded-md border border-border',
+        focusRing,
         stickyHeader && '[&_thead_th]:sticky [&_thead_th]:top-0 [&_thead_th]:z-1',
         className,
       )}

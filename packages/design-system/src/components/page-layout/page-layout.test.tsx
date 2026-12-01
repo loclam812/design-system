@@ -59,6 +59,16 @@ describe('FormLayout', () => {
     expect(ref.current).toBeInstanceOf(HTMLFormElement)
     expect(ref.current).toHaveAttribute('novalidate')
   })
+
+  it('scrolls the sections above the action bar, which stays outside the scrolling area', () => {
+    render(<FormLayout header={<PageHeader title="Edit" />} actions={<button type="submit">Save</button>}>fields</FormLayout>)
+    const form = document.querySelector('[data-slot=form-layout]')!
+    const body = form.querySelector('[data-slot=form-layout-body]')!
+    expect(form).toHaveClass('h-full', 'flex-col')
+    expect(body).toHaveClass('flex-1', 'overflow-y-auto')
+    expect(body).toHaveTextContent('fields')
+    expect(body.contains(screen.getByRole('group', { name: 'Form actions' }))).toBe(false)
+  })
 })
 
 const inOrder = (nodes: Element[]) => {

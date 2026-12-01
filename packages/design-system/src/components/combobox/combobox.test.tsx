@@ -2,6 +2,8 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { Combobox } from './combobox.js'
 
+const openRingWhenNothingInsideIsFocused = '[:where(body:not(:has([data-slot=popover-content]_:focus-visible)))_&]:data-[state=open]:ring-2'
+
 beforeAll(() => {
   Element.prototype.scrollIntoView = vi.fn()
   Element.prototype.hasPointerCapture = vi.fn(() => false)
@@ -94,14 +96,14 @@ describe('Combobox', () => {
     expect(container.querySelector('input[type="hidden"][name="doctor"]')).toHaveValue('klein')
   })
 
-  it('draws one focus ring while open: in the search field, not on the trigger', async () => {
+  it('keeps the focus look on its trigger while open, until a part inside the popup shows focus', async () => {
     const user = userEvent.setup()
     render(<Combobox aria-label="Doctor" options={options} searchPlaceholder="Search" />)
     const trigger = screen.getByRole('combobox', { name: 'Doctor' })
     await user.click(trigger)
     expect(trigger).toHaveAttribute('data-state', 'open')
     expect(trigger).toHaveClass('data-[state=open]:border-primary')
-    expect(trigger.className).not.toContain('data-[state=open]:ring')
+    expect(trigger.className).toContain(openRingWhenNothingInsideIsFocused)
   })
 
   it('leaves its value out of the form when disabled', () => {

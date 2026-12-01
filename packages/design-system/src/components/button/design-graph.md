@@ -69,7 +69,7 @@ New to Praxis Mitte? Create an account
 
 ```
 New to Praxis Mitte? [Create an account]
-                     focus ring (ring-3)
+                     focus ring (2px, glow)
                      around the text box
 ```
 

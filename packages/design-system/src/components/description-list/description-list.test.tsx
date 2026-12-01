@@ -63,7 +63,8 @@ describe('DescriptionList', () => {
     const value = container.querySelector('dd')!
     expect(value).toHaveClass('text-h2')
     expect(value).toHaveTextContent('72')
-    expect(screen.getByText('bpm')).toHaveClass('block')
+    expect(value.textContent).toContain('72\u00a0bpm')
+    expect(screen.getByText('bpm', { exact: false })).not.toHaveClass('block')
   })
 
   it('shows a unit in the inline layout too', () => {

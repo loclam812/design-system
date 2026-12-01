@@ -1,6 +1,7 @@
 import { Slot } from 'radix-ui'
 import type { ComponentProps } from 'react'
 import { cn } from '../../lib/cn.js'
+import { focusRing } from '../../lib/focus.js'
 
 /**
  * Rules:
@@ -35,7 +36,9 @@ export function BreadcrumbLink({ asChild = false, className, ...props }: Compone
     <Comp
       data-slot="breadcrumb-link"
       className={cn(
-        'rounded-sm text-fg-muted hover:text-fg hover:underline focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring',
+        'relative rounded-sm text-fg-muted hover:text-fg hover:underline',
+        "before:absolute before:inset-x-0 before:top-1/2 before:h-6 before:-translate-y-1/2 before:content-['']",
+        focusRing,
         className,
       )}
       {...props}

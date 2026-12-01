@@ -2,6 +2,7 @@ import { Check, ChevronDown } from 'lucide-react'
 import { Select as SelectPrimitive } from 'radix-ui'
 import type { ComponentProps } from 'react'
 import { cn } from '../../lib/cn.js'
+import { openRing } from '../../lib/focus.js'
 import { controlFocusClasses } from '../input/input.js'
 
 export const Select = SelectPrimitive.Root
@@ -16,14 +17,12 @@ export const selectTriggerClasses = [
   'transition-colors',
   controlFocusClasses,
   'data-[placeholder]:text-fg-muted data-[state=open]:border-primary aria-invalid:data-[state=open]:border-danger',
+  openRing,
+  'aria-invalid:data-[state=open]:ring-danger-ring aria-invalid:data-[state=open]:shadow-none',
   'cursor-pointer disabled:cursor-not-allowed disabled:bg-surface-2 disabled:text-fg-muted',
   '[&>span]:truncate',
 ]
 
-// Only Select keeps a halo on its open trigger: its list shows no focus ring of its own. Combobox and the pickers move
-// focus into the popup, which draws the ring, so a halo there would show two focus rings.
-const selectOpenRingClasses =
-  'data-[state=open]:ring-2 data-[state=open]:ring-ring data-[state=open]:shadow-[0_0_0_7px_var(--glow)] aria-invalid:data-[state=open]:ring-danger-ring aria-invalid:data-[state=open]:shadow-none'
 
 /**
  * Rules:
@@ -37,7 +36,7 @@ const selectOpenRingClasses =
  */
 export function SelectTrigger({ className, children, ...props }: ComponentProps<typeof SelectPrimitive.Trigger>) {
   return (
-    <SelectPrimitive.Trigger data-slot="select-trigger" className={cn(selectTriggerClasses, selectOpenRingClasses, className)} {...props}>
+    <SelectPrimitive.Trigger data-slot="select-trigger" className={cn(selectTriggerClasses, className)} {...props}>
       {children}
       <SelectPrimitive.Icon asChild><ChevronDown className="size-3 shrink-0 text-fg-muted" aria-hidden /></SelectPrimitive.Icon>
     </SelectPrimitive.Trigger>

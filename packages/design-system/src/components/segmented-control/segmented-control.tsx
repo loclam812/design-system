@@ -1,12 +1,13 @@
 import { ToggleGroup as ToggleGroupPrimitive } from 'radix-ui'
 import { type ComponentProps, useCallback, useLayoutEffect, useRef, useState } from 'react'
 import { cn } from '../../lib/cn.js'
+import { focusRing } from '../../lib/focus.js'
 
 const trackClasses = 'inline-flex gap-0.5 rounded-md border border-border bg-surface-2 p-[3px]'
 const itemClasses = [
   'rounded-sm px-2.5 py-1 text-small font-medium text-fg-muted transition-colors',
   'data-[state=on]:bg-surface data-[state=on]:text-fg data-[state=on]:shadow-sm',
-  'focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring',
+  focusRing,
   'cursor-pointer disabled:cursor-not-allowed disabled:opacity-50',
 ]
 

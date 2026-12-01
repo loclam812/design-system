@@ -9,6 +9,7 @@ const NOT_COMPONENTS = [
   'badgeVariants',
   'selectTriggerClasses',
   'controlFocusClasses',
+  'focusRing',
   'paginationSlots',
   'timeSlots',
   'toLocalDateString',

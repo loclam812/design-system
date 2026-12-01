@@ -5,9 +5,9 @@
   "type": "module",
   "scripts": {
     "extract-rules": "node scripts/extract-rules.mjs && node scripts/write-contrast.mjs",
-    "predev": "node scripts/extract-rules.mjs && node scripts/write-contrast.mjs",
+    "predev": "node scripts/extract-rules.mjs && node scripts/write-contrast.mjs && node scripts/lint-freehand.mjs",
     "dev": "vite",
-    "prebuild": "node scripts/extract-rules.mjs && node scripts/write-contrast.mjs",
+    "prebuild": "node scripts/extract-rules.mjs && node scripts/write-contrast.mjs && node scripts/lint-freehand.mjs",
     "build": "tsc --noEmit && vite build && node scripts/prerender-heads.mjs && node scripts/build-agents.mjs",
     "agents": "node scripts/build-agents.mjs",
     "test": "vitest run",

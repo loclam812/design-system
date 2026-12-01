@@ -33,7 +33,7 @@ export interface DescriptionListProps extends ComponentProps<'dl'> {
  * - Label and value pairs for a detail page, such as a patient's date of birth, doctor and phone.
  * - Pick 1 to 4 columns by how many pairs fit; the list collapses itself on narrow widths (inline: below 760px and 480px; stacked: below 686px, 480px and 290px).
  * - Keep labels short nouns; the value is the data, not a sentence. Long values such as emails wrap.
- * - `layout="inline"` (default) puts the label left and the value right. `layout="stacked"` puts a small label above a large value, for key figures such as vitals; add `unit`, which sits on its own line under the value so a long figure never splits from it.
+ * - `layout="inline"` (default) puts the label left and the value right. `layout="stacked"` puts a small label above a large value, for key figures such as vitals; add `unit`, which follows the value in small text, joined to it so the two stay on one line wherever the figure fits.
  * - Key figures on a dashboard are stacked items in one Card, 2 to 6 of them; `columns={4}` when wide.
  * - `change` holds the amount and the period only ("3 from last week", never "3 more"); `trend` draws the arrow and is read as "up" or "down". `tone` says whether the change is good or bad: it picks the colour, never the direction, and is read as "better" or "worse". Leave `tone` out when the change is neither.
  * - `action` is one link to the list behind the figure, such as `<Button variant="link" asChild><a href="/queue">Open the queue</a></Button>`.
@@ -77,9 +77,7 @@ export function DescriptionItem({ label, unit, change, trend, tone = 'neutral', 
       <dt className={cn('shrink-0 text-fg-muted', stacked && 'text-caption')}>{label}</dt>
       <dd className={cn('min-w-0 wrap-anywhere', stacked ? 'font-display text-h2 tabular-nums' : 'text-right font-medium')}>
         {children}
-        {unit && (stacked
-          ? <span className="block text-small font-normal text-fg-muted">{unit}</span>
-          : <> <span className="text-small font-normal text-fg-muted">{unit}</span></>)}
+        {unit && <span className="whitespace-nowrap text-small font-normal text-fg-muted">{'\u00a0'}{unit}</span>}
         {change != null && change !== '' && (
           <span data-slot="description-change" className={cn('flex items-center gap-1 text-small font-normal', !stacked && 'justify-end', toneClasses[tone])}>
             {trend && <><Arrow aria-hidden="true" className="size-3.5 shrink-0" /><span className="sr-only">{trend} </span></>}

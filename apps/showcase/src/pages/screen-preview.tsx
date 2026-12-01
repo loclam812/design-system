@@ -47,7 +47,7 @@ export function ScreenPreview({ title, Screen, files, states, note }: ScreenPrev
         <section aria-label={`${title} preview`} className="overflow-x-auto rounded-xl border border-border bg-surface-2 p-3 sm:p-5">
           <div
             ref={setFrame}
-            className="@container relative mx-auto h-[720px] shrink-0 overflow-hidden rounded-lg border border-border bg-bg shadow-sm [contain:layout]"
+            className="@container relative mx-auto h-[720px] shrink-0 overflow-hidden rounded-lg border border-border bg-bg text-fg shadow-sm [contain:layout]"
             style={{ width: viewports[viewport] }}
             data-testid="viewport"
           >

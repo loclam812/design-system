@@ -37,6 +37,44 @@ describe('layouts section', () => {
     expect(error).not.toHaveBeenCalled()
   })
 
+  it('shows code in a rule as code, without backticks', async () => {
+    await renderAt('/layouts/dashboard')
+    const rules = screen.getByRole('region', { name: 'Rules' })
+    expect(within(rules).getByText('stats', { selector: 'code' })).toBeInTheDocument()
+    expect(rules).not.toHaveTextContent('`')
+  })
+
+  it('links the components the layout is built from and copies its agent recipe', async () => {
+    const user = userEvent.setup()
+    await renderAt('/layouts/dashboard')
+    const builtFrom = screen.getByRole('region', { name: 'Built from' })
+    expect(within(builtFrom).getByRole('link', { name: 'DescriptionList' })).toHaveAttribute('href', '/components/description-list')
+    const recipe = screen.getByRole('region', { name: 'Agent recipe' })
+    expect(recipe).toHaveTextContent('agents/dashboard-page.md')
+    const writeText = vi.spyOn(navigator.clipboard, 'writeText').mockResolvedValue()
+    await user.click(within(recipe).getByRole('button', { name: 'Copy recipe' }))
+    expect(writeText.mock.calls[0]?.[0]).toContain('DashboardLayout')
+  })
+
+  it('says so when the recipe cannot be copied', async () => {
+    const user = userEvent.setup()
+    await renderAt('/layouts/dashboard')
+    vi.spyOn(navigator.clipboard, 'writeText').mockRejectedValue(new Error('denied'))
+    await user.click(screen.getByRole('button', { name: 'Copy recipe' }))
+    expect(await screen.findByText('Could not copy the recipe')).toBeInTheDocument()
+  })
+
+  it('draws the preview in the screen text colour', async () => {
+    await renderAt('/layouts/dashboard')
+    expect(screen.getByTestId('viewport')).toHaveClass('text-fg')
+  })
+
+  it.each(['/layouts', '/examples'])('titles each card on %s one level under the page heading', async (path) => {
+    await renderAt(path)
+    const cards = screen.getAllByRole('link', { name: /Open (layout|example)/ })
+    for (const card of cards) expect(within(card).getByRole('heading', { level: 2 })).toBeInTheDocument()
+  })
+
   it('links each layout to its neighbours', async () => {
     await renderAt('/layouts/detail')
     const nav = screen.getByRole('navigation', { name: 'Layout navigation' })

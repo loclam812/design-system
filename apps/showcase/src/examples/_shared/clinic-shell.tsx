@@ -1,6 +1,10 @@
-import { AppBar, AppShell, Avatar, AvatarFallback, Button, Input, InputGroup, InputGroupIcon, SideNav, SideNavFooter, SideNavItem, SideNavLabel } from 'design-system'
-import { CalendarDays, CalendarPlus, CircleHelp, FlaskConical, LayoutDashboard, Search, Settings, UserCog, Users } from 'lucide-react'
-import type { ReactNode } from 'react'
+import {
+  AppBar, AppShell, Avatar, AvatarFallback, Button, CommandGroup, CommandItem, CommandPalette, CommandPaletteTrigger, SideNav,
+  SideNavFooter, SideNavItem, SideNavLabel, toast,
+} from 'design-system'
+import { CalendarDays, CalendarPlus, CircleHelp, FlaskConical, LayoutDashboard, Settings, UserCog, UserPlus, Users } from 'lucide-react'
+import { type ReactNode, useContext, useState } from 'react'
+import { InPreview } from './preview-context'
 
 export type ClinicSection = 'today' | 'appointments' | 'patients' | 'lab-results' | 'booking' | 'team' | 'settings'
 
@@ -14,7 +18,14 @@ const items = [
   { id: 'settings', label: 'Settings', icon: Settings },
 ] as const
 
+const recentPatients = ['Ana Weber', 'Jonas Keller', 'Mira Schulz']
+
+const opening = (target: string) => () => toast(`Opening ${target}`, { description: 'In the product, this goes there directly.' })
+
 export function ClinicShell({ active, children }: { active: ClinicSection; children: ReactNode }) {
+  const [searching, setSearching] = useState(false)
+  const [query, setQuery] = useState('')
+  const inPreview = useContext(InPreview)
   const nav = (
     <SideNav>
       <SideNavLabel>Praxis Mitte</SideNavLabel>
@@ -34,18 +45,29 @@ export function ClinicShell({ active, children }: { active: ClinicSection; child
   )
   const appBar = (
     <AppBar
-      search={
-        <InputGroup>
-          <InputGroupIcon><Search /></InputGroupIcon>
-          <Input type="search" aria-label="Search the practice" placeholder="Search the practice" />
-        </InputGroup>
-      }
+      search={<CommandPaletteTrigger placeholder="Search the practice" onClick={() => setSearching(true)} />}
       actions={<Button variant="ghost" size="sm" iconOnly aria-label="Help"><CircleHelp /></Button>}
     />
   )
   return (
     <AppShell className="h-full" nav={nav} appBar={appBar}>
       {children}
+      <CommandPalette open={searching} onOpenChange={setSearching} onQueryChange={setQuery} shortcut={!inPreview} placeholder="Search pages, patients and actions">
+        <CommandGroup heading={query ? 'Patients' : 'Recent'}>
+          {recentPatients.map((name) => (
+            <CommandItem key={name} value={`patient-${name}`} icon={<Users />} meta="Patient" onSelect={opening(name)}>{name}</CommandItem>
+          ))}
+        </CommandGroup>
+        <CommandGroup heading="Pages">
+          {items.map(({ id, label, icon: Icon }) => (
+            <CommandItem key={id} value={`page-${id}`} icon={<Icon />} onSelect={opening(label)}>{label}</CommandItem>
+          ))}
+        </CommandGroup>
+        <CommandGroup heading="Actions">
+          <CommandItem value="new-appointment" icon={<CalendarPlus />} onSelect={opening('a new appointment')}>New appointment</CommandItem>
+          <CommandItem value="invite-teammate" icon={<UserPlus />} onSelect={opening('the invite form')}>Invite teammate</CommandItem>
+        </CommandGroup>
+      </CommandPalette>
     </AppShell>
   )
 }

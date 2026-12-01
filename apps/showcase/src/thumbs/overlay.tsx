@@ -1,5 +1,5 @@
-import { Button, Card, CardDescription, CardFooter, CardHeader, CardTitle, Separator } from 'design-system'
-import { CircleCheck, Pencil, Trash2, X } from 'lucide-react'
+import { Button, Card, CardDescription, CardFooter, CardHeader, CardTitle, CommandPaletteTrigger, Separator } from 'design-system'
+import { CircleCheck, LayoutDashboard, Pencil, Plus, Search, Trash2, Users, X } from 'lucide-react'
 
 // Overlays render through portals, so thumbnails draw them statically from library parts.
 function Scrim({ children, className = '' }: { children: React.ReactNode; className?: string }) {
@@ -100,3 +100,23 @@ export function ToasterThumb() {
     </div>
   )
 }
+
+export function CommandPaletteThumb() {
+  const row = 'flex items-center gap-2 rounded-sm px-2 py-1 text-small [&_svg]:size-3.5 [&_svg]:text-fg-muted'
+  return (
+    <div className="grid w-64 gap-2">
+      <CommandPaletteTrigger tabIndex={-1} />
+      <Card className="gap-0 overflow-hidden p-0 shadow-lg">
+        <div className="flex items-center gap-2 border-b border-border px-3 py-2 text-small text-fg-muted"><Search className="size-3.5" />ord</div>
+        <div className="grid gap-0.5 p-1.5">
+          <span className="px-2 pt-1 text-caption text-fg-muted">Pages</span>
+          <span className={`${row} bg-surface-2`}><LayoutDashboard />Orders</span>
+          <span className={row}><Users />Customers</span>
+          <span className="px-2 pt-1 text-caption text-fg-muted">Actions</span>
+          <span className={row}><Plus />Create order</span>
+        </div>
+      </Card>
+    </div>
+  )
+}
+

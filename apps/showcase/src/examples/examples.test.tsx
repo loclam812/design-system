@@ -296,11 +296,15 @@ describe('today', () => {
     expect(screen.getByRole('region', { name: "Today's schedule" })).toBeInTheDocument()
   })
 
-  it('fills the app bar with search and help, so it is never an empty strip', () => {
+  it('fills the app bar with search and help, and the search opens the command palette', async () => {
+    const user = userEvent.setup()
     render(<TodayExample />)
     const appBar = screen.getByRole('banner')
-    expect(within(appBar).getByRole('searchbox', { name: 'Search the practice' })).toBeInTheDocument()
     expect(within(appBar).getByRole('button', { name: 'Help' })).toBeInTheDocument()
+    await user.click(within(appBar).getByRole('button', { name: 'Search the practice' }))
+    const palette = await screen.findByRole('dialog', { name: 'Command palette' })
+    expect(within(palette).getByRole('option', { name: /Lab results/ })).toBeInTheDocument()
+    expect(within(palette).getByRole('option', { name: /New appointment/ })).toBeInTheDocument()
   })
 
   it('keeps the page when one widget fails, and retries only that widget', async () => {

@@ -47,7 +47,7 @@ describe('routes', () => {
   })
 
   it.each([
-    ['/', 'Interfaces that answer with a soft glow'],
+    ['/', 'Code is cheap. Consistency is not.'],
     ['/components', 'Components'],
     ['/examples', 'Examples'],
     ['/foundations', 'Foundations'],

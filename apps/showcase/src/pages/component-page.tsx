@@ -5,6 +5,7 @@ import { catalog } from '../catalog/catalog'
 import { Controls } from '../catalog/controls'
 import type { CatalogEntry, ControlValues } from '../catalog/types'
 import { CodeBlock } from '../code/code-block'
+import { InlineCode } from '../code/inline-code'
 import rules from '../generated/rules.json'
 import { NotFound } from './not-found'
 import { NeighborNav } from './neighbor-nav'
@@ -98,7 +99,7 @@ function ComponentDetail({ entry, prev, next }: { entry: CatalogEntry; prev?: Ca
         <section aria-labelledby="usage-rules" className="grid gap-3">
           <h2 id="usage-rules" className="font-display text-[16px] font-semibold">Usage rules</h2>
           <ul className="grid gap-2 pl-5 text-[15px] leading-7 text-fg [&>li]:list-disc">
-            {ruleList.map((rule, i) => <li key={i}>{rule}</li>)}
+            {ruleList.map((rule, i) => <li key={i}><InlineCode text={rule} /></li>)}
           </ul>
         </section>
       )}

@@ -31,6 +31,11 @@ describe('timeSlots', () => {
 })
 
 describe('TimePicker', () => {
+  it.each([[''], [null]])('shows the placeholder when the value is %j', (value) => {
+    render(<TimePicker aria-label="Time" slots={['09:00', '09:30']} value={value} onValueChange={() => {}} placeholder="Pick a time" />)
+    expect(screen.getByRole('combobox', { name: 'Time' })).toHaveTextContent('Pick a time')
+  })
+
   function setup(onValueChange = vi.fn()) {
     render(
       <TimePicker

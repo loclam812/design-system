@@ -56,18 +56,81 @@ describe('DescriptionList', () => {
       </DescriptionList>,
     )
     expect(container.querySelector('dl')).toHaveAttribute('data-layout', 'stacked')
-    expect(container.querySelector('dl')).toHaveClass('grid-cols-4', '@max-[360px]:grid-cols-2', '@max-[160px]:grid-cols-1')
+    expect(container.querySelector('dl')).toHaveClass('grid-cols-4', '@max-[686px]:grid-cols-2', '@max-[290px]:grid-cols-1')
     expect(container.querySelector('dl')).not.toHaveClass('@max-[760px]:grid-cols-2')
     expect(container.querySelector('[data-slot="description-item"]')).toHaveClass('flex-col')
     expect(screen.getByText('Pulse')).toHaveClass('text-caption')
     const value = container.querySelector('dd')!
     expect(value).toHaveClass('text-h2')
     expect(value).toHaveTextContent('72')
-    expect(screen.getByText('bpm')).toHaveClass('block')
+    expect(value.textContent).toContain('72\u00a0bpm')
+    expect(screen.getByText('bpm', { exact: false })).not.toHaveClass('block')
   })
 
   it('shows a unit in the inline layout too', () => {
     const { container } = render(<DescriptionList><DescriptionItem label="Weight" unit="kg">70</DescriptionItem></DescriptionList>)
     expect(container.querySelector('dd')).toHaveTextContent('70 kg')
+  })
+})
+
+describe('DescriptionItem change and action', () => {
+  it('colours a change by the tone the product gives, never by its direction', () => {
+    render(
+      <DescriptionList layout="stacked" columns={2}>
+        <DescriptionItem label="No-shows" change="3 from last week" trend="up" tone="bad">5</DescriptionItem>
+        <DescriptionItem label="Waiting time" change="4 min from last week" trend="down" tone="good">12</DescriptionItem>
+        <DescriptionItem label="Appointments" change="same as last Monday">14</DescriptionItem>
+      </DescriptionList>,
+    )
+    const change = (label: string) => screen.getByText(label).closest('[data-slot=description-item]')!.querySelector('[data-slot=description-change]')!
+    expect(change('No-shows')).toHaveClass('text-danger-soft-fg')
+    expect(change('No-shows')).toHaveClass('text-small')
+    expect(change('Waiting time')).toHaveClass('text-success-soft-fg')
+    expect(change('Appointments')).toHaveClass('text-fg-muted')
+  })
+
+  it('says the direction in words and hides the arrow from screen readers', () => {
+    render(
+      <DescriptionList layout="stacked">
+        <DescriptionItem label="No-shows" change="3 from last week" trend="up" tone="bad">5</DescriptionItem>
+      </DescriptionList>,
+    )
+    const change = document.querySelector('[data-slot=description-change]')!
+    expect(change).toHaveTextContent('up 3 from last week, worse')
+    expect(change.querySelector('svg')).toHaveAttribute('aria-hidden', 'true')
+    expect(change.closest('dd')).toBeInTheDocument()
+  })
+
+  it('puts the action under the value, inside the item', () => {
+    render(
+      <DescriptionList layout="stacked">
+        <DescriptionItem label="Waiting now" action={<a href="/queue">Open the queue</a>}>3</DescriptionItem>
+      </DescriptionList>,
+    )
+    const link = screen.getByRole('link', { name: 'Open the queue' })
+    expect(link.closest('[data-slot=description-action]')).toBeInTheDocument()
+    expect(link.closest('[data-slot=description-item]')).toHaveTextContent('Waiting now3Open the queue')
+  })
+
+  it('says good or bad news in words, and leaves a neutral change unjudged', () => {
+    render(
+      <DescriptionList layout="stacked">
+        <DescriptionItem label="Waiting time" change="4 min from last week" trend="down" tone="good">12</DescriptionItem>
+        <DescriptionItem label="Appointments" change="2 from last Monday" trend="up">14</DescriptionItem>
+      </DescriptionList>,
+    )
+    const [good, neutral] = document.querySelectorAll('[data-slot=description-change]')
+    expect(good).toHaveTextContent('down 4 min from last week, better')
+    expect(neutral).toHaveTextContent(/^up 2 from last Monday$/)
+  })
+
+  it('aligns the change with the value in the inline layout', () => {
+    render(<DescriptionList><DescriptionItem label="No-shows" change="3 from last week">5</DescriptionItem></DescriptionList>)
+    expect(document.querySelector('[data-slot=description-change]')).toHaveClass('justify-end')
+  })
+
+  it('shows a change of 0 as a change line', () => {
+    render(<DescriptionList layout="stacked"><DescriptionItem label="No-shows" change={0}>5</DescriptionItem></DescriptionList>)
+    expect(document.querySelector('[data-slot=description-change]')).toHaveTextContent('0')
   })
 })

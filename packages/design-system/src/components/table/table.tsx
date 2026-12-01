@@ -1,7 +1,9 @@
 import { ArrowDown, ArrowUp, ChevronsUpDown } from 'lucide-react'
 import type { ComponentProps, ReactNode } from 'react'
 import { cn } from '../../lib/cn.js'
+import { focusRing } from '../../lib/focus.js'
 import { Button } from '../button/button.js'
+import { Checkbox, type CheckboxProps } from '../checkbox/checkbox.js'
 
 export type TableProps = ComponentProps<'div'> & {
   /** Keeps the header visible while the body scrolls; set `maxHeight` too. */
@@ -18,7 +20,8 @@ export type TableProps = ComponentProps<'div'> & {
  * - Row actions sit in the last column behind a ⋯ menu.
  * - Filters above the table: below 480px the search takes a full row and the filters share the next row equally; no fixed widths there.
  * - The wrapper scrolls, so it is a focusable region that needs an accessible name (`aria-label` or `aria-labelledby`).
- * - Inside the wrapper, an EmptyState needs `className="border-0"`.
+ * - No results after a search or filter: a TableEmpty row holding an EmptyState, so the headers stay. Nothing yet (first use): an EmptyState in place of the table.
+ * - Row selection is the first column: TableSelectHead and TableSelectCell. The product keeps the selection; filtering to zero rows clears it.
  */
 export function Table({ className, stickyHeader, maxHeight, style, children, ...props }: TableProps) {
   return (
@@ -27,7 +30,8 @@ export function Table({ className, stickyHeader, maxHeight, style, children, ...
       role="region"
       tabIndex={0}
       className={cn(
-        'relative w-full overflow-auto rounded-md border border-border focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring',
+        'relative w-full overflow-auto rounded-md border border-border',
+        focusRing,
         stickyHeader && '[&_thead_th]:sticky [&_thead_th]:top-0 [&_thead_th]:z-1',
         className,
       )}
@@ -109,6 +113,49 @@ export function TableCell({ className, numeric, ...props }: TableCellProps) {
       className={cn('h-[calc(var(--control-h)+8px)] border-b border-border px-3', numeric && 'text-right tabular-nums', className)}
       {...props}
     />
+  )
+}
+
+export interface TableEmptyProps extends ComponentProps<'td'> {
+  /** The number of columns, so the row spans the whole table. */
+  colSpan: number
+}
+
+/** A full-width body row for "no results": put one EmptyState inside; its border is removed. */
+export function TableEmpty({ className, ...props }: TableEmptyProps) {
+  return (
+    <TableRow className="hover:bg-transparent">
+      <td data-slot="table-empty" className={cn('p-0 [&_[data-slot=empty-state]]:border-0', className)} {...props} />
+    </TableRow>
+  )
+}
+
+type SelectProps = Omit<CheckboxProps, 'label' | 'description' | 'aria-label'>
+
+export interface TableSelectHeadProps extends SelectProps {
+  /** The accessible name of the select-all checkbox. */
+  label?: string
+}
+
+/** The select-all header cell. Pass `checked="indeterminate"` when some rows are selected. */
+export function TableSelectHead({ label = 'Select all rows', className, ...props }: TableSelectHeadProps) {
+  return (
+    <th data-slot="table-select-head" className={cn('h-control w-10 border-b border-border bg-surface-2 pr-0 pl-3', className)}>
+      <Checkbox aria-label={label} {...props} />
+    </th>
+  )
+}
+
+export interface TableSelectCellProps extends SelectProps {
+  /** The accessible name, naming the row: "Select Anna Weber". */
+  label: string
+}
+
+export function TableSelectCell({ label, className, ...props }: TableSelectCellProps) {
+  return (
+    <td data-slot="table-select-cell" className={cn('w-10 border-b border-border pr-0 pl-3', className)}>
+      <Checkbox aria-label={label} {...props} />
+    </td>
   )
 }
 

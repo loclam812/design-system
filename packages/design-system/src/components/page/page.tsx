@@ -11,7 +11,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
  * - Padding 24px, 16px below 640px; 24px between the header and the content, on every page.
  */
 export function Page({ className, ...props }: ComponentProps<'div'>) {
-  return <div data-slot="page" className={cn('grid min-w-0 content-start gap-6 p-6 @max-[640px]:p-4', className)} {...props} />
+  return <div data-slot="page" className={cn('grid min-w-0 grid-cols-1 content-start gap-6 p-6 @max-[640px]:p-4', className)} {...props} />
 }
 
 export function PageHeaderMeta({ className, ...props }: ComponentProps<'div'>) {

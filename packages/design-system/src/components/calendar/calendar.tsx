@@ -1,6 +1,7 @@
 import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp } from 'lucide-react'
 import { DayPicker, type DayPickerProps, type PropsBase } from 'react-day-picker'
 import { cn } from '../../lib/cn.js'
+import { focusRing, focusWithinRing } from '../../lib/focus.js'
 
 export type CalendarProps = DayPickerProps
 
@@ -15,11 +16,11 @@ function Chevron({ orientation = 'right' }: { orientation?: keyof typeof chevron
 }
 
 const navButton =
-  'inline-flex size-control-sm cursor-pointer items-center justify-center rounded-sm text-fg hover:bg-surface-2 disabled:cursor-not-allowed aria-disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring'
+  `inline-flex size-control-sm cursor-pointer items-center justify-center rounded-sm text-fg hover:bg-surface-2 disabled:cursor-not-allowed aria-disabled:cursor-not-allowed ${focusRing}`
 
 const dayButton = [
   'size-8 cursor-pointer rounded-sm text-[13px] tabular-nums text-fg hover:bg-surface-2',
-  'focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring',
+  focusRing,
 ].join(' ')
 
 function mergeClassNames(base: Record<string, string>, extra: CalendarProps['classNames']) {
@@ -49,7 +50,7 @@ export function Calendar({ className, classNames, weekStartsOn = 1, showOutsideD
         caption_label: 'inline-flex items-center gap-1',
         dropdowns: 'flex items-center gap-1',
         dropdown_root:
-          'relative inline-flex h-control-sm items-center rounded-sm px-1.5 hover:bg-surface-2 has-focus-visible:ring-3 has-focus-visible:ring-ring data-[disabled=true]:opacity-50',
+          `relative inline-flex h-control-sm items-center rounded-sm px-1.5 hover:bg-surface-2 ${focusWithinRing} data-[disabled=true]:opacity-50`,
         dropdown: 'absolute inset-0 w-full cursor-pointer appearance-none opacity-0',
         nav: 'absolute right-0 top-0 flex items-center gap-1',
         button_previous: navButton,

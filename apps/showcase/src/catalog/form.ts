@@ -19,6 +19,7 @@ export const formEntries: CatalogEntry[] = [
       ['variants', 'Variants and states'],
       ['sizes-icons', 'Sizes and icons'],
       ['as-link', 'As a link'],
+      ['link', 'Link variant: inline, beside a label, disabled'],
     ]),
     playground: {
       controls: [
@@ -273,6 +274,20 @@ export const formEntries: CatalogEntry[] = [
     demos: demosOf('file-upload', [
       ['rows', 'File rows'],
       ['simulated-upload', 'Simulated upload'],
+    ]),
+  },
+  {
+    slug: 'stepper',
+    name: 'Stepper',
+    group: 'Form',
+    summary: 'Where a person is in a flow of several screens: the full step list, or "Step n of N" in narrow columns.',
+    exports: ['Stepper'],
+    Thumbnail: T.StepperThumb,
+    demos: demosOf('stepper', [
+      ['list', 'Step list with Back and Next'],
+      ['compact', 'Compact, on the auth frame'],
+      ['narrow', 'The list in a 320px container'],
+      ['long-names', 'Five long German steps: only the current one is named below 760px', { frame: true }],
     ]),
   },
   {

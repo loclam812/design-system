@@ -98,6 +98,37 @@ package that depends on the library.
 Ask for screens by intent, e.g. "a list page of today's appointments with a status filter". Review the result
 against the checklist in section 3, as you would a person's code.
 
+## 5. Lint
+
+The package ships a lint plugin at `design-system/eslint` that catches what the golden rules forbid, with the fix in
+each message: raw form and table elements, arbitrary values, palette or raw CSS colours, direct imports of the
+primitives the library wraps, and `className` that restyles a library component.
+
+- ESLint, in `eslint.config.js`. It covers `.js`, `.jsx`, `.ts` and `.tsx`; for TypeScript files, list `typescript-eslint`'s
+  config before it so ESLint has a TypeScript parser (TypeScript up to 6):
+  ```js
+  import designSystem from 'design-system/eslint'
+
+  export default [designSystem.configs.recommended]
+  ```
+- oxlint, in `.oxlintrc.json` (use this with TypeScript 7, which `typescript-eslint` cannot parse yet):
+  ```json
+  {
+    "jsPlugins": ["design-system/eslint"],
+    "rules": {
+      "design-system/no-raw-element": "error",
+      "design-system/no-arbitrary-value": "error",
+      "design-system/no-raw-color": "error",
+      "design-system/no-direct-primitive": "error",
+      "design-system/no-restyle": "warn"
+    }
+  }
+  ```
+
+`no-restyle` allows layout utilities (margin, size, position, grid and flex placement, text alignment). Allow more
+per project with `'design-system/no-restyle': ['warn', { allow: ['text-fg-muted', 'pt-'] }]`; an entry ending in
+`-` matches by prefix. Brand differences belong in the theme inputs (section 2), not in `className`.
+
 ## Troubleshooting
 
 | Symptom | Cause and fix |

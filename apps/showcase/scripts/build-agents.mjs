@@ -15,6 +15,29 @@ const GOLDEN_RULES = [
   'When no component fits, ask before building one.',
 ]
 
+const CHECK_YOUR_WORK = [
+  '## Check your work',
+  "Run the project's lint before finishing; fix every `design-system/*` error; treat `no-restyle` warnings as a sign a token or variant is missing.",
+  'Turn the lint on once per project. ESLint (`eslint.config.js`); for `.ts` and `.tsx` files, list `typescript-eslint`\'s config before it so ESLint has a TypeScript parser:',
+  ['```js', "import designSystem from 'design-system/eslint'", '', 'export default [designSystem.configs.recommended]', '```'].join('\n'),
+  'oxlint (`.oxlintrc.json`), which also covers TypeScript 7 projects:',
+  [
+    '```json',
+    '{',
+    '  "jsPlugins": ["design-system/eslint"],',
+    '  "rules": {',
+    '    "design-system/no-raw-element": "error",',
+    '    "design-system/no-arbitrary-value": "error",',
+    '    "design-system/no-raw-color": "error",',
+    '    "design-system/no-direct-primitive": "error",',
+    '    "design-system/no-restyle": "warn"',
+    '  }',
+    '}',
+    '```',
+  ].join('\n'),
+  "A project allows extra classes on components with `'design-system/no-restyle': ['warn', { allow: ['text-fg-muted'] }]` (an entry ending in `-` matches by prefix). Brand differences belong in the theme inputs, not in `className`.",
+].join('\n\n')
+
 const bullets = (items) => items.map((item) => `- ${item}`).join('\n')
 const names = (list) => `{${list.join(', ')}}`
 
@@ -52,9 +75,10 @@ export function findDts(componentsDir) {
 
 function ruleLines(c, rules) {
   const keys = c.ruleKeys ?? [c.name]
+  const plain = (key) => key === c.name || (key === keys[0] && keys.length === 1)
   const seen = new Set()
   return keys
-    .flatMap((key) => (rules[key] ?? []).map((rule) => (key === keys[0] || key === c.name ? rule : `**${key}**: ${rule}`)))
+    .flatMap((key) => (rules[key] ?? []).map((rule) => (plain(key) ? rule : `**${key}**: ${rule}`)))
     .filter((line) => !seen.has(line) && seen.add(line))
 }
 
@@ -75,7 +99,7 @@ export function renderAgents({ layouts, catalog, rules, tokens, dts = {} }) {
     .join('\n\n')}`
 
   const files = {
-    'AGENTS.md': `${[index, `## Golden rules\n\n${bullets(GOLDEN_RULES)}`, renderTokens(tokens), picker, components].join('\n\n')}\n`,
+    'AGENTS.md': `${[index, `## Golden rules\n\n${bullets(GOLDEN_RULES)}`, renderTokens(tokens), CHECK_YOUR_WORK, picker, components].join('\n\n')}\n`,
   }
   for (const l of layouts) {
     const code = l.files.map((f) => `\`${f.name}\`:\n\n\`\`\`tsx\n${f.source.replace(/\n$/, '')}\n\`\`\``).join('\n\n')

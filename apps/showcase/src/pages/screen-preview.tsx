@@ -42,12 +42,12 @@ export function ScreenPreview({ title, Screen, files, states, note }: ScreenPrev
           </SegmentedControl>
         </div>
       </div>
-      <TabsContent value="preview" className="pt-4">
+      <TabsContent value="preview">
         {note && <p className="pb-3 text-small text-fg-muted">{note}</p>}
         <section aria-label={`${title} preview`} className="overflow-x-auto rounded-xl border border-border bg-surface-2 p-3 sm:p-5">
           <div
             ref={setFrame}
-            className="@container relative mx-auto h-[720px] shrink-0 overflow-hidden rounded-lg border border-border bg-bg shadow-sm [contain:layout]"
+            className="@container relative mx-auto h-[720px] shrink-0 overflow-hidden rounded-lg border border-border bg-bg text-fg shadow-sm [contain:layout]"
             style={{ width: viewports[viewport] }}
             data-testid="viewport"
           >
@@ -59,7 +59,7 @@ export function ScreenPreview({ title, Screen, files, states, note }: ScreenPrev
           </div>
         </section>
       </TabsContent>
-      <TabsContent value="code" className="pt-4">
+      <TabsContent value="code">
         <Tabs defaultValue={files[0]?.name}>
           <TabsList aria-label="Source files">
             {files.map((file) => (
@@ -69,7 +69,7 @@ export function ScreenPreview({ title, Screen, files, states, note }: ScreenPrev
             ))}
           </TabsList>
           {files.map((file) => (
-            <TabsContent key={file.name} value={file.name} className="pt-4">
+            <TabsContent key={file.name} value={file.name}>
               <CodeBlock code={file.source} lang="tsx" />
             </TabsContent>
           ))}

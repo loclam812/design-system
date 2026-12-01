@@ -5,13 +5,14 @@
   "type": "module",
   "scripts": {
     "extract-rules": "node scripts/extract-rules.mjs && node scripts/write-contrast.mjs",
-    "predev": "node scripts/extract-rules.mjs && node scripts/write-contrast.mjs",
+    "predev": "node scripts/extract-rules.mjs && node scripts/write-contrast.mjs && node scripts/lint-freehand.mjs",
     "dev": "vite",
-    "prebuild": "node scripts/extract-rules.mjs && node scripts/write-contrast.mjs",
+    "prebuild": "node scripts/extract-rules.mjs && node scripts/write-contrast.mjs && node scripts/lint-freehand.mjs",
     "build": "tsc --noEmit && vite build && node scripts/prerender-heads.mjs && node scripts/build-agents.mjs",
     "agents": "node scripts/build-agents.mjs",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "lint": "oxlint -c .oxlintrc.json src/demos src/examples/*/ src/layouts"
   },
   "dependencies": {
     "design-system": "workspace:*",
@@ -32,6 +33,7 @@
     "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "6.3.0",
     "jsdom": "31.0.1",
+    "oxlint": "1.95.0",
     "tailwindcss": "4.3.5",
     "typescript": "7.0.2",
     "vite": "8.3.8",

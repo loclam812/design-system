@@ -14,15 +14,47 @@ Build screens by composing these components and layouts. Never re-create them.
 
 Tokens (Tailwind utilities, nothing else): colours `bg|text|border-{bg, surface, surface-2, surface-3, fg, fg-muted, border, border-strong, primary, primary-hover, primary-press, primary-hi, glow, primary-fg, primary-soft, primary-soft-fg, ring, danger, danger-hover, danger-fg, danger-soft, danger-soft-fg, danger-ring, success, success-soft, success-soft-fg, warning, warning-soft, warning-soft-fg, scrim}`; type `text-{display, h1, h2, body, small, caption}`; radius `rounded-{sm, md, lg}`; shadow `shadow-{sm, md, lg, primary}`; control height `h-{control-sm, control, control-lg}`; spacing Tailwind default scale (`p-4`, `gap-2`), never `[...]` values.
 
+## Check your work
+
+Run the project's lint before finishing; fix every `design-system/*` error; treat `no-restyle` warnings as a sign a token or variant is missing.
+
+Turn the lint on once per project. ESLint (`eslint.config.js`); for `.ts` and `.tsx` files, list `typescript-eslint`'s config before it so ESLint has a TypeScript parser:
+
+```js
+import designSystem from 'design-system/eslint'
+
+export default [designSystem.configs.recommended]
+```
+
+oxlint (`.oxlintrc.json`), which also covers TypeScript 7 projects:
+
+```json
+{
+  "jsPlugins": ["design-system/eslint"],
+  "rules": {
+    "design-system/no-raw-element": "error",
+    "design-system/no-arbitrary-value": "error",
+    "design-system/no-raw-color": "error",
+    "design-system/no-direct-primitive": "error",
+    "design-system/no-restyle": "warn"
+  }
+}
+```
+
+A project allows extra classes on components with `'design-system/no-restyle': ['warn', { allow: ['text-fg-muted'] }]` (an entry ending in `-` matches by prefix). Brand differences belong in the theme inputs, not in `className`.
+
 ## Pick a layout
 
 Before building a page, read its layout file (summary, rules and source to copy).
 
 | Intent | Use when | Layout file |
 | --- | --- | --- |
+| Dashboard | Use when people start their day: key figures, what needs attention, and a way into each list. | `node_modules/design-system/agents/dashboard-page.md` |
 | List page | Use when people scan, search and act on many records of one kind. | `node_modules/design-system/agents/list-page.md` |
 | Detail page | Use when people read and act on one record, such as a patient or an order. | `node_modules/design-system/agents/detail-page.md` |
+| Split view | Use when people work through many records one after another and act on each, such as a review queue or an inbox. | `node_modules/design-system/agents/split-page.md` |
 | Form page | Use when people create or edit one record and save it in one step. | `node_modules/design-system/agents/form-page.md` |
+| Multi-step flow | Use when people create one record in ordered steps: a later step depends on an earlier answer, a server check sits between steps, or the form passes about 12 fields. | `node_modules/design-system/agents/flow-page.md` |
 | Settings page | Use when people tune preferences that take effect as soon as they change. | `node_modules/design-system/agents/settings-page.md` |
 | State page | Use when a page cannot show its content: not found, forbidden, an error, or nothing yet. | `node_modules/design-system/agents/state-page.md` |
 | Auth page | Use when people sign in, register or verify before they reach the app. | `node_modules/design-system/agents/auth-page.md` |
@@ -43,6 +75,9 @@ Triggers an action. One primary per view; the rest secondary, outline or ghost.
 - Icon-only buttons need an accessible label and a tooltip.
 - Loading keeps the button width and disables it, so it cannot be clicked twice.
 - Defaults to `type="button"`; pass `type="submit"` for the form's submit button.
+- A link (asChild) is never disabled or loading; render a Button without asChild for those states.
+- `variant="link"` is a text action inside a sentence or beside a field label ("Forgot password?"). It takes the sentence's size; `size` and `iconOnly` do not change it. Its hit area is 24px high.
+- The link variant never shows a spinner: `loading` only disables it. Confirm the action with a toast.
 
 ### ButtonGroup
 
@@ -92,7 +127,7 @@ Single-line text input and multi-line Textarea.
 `dist/components/input/input.d.ts`
 
 - Disabled means it cannot change right now; the field's help text says why.
-- The focus glow is the library's signature; do not override it per product.
+- Every focusable part has the same focus: a 2px ring with a soft glow, drawn inside where an edge would clip the glow. It is the library's signature; do not override it per product. A custom focusable element takes `focusRing`.
 
 ### OtpInput
 
@@ -257,6 +292,19 @@ A drop zone with per-file progress rows for uploads.
 - Pass `multiple={false}` for a single file; extra dropped files are rejected with "Only one file".
 - Presentational: the product owns the upload and feeds `FileItem` the state.
 
+### Stepper
+
+Where a person is in a flow of several screens: the full step list, or "Step n of N" in narrow columns.
+
+`dist/components/stepper/stepper.d.ts`
+
+- Use steps only when a later step depends on an earlier answer or a server check (an emailed code), or the form passes about 12 fields; otherwise one page of FormSections on FormLayout.
+- `variant="list"` for 3 or more steps; `variant="compact"` for 2 steps and narrow columns such as the auth form.
+- Put it above the step's heading. Back and Next are the step's own Buttons in its ActionBar (or under the form on the auth frame); Next validates the step, shows errors inline and focuses the first invalid field.
+- After Next or Back, move focus to the new step's heading. A Stepper that stays mounted announces the step change; one that mounts with its step does not, so the focused heading carries the change.
+- Only done steps can be chosen, through `onStepSelect`; values the person typed are kept when they go back.
+- A server error on the last step shows an Alert above its fields and keeps every value.
+
 ### Progress
 
 A bar for known progress, plus a Spinner for unknown waits.
@@ -388,14 +436,17 @@ Moves through long lists page by page, collapsing distant pages.
 
 ### DescriptionList
 
-Label and value pairs for detail pages, in 1 to 4 columns that collapse on narrow containers.
+Label and value pairs for detail pages, and the key figures of a dashboard with their change and a link.
 
 `dist/components/description-list/description-list.d.ts`
 
 - Label and value pairs for a detail page, such as a patient's date of birth, doctor and phone.
-- Pick 1 to 4 columns by how many pairs fit; the list collapses itself on narrow widths (inline: below 760px and 480px; stacked: below 360px and 160px).
+- Pick 1 to 4 columns by how many pairs fit; the list collapses itself on narrow widths (inline: below 760px and 480px; stacked: below 686px, 480px and 290px).
 - Keep labels short nouns; the value is the data, not a sentence. Long values such as emails wrap.
-- `layout="inline"` (default) puts the label left and the value right. `layout="stacked"` puts a small label above a large value, for key figures such as vitals; add `unit`, which sits on its own line under the value so a long figure never splits from it.
+- `layout="inline"` (default) puts the label left and the value right. `layout="stacked"` puts a small label above a large value, for key figures such as vitals; add `unit`, which follows the value in small text, joined to it so the two stay on one line wherever the figure fits.
+- Key figures on a dashboard are stacked items in one Card, 2 to 6 of them; `columns={4}` when wide.
+- `change` holds the amount and the period only ("3 from last week", never "3 more"); `trend` draws the arrow and is read as "up" or "down". `tone` says whether the change is good or bad: it picks the colour, never the direction, and is read as "better" or "worse". Leave `tone` out when the change is neither.
+- `action` is one link to the list behind the figure, such as `<Button variant="link" asChild><a href="/queue">Open the queue</a></Button>`.
 
 ### Table
 
@@ -409,7 +460,8 @@ Dense rows with sorting, selection and a bulk-action toolbar.
 - Row actions sit in the last column behind a ⋯ menu.
 - Filters above the table: below 480px the search takes a full row and the filters share the next row equally; no fixed widths there.
 - The wrapper scrolls, so it is a focusable region that needs an accessible name (`aria-label` or `aria-labelledby`).
-- Inside the wrapper, an EmptyState needs `className="border-0"`.
+- No results after a search or filter: a TableEmpty row holding an EmptyState, so the headers stay. Nothing yet (first use): an EmptyState in place of the table.
+- Row selection is the first column: TableSelectHead and TableSelectCell. The product keeps the selection; filtering to zero rows clears it.
 
 ### Card
 
@@ -516,7 +568,7 @@ The application frame: side navigation, app bar and a responsive drawer.
 - Sidebar 220px for the main sections, one level only. Second-level navigation is Tabs inside the page.
 - App bar 56px with global search (⌘K) and the user menu.
 - The shell fills the screen (`h-dvh`) and never grows with its content: the sidebar and the page scroll on their own, and the app bar stays put. Inside a frame or preview, pass `h-full` (or another fixed height) in `className`.
-- The page scrolls inside `main`, not the window, so scroll restoration and `scrollTo` target the `[data-slot=app-shell-main]` element.
+- The page scrolls inside `main`, not the window, so scroll restoration and `scrollTo` target the `[data-slot=app-shell-main]` element. A FormLayout page scrolls its own `[data-slot=form-layout-body]` instead.
 - Page padding 24px, 16px below 640px. Below 640px the sidebar becomes a drawer behind the menu button.
 - Tables use the full width; forms and reading content cap at about 720px.
 - Error pages keep the AppShell around them, so navigation still works.
@@ -539,18 +591,55 @@ Page padding and a header with breadcrumb, meta, secondary and primary actions.
 - **PageHeader**: One h1 per page: use `headingLevel={2}` when the header sits inside a region that already has the page h1.
 - **PageHeader**: 24px from the header to the content, on every page.
 
-### ListLayout and FormLayout
+### Page layouts
 
-Ready frames for a list page (header, toolbar, table, count and pagination) and a form page (header, sections, sticky actions).
+Ready frames for a dashboard, a list page, a form page, a detail page and a settings page, plus main and side columns.
 
 `dist/components/page-layout/page-layout.d.ts`
 
-- Put the search first in `toolbar`; it grows up to 320px, and filters follow it. Below 480px the search takes a full row and the filters share the next row equally.
-- Children are the Table, or an EmptyState when nothing matches.
-- Show `summary` and `pagination` only when there are rows; leave them out for an empty result.
+- **ListLayout**: Put the search first in `toolbar`; it grows up to 320px, and filters follow it. Below 480px the search takes a full row and the filters share the next row equally.
+- **ListLayout**: Children are the Table. When a search or filter matches nothing, keep the Table and put a TableEmpty in its body; an EmptyState replaces the Table only when there is nothing yet (first use).
+- **ListLayout**: Show `summary` and `pagination` only when there are rows; leave them out for an empty result.
 - **FormLayout**: Children are FormSections; the frame stacks them 24px apart in a column up to 768px wide.
 - **FormLayout**: `actions` holds Cancel (`type="button"`) and one submit button; validation runs in JS, so the form sets `noValidate`.
-- **FormLayout**: The action bar sticks to the bottom of the scrolling area, so give the frame a scrolling parent with a height.
+- **FormLayout**: The frame fills its parent's height: the sections scroll above the ActionBar, which stays outside the scrolling area, so it never moves while the page scrolls or bounces. Make it the only child of a parent with a height, such as AppShell's main; put banners inside it, above the sections.
+- **FormLayout**: A flow of several steps passes its Stepper in `stepper`, never among the children, so it always sits between the header and the step.
+- **FormLayout**: In a flow, `actions` holds Cancel on every step (left, `className="order-first"`, before the save state), Back from step 2, and Next or the final Create (right). Cancel with nothing typed leaves the flow; with anything typed it asks "Discard …?" in an AlertDialog first, and so does in-app navigation (a router blocker such as react-router `useBlocker`). Closing the tab with anything typed gets the browser's own prompt (`beforeunload`).
+- **FormLayout**: After the final step, go to the record the flow created, with a success toast, and move focus to its heading. The current step lives in state, not the URL, while the values live in memory.
+- **DetailLayout**: Children are Tabs, with one Card, one Table or PageColumns per tab body; a record with one part skips the Tabs.
+- **DetailLayout**: Safety-critical information goes in `alerts`, above the tabs, never inside one. At most two Alerts; they stack 16px apart.
+- **DetailLayout**: Keep the record identifiers that lists show in the header meta, and always give a breadcrumb back to the list.
+- **DetailLayout**: While loading, show Skeletons in the shape of the header and two cards, with a `role="status"` text for screen readers; not found, forbidden and errors render a StatePage instead of the frame.
+- **PageColumns**: Use it for a detail tab with a summary, or the Card widgets of a dashboard: the main content in children, short facts in `aside`.
+- **PageColumns**: A Table needs 560px, more than the main column has below about 1060px: put a Table in the full row, never in a column.
+- **PageColumns**: Below 768px the columns stack with the main column first.
+- **PageColumns**: Each column stacks its Cards 16px apart.
+- **SettingsLayout**: Each change applies at once and is confirmed with a toast; there is no form and no Save button. A failed save puts the control back and shows `toast.error` with the reason.
+- **SettingsLayout**: Up to four groups: one FormSection each, on one page. From five groups: Tabs as children, each TabsContent holding FormSections with no extra heading, and the selected tab kept in the URL.
+- **SettingsLayout**: Each row is a SettingRow with one control in FieldControl; a control the person may not change is disabled, and its description says why.
+- **SettingsLayout**: Keep destructive or irreversible actions off the settings page.
+- **DashboardLayout**: `stats` is one Card with `<DescriptionList layout="stacked">` of 2 to 6 figures; each figure may carry a `change` with its `tone` and one `action` link to its list.
+- **DashboardLayout**: Children are the widgets, each a Card with a title: a Table widget takes the full row; Card widgets without a Table sit side by side in PageColumns.
+- **DashboardLayout**: A widget that fails shows its message and a Retry button inside its own Card; the rest of the page stays. Only when everything fails does a StatePage replace the frame.
+- **DashboardLayout**: A widget with nothing to show holds an EmptyState with one way forward, never a blank Card.
+- **DashboardLayout**: No charts yet: trends are the `change` text of a figure.
+
+### SplitLayout
+
+A review queue beside the open record: a list pane and a detail pane that scroll on their own, one pane on narrow screens.
+
+`dist/components/split-layout/split-layout.d.ts`
+
+- Use it when people work through many records one after another and act on each (a review queue, an inbox). To find one record, use ListLayout and a detail page.
+- `list` holds a SplitList of SplitListItems, links that put the record in the URL; `listHeader` holds the title with the count and a search. The list pane is 320px wide; the detail takes the rest.
+- `children` is the open record, or an EmptyState ("Choose a result to review it") when none is open; never open the first row by itself. With an empty queue, render no children: the list then takes the full width with its own EmptyState.
+- Choosing a row opens the record and moves focus to its heading; Back (below 768px) returns focus to the open row, which stays marked. The list is one Tab stop; the arrow keys, Home and End move between rows.
+- With a filter on, the next record comes from the rows shown; when the open record is outside the filter, say so above it; when no row matches, show an EmptyState with Clear filter.
+- Below 768px one pane shows: the list, or the record when `detailOpen`. Pass the "Back to …" link in `back`, for example `<Button variant="link" asChild>`; the frame shows it only then.
+- An action that removes the record from the list opens the next one, moves focus to its heading and shows a toast; after the last one, the list shows its EmptyState.
+- The record pane reads and acts; editing opens a Dialog or the form page, so moving to another row never loses input.
+- **SplitListItem**: One title, one meta line and at most one Badge; the title truncates, never wraps the row taller.
+- **SplitListItem**: Mark the open record with `current`; keep the row a link so every record has a URL.
 
 ### FormSection
 
@@ -560,7 +649,7 @@ Groups related fields with a title, and pins save actions in an ActionBar.
 
 - Each section has a title and a short description on the left, fields on the right.
 - Fields cap at 560px, two per row, one per row below 480px.
-- **ActionBar**: Sticks to the bottom of the scrolling area: save state on the left, Cancel and the primary action on the right.
+- **ActionBar**: Save state on the left, Cancel and the primary action on the right; a multi-step flow moves Cancel to the far left with `className="order-first"`. In FormLayout it sits under the scrolling sections; on its own it sticks to the bottom of the scrolling area.
 - **ActionBar**: The primary button stays enabled. Clicking it shows the errors, as on the form validation page.
 - **ActionBar**: Leaving with unsaved changes asks first, using the "Save changes?" AlertDialog.
 

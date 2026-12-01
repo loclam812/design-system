@@ -2,6 +2,7 @@ import { Check, Minus } from 'lucide-react'
 import { Checkbox as CheckboxPrimitive } from 'radix-ui'
 import type { ComponentProps, ReactNode } from 'react'
 import { cn } from '../../lib/cn.js'
+import { focusRing } from '../../lib/focus.js'
 import { LabelledControl } from '../../lib/labelled-control.js'
 
 export interface CheckboxProps extends ComponentProps<typeof CheckboxPrimitive.Root> {
@@ -22,7 +23,8 @@ export function Checkbox({ label, description, className, ...props }: CheckboxPr
       className={cn(
         'inline-grid size-4 shrink-0 place-content-center rounded-[min(4px,var(--radius-sm))] border border-border-strong bg-surface text-primary-fg transition-colors',
         'data-[state=checked]:border-primary data-[state=checked]:bg-primary data-[state=indeterminate]:border-primary data-[state=indeterminate]:bg-primary',
-        'aria-invalid:border-danger focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring aria-invalid:focus-visible:ring-danger-ring',
+        focusRing,
+        'aria-invalid:border-danger aria-invalid:focus-visible:ring-danger-ring aria-invalid:focus-visible:shadow-none',
         'cursor-pointer disabled:cursor-not-allowed disabled:opacity-50',
         'motion-safe:data-[state=checked]:animate-pop',
         !label && className,

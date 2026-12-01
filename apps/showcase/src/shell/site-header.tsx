@@ -1,16 +1,4 @@
-import {
-  Button,
-  Sheet,
-  SheetBody,
-  SheetContent,
-  SheetDescription,
-  SheetHeader,
-  SheetTitle,
-  SheetTrigger,
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from 'design-system'
+import { Button, Sheet, SheetBody, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger, Tooltip, TooltipContent, TooltipTrigger, focusRing } from 'design-system'
 import { GitBranch, Menu } from 'lucide-react'
 import { useState } from 'react'
 import { Link, NavLink } from 'react-router'
@@ -18,13 +6,13 @@ import { GITHUB_URL, navItems } from './nav'
 import { ThemeControls } from './theme-controls'
 
 const linkClasses =
-  'whitespace-nowrap rounded-md px-3 py-1.5 text-body font-medium text-fg-muted transition-colors hover:text-fg focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring aria-[current=page]:bg-primary-soft aria-[current=page]:text-primary-soft-fg'
+  `whitespace-nowrap rounded-md px-3 py-1.5 text-body font-medium text-fg-muted transition-colors hover:text-fg aria-[current=page]:bg-primary-soft aria-[current=page]:text-primary-soft-fg ${focusRing}`
 
 function Logo() {
   return (
     <Link
       to="/"
-      className="flex items-baseline gap-2 rounded-md font-display text-h2 font-bold tracking-tight focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring"
+      className={`flex items-baseline gap-2 rounded-md font-display text-h2 font-bold tracking-tight ${focusRing}`}
     >
       Design System
     </Link>

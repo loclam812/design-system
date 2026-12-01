@@ -2,6 +2,7 @@ import { Menu } from 'lucide-react'
 import { Slot } from 'radix-ui'
 import { createContext, use, useState, type ComponentProps, type MouseEvent, type ReactNode } from 'react'
 import { cn } from '../../lib/cn.js'
+import { focusRing } from '../../lib/focus.js'
 import { Button } from '../button/button.js'
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '../sheet/sheet.js'
 
@@ -22,7 +23,7 @@ export interface AppShellProps extends Omit<ComponentProps<'div'>, 'children'> {
  * - Sidebar 220px for the main sections, one level only. Second-level navigation is Tabs inside the page.
  * - App bar 56px with global search (⌘K) and the user menu.
  * - The shell fills the screen (`h-dvh`) and never grows with its content: the sidebar and the page scroll on their own, and the app bar stays put. Inside a frame or preview, pass `h-full` (or another fixed height) in `className`.
- * - The page scrolls inside `main`, not the window, so scroll restoration and `scrollTo` target the `[data-slot=app-shell-main]` element.
+ * - The page scrolls inside `main`, not the window, so scroll restoration and `scrollTo` target the `[data-slot=app-shell-main]` element. A FormLayout page scrolls its own `[data-slot=form-layout-body]` instead.
  * - Page padding 24px, 16px below 640px. Below 640px the sidebar becomes a drawer behind the menu button.
  * - Tables use the full width; forms and reading content cap at about 720px.
  * - Error pages keep the AppShell around them, so navigation still works.
@@ -83,7 +84,8 @@ export function SideNavItem({ asChild = false, active = false, className, ...pro
       aria-current={active ? 'page' : undefined}
       className={cn(
         'flex h-control items-center gap-2.5 rounded-sm px-2.5 text-body font-medium text-fg-muted no-underline [&_svg]:size-4 [&_svg]:shrink-0',
-        'hover:bg-surface-2 hover:text-fg focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring',
+        'hover:bg-surface-2 hover:text-fg',
+        focusRing,
         'aria-[current=page]:bg-primary-soft aria-[current=page]:text-primary-soft-fg',
         className,
       )}

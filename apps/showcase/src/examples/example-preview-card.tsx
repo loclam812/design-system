@@ -1,15 +1,16 @@
-import { Card } from 'design-system'
+import { Card, focusRing } from 'design-system'
 import { ArrowRight } from 'lucide-react'
 import type { ComponentType } from 'react'
 import { Link } from 'react-router'
 
 /** Screens lay out with container queries, so they render at desktop width (frame width / 0.28) and are scaled down to fill the frame. */
-export function ExamplePreviewCard({ to, item, label = 'Open example' }: { to: string; item: { title: string; summary: string; Screen: ComponentType }; label?: string }) {
+export function ExamplePreviewCard({ to, item, label = 'Open example', headingLevel = 3 }: { to: string; item: { title: string; summary: string; Screen: ComponentType }; label?: string; headingLevel?: 2 | 3 }) {
   const { Screen } = item
+  const Heading = `h${headingLevel}` as const
   return (
     <Link
       to={to}
-      className="group grid rounded-lg outline-none transition-[transform,box-shadow] duration-200 hover:-translate-y-1 hover:shadow-lg focus-visible:ring-3 focus-visible:ring-ring motion-reduce:transform-none"
+      className={`group grid rounded-lg transition-[transform,box-shadow] duration-200 hover:-translate-y-1 hover:shadow-lg motion-reduce:transform-none ${focusRing}`}
     >
       <Card className="h-full grid-rows-[auto_1fr] gap-0 overflow-hidden p-0 transition-colors group-hover:border-primary/40">
         <div inert aria-hidden="true" className="@container relative h-48 overflow-hidden border-b border-border bg-bg">
@@ -18,7 +19,7 @@ export function ExamplePreviewCard({ to, item, label = 'Open example' }: { to: s
           </div>
         </div>
         <div className="flex flex-col gap-1 p-4">
-          <h3 className="font-display text-[15px] font-semibold">{item.title}</h3>
+          <Heading className="font-display text-[15px] font-semibold">{item.title}</Heading>
           <p className="line-clamp-3 text-small text-fg-muted">{item.summary}</p>
           <span className="mt-auto inline-flex items-center gap-1 pt-2 text-small font-medium text-primary">
             {label}

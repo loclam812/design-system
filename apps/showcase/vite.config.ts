@@ -5,9 +5,9 @@ import { defineConfig } from 'vitest/config'
 
 export default defineConfig({
   resolve: {
-    alias: {
-      'design-system': fileURLToPath(new URL('../../packages/design-system/src/index.ts', import.meta.url)),
-    },
+    alias: [
+      { find: /^design-system$/, replacement: fileURLToPath(new URL('../../packages/design-system/src/index.ts', import.meta.url)) },
+    ],
   },
   plugins: [react(), tailwindcss()],
   test: {

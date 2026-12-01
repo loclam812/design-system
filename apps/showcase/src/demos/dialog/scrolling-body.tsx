@@ -4,14 +4,14 @@ export default function ScrollingBody() {
   return (
     <Dialog>
       <DialogTrigger asChild><Button variant="secondary">Visit notes</Button></DialogTrigger>
-      <DialogContent size="lg" className="max-h-[420px]">
+      <DialogContent size="lg" className="max-h-105">
         <DialogHeader>
           <DialogTitle>Visit notes</DialogTitle>
           <DialogDescription>Long content scrolls inside the body. The header and footer stay in view.</DialogDescription>
         </DialogHeader>
-        <DialogBody className="grid gap-3 text-body">
+        <DialogBody className="grid gap-3">
           {Array.from({ length: 12 }, (_, i) => (
-            <p key={i}>Note {i + 1}: check-up finished, blood pressure normal, next visit in six months.</p>
+            <p key={i} className="text-body">Note {i + 1}: check-up finished, blood pressure normal, next visit in six months.</p>
           ))}
         </DialogBody>
         <DialogFooter>

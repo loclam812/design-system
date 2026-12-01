@@ -1,4 +1,4 @@
-import { Button, Card, EmptyState, Input, InputGroup, InputGroupClear, InputGroupIcon } from 'design-system'
+import { Button, Card, EmptyState, Input, InputGroup, InputGroupClear, InputGroupIcon, focusRing } from 'design-system'
 import { Search } from 'lucide-react'
 import { useRef, useState, type CSSProperties } from 'react'
 import { Link } from 'react-router'
@@ -22,7 +22,7 @@ function EntryCard({ entry, index }: { entry: CatalogEntry; index: number }) {
     <Link
       to={`/components/${entry.slug}`}
       style={{ '--i': index % 3 } as CSSProperties}
-      className="scroll-reveal group block rounded-lg outline-none transition-[translate,box-shadow] duration-200 hover:-translate-y-1 hover:shadow-lg focus-visible:ring-3 focus-visible:ring-ring motion-reduce:hover:translate-y-0"
+      className={`scroll-reveal group block rounded-lg transition-[translate,box-shadow] duration-200 hover:-translate-y-1 hover:shadow-lg motion-reduce:hover:translate-y-0 ${focusRing}`}
     >
       <Card className="h-full content-start gap-0 overflow-hidden p-0 transition-colors group-hover:border-primary/40">
         <ThumbStage><Thumbnail /></ThumbStage>

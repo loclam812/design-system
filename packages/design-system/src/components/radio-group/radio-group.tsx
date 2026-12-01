@@ -1,6 +1,7 @@
 import { RadioGroup as RadioGroupPrimitive } from 'radix-ui'
 import type { ComponentProps, ReactNode } from 'react'
 import { cn } from '../../lib/cn.js'
+import { focusRing } from '../../lib/focus.js'
 import { LabelledControl } from '../../lib/labelled-control.js'
 
 /**
@@ -29,7 +30,8 @@ export function RadioGroupItem({ label, description, className, ...props }: Radi
       className={cn(
         'inline-grid size-4 shrink-0 place-content-center rounded-full border border-border-strong bg-surface transition-colors',
         'data-[state=checked]:border-primary data-[state=checked]:bg-primary',
-        'aria-invalid:border-danger in-aria-invalid:border-danger focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring in-aria-invalid:focus-visible:ring-danger-ring',
+        focusRing,
+        'aria-invalid:border-danger in-aria-invalid:border-danger in-aria-invalid:focus-visible:ring-danger-ring in-aria-invalid:focus-visible:shadow-none',
         'cursor-pointer disabled:cursor-not-allowed disabled:opacity-50',
         !label && className,
       )}

@@ -22,8 +22,8 @@ export interface AuthLayoutProps extends Omit<ComponentProps<'div'>, 'children'>
 export function AuthLayout({ logo, brand, headline, description, stat, footer, className, children, ...props }: AuthLayoutProps) {
   const brandId = useId()
   return (
-    <div data-slot="auth-layout" className={cn('@container min-h-full bg-bg text-fg', className)} {...props}>
-      <div className="grid min-h-[inherit] grid-cols-[minmax(0,5fr)_minmax(0,6fr)] @max-[760px]:grid-cols-1">
+    <div data-slot="auth-layout" className={cn('@container grid min-h-full bg-bg text-fg', className)} {...props}>
+      <div className="grid grid-cols-[minmax(0,5fr)_minmax(0,6fr)] @max-[760px]:grid-cols-1">
         <aside
           data-slot="auth-layout-brand"
           aria-labelledby={brandId}

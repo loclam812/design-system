@@ -2,7 +2,7 @@ import { Eye, EyeOff, X } from 'lucide-react'
 import { useContext, useEffect, useMemo, useRef, useState, type ComponentProps } from 'react'
 import { PasswordRevealContext } from '../input/input.js'
 import { cn } from '../../lib/cn.js'
-import { Button } from '../button/button.js'
+import { Button, type ButtonNativeProps } from '../button/button.js'
 
 /**
  * Rules:
@@ -60,7 +60,7 @@ export function InputGroupAddon({ className, ...props }: ComponentProps<'span'>)
   )
 }
 
-export interface InputGroupClearProps extends Omit<ComponentProps<typeof Button>, 'value' | 'onClick'> {
+export interface InputGroupClearProps extends Omit<ButtonNativeProps, 'value' | 'onClick'> {
   /** The controlled value of the input; the button renders only when it is not empty. */
   value: string
   onClear: () => void
@@ -87,7 +87,7 @@ export function InputGroupClear({ value, onClear, className, 'aria-label': label
   )
 }
 
-export interface InputGroupPasswordToggleProps extends Omit<ComponentProps<typeof Button>, 'onClick' | 'children' | 'aria-label' | 'aria-pressed' | 'type'> {
+export interface InputGroupPasswordToggleProps extends Omit<ButtonNativeProps, 'onClick' | 'children' | 'aria-label' | 'aria-pressed' | 'type'> {
   /** The accessible name; it stays constant and `aria-pressed` carries the state. */
   label?: string
 }

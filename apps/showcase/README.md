@@ -19,6 +19,10 @@ pnpm --filter showcase build    # tsc, then vite build into dist/
 - The header sets `data-tenant` and `data-mode` on `<html>` (stored in `localStorage` as `ds-tenant` and `ds-mode`), so portalled
   content (Dialog, Sheet, Popover, Toaster) follows the choice.
 - Use `CodeBlock` from `src/code/code-block.tsx` for any code on a page. Use library components for all UI; site-only layout CSS is fine.
+- The one exception is `src/home/freehand-card.tsx`: the home page's booking card written the way an LLM writes it in one
+  go, with its drifts and hidden bugs left in on purpose. Keep it close to `src/home/system-card.tsx` at a glance.
+  `scripts/lint-freehand.mjs` runs the design-system lint on it and writes `src/generated/freehand-lint.json`, which the
+  home page shows; it runs in `predev` and `prebuild`, so a change to the card needs a rebuild and a commit of that file.
 
 - `scripts/build-agents.mjs` renders `packages/design-system/AGENTS.md` and `packages/design-system/agents/<slug>-page.md` (one per layout) from the layouts registry, the catalog, `rules.json` and `src/styles/theme.css`. It runs at the end of `build` (or `pnpm --filter showcase agents`); the file is generated and committed, shipped in the npm package, and CI fails when a build changes it. A recipe edit needs a rebuild.
 

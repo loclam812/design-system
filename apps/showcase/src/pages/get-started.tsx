@@ -65,6 +65,18 @@ alwaysApply: true
 ---
 @node_modules/design-system/AGENTS.md`,
   },
+  {
+    title: 'Turn on the lint',
+    body: 'The lint catches raw elements, arbitrary values, palette colours, direct primitive imports and className that restyles a component, and names the fix. Agents read its output and correct themselves. Use oxlint with TypeScript 7.',
+    lang: 'tsx',
+    code: `// ESLint: eslint.config.js
+import designSystem from 'design-system/eslint'
+
+export default [designSystem.configs.recommended]
+
+// oxlint: .oxlintrc.json
+// { "jsPlugins": ["design-system/eslint"], "rules": { "design-system/no-raw-element": "error", ... } }`,
+  },
 ]
 
 export function GetStartedPage() {

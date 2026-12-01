@@ -2,6 +2,13 @@ import { render, screen } from '@testing-library/react'
 import { AuthHeader, AuthLayout } from './auth-layout.js'
 
 describe('AuthLayout', () => {
+  it('fills the height it is given, brand panel included', () => {
+    render(<AuthLayout brand="Praxis Mitte" headline="H" description="D">x</AuthLayout>)
+    const layout = document.querySelector('[data-slot="auth-layout"]')!
+    expect(layout).toHaveClass('grid', 'min-h-full')
+    expect(layout.firstElementChild!.className).not.toContain('min-h-[inherit]')
+  })
+
   it('shows the brand, headline, description and footer in a labelled brand panel', () => {
     render(
       <AuthLayout brand="Praxis Mitte" headline="A calmer front desk." description="One quiet place." footer="Hosted in Germany.">

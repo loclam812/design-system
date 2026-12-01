@@ -3,6 +3,11 @@ import userEvent from '@testing-library/user-event'
 import { Switch } from './switch.js'
 
 describe('Switch', () => {
+  it('gives a pointer at least 24px of height to hit, while it draws 20px', () => {
+    render(<Switch aria-label="Online booking" />)
+    expect(screen.getByRole('switch')).toHaveClass('h-5', 'before:absolute', 'before:-inset-y-1')
+  })
+
   it('has role switch and toggles', async () => {
     const onCheckedChange = vi.fn()
     render(<Switch aria-label="Online booking" onCheckedChange={onCheckedChange} />)

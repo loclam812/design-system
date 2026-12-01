@@ -11,6 +11,11 @@ function Example() {
 }
 
 describe('Breadcrumb', () => {
+  it('gives a link at least 24px of height to hit', () => {
+    render(<Example />)
+    expect(screen.getByRole('link', { name: 'Patients' })).toHaveClass('before:absolute', 'before:h-6')
+  })
+
   it('is a labelled nav with an ordered list', () => {
     render(<Example />)
     const nav = screen.getByRole('navigation', { name: 'Breadcrumb' })

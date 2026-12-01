@@ -1,8 +1,14 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { Button, ButtonGroup, buttonVariants } from './button.js'
+import { AlertDialogAction } from '../alert-dialog/alert-dialog.js'
+import { Button, ButtonGroup, buttonVariants, type ButtonNativeProps } from './button.js'
 
 describe('Button', () => {
+  it('keeps an icon in a link on the line of its text', () => {
+    render(<Button variant="link">Back to results</Button>)
+    expect(screen.getByRole('button')).toHaveClass('has-[>svg]:inline-flex', 'has-[>svg]:items-center', 'has-[>svg]:gap-1')
+  })
+
   it('gives only the primary variant the gradient', () => {
     render(<><Button>Primary</Button><Button variant="danger">Danger</Button><Button variant="secondary">Secondary</Button></>)
     expect(screen.getByRole('button', { name: 'Primary' })).toHaveClass('bg-linear-to-b', 'from-primary-hi', 'to-primary-hover')
@@ -39,6 +45,40 @@ describe('Button', () => {
     const link = screen.getByRole('link', { name: 'Patients' })
     expect(link).toHaveAttribute('data-slot', 'button')
     expect(link).not.toHaveAttribute('type')
+  })
+
+  it('rejects disabled and loading together with asChild at the type level', () => {
+    // @ts-expect-error a link is never disabled
+    void <Button asChild disabled><a href="/x">Go</a></Button>
+    // @ts-expect-error a link is never loading
+    void <Button asChild loading><a href="/x">Go</a></Button>
+    void <AlertDialogAction disabled>Delete</AlertDialogAction>
+    const Wrapper = (props: Omit<ButtonNativeProps, 'onClick'>) => <Button onClick={() => {}} {...props} />
+    void <Wrapper disabled>Wrapped</Wrapper>
+    render(<Button asChild={false} disabled>Save</Button>)
+    expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled()
+  })
+
+  it('renders the link variant as primary text that flows with a sentence', () => {
+    render(<p>New here? <Button variant="link" size="sm">Create an account</Button></p>)
+    const link = screen.getByRole('button', { name: 'Create an account' })
+    expect(link).toHaveClass('inline', 'whitespace-normal', 'text-primary', 'not-disabled:hover:underline', 'disabled:text-fg-muted')
+    for (const sizeClass of ['h-control-sm', 'px-2.5', 'text-small', 'not-disabled:active:translate-y-px']) expect(link).not.toHaveClass(sizeClass)
+    render(<Button variant="link" size="lg" iconOnly aria-label="Help">?</Button>)
+    const iconLink = screen.getByRole('button', { name: 'Help' })
+    for (const sizeClass of ['h-control-lg', 'w-control-lg']) expect(iconLink).not.toHaveClass(sizeClass)
+    expect(link).toHaveAttribute('type', 'button')
+  })
+
+  it('gives the link variant a 24px hit area and never a spinner', () => {
+    render(<><Button variant="link" disabled>Forgot password?</Button><Button variant="link" loading>Send link</Button></>)
+    const link = screen.getByRole('button', { name: 'Forgot password?' })
+    expect(link).toHaveClass('before:h-6')
+    expect(link).toBeDisabled()
+    const sending = screen.getByRole('button', { name: 'Send link' })
+    expect(sending).toBeDisabled()
+    expect(sending).toHaveAttribute('aria-busy', 'true')
+    expect(sending.querySelector('[data-slot=spinner]')).toBeNull()
   })
 
   it('applies the variant classes', () => {

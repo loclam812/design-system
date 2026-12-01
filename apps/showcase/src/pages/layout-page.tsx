@@ -1,6 +1,9 @@
 import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbPage } from 'design-system'
 import { Link, useParams } from 'react-router'
+import { InlineCode } from '../code/inline-code'
 import { layouts } from '../layouts'
+import { AgentRecipe } from './agent-recipe'
+import { BuiltFrom } from './built-from'
 import { NeighborNav } from './neighbor-nav'
 import { NotFound } from './not-found'
 import { PageHeading } from './page-heading'
@@ -33,10 +36,14 @@ export function LayoutPage() {
         </h2>
         <ul className="grid gap-2 pl-5 text-[15px] leading-7 text-fg [&>li]:list-disc">
           {layout.rules.map((rule) => (
-            <li key={rule}>{rule}</li>
+            <li key={rule}><InlineCode text={rule} /></li>
           ))}
         </ul>
       </section>
+      <div className="grid gap-8 md:grid-cols-2">
+        <BuiltFrom files={layout.files} />
+        <AgentRecipe slug={layout.slug} />
+      </div>
       <ScreenPreview key={layout.slug} title={layout.title} Screen={layout.Screen} files={layout.files} />
       <NeighborNav label="Layout navigation" prev={prev && { to: `/layouts/${prev.slug}`, label: prev.title }} next={next && { to: `/layouts/${next.slug}`, label: next.title }} />
     </div>

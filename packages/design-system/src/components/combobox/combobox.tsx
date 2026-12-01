@@ -2,6 +2,7 @@ import { Command, defaultFilter } from 'cmdk'
 import { Check, ChevronDown } from 'lucide-react'
 import { type ComponentProps, useState } from 'react'
 import { cn } from '../../lib/cn.js'
+import { focusRing } from '../../lib/focus.js'
 import { Popover, PopoverContent, PopoverTrigger } from '../popover/popover.js'
 import { listRowClasses, selectTriggerClasses } from '../select/select.js'
 
@@ -40,6 +41,7 @@ export function Combobox({
   value,
   defaultValue,
   name,
+  disabled,
   onValueChange,
   placeholder = 'Select an option',
   searchPlaceholder = 'Search',
@@ -56,7 +58,7 @@ export function Combobox({
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
-      {name && <input type="hidden" name={name} value={current ?? ''} />}
+      {name && <input type="hidden" name={name} value={current ?? ''} disabled={disabled} />}
       <PopoverTrigger asChild>
         <button
           type="button"
@@ -64,6 +66,7 @@ export function Combobox({
           aria-expanded={open}
           data-slot="combobox-trigger"
           data-placeholder={selected ? undefined : ''}
+          disabled={disabled}
           className={cn(selectTriggerClasses, className)}
           {...props}
         >
@@ -75,7 +78,7 @@ export function Combobox({
         <Command label={searchLabel ?? searchPlaceholder} defaultValue={current} filter={scoreKeywords}>
           <Command.Input
             placeholder={searchPlaceholder}
-            className="mb-1 h-control-sm w-full rounded-sm border border-border-strong bg-surface px-2 text-body placeholder:text-fg-muted focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring"
+            className={cn('mb-1 h-control-sm w-full rounded-sm border border-border-strong bg-surface px-2 text-body placeholder:text-fg-muted', focusRing)}
           />
           <Command.List className="max-h-60 overflow-y-auto">
             <Command.Empty className="px-2 py-3 text-center text-small text-fg-muted">{emptyText}</Command.Empty>

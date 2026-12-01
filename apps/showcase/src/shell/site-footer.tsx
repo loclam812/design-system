@@ -1,4 +1,4 @@
-import { Separator } from 'design-system'
+import { Separator, focusRing } from 'design-system'
 import { Link } from 'react-router'
 import { GITHUB_URL, navItems } from './nav'
 
@@ -15,11 +15,11 @@ export function SiteFooter() {
         </div>
         <nav aria-label="Footer" className="flex flex-wrap gap-x-6 gap-y-2 text-body text-fg-muted">
           {navItems.map((item) => (
-            <Link key={item.to} to={item.to} className="rounded-sm hover:text-fg focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring">
+            <Link key={item.to} to={item.to} className={`inline-flex min-h-6 items-center rounded-sm hover:text-fg ${focusRing}`}>
               {item.label}
             </Link>
           ))}
-          <a href={GITHUB_URL} target="_blank" rel="noreferrer" className="rounded-sm hover:text-fg focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring">
+          <a href={GITHUB_URL} target="_blank" rel="noreferrer" className={`inline-flex min-h-6 items-center rounded-sm hover:text-fg ${focusRing}`}>
             GitHub · org members
           </a>
         </nav>

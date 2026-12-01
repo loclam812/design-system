@@ -9,7 +9,7 @@ export default function LeftLarge() {
           <SheetTitle>Filters</SheetTitle>
           <SheetDescription>Narrow the appointment list.</SheetDescription>
         </SheetHeader>
-        <SheetBody className="text-body text-fg-muted">Filter controls go here.</SheetBody>
+        <SheetBody><p className="text-body text-fg-muted">Filter controls go here.</p></SheetBody>
         <SheetFooter>
           <SheetClose asChild><Button>Apply</Button></SheetClose>
         </SheetFooter>

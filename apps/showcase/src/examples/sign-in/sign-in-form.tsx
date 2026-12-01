@@ -65,7 +65,7 @@ export function SignInForm({ onSignedIn, onRegister }: { onSignedIn: (email: str
         <Field error={errors.password}>
           <div className="flex items-center justify-between">
             <FieldLabel>Password</FieldLabel>
-            <Button type="button" variant="ghost" size="sm" className="-my-1 px-1.5 text-primary" onClick={() => toast.success('Reset link sent')}>
+            <Button type="button" variant="link" onClick={() => toast.success('Reset link sent')}>
               Forgot password?
             </Button>
           </div>
@@ -84,7 +84,7 @@ export function SignInForm({ onSignedIn, onRegister }: { onSignedIn: (email: str
       </form>
       <p className="text-body text-fg-muted">
         New to Praxis Mitte?{' '}
-        <Button variant="ghost" size="sm" className="px-1.5 text-primary" onClick={onRegister}>
+        <Button variant="link" onClick={onRegister}>
           Create an account
         </Button>
       </p>

@@ -74,7 +74,7 @@ export function AlertDialogFacts({ className, ...props }: ComponentProps<'span'>
   return <span data-slot="alert-dialog-facts" className={cn('block font-semibold text-fg', className)} {...props} />
 }
 
-export interface AlertDialogActionProps extends ButtonProps {
+export type AlertDialogActionProps = ButtonProps & {
   /** Default focus on open. Use on the safe button when both buttons act. */
   autoFocus?: boolean
 }

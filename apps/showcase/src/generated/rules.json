@@ -21,7 +21,7 @@
     "Sidebar 220px for the main sections, one level only. Second-level navigation is Tabs inside the page.",
     "App bar 56px with global search (⌘K) and the user menu.",
     "The shell fills the screen (`h-dvh`) and never grows with its content: the sidebar and the page scroll on their own, and the app bar stays put. Inside a frame or preview, pass `h-full` (or another fixed height) in `className`.",
-    "The page scrolls inside `main`, not the window, so scroll restoration and `scrollTo` target the `[data-slot=app-shell-main]` element.",
+    "The page scrolls inside `main`, not the window, so scroll restoration and `scrollTo` target the `[data-slot=app-shell-main]` element. A FormLayout page scrolls its own `[data-slot=form-layout-body]` instead.",
     "Page padding 24px, 16px below 640px. Below 640px the sidebar becomes a drawer behind the menu button.",
     "Tables use the full width; forms and reading content cap at about 720px.",
     "Error pages keep the AppShell around them, so navigation still works."
@@ -61,7 +61,10 @@
     "Danger only for actions that destroy data.",
     "Icon-only buttons need an accessible label and a tooltip.",
     "Loading keeps the button width and disables it, so it cannot be clicked twice.",
-    "Defaults to `type=\"button\"`; pass `type=\"submit\"` for the form's submit button."
+    "Defaults to `type=\"button\"`; pass `type=\"submit\"` for the form's submit button.",
+    "A link (asChild) is never disabled or loading; render a Button without asChild for those states.",
+    "`variant=\"link\"` is a text action inside a sentence or beside a field label (\"Forgot password?\"). It takes the sentence's size; `size` and `iconOnly` do not change it. Its hit area is 24px high.",
+    "The link variant never shows a spinner: `loading` only disables it. Confirm the action with a toast."
   ],
   "Calendar": [
     "The week starts on Monday.",
@@ -99,9 +102,12 @@
   ],
   "DescriptionList": [
     "Label and value pairs for a detail page, such as a patient's date of birth, doctor and phone.",
-    "Pick 1 to 4 columns by how many pairs fit; the list collapses itself on narrow widths (inline: below 760px and 480px; stacked: below 360px and 160px).",
+    "Pick 1 to 4 columns by how many pairs fit; the list collapses itself on narrow widths (inline: below 760px and 480px; stacked: below 686px, 480px and 290px).",
     "Keep labels short nouns; the value is the data, not a sentence. Long values such as emails wrap.",
-    "`layout=\"inline\"` (default) puts the label left and the value right. `layout=\"stacked\"` puts a small label above a large value, for key figures such as vitals; add `unit`, which sits on its own line under the value so a long figure never splits from it."
+    "`layout=\"inline\"` (default) puts the label left and the value right. `layout=\"stacked\"` puts a small label above a large value, for key figures such as vitals; add `unit`, which follows the value in small text, joined to it so the two stay on one line wherever the figure fits.",
+    "Key figures on a dashboard are stacked items in one Card, 2 to 6 of them; `columns={4}` when wide.",
+    "`change` holds the amount and the period only (\"3 from last week\", never \"3 more\"); `trend` draws the arrow and is read as \"up\" or \"down\". `tone` says whether the change is good or bad: it picks the colour, never the direction, and is read as \"better\" or \"worse\". Leave `tone` out when the change is neither.",
+    "`action` is one link to the list behind the figure, such as `<Button variant=\"link\" asChild><a href=\"/queue\">Open the queue</a></Button>`."
   ],
   "DialogContent": [
     "A plain Dialog (forms, details) always has an X. X, Esc and the scrim only close; they never send a request.",
@@ -144,7 +150,7 @@
     "Fields cap at 560px, two per row, one per row below 480px."
   ],
   "ActionBar": [
-    "Sticks to the bottom of the scrolling area: save state on the left, Cancel and the primary action on the right.",
+    "Save state on the left, Cancel and the primary action on the right; a multi-step flow moves Cancel to the far left with `className=\"order-first\"`. In FormLayout it sits under the scrolling sections; on its own it sticks to the bottom of the scrolling area.",
     "The primary button stays enabled. Clicking it shows the errors, as on the form validation page.",
     "Leaving with unsaved changes asks first, using the \"Save changes?\" AlertDialog."
   ],
@@ -161,7 +167,7 @@
   ],
   "Input": [
     "Disabled means it cannot change right now; the field's help text says why.",
-    "The focus glow is the library's signature; do not override it per product."
+    "Every focusable part has the same focus: a 2px ring with a soft glow, drawn inside where an edge would clip the glow. It is the library's signature; do not override it per product. A custom focusable element takes `focusRing`."
   ],
   "Label": [
     "The label is always visible above the control. A placeholder is an example, never the label.",
@@ -177,13 +183,41 @@
   ],
   "ListLayout": [
     "Put the search first in `toolbar`; it grows up to 320px, and filters follow it. Below 480px the search takes a full row and the filters share the next row equally.",
-    "Children are the Table, or an EmptyState when nothing matches.",
+    "Children are the Table. When a search or filter matches nothing, keep the Table and put a TableEmpty in its body; an EmptyState replaces the Table only when there is nothing yet (first use).",
     "Show `summary` and `pagination` only when there are rows; leave them out for an empty result."
   ],
   "FormLayout": [
     "Children are FormSections; the frame stacks them 24px apart in a column up to 768px wide.",
     "`actions` holds Cancel (`type=\"button\"`) and one submit button; validation runs in JS, so the form sets `noValidate`.",
-    "The action bar sticks to the bottom of the scrolling area, so give the frame a scrolling parent with a height."
+    "The frame fills its parent's height: the sections scroll above the ActionBar, which stays outside the scrolling area, so it never moves while the page scrolls or bounces. Make it the only child of a parent with a height, such as AppShell's main; put banners inside it, above the sections.",
+    "A flow of several steps passes its Stepper in `stepper`, never among the children, so it always sits between the header and the step.",
+    "In a flow, `actions` holds Cancel on every step (left, `className=\"order-first\"`, before the save state), Back from step 2, and Next or the final Create (right). Cancel with nothing typed leaves the flow; with anything typed it asks \"Discard …?\" in an AlertDialog first, and so does in-app navigation (a router blocker such as react-router `useBlocker`). Closing the tab with anything typed gets the browser's own prompt (`beforeunload`).",
+    "After the final step, go to the record the flow created, with a success toast, and move focus to its heading. The current step lives in state, not the URL, while the values live in memory."
+  ],
+  "DetailLayout": [
+    "Children are Tabs, with one Card, one Table or PageColumns per tab body; a record with one part skips the Tabs.",
+    "Safety-critical information goes in `alerts`, above the tabs, never inside one. At most two Alerts; they stack 16px apart.",
+    "Keep the record identifiers that lists show in the header meta, and always give a breadcrumb back to the list.",
+    "While loading, show Skeletons in the shape of the header and two cards, with a `role=\"status\"` text for screen readers; not found, forbidden and errors render a StatePage instead of the frame."
+  ],
+  "PageColumns": [
+    "Use it for a detail tab with a summary, or the Card widgets of a dashboard: the main content in children, short facts in `aside`.",
+    "A Table needs 560px, more than the main column has below about 1060px: put a Table in the full row, never in a column.",
+    "Below 768px the columns stack with the main column first.",
+    "Each column stacks its Cards 16px apart."
+  ],
+  "SettingsLayout": [
+    "Each change applies at once and is confirmed with a toast; there is no form and no Save button. A failed save puts the control back and shows `toast.error` with the reason.",
+    "Up to four groups: one FormSection each, on one page. From five groups: Tabs as children, each TabsContent holding FormSections with no extra heading, and the selected tab kept in the URL.",
+    "Each row is a SettingRow with one control in FieldControl; a control the person may not change is disabled, and its description says why.",
+    "Keep destructive or irreversible actions off the settings page."
+  ],
+  "DashboardLayout": [
+    "`stats` is one Card with `<DescriptionList layout=\"stacked\">` of 2 to 6 figures; each figure may carry a `change` with its `tone` and one `action` link to its list.",
+    "Children are the widgets, each a Card with a title: a Table widget takes the full row; Card widgets without a Table sit side by side in PageColumns.",
+    "A widget that fails shows its message and a Retry button inside its own Card; the rest of the page stays. Only when everything fails does a StatePage replace the frame.",
+    "A widget with nothing to show holds an EmptyState with one way forward, never a blank Card.",
+    "No charts yet: trends are the `change` text of a figure."
   ],
   "Page": [
     "Padding 24px, 16px below 640px; 24px between the header and the content, on every page."
@@ -257,11 +291,33 @@
   "Slider": [
     "Slider only when an approximate value is fine, and the current value is always shown."
   ],
+  "SplitLayout": [
+    "Use it when people work through many records one after another and act on each (a review queue, an inbox). To find one record, use ListLayout and a detail page.",
+    "`list` holds a SplitList of SplitListItems, links that put the record in the URL; `listHeader` holds the title with the count and a search. The list pane is 320px wide; the detail takes the rest.",
+    "`children` is the open record, or an EmptyState (\"Choose a result to review it\") when none is open; never open the first row by itself. With an empty queue, render no children: the list then takes the full width with its own EmptyState.",
+    "Choosing a row opens the record and moves focus to its heading; Back (below 768px) returns focus to the open row, which stays marked. The list is one Tab stop; the arrow keys, Home and End move between rows.",
+    "With a filter on, the next record comes from the rows shown; when the open record is outside the filter, say so above it; when no row matches, show an EmptyState with Clear filter.",
+    "Below 768px one pane shows: the list, or the record when `detailOpen`. Pass the \"Back to …\" link in `back`, for example `<Button variant=\"link\" asChild>`; the frame shows it only then.",
+    "An action that removes the record from the list opens the next one, moves focus to its heading and shows a toast; after the last one, the list shows its EmptyState.",
+    "The record pane reads and acts; editing opens a Dialog or the form page, so moving to another row never loses input."
+  ],
+  "SplitListItem": [
+    "One title, one meta line and at most one Badge; the title truncates, never wraps the row taller.",
+    "Mark the open record with `current`; keep the row a link so every record has a URL."
+  ],
   "StatePage": [
     "Say what happened, whether data is safe, and one way forward.",
     "Server errors show a reference code, so support can find the request.",
     "Error pages keep the AppShell around them, so navigation still works.",
     "One h1 per page: use `headingLevel={2}` when the state sits inside a region that already has the page h1."
+  ],
+  "Stepper": [
+    "Use steps only when a later step depends on an earlier answer or a server check (an emailed code), or the form passes about 12 fields; otherwise one page of FormSections on FormLayout.",
+    "`variant=\"list\"` for 3 or more steps; `variant=\"compact\"` for 2 steps and narrow columns such as the auth form.",
+    "Put it above the step's heading. Back and Next are the step's own Buttons in its ActionBar (or under the form on the auth frame); Next validates the step, shows errors inline and focuses the first invalid field.",
+    "After Next or Back, move focus to the new step's heading. A Stepper that stays mounted announces the step change; one that mounts with its step does not, so the focused heading carries the change.",
+    "Only done steps can be chosen, through `onStepSelect`; values the person typed are kept when they go back.",
+    "A server error on the last step shows an Alert above its fields and keeps every value."
   ],
   "Switch": [
     "Takes effect immediately, with no Save button.",
@@ -274,7 +330,8 @@
     "Row actions sit in the last column behind a ⋯ menu.",
     "Filters above the table: below 480px the search takes a full row and the filters share the next row equally; no fixed widths there.",
     "The wrapper scrolls, so it is a focusable region that needs an accessible name (`aria-label` or `aria-labelledby`).",
-    "Inside the wrapper, an EmptyState needs `className=\"border-0\"`."
+    "No results after a search or filter: a TableEmpty row holding an EmptyState, so the headers stay. Nothing yet (first use): an EmptyState in place of the table.",
+    "Row selection is the first column: TableSelectHead and TableSelectCell. The product keeps the selection; filtering to zero rows clears it."
   ],
   "Tabs": [
     "Switch between views of the same object. Never for the steps of a flow.",

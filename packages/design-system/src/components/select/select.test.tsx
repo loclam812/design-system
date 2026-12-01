@@ -61,6 +61,6 @@ describe('Select', () => {
 
   it('keeps the halo on its open trigger, since the list draws no focus ring', () => {
     renderSelect()
-    expect(screen.getByRole('combobox')).toHaveClass('data-[state=open]:ring-2')
+    expect(screen.getByRole('combobox').className).toContain('[:where(body:not(:has([data-slot=popover-content]_:focus-visible)))_&]:data-[state=open]:ring-2')
   })
 })

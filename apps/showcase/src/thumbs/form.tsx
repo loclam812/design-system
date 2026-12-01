@@ -26,6 +26,7 @@ import {
   Slider,
   Spinner,
   SettingRow,
+  Stepper,
   Switch,
   ToggleGroup,
   ToggleGroupItem,
@@ -274,6 +275,14 @@ export function FileUploadThumb() {
       <FileList>
         <FileItem name="referral.pdf" state="uploading" progress={60} meta="1.2 MB" />
       </FileList>
+    </Stack>
+  )
+}
+
+export function StepperThumb() {
+  return (
+    <Stack className="w-64 gap-3.5">
+      <Stepper steps={['Details', 'Insurance', 'Review']} current={1} />
     </Stack>
   )
 }

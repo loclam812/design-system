@@ -1,6 +1,7 @@
 import { Tabs as TabsPrimitive } from 'radix-ui'
 import type { ComponentProps } from 'react'
 import { cn } from '../../lib/cn.js'
+import { focusRing, focusRingInset } from '../../lib/focus.js'
 
 /**
  * Rules:
@@ -34,7 +35,8 @@ export function TabsTrigger({ className, onMouseDown, ...props }: ComponentProps
       className={cn(
         'whitespace-nowrap border-b-2 border-transparent px-3 py-2 text-body font-medium text-fg-muted transition-colors',
         'hover:text-fg data-[state=active]:border-primary data-[state=active]:text-fg',
-        'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring focus-visible:rounded-t-sm',
+        focusRingInset,
+        'focus-visible:rounded-t-sm',
         'cursor-pointer disabled:cursor-not-allowed disabled:opacity-50',
         className,
       )}
@@ -47,7 +49,7 @@ export function TabsContent({ className, ...props }: ComponentProps<typeof TabsP
   return (
     <TabsPrimitive.Content
       data-slot="tabs-content"
-      className={cn('pt-3.5 text-fg-muted focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring', className)}
+      className={cn('pt-4', focusRing, className)}
       {...props}
     />
   )

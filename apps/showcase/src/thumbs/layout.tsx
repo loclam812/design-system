@@ -1,7 +1,7 @@
 import {
   ActionBar, AppBar, AppShell, AuthHeader, AuthLayout, Avatar, AvatarFallback, Badge, Button, Card, CardContent, CardHeader, CardTitle,
   Field, FieldControl, FieldLabel, FormSection, Input, ListLayout, Page, PageHeader, SideNav, SideNavFooter, SideNavItem,
-  SideNavLabel, StatePage,
+  SideNavLabel, SplitLayout, SplitList, SplitListItem, StatePage,
 } from 'design-system'
 import { CalendarDays, Plus, Settings, Users } from 'lucide-react'
 
@@ -93,6 +93,30 @@ export function AuthLayoutThumb() {
         <Field><FieldLabel>Email</FieldLabel><FieldControl><Input /></FieldControl></Field>
         <Button>Sign in</Button>
       </AuthLayout>
+    </Scaled>
+  )
+}
+
+export function SplitLayoutThumb() {
+  return (
+    <Scaled>
+      <SplitLayout
+        listLabel="Lab results"
+        detailOpen
+        listHeader={<p className="font-display text-h2 font-semibold">Lab results · 3</p>}
+        list={
+          <SplitList>
+            <SplitListItem asChild current title="Ana Weber" meta="Fasting glucose · 08:10" badge={<Badge variant="warning">High</Badge>}><span /></SplitListItem>
+            <SplitListItem asChild title="Jonas Keller" meta="Blood count · 07:52"><span /></SplitListItem>
+            <SplitListItem asChild title="Mira Schulz" meta="HbA1c · 07:44"><span /></SplitListItem>
+          </SplitList>
+        }
+      >
+        <Page>
+          <PageHeader headingLevel={3} title="Fasting glucose" description="Ana Weber · received 08:10" actions={<Button>Mark reviewed</Button>} />
+          <Card><CardContent>126 mg/dL · range 70–99</CardContent></Card>
+        </Page>
+      </SplitLayout>
     </Scaled>
   )
 }

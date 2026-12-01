@@ -1,9 +1,10 @@
 import { createContext, useContext, useEffect, type ComponentProps } from 'react'
 import { cn } from '../../lib/cn.js'
+import { focusRing } from '../../lib/focus.js'
 
 /** The library's focus glow for text-entry and trigger controls. Pass it to `cn()`; do not mutate or override it per product. */
 export const controlFocusClasses =
-  'focus-visible:outline-none focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:shadow-[0_0_0_7px_var(--glow)] aria-invalid:border-danger aria-invalid:focus-visible:ring-danger-ring aria-invalid:focus-visible:shadow-none'
+  `${focusRing} focus-visible:border-primary aria-invalid:border-danger aria-invalid:focus-visible:ring-danger-ring aria-invalid:focus-visible:shadow-none`
 
 const controlClasses = [
   'w-full rounded-md border border-border-strong bg-surface text-body text-fg placeholder:text-fg-muted',
@@ -24,7 +25,7 @@ export const PasswordRevealContext = createContext<PasswordRevealState | null>(n
 /**
  * Rules:
  * - Disabled means it cannot change right now; the field's help text says why.
- * - The focus glow is the library's signature; do not override it per product.
+ * - Every focusable part has the same focus: a 2px ring with a soft glow, drawn inside where an edge would clip the glow. It is the library's signature; do not override it per product. A custom focusable element takes `focusRing`.
  */
 export type InputProps = ComponentProps<'input'>
 

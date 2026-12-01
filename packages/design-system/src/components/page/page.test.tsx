@@ -63,4 +63,9 @@ describe('Page', () => {
     render(<Page>content</Page>)
     expect(screen.getByText('content')).toHaveAttribute('data-slot', 'page')
   })
+
+  it('pins one column so a wide child such as a Table scrolls inside its wrapper instead of widening the page', () => {
+    render(<Page>content</Page>)
+    expect(screen.getByText('content')).toHaveClass('grid', 'min-w-0', 'grid-cols-1')
+  })
 })

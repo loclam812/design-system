@@ -34,6 +34,7 @@ import {
   Table,
   TableBody,
   TableCell,
+  TableEmpty,
   TableHead,
   TableHeader,
   TableRow,
@@ -199,85 +200,87 @@ export function AppointmentsExample({ state = 'ready' }: { state?: string }) {
       <ListLayout
         header={header}
         toolbar={toolbar}
-        summary={`${filtered.length} of ${rows.length} appointments`}
+        summary={filtered.length > 0 && `${filtered.length} of ${rows.length} appointments`}
         pagination={filtered.length > pageSize && <Pagination page={current} pageCount={pageCount} onPageChange={setPage} />}
       >
-        {view !== 'loading' && visible.length === 0 ? (
-          <EmptyState
-            icon={<Search />}
-            title={query ? `No appointments match "${query}"` : 'No appointments match these filters'}
-            description="Check the spelling, or search by appointment ID."
-            action={
-              <Button size="sm" variant="outline" onClick={clearFilters}>
-                Clear filters
-              </Button>
-            }
-          />
-        ) : (
-          <>
-            {view === 'loading' && <span role="status" className="sr-only">Loading appointments</span>}
-            <Table aria-label={view === 'loading' ? 'Loading appointments' : 'Appointments'} aria-busy={view === 'loading' || undefined}>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Time</TableHead>
-                  <TableHead>Patient</TableHead>
-                  <TableHead>Type</TableHead>
-                  <TableHead>Doctor</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead>
-                    <span className="sr-only">Actions</span>
-                  </TableHead>
+        <>
+          {view === 'loading' && <span role="status" className="sr-only">Loading appointments</span>}
+          <Table aria-label={view === 'loading' ? 'Loading appointments' : 'Appointments'} aria-busy={view === 'loading' || undefined}>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Time</TableHead>
+                <TableHead>Patient</TableHead>
+                <TableHead>Type</TableHead>
+                <TableHead>Doctor</TableHead>
+                <TableHead>Status</TableHead>
+                <TableHead>
+                  <span className="sr-only">Actions</span>
+                </TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {view === 'loading'
+                ? Array.from({ length: 6 }, (_, i) => (
+                    <TableRow key={i}>
+                      {Array.from({ length: 6 }, (_, j) => (
+                        <TableCell key={j}>
+                          <Skeleton className="h-5" />
+                        </TableCell>
+                      ))}
+                    </TableRow>
+                  ))
+                : visible.length === 0
+                ? (
+                    <TableEmpty colSpan={6}>
+                      <EmptyState
+                        icon={<Search />}
+                        title={query ? `No appointments match "${query}"` : 'No appointments match these filters'}
+                        description="Check the spelling, or search by appointment ID."
+                        action={
+                          <Button size="sm" variant="outline" onClick={clearFilters}>
+                            Clear filters
+                          </Button>
+                        }
+                      />
+                    </TableEmpty>
+                  )
+                : visible.map((row) => (
+                <TableRow key={row.id}>
+                  <TableCell numeric className="text-left">{row.time}</TableCell>
+                  <TableCell>
+                    <span className="font-medium">{row.patient}</span>
+                    <span className="block text-caption text-fg-muted">{row.id} · {row.room}</span>
+                  </TableCell>
+                  <TableCell>{row.type}</TableCell>
+                  <TableCell>{row.doctor}</TableCell>
+                  <TableCell>
+                    <Badge variant={statusVariant[row.status]}>{row.status}</Badge>
+                  </TableCell>
+                  <TableCell className="w-12 text-right">
+                    {(canCheckIn(row) || canCancel(row)) && (
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Button variant="ghost" size="sm" iconOnly aria-label={`Actions for ${row.patient}`}>
+                            <MoreHorizontal aria-hidden />
+                          </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end">
+                          {canCheckIn(row) && <DropdownMenuItem onSelect={() => setRowStatus(row, 'Checked in')}>Check in</DropdownMenuItem>}
+                          {canCheckIn(row) && canCancel(row) && <DropdownMenuSeparator />}
+                          {canCancel(row) && (
+                            <DropdownMenuItem variant="danger" onSelect={() => setCancelling(row)}>
+                              Cancel appointment
+                            </DropdownMenuItem>
+                          )}
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                    )}
+                  </TableCell>
                 </TableRow>
-              </TableHeader>
-              <TableBody>
-                {view === 'loading'
-                  ? Array.from({ length: 6 }, (_, i) => (
-                      <TableRow key={i}>
-                        {Array.from({ length: 6 }, (_, j) => (
-                          <TableCell key={j}>
-                            <Skeleton className="h-5" />
-                          </TableCell>
-                        ))}
-                      </TableRow>
-                    ))
-                  : visible.map((row) => (
-                  <TableRow key={row.id}>
-                    <TableCell numeric className="text-left">{row.time}</TableCell>
-                    <TableCell>
-                      <span className="font-medium">{row.patient}</span>
-                      <span className="block text-caption text-fg-muted">{row.id} · {row.room}</span>
-                    </TableCell>
-                    <TableCell>{row.type}</TableCell>
-                    <TableCell>{row.doctor}</TableCell>
-                    <TableCell>
-                      <Badge variant={statusVariant[row.status]}>{row.status}</Badge>
-                    </TableCell>
-                    <TableCell className="w-12 text-right">
-                      {(canCheckIn(row) || canCancel(row)) && (
-                        <DropdownMenu>
-                          <DropdownMenuTrigger asChild>
-                            <Button variant="ghost" size="sm" iconOnly aria-label={`Actions for ${row.patient}`}>
-                              <MoreHorizontal aria-hidden />
-                            </Button>
-                          </DropdownMenuTrigger>
-                          <DropdownMenuContent align="end">
-                            {canCheckIn(row) && <DropdownMenuItem onSelect={() => setRowStatus(row, 'Checked in')}>Check in</DropdownMenuItem>}
-                            {canCheckIn(row) && canCancel(row) && <DropdownMenuSeparator />}
-                            {canCancel(row) && (
-                              <DropdownMenuItem variant="danger" onSelect={() => setCancelling(row)}>
-                                Cancel appointment
-                              </DropdownMenuItem>
-                            )}
-                          </DropdownMenuContent>
-                        </DropdownMenu>
-                      )}
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </>
-        )}
+              ))}
+            </TableBody>
+          </Table>
+        </>
       </ListLayout>
       <AlertDialog open={cancelling !== undefined} onOpenChange={(open) => !open && !pending && setCancelling(undefined)}>
         <AlertDialogContent>

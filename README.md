@@ -22,6 +22,7 @@ pnpm install
 pnpm dev          # the showcase, with the library from source
 pnpm test         # library and showcase tests
 pnpm typecheck
+pnpm lint         # the design-system lint on the showcase demos and examples
 pnpm build        # the library: packages/design-system/dist
 pnpm --filter showcase build
 ```

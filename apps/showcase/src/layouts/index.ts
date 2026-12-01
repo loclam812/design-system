@@ -1,13 +1,16 @@
 import type { ComponentType } from 'react'
 import AuthPage from './auth-page'
+import DashboardPage from './dashboard-page'
 import DetailPage from './detail-page'
+import FlowPage from './flow-page'
 import FormPage from './form-page'
 import ListPage from './list-page'
 import SettingsPage from './settings-page'
+import SplitPage from './split-page'
 import StateScreen from './state-page'
 
 export interface Layout {
-  slug: 'list' | 'detail' | 'form' | 'settings' | 'state' | 'auth'
+  slug: 'dashboard' | 'list' | 'detail' | 'split' | 'form' | 'flow' | 'settings' | 'state' | 'auth'
   title: string
   summary: string
   rules: string[]
@@ -23,6 +26,20 @@ function fileOf(name: string) {
 
 export const layouts: Layout[] = [
   {
+    slug: 'dashboard',
+    title: 'Dashboard',
+    summary: 'Use when people start their day: key figures, what needs attention, and a way into each list.',
+    rules: [
+      'Build the page on DashboardLayout: a PageHeader with the day or period, the key figures in `stats`, then the widgets.',
+      'Show 2 to 6 figures as stacked DescriptionItems in one Card; give a figure a `change` with a `tone` only when it is good or bad news, and one `action` link to its list.',
+      'Each widget is a Card with a title. A Table widget takes the full row; smaller Cards sit side by side in PageColumns.',
+      'A widget that fails shows its message and Retry inside its Card; a widget with nothing to show holds an EmptyState.',
+      'No charts: say the trend in the `change` text.',
+    ],
+    Screen: DashboardPage,
+    files: fileOf('dashboard-page.tsx'),
+  },
+  {
     slug: 'list',
     title: 'List page',
     summary: 'Use when people scan, search and act on many records of one kind.',
@@ -30,7 +47,7 @@ export const layouts: Layout[] = [
       'Put one primary action in the PageHeader and move the rest to secondaryActions.',
       'Build the page on ListLayout: header, toolbar (search first, then filters), the table as children, then summary and pagination.',
       'Show a count below the table, and Pagination only when there is more than one page.',
-      'Replace the table with an EmptyState that offers "Clear filters" when no row matches.',
+      'When no row matches, keep the table and put a TableEmpty in its body, with an EmptyState that offers "Clear filters".',
       'Keep status in a Badge, never in plain coloured text.',
     ],
     Screen: ListPage,
@@ -41,13 +58,28 @@ export const layouts: Layout[] = [
     title: 'Detail page',
     summary: 'Use when people read and act on one record, such as a patient or an order.',
     rules: [
-      'Open with a PageHeader that has a breadcrumb, a leading Avatar, PageHeaderMeta and one primary action.',
-      'Show safety-critical information in an Alert above the tabs, never inside one.',
-      'Split the rest into Tabs, and put each tab body in a Card.',
+      'Build the page on DetailLayout: a PageHeader with a breadcrumb, a leading Avatar when the record is a person, PageHeaderMeta and one primary action, then the alerts, then Tabs as children.',
+      'Put safety-critical information in the alerts slot, so it sits above the tabs and never inside one.',
+      'Put each tab body in a Card or a Table; split a tab that has a summary into PageColumns, main first and the summary in `aside`.',
       'Keep the same record identifiers in the header meta that people see in lists.',
+      'While loading, show Skeletons with a `role="status"` text for screen readers; for not found, forbidden or an error, render a StatePage instead.',
     ],
     Screen: DetailPage,
     files: fileOf('detail-page.tsx'),
+  },
+  {
+    slug: 'split',
+    title: 'Split view',
+    summary: 'Use when people work through many records one after another and act on each, such as a review queue or an inbox.',
+    rules: [
+      'Build the page on SplitLayout: the queue in `list` as a SplitList of SplitListItems, its title, count and search in `listHeader`, the open record as children.',
+      'Each row is a link that puts the record in the URL; mark the open one `current`.',
+      'With nothing open, the record pane shows an EmptyState; never open the first row by itself.',
+      'An action that takes the record out of the queue opens the next one, focuses its heading and shows a toast.',
+      'The record pane reads and acts; editing opens a Dialog or the form page. Below 768px one pane shows, with "Back to …" above the record.',
+    ],
+    Screen: SplitPage,
+    files: fileOf('split-page.tsx'),
   },
   {
     slug: 'form',
@@ -57,18 +89,33 @@ export const layouts: Layout[] = [
       'Group fields into FormSections, each with a title and a short description.',
       'Wrap every input in Field with FieldLabel, FieldControl and FieldMessage.',
       'Validate on submit, show errors inline and focus the first invalid field.',
-      'Build the page on FormLayout: it holds the form, the sections and a sticky ActionBar with Cancel and one submit button.',
+      'Build the page on FormLayout: it holds the form, the sections, which scroll, and the ActionBar under them with Cancel and one submit button.',
     ],
     Screen: FormPage,
     files: fileOf('form-page.tsx'),
+  },
+  {
+    slug: 'flow',
+    title: 'Multi-step flow',
+    summary: 'Use when people create one record in ordered steps: a later step depends on an earlier answer, a server check sits between steps, or the form passes about 12 fields.',
+    rules: [
+      'Build the page on FormLayout and pass the Stepper in `stepper`; each step is one or two FormSections.',
+      'Next validates the step, shows errors inline and focuses the first invalid field; after Next or Back, focus moves to the new step heading.',
+      'Cancel on every step (left), Back from step 2, Next or the final Create (right); Cancel with anything typed asks "Discard …?" first.',
+      'Values stay when people go back or choose a done step; a server error on the last step shows an Alert above the fields and keeps them.',
+      'After Create, open the record the flow made, with a success toast. Keep the step in state, not the URL.',
+    ],
+    Screen: FlowPage,
+    files: fileOf('flow-page.tsx'),
   },
   {
     slug: 'settings',
     title: 'Settings page',
     summary: 'Use when people tune preferences that take effect as soon as they change.',
     rules: [
-      'Apply each change on toggle and confirm with a toast; never add a Save button.',
-      'Group related rows into FormSections with a title and description.',
+      'Build the page on SettingsLayout with FormSections as children; it has no form and no Save button.',
+      'Apply each change on toggle and confirm with a toast; when a save fails, put the control back and show the reason in a toast.',
+      'Up to four groups stay on one page; from five, use Tabs with FormSections in each tab and keep the tab in the URL.',
       'Build each row with SettingRow: a title, a one-line description and one control wrapped in FieldControl.',
       'Keep destructive or irreversible actions off the settings page.',
     ],
@@ -96,7 +143,7 @@ export const layouts: Layout[] = [
       'Build the page on AuthLayout: a brand panel with the product name, a headline and one sentence on the left, the form column on the right.',
       'Start the form column with an AuthHeader: the page title and one sentence of context.',
       'Use InputGroupPasswordToggle on every password field.',
-      'Offer one primary button and keep secondary links as ghost buttons.',
+      'Offer one primary button; secondary actions such as "Forgot password?" use `variant="link"`.',
       'Show a wrong-credentials error in an Alert, and field errors inline.',
     ],
     Screen: AuthPage,

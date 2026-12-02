@@ -19,7 +19,7 @@ import {
   TableCell,
   TableHead,
   TableHeader,
-  TableRow,
+  TableRow, Link,
 } from 'design-system'
 import { CloudOff } from 'lucide-react'
 import { useState } from 'react'
@@ -58,9 +58,7 @@ function LabResults({ failed }: { failed: boolean }) {
                 <DescriptionItem key={r.patient} label={r.patient}>{r.test}</DescriptionItem>
               ))}
             </DescriptionList>
-            <Button variant="link" asChild className="justify-self-start">
-              <a href="#lab-results">Open the review queue</a>
-            </Button>
+            <Link className="justify-self-start" href="#lab-results">Open the review queue</Link>
           </div>
         )}
       </CardContent>
@@ -109,7 +107,7 @@ export function TodayExample({ state = 'ready' }: { state?: string }) {
             <CardContent>
               <DescriptionList layout="stacked" columns={4}>
                 <DescriptionItem label="Appointments" change="2 from last Monday" trend="up" chart={<Sparkline label="Appointments, last five Mondays" values={[10, 12, 9, 11, schedule.length]} />}>{schedule.length}</DescriptionItem>
-                <DescriptionItem label="Waiting now" action={<Button variant="link" asChild><a href="#queue">Open the queue</a></Button>}>2</DescriptionItem>
+                <DescriptionItem label="Waiting now" action={<Link href="#queue">Open the queue</Link>}>2</DescriptionItem>
                 <DescriptionItem label="No-shows this week" change="3 from last week" trend="up" tone="bad">5</DescriptionItem>
                 <DescriptionItem label="Average wait" unit="min" change="4 min from last week" trend="down" tone="good">12</DescriptionItem>
               </DescriptionList>

@@ -74,7 +74,7 @@ export type ButtonNativeProps = Extract<ButtonProps, { asChild?: false }>
  * - Loading keeps the button width and disables it, so it cannot be clicked twice.
  * - Defaults to `type="button"`; pass `type="submit"` for the form's submit button.
  * - A link (asChild) is never disabled or loading; render a Button without asChild for those states.
- * - `variant="link"` is a text action inside a sentence or beside a field label ("Forgot password?"). It takes the
+ * - `variant="link"` is a text action inside a sentence or beside a field label ("Forgot password?"). To go to another page, use Link. It takes the
  *   sentence's size; `size` and `iconOnly` do not change it. Its hit area is 24px high.
  * - The link variant never shows a spinner: `loading` only disables it. Confirm the action with a toast.
  */

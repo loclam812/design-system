@@ -27,7 +27,7 @@ export interface SplitLayoutProps extends Omit<ComponentProps<'div'>, 'title'> {
  * - `children` is the open record, or an EmptyState ("Choose an item to review it") when none is open; never open the first row by itself. With an empty queue, render no children: the list then takes the full width with its own EmptyState.
  * - Choosing a row opens the record and moves focus to its heading; Back (below 768px) returns focus to the open row, which stays marked. The list is one Tab stop; the arrow keys, Home and End move between rows.
  * - With a filter on, the next record comes from the rows shown; when the open record is outside the filter, say so above it; when no row matches, show an EmptyState with Clear filter.
- * - Below 768px one pane shows: the list, or the record when `detailOpen`. Pass the "Back to …" link in `back`, for example `<Button variant="link" asChild>`; the frame shows it only then.
+ * - Below 768px one pane shows: the list, or the record when `detailOpen`. Pass the "Back to …" link in `back`, for example `<Link href="#inbox">Back to inbox</Link>`; the frame shows it only then.
  * - An action that removes the record from the list opens the next one, moves focus to its heading and shows a toast; after the last one, the list shows its EmptyState.
  * - The record pane reads and acts; editing opens a Dialog or the form page, so moving to another row never loses input.
  */

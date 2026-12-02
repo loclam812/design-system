@@ -23,6 +23,7 @@ export {
   FilterSelect,
   type FilterSelectProps,
 } from './components/filter-bar/filter-bar.js'
+export { Link, type LinkProps } from './components/link/link.js'
 export { MultiSelect, type MultiSelectOption, type MultiSelectProps } from './components/multi-select/multi-select.js'
 export { DatePicker, toLocalDateString, type DatePickerProps } from './components/date-picker/date-picker.js'
 export { DateRangePicker, type DateRangePickerProps, type DateRangePreset } from './components/date-range-picker/date-range-picker.js'

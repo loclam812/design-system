@@ -13,7 +13,7 @@ Use when people work through many records one after another and act on each, suc
 ```tsx
 import {
   Alert, AlertDescription, Badge, type Comment, CommentThread, Button, Card, CardContent, CardHeader, CardTitle, DescriptionItem, DescriptionList, EmptyState, Page, PageHeader, SplitLayout,
-  FilterBar, FilterSelect, SplitList, SplitListItem, Timeline, type TimelineEvent, toast,
+  FilterBar, FilterSelect, SplitList, SplitListItem, Timeline, type TimelineEvent, toast, Link,
 } from 'design-system'
 import { ArrowLeft, CircleCheck, Inbox } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
@@ -130,8 +130,7 @@ export default function SplitPage() {
         listLabel="Support inbox"
         detailOpen={showDetail && Boolean(open)}
         back={
-          <Button variant="link" asChild>
-            <a
+          <Link
               href="#inbox"
               onClick={(event) => {
                 event.preventDefault()
@@ -141,8 +140,7 @@ export default function SplitPage() {
             >
               <ArrowLeft aria-hidden />
               Back to inbox
-            </a>
-          </Button>
+            </Link>
         }
         listHeader={
           <div className="grid gap-3">

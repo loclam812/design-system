@@ -13,7 +13,7 @@ Use when people start their day: key figures, what needs attention, and a way in
 ```tsx
 import {
   Badge, BarChart, Button, Card, CardContent, CardHeader, CardTitle, DashboardLayout, DescriptionItem, DescriptionList,
-  LineChart, PageColumns, PageHeader, Sparkline, Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
+  LineChart, PageColumns, PageHeader, Sparkline, Table, TableBody, TableCell, TableHead, TableHeader, TableRow, Link,
 } from 'design-system'
 
 const recentOrders = [
@@ -42,7 +42,7 @@ export default function DashboardPage() {
           <CardContent>
             <DescriptionList layout="stacked" columns={4}>
               <DescriptionItem label="Revenue" unit="EUR" change="12% from last Monday" trend="up" tone="good" chart={<Sparkline label="Revenue, last 14 days" values={revenue} />}>4,280</DescriptionItem>
-              <DescriptionItem label="Orders to ship" action={<Button variant="link" asChild><a href="/orders">Open the orders</a></Button>}>18</DescriptionItem>
+              <DescriptionItem label="Orders to ship" action={<Link href="/orders">Open the orders</Link>}>18</DescriptionItem>
               <DescriptionItem label="Refunds this week" change="3 from last week" trend="up" tone="bad">5</DescriptionItem>
               <DescriptionItem label="Open tickets" change="4 from yesterday" trend="down" tone="good">7</DescriptionItem>
             </DescriptionList>

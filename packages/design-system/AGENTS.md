@@ -76,7 +76,7 @@ Triggers an action. One primary per view; the rest secondary, outline or ghost.
 - Loading keeps the button width and disables it, so it cannot be clicked twice.
 - Defaults to `type="button"`; pass `type="submit"` for the form's submit button.
 - A link (asChild) is never disabled or loading; render a Button without asChild for those states.
-- `variant="link"` is a text action inside a sentence or beside a field label ("Forgot password?"). It takes the sentence's size; `size` and `iconOnly` do not change it. Its hit area is 24px high.
+- `variant="link"` is a text action inside a sentence or beside a field label ("Forgot password?"). To go to another page, use Link. It takes the sentence's size; `size` and `iconOnly` do not change it. Its hit area is 24px high.
 - The link variant never shows a spinner: `loading` only disables it. Confirm the action with a toast.
 
 ### ButtonGroup
@@ -463,6 +463,18 @@ Switches between views of one object without leaving the page.
 - Switch between views of the same object. Never for the steps of a flow.
 - ← → move between tabs; Tab moves into the panel.
 
+### Link
+
+Goes to another page, record or site: underlined inside a sentence, marked when it opens a new tab.
+
+`dist/components/link/link.d.ts`
+
+- Use Link to go somewhere. An action shown as text (Forgot password? that opens a form, Clear) is a Button with `variant="link"`.
+- Inside a sentence, set `inline`: it stays underlined and shows a visited colour. A standalone link on its own line ("Open the orders") underlines on hover.
+- `target="_blank"` adds an ↗ icon, a note for screen readers and `rel="noopener noreferrer"`. Open a new tab only for another site.
+- A link is never disabled: when the destination is not available, show plain text instead.
+- For client-side routing, pass the router's link as the child with `asChild`.
+
 ### Breadcrumb
 
 Shows where a page sits in the hierarchy and links back up.
@@ -510,7 +522,7 @@ Label and value pairs for detail pages, and the key figures of a dashboard with 
 - `layout="inline"` (default) puts the label left and the value right. `layout="stacked"` puts a small label above a large value, for key figures such as totals or readings; add `unit`, which follows the value in small text, joined to it so the two stay on one line wherever the figure fits.
 - Key figures on a dashboard are stacked items in one Card, 2 to 6 of them; `columns={4}` when wide.
 - `change` holds the amount and the period only ("3 from last week", never "3 more"); `trend` draws the arrow and is read as "up" or "down". `tone` says whether the change is good or bad: it picks the colour, never the direction, and is read as "better" or "worse". Leave `tone` out when the change is neither.
-- `action` is one link to the list behind the figure, such as `<Button variant="link" asChild><a href="/queue">Open the queue</a></Button>`.
+- `action` is one link to the list behind the figure, such as `<Link href="/queue">Open the queue</Link>`.
 - `chart` holds a Sparkline under the value: the figure's shape over time, never a second number.
 
 ### Charts
@@ -776,7 +788,7 @@ A review queue beside the open record: a list pane and a detail pane that scroll
 - `children` is the open record, or an EmptyState ("Choose an item to review it") when none is open; never open the first row by itself. With an empty queue, render no children: the list then takes the full width with its own EmptyState.
 - Choosing a row opens the record and moves focus to its heading; Back (below 768px) returns focus to the open row, which stays marked. The list is one Tab stop; the arrow keys, Home and End move between rows.
 - With a filter on, the next record comes from the rows shown; when the open record is outside the filter, say so above it; when no row matches, show an EmptyState with Clear filter.
-- Below 768px one pane shows: the list, or the record when `detailOpen`. Pass the "Back to …" link in `back`, for example `<Button variant="link" asChild>`; the frame shows it only then.
+- Below 768px one pane shows: the list, or the record when `detailOpen`. Pass the "Back to …" link in `back`, for example `<Link href="#inbox">Back to inbox</Link>`; the frame shows it only then.
 - An action that removes the record from the list opens the next one, moves focus to its heading and shows a toast; after the last one, the list shows its EmptyState.
 - The record pane reads and acts; editing opens a Dialog or the form page, so moving to another row never loses input.
 - **SplitListItem**: One title, one meta line and at most one Badge; the title truncates, never wraps the row taller.

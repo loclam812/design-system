@@ -13,6 +13,15 @@ export const navigationEntries: CatalogEntry[] = [
     demos: demosOf('tabs', [['patient', 'Patient record'], ['overflowing', 'Overflowing tabs']]),
   },
   {
+    slug: 'link',
+    name: 'Link',
+    group: 'Navigation',
+    summary: 'Goes to another page, record or site: underlined inside a sentence, marked when it opens a new tab.',
+    exports: ['Link'],
+    Thumbnail: T.LinkThumb,
+    demos: demosOf('link', [['placements', 'Inline, standalone and new-tab links']]),
+  },
+  {
     slug: 'breadcrumb',
     name: 'Breadcrumb',
     group: 'Navigation',

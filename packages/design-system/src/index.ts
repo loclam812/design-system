@@ -4,6 +4,7 @@ export { PortalContainer } from './lib/portal-container.js'
 
 export { Button, ButtonGroup, buttonVariants, type ButtonNativeProps, type ButtonProps } from './components/button/button.js'
 export { Calendar, type CalendarOptions, type CalendarProps } from './components/calendar/calendar.js'
+export { BarChart, type BarChartProps, LineChart, type LineChartProps, type LineSeries, Sparkline, type SparklineProps } from './components/chart/chart.js'
 export { Checkbox, type CheckboxProps } from './components/checkbox/checkbox.js'
 export { Combobox, type ComboboxOption, type ComboboxProps } from './components/combobox/combobox.js'
 export { type Comment, type CommentAuthor, CommentThread, type CommentThreadProps } from './components/comment-thread/comment-thread.js'

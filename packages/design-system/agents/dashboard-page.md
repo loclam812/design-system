@@ -12,8 +12,8 @@ Use when people start their day: key figures, what needs attention, and a way in
 
 ```tsx
 import {
-  Badge, Button, Card, CardContent, CardHeader, CardTitle, DashboardLayout, DescriptionItem, DescriptionList,
-  PageHeader, Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
+  Badge, BarChart, Button, Card, CardContent, CardHeader, CardTitle, DashboardLayout, DescriptionItem, DescriptionList,
+  LineChart, PageColumns, PageHeader, Sparkline, Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from 'design-system'
 
 const recentOrders = [
@@ -21,6 +21,17 @@ const recentOrders = [
   { id: 'ORD-1030', customer: 'Jonas Keller', total: '€ 129.50', status: 'Pending' },
   { id: 'ORD-1029', customer: 'Mira Schulz', total: '€ 42.90', status: 'Pending' },
 ] as const
+
+const days = ['Nov 18', 'Nov 19', 'Nov 20', 'Nov 21', 'Nov 22', 'Nov 23', 'Nov 24', 'Nov 25', 'Nov 26', 'Nov 27', 'Nov 28', 'Nov 29', 'Nov 30', 'Dec 1']
+const revenue = [3120, 3480, 2950, 3710, 4020, 2280, 1940, 3390, 3650, 3880, 4410, 2520, 2100, 4280]
+const lastYear = [2890, 3010, 2760, 3200, 3350, 2050, 1720, 2980, 3140, 3300, 3520, 2240, 1880, 3820]
+const ordersByStatus = [
+  { label: 'Pending', value: 18 },
+  { label: 'Paid', value: 41 },
+  { label: 'Shipped', value: 33 },
+  { label: 'Refunded', value: 5 },
+]
+const euros = (value: number) => `€ ${value.toLocaleString('en-US')}`
 
 export default function DashboardPage() {
   return (
@@ -30,7 +41,7 @@ export default function DashboardPage() {
         <Card>
           <CardContent>
             <DescriptionList layout="stacked" columns={4}>
-              <DescriptionItem label="Revenue" unit="EUR" change="12% from last Monday" trend="up" tone="good">4,280</DescriptionItem>
+              <DescriptionItem label="Revenue" unit="EUR" change="12% from last Monday" trend="up" tone="good" chart={<Sparkline label="Revenue, last 14 days" values={revenue} />}>4,280</DescriptionItem>
               <DescriptionItem label="Orders to ship" action={<Button variant="link" asChild><a href="/orders">Open the orders</a></Button>}>18</DescriptionItem>
               <DescriptionItem label="Refunds this week" change="3 from last week" trend="up" tone="bad">5</DescriptionItem>
               <DescriptionItem label="Open tickets" change="4 from yesterday" trend="down" tone="good">7</DescriptionItem>
@@ -39,6 +50,27 @@ export default function DashboardPage() {
         </Card>
       }
     >
+      <PageColumns
+        aside={
+          <Card>
+            <CardHeader><CardTitle>Orders by status</CardTitle></CardHeader>
+            <CardContent><BarChart title="Orders by status" data={ordersByStatus} labelHeading="Status" valueHeading="Orders" /></CardContent>
+          </Card>
+        }
+      >
+        <Card>
+          <CardHeader><CardTitle>Revenue, last 14 days</CardTitle></CardHeader>
+          <CardContent>
+            <LineChart
+              title="Revenue, last 14 days"
+              labels={days}
+              series={[{ name: 'This year', values: revenue }, { name: 'Last year', values: lastYear }]}
+              formatValue={euros}
+              labelHeading="Day"
+            />
+          </CardContent>
+        </Card>
+      </PageColumns>
       <Card>
         <CardHeader><CardTitle>Recent orders</CardTitle></CardHeader>
         <CardContent>

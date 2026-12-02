@@ -1,7 +1,7 @@
 import {
   Alert, AlertDescription, AlertTitle, Avatar, AvatarFallback, Badge, Breadcrumb, BreadcrumbItem, BreadcrumbLink,
   BreadcrumbPage, Button, Card, type Comment, CommentThread, CardContent, CardHeader, CardTitle, DescriptionItem, DescriptionList, PageColumns,
-  DetailLayout, PageHeader, PageHeaderMeta, Tabs, TabsContent, TabsList, TabsTrigger, Timeline, type TimelineEvent,
+  DetailLayout, LineChart, PageHeader, PageHeaderMeta, Tabs, TabsContent, TabsList, TabsTrigger, Timeline, type TimelineEvent,
 } from 'design-system'
 import { useState } from 'react'
 
@@ -89,6 +89,18 @@ export default function DetailPage() {
             <Card>
               <CardHeader><CardTitle>Recent orders</CardTitle></CardHeader>
               <CardContent>Order ORD-1031 on Nov 12. Refund for order ORD-1024 issued on Nov 14.</CardContent>
+            </Card>
+            <Card>
+              <CardHeader><CardTitle>Monthly spend</CardTitle></CardHeader>
+              <CardContent>
+                <LineChart
+                  title="Monthly spend"
+                  labels={['Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov']}
+                  series={[{ name: 'Spend', values: [210, 340, 180, 420, 390, 510] }]}
+                  formatValue={(value) => `€ ${value}`}
+                  labelHeading="Month"
+                />
+              </CardContent>
             </Card>
           </PageColumns>
         </TabsContent>

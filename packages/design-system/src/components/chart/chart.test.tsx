@@ -1,0 +1,126 @@
+import { render, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { BarChart, LineChart, Sparkline } from './chart.js'
+
+const euros = (value: number) => `€ ${value.toLocaleString('en-US')}`
+
+describe('Sparkline', () => {
+  it('draws the shape and says it in words', () => {
+    render(<Sparkline label="Revenue" values={[10, 5, 40, 30]} />)
+    expect(screen.getByRole('img', { name: 'Revenue: from 10 to 30, high 40, low 5' })).toBeInTheDocument()
+    expect(document.querySelector('[data-slot=sparkline] path')).toHaveClass('stroke-primary')
+  })
+})
+
+describe('BarChart', () => {
+  const data = [
+    { label: 'Pending', value: 48 },
+    { label: 'Shipped', value: 41 },
+    { label: 'Delivered', value: 17 },
+  ]
+
+  it('shows each bar with its label and value, and summarises the extremes', () => {
+    render(<BarChart title="Orders by status" data={data} />)
+    expect(screen.getByRole('group', { name: 'Orders by status: highest Pending 48, lowest Delivered 17' })).toBeInTheDocument()
+    const rows = document.querySelectorAll('[data-slot=bar-row]')
+    expect([...rows].map((row) => row.textContent)).toEqual(['Pending48', 'Shipped41', 'Delivered17'])
+  })
+
+  it('draws every bar from zero, so lengths compare', () => {
+    render(<BarChart title="Orders by status" data={data} />)
+    const widths = [...document.querySelectorAll<HTMLElement>('[data-slot=bar-row] [data-slot=bar]')].map((bar) => parseFloat(bar.style.width))
+    expect(widths[0]).toBe(100)
+    expect(widths[2]).toBeCloseTo((17 / 48) * 100, 1)
+  })
+
+  it('steps through bars with the arrow keys, Home and End, showing the value', async () => {
+    const user = userEvent.setup()
+    render(<BarChart title="Orders by status" data={data} formatValue={euros} />)
+    await user.tab()
+    await user.tab()
+    expect(screen.getByRole('group', { name: /Orders by status/ })).toHaveFocus()
+    expect(screen.getByRole('tooltip')).toHaveTextContent('Delivered€ 17')
+    await user.keyboard('{Home}')
+    expect(screen.getByRole('tooltip')).toHaveTextContent('Pending€ 48')
+    await user.keyboard('{ArrowRight}')
+    expect(screen.getByRole('tooltip')).toHaveTextContent('Shipped€ 41')
+    await user.keyboard('{Escape}')
+    expect(screen.queryByRole('tooltip')).toBeNull()
+  })
+
+  it('switches to a table of the same data', async () => {
+    const user = userEvent.setup()
+    render(<BarChart title="Orders by status" data={data} />)
+    await user.click(screen.getByRole('radio', { name: 'Table' }))
+    const table = within(screen.getByRole('region', { name: 'Orders by status' })).getByRole('table')
+    expect(within(table).getAllByRole('row').map((row) => row.textContent)).toEqual(['LabelValue', 'Pending48', 'Shipped41', 'Delivered17'])
+  })
+})
+
+describe('LineChart', () => {
+  const labels = ['Nov 1', 'Nov 2', 'Nov 3', 'Nov 4']
+  const series = [
+    { name: 'This year', values: [18_400, 22_000, null, 41_200] },
+    { name: 'Last year', values: [16_100, 15_000, 19_800, 22_900] },
+  ]
+
+  it('names two series with a legend and direct labels, from the fixed palette', () => {
+    render(<LineChart title="Revenue" labels={labels} series={series} />)
+    expect(within(screen.getByRole('list', { name: 'Legend' })).getAllByRole('listitem').map((item) => item.textContent)).toEqual(['This year', 'Last year'])
+    const lines = document.querySelectorAll('[data-slot=line-series]')
+    expect(lines[0]).toHaveClass('stroke-chart-1')
+    expect(lines[1]).toHaveClass('stroke-chart-2')
+    expect([...document.querySelectorAll('[data-slot=line-label]')].map((label) => label.textContent)).toEqual(['This year', 'Last year'])
+  })
+
+  it('thins the x-axis labels and never crowds the last one', () => {
+    const days = Array.from({ length: 14 }, (_, index) => `D${index + 1}`)
+    render(<LineChart title="Visits" labels={days} series={[{ name: 'Visits', values: days.map((_, index) => index) }]} />)
+    const shown = [...document.querySelectorAll('[data-slot=x-label]')].map((label) => label.textContent)
+    expect(shown).toEqual(['D1', 'D4', 'D7', 'D10', 'D14'])
+  })
+
+  it('keeps a narrow chart readable: no direct labels, x labels by the room there is, the legend stays', () => {
+    const width = vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(320)
+    const days = Array.from({ length: 14 }, (_, index) => `D${index + 1}`)
+    render(<LineChart title="Revenue" labels={days} series={[{ name: 'This year', values: days.map((_, index) => index) }, { name: 'Last year', values: days.map((_, index) => index / 2) }]} />)
+    expect(document.querySelectorAll('[data-slot=line-label]')).toHaveLength(0)
+    expect(screen.getByRole('list', { name: 'Legend' })).toBeInTheDocument()
+    expect([...document.querySelectorAll('[data-slot=x-label]')].map((label) => label.textContent)).toEqual(['D1', 'D6', 'D14'])
+    width.mockRestore()
+  })
+
+  it('breaks the line at a missing value instead of drawing zero', () => {
+    render(<LineChart title="Revenue" labels={labels} series={series} />)
+    const first = document.querySelectorAll('[data-slot=line-series]')[0]!.getAttribute('d')!
+    expect(first.match(/M/g)).toHaveLength(2)
+  })
+
+  it('uses the brand colour and no legend for one series', () => {
+    render(<LineChart title="Revenue" labels={labels} series={[series[1]!]} />)
+    expect(screen.queryByRole('list', { name: 'Legend' })).toBeNull()
+    expect(document.querySelector('[data-slot=line-series]')).toHaveClass('stroke-primary')
+  })
+
+  it('reads every series at the focused point', async () => {
+    const user = userEvent.setup()
+    render(<LineChart title="Revenue" labels={labels} series={series} formatValue={euros} />)
+    await user.tab()
+    await user.tab()
+    expect(screen.getByRole('tooltip')).toHaveTextContent('Nov 4This year€ 41,200Last year€ 22,900')
+    await user.keyboard('{ArrowLeft}')
+    expect(screen.getByRole('tooltip')).toHaveTextContent('Nov 3This yearNo dataLast year€ 19,800')
+  })
+
+  it('has built-in loading, error and empty states', async () => {
+    const user = userEvent.setup()
+    const onRetry = vi.fn()
+    const { rerender } = render(<LineChart title="Revenue" labels={labels} series={series} loading />)
+    expect(screen.getByRole('status')).toHaveTextContent('Loading chart')
+    rerender(<LineChart title="Revenue" labels={labels} series={series} error onRetry={onRetry} />)
+    await user.click(screen.getByRole('button', { name: 'Retry' }))
+    expect(onRetry).toHaveBeenCalledOnce()
+    rerender(<LineChart title="Revenue" labels={labels} series={[{ name: 'This year', values: [null, null, null, null] }]} />)
+    expect(screen.getByText('No data for this period')).toBeInTheDocument()
+  })
+})

@@ -76,6 +76,22 @@
     "One card groups one object.",
     "A card that contains buttons is not clickable as a whole."
   ],
+  "Sparkline": [
+    "Put it under a key figure (DescriptionItem `chart`); the figure and its change text carry the numbers, the sparkline only the shape.",
+    "One series, in the brand colour. `label` names the figure for screen readers."
+  ],
+  "BarChart": [
+    "Use it to compare up to about 12 categories or buckets; fold the rest into \"Other\". Part of a whole is a bar too, never a pie.",
+    "Bars start at zero; each row ends with its value. Sort by value unless the order means something (days, steps).",
+    "One series, in the brand colour. Hover or ← → reads a bar; Chart | Table shows the data as a table.",
+    "Loading, error with `onRetry`, and empty are built in."
+  ],
+  "LineChart": [
+    "Use it for change over time, up to 4 series. More: fold into \"Other\" or split into small multiples. Never two y-axes.",
+    "One series uses the brand colour and needs no legend. Two to four take the chart palette in order, with a legend and, from 480px wide, a label at each line's end; colour follows the series, never its rank.",
+    "Missing values are `null`: the line breaks there instead of dropping to zero.",
+    "Hover or ← → reads every series at a point; Chart | Table shows the data as a table. Loading, error with `onRetry`, and empty are built in."
+  ],
   "Checkbox": [
     "For independent options; each one can be on or off. A list of up to about 7; from 8, or when search helps, use MultiSelect.",
     "Indeterminate only on a parent \"select all\" when some children are checked.",
@@ -126,7 +142,8 @@
     "`layout=\"inline\"` (default) puts the label left and the value right. `layout=\"stacked\"` puts a small label above a large value, for key figures such as totals or readings; add `unit`, which follows the value in small text, joined to it so the two stay on one line wherever the figure fits.",
     "Key figures on a dashboard are stacked items in one Card, 2 to 6 of them; `columns={4}` when wide.",
     "`change` holds the amount and the period only (\"3 from last week\", never \"3 more\"); `trend` draws the arrow and is read as \"up\" or \"down\". `tone` says whether the change is good or bad: it picks the colour, never the direction, and is read as \"better\" or \"worse\". Leave `tone` out when the change is neither.",
-    "`action` is one link to the list behind the figure, such as `<Button variant=\"link\" asChild><a href=\"/queue\">Open the queue</a></Button>`."
+    "`action` is one link to the list behind the figure, such as `<Button variant=\"link\" asChild><a href=\"/queue\">Open the queue</a></Button>`.",
+    "`chart` holds a Sparkline under the value: the figure's shape over time, never a second number."
   ],
   "DialogContent": [
     "A plain Dialog (forms, details) always has an X. X, Esc and the scrim only close; they never send a request.",
@@ -271,7 +288,7 @@
     "Children are the widgets, each a Card with a title: a Table widget takes the full row; Card widgets without a Table sit side by side in PageColumns.",
     "A widget that fails shows its message and a Retry button inside its own Card; the rest of the page stays. Only when everything fails does a StatePage replace the frame.",
     "A widget with nothing to show holds an EmptyState with one way forward, never a blank Card.",
-    "No charts yet: trends are the `change` text of a figure."
+    "A figure's shape over time is a Sparkline in its DescriptionItem `chart`; a trend widget is a LineChart, a comparison a BarChart, each in its own Card."
   ],
   "Page": [
     "Padding 24px, 16px below 640px; 24px between the header and the content, on every page."

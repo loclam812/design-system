@@ -133,4 +133,16 @@ describe('DescriptionItem change and action', () => {
     render(<DescriptionList layout="stacked"><DescriptionItem label="No-shows" change={0}>5</DescriptionItem></DescriptionList>)
     expect(document.querySelector('[data-slot=description-change]')).toHaveTextContent('0')
   })
+
+  it('shows a chart under the value and its change, before the action', () => {
+    render(
+      <DescriptionList layout="stacked">
+        <DescriptionItem label="Revenue" change="12% from last month" chart={<svg data-testid="spark" />} action={<a href="#r">Open revenue</a>}>€ 48.2k</DescriptionItem>
+      </DescriptionList>,
+    )
+    const chart = document.querySelector('[data-slot=description-chart]')
+    expect(chart).toContainElement(screen.getByTestId('spark'))
+    expect(document.querySelector('[data-slot=description-change]')!.compareDocumentPosition(chart!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(chart!.compareDocumentPosition(document.querySelector('[data-slot=description-action]')!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  })
 })

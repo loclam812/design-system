@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowUp, ChevronsUpDown } from 'lucide-react'
+import { ArrowDown, ArrowUp, ChevronRight, ChevronsUpDown } from 'lucide-react'
 import type { ComponentProps, ReactNode } from 'react'
 import { cn } from '../../lib/cn.js'
 import { Skeleton } from '../skeleton/skeleton.js'
@@ -25,6 +25,7 @@ export type TableProps = ComponentProps<'div'> & {
  * - While the data loads, TableLoading fills the body with skeleton rows, so the headers stay.
  * - No results after a search or filter: a TableEmpty row holding an EmptyState, so the headers stay. Nothing yet (first use): an EmptyState in place of the table.
  * - Row selection is the first column: TableSelectHead and TableSelectCell. The product keeps the selection; filtering to zero rows clears it.
+ * - A row that holds more (an order's line items) opens a TableDetailRow under it with a TableExpandCell; the detail spans every column. Child rows in the same columns (a tree table) are not supported.
  */
 export function Table({ className, stickyHeader, maxHeight, style, children, ...props }: TableProps) {
   return (
@@ -156,6 +157,43 @@ export function TableLoading({ colSpan, rows = 5, label = 'Loading' }: TableLoad
       ))}
     </TableRow>
   ))
+}
+
+export interface TableExpandCellProps extends Omit<ComponentProps<'td'>, 'children'> {
+  /** The accessible name, naming the row: "Line items of ORD-1021". */
+  label: string
+  expanded: boolean
+  onExpandedChange: (expanded: boolean) => void
+  /** The `id` of the TableDetailRow it opens. */
+  controls: string
+}
+
+/** A chevron button that opens the row's TableDetailRow; the chevron turns when open. */
+export function TableExpandCell({ label, expanded, onExpandedChange, controls, className, ...props }: TableExpandCellProps) {
+  return (
+    <td data-slot="table-expand-cell" className={cn('w-10 border-b border-border pr-0 pl-2', className)} {...props}>
+      <Button variant="ghost" size="sm" iconOnly aria-label={label} aria-expanded={expanded} aria-controls={controls} onClick={() => onExpandedChange(!expanded)}>
+        <ChevronRight aria-hidden className={cn('transition-transform duration-(--duration-150) ease-(--ease-standard)', expanded && 'rotate-90')} />
+      </Button>
+    </td>
+  )
+}
+
+export interface TableDetailRowProps extends Omit<ComponentProps<'tr'>, 'id'> {
+  /** Matches the TableExpandCell's `controls`. */
+  id: string
+  open: boolean
+  /** The number of columns, so the detail spans the whole table. */
+  colSpan: number
+}
+
+/** The detail under a row: hidden until its TableExpandCell opens it, then it fades in. */
+export function TableDetailRow({ id, open, colSpan, className, children, ...props }: TableDetailRowProps) {
+  return (
+    <tr id={id} data-slot="table-detail" hidden={!open} className={cn('bg-surface-2/50', className)} {...props}>
+      <td colSpan={colSpan} className="animate-float-in border-b border-border px-3 py-3 pl-12">{children}</td>
+    </tr>
+  )
 }
 
 type SelectProps = Omit<CheckboxProps, 'label' | 'description' | 'aria-label'>

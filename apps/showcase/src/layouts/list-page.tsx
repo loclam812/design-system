@@ -1,9 +1,9 @@
 import {
   Badge, Button, EmptyState, FilterBar, FilterDateRange, FilterMultiSelect, FilterSelect, ListLayout, PageHeader, Pagination,
-  Table, TableBody, TableCell, TableEmpty, TableHead, TableHeader, TableRow, toLocalDateString,
+  Table, TableBody, TableCell, TableDetailRow, TableEmpty, TableExpandCell, TableHead, TableHeader, TableRow, toLocalDateString,
 } from 'design-system'
 import { Plus, Search } from 'lucide-react'
-import { useState } from 'react'
+import { Fragment, useState } from 'react'
 
 const pageSize = 3
 const statusVariant = { Pending: 'neutral', Shipped: 'primary', Delivered: 'success' } as const
@@ -11,11 +11,11 @@ const statuses = ['Pending', 'Shipped', 'Delivered'].map((name) => ({ value: nam
 const categories = ['Shoes', 'Bags', 'Accessories'].map((name) => ({ value: name, label: name }))
 
 const orders = [
-  { id: 'ORD-1021', total: '€ 84.00', customer: 'Ana Weber', category: 'Shoes', placed: '2026-11-03', status: 'Pending' },
-  { id: 'ORD-1022', total: '€ 129.50', customer: 'Jonas Keller', category: 'Bags', placed: '2026-11-09', status: 'Shipped' },
-  { id: 'ORD-1023', total: '€ 42.90', customer: 'Mira Schulz', category: 'Accessories', placed: '2026-11-14', status: 'Pending' },
-  { id: 'ORD-1024', total: '€ 310.00', customer: 'Tom Richter', category: 'Shoes', placed: '2026-11-21', status: 'Delivered' },
-  { id: 'ORD-1025', total: '€ 18.40', customer: 'Lena Fischer', category: 'Accessories', placed: '2026-11-28', status: 'Pending' },
+  { id: 'ORD-1021', total: '€ 84.00', customer: 'Ana Weber', category: 'Shoes', placed: '2026-11-03', status: 'Pending', lines: [['1 × Canvas sneakers', '€ 64.00'], ['2 × Insoles', '€ 20.00']] },
+  { id: 'ORD-1022', total: '€ 129.50', customer: 'Jonas Keller', category: 'Bags', placed: '2026-11-09', status: 'Shipped', lines: [['1 × Leather backpack', '€ 129.50']] },
+  { id: 'ORD-1023', total: '€ 42.90', customer: 'Mira Schulz', category: 'Accessories', placed: '2026-11-14', status: 'Pending', lines: [['1 × Wool scarf', '€ 29.90'], ['1 × Gloves', '€ 13.00']] },
+  { id: 'ORD-1024', total: '€ 310.00', customer: 'Tom Richter', category: 'Shoes', placed: '2026-11-21', status: 'Delivered', lines: [['2 × Running shoes', '€ 310.00']] },
+  { id: 'ORD-1025', total: '€ 18.40', customer: 'Lena Fischer', category: 'Accessories', placed: '2026-11-28', status: 'Pending', lines: [['4 × Shoelaces', '€ 18.40']] },
 ] as const
 
 const parseDay = (value: string | null) => {
@@ -40,6 +40,7 @@ function useUrlFilters() {
 export default function ListPage() {
   const [params, update] = useUrlFilters()
   const [page, setPage] = useState(1)
+  const [opened, setOpened] = useState<string[]>([])
   const query = params.get('q') ?? ''
   const status = params.get('status') ?? undefined
   const category = params.getAll('category')
@@ -101,6 +102,7 @@ export default function ListPage() {
       <Table aria-label="Orders">
         <TableHeader>
           <TableRow>
+            <TableHead><span className="sr-only">Line items</span></TableHead>
             <TableHead>Order</TableHead>
             <TableHead>Customer</TableHead>
             <TableHead>Category</TableHead>
@@ -110,7 +112,7 @@ export default function ListPage() {
         </TableHeader>
         <TableBody>
           {rows.length === 0 ? (
-            <TableEmpty colSpan={5}>
+            <TableEmpty colSpan={6}>
               <EmptyState
                 icon={<Search />}
                 title="No orders match these filters"
@@ -118,15 +120,33 @@ export default function ListPage() {
                 action={<Button size="sm" variant="outline" onClick={clearFilters}>Clear filters</Button>}
               />
             </TableEmpty>
-          ) : visible.map((row) => (
-            <TableRow key={row.id}>
-              <TableCell>{row.id}</TableCell>
-              <TableCell><span className="font-medium">{row.customer}</span></TableCell>
-              <TableCell>{row.category}</TableCell>
-              <TableCell numeric>{row.total}</TableCell>
-              <TableCell><Badge variant={statusVariant[row.status]}>{row.status}</Badge></TableCell>
-            </TableRow>
-          ))}
+          ) : visible.map((row) => {
+            const open = opened.includes(row.id)
+            return (
+              <Fragment key={row.id}>
+                <TableRow>
+                  <TableExpandCell
+                    label={`Line items of ${row.id}`}
+                    expanded={open}
+                    onExpandedChange={(next) => setOpened((all) => (next ? [...all, row.id] : all.filter((id) => id !== row.id)))}
+                    controls={`${row.id}-lines`}
+                  />
+                  <TableCell>{row.id}</TableCell>
+                  <TableCell><span className="font-medium">{row.customer}</span></TableCell>
+                  <TableCell>{row.category}</TableCell>
+                  <TableCell numeric>{row.total}</TableCell>
+                  <TableCell><Badge variant={statusVariant[row.status]}>{row.status}</Badge></TableCell>
+                </TableRow>
+                <TableDetailRow id={`${row.id}-lines`} open={open} colSpan={6}>
+                  <ul className="grid max-w-sm gap-1 text-small">
+                    {row.lines.map(([line, amount]) => (
+                      <li key={line} className="flex justify-between gap-4"><span>{line}</span><span className="tabular-nums">{amount}</span></li>
+                    ))}
+                  </ul>
+                </TableDetailRow>
+              </Fragment>
+            )
+          })}
         </TableBody>
       </Table>
     </ListLayout>

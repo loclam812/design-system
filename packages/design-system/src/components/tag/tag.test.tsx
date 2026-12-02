@@ -1,0 +1,165 @@
+import { act, render, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { useState } from 'react'
+import { Tag, TagGroup, type TagGroupProps } from './tag.js'
+
+const finishExit = (element: Element) => act(() => void element.dispatchEvent(new Event('animationend', { bubbles: true })))
+
+function Removable(props: Partial<TagGroupProps> & { initial?: string[] }) {
+  const { initial = ['Wholesale', 'Newsletter', 'Net 30'], ...rest } = props
+  const [tags, setTags] = useState(initial)
+  return (
+    <>
+      <TagGroup aria-label="Customer tags" onRemove={(id) => setTags((all) => all.filter((tag) => tag !== id))} {...rest}>
+        {tags.map((tag) => <Tag key={tag} id={tag}>{tag}</Tag>)}
+      </TagGroup>
+      <button type="button">After</button>
+    </>
+  )
+}
+
+describe('TagGroup', () => {
+  it('shows read-only tags as a list that takes no focus', () => {
+    render(<TagGroup aria-label="Segments"><Tag id="a">Wholesale</Tag><Tag id="b">Newsletter</Tag></TagGroup>)
+    const items = within(screen.getByRole('list', { name: 'Segments' })).getAllByRole('listitem')
+    expect(items.map((item) => item.textContent)).toEqual(['Wholesale', 'Newsletter'])
+    for (const item of items) expect(item).not.toHaveAttribute('tabindex')
+  })
+
+  it('is one Tab stop; the arrow keys, Home and End move between tags', async () => {
+    const user = userEvent.setup()
+    render(<Removable />)
+    await user.tab()
+    const [first, second, third] = screen.getAllByRole('listitem')
+    expect(first).toHaveFocus()
+    await user.keyboard('{ArrowRight}')
+    expect(second).toHaveFocus()
+    await user.keyboard('{End}')
+    expect(third).toHaveFocus()
+    await user.keyboard('{Home}')
+    expect(first).toHaveFocus()
+    await user.tab()
+    expect(screen.getByRole('button', { name: 'After' })).toHaveFocus()
+  })
+
+  it('removes the focused tag with Delete after its exit motion, and focuses the next one', async () => {
+    const user = userEvent.setup()
+    render(<Removable />)
+    await user.tab()
+    await user.keyboard('{ArrowRight}{Delete}')
+    const leaving = screen.getByRole('listitem', { name: /Newsletter/ })
+    expect(leaving).toHaveClass('animate-float-out')
+    finishExit(leaving)
+    expect(screen.queryByText('Newsletter')).toBeNull()
+    expect(screen.getByRole('listitem', { name: /Net 30/ })).toHaveFocus()
+  })
+
+  it('focuses the previous tag after removing the last, and the empty text after removing every tag', async () => {
+    const user = userEvent.setup()
+    render(<Removable initial={['Wholesale', 'Newsletter']} labels={{ empty: 'No tags yet' }} />)
+    await user.tab()
+    await user.keyboard('{End}{Backspace}')
+    finishExit(screen.getByRole('listitem', { name: /Newsletter/ }))
+    expect(screen.getByRole('listitem', { name: /Wholesale/ })).toHaveFocus()
+    await user.keyboard('{Delete}')
+    finishExit(screen.getByRole('listitem', { name: /Wholesale/ }))
+    expect(screen.getByText('No tags yet')).toHaveFocus()
+  })
+
+  it('reports a removal once, even when both the animation and its fallback end', async () => {
+    const user = userEvent.setup()
+    const onRemove = vi.fn()
+    render(<TagGroup aria-label="Tags" onRemove={onRemove}><Tag id="a">One</Tag><Tag id="b">Two</Tag></TagGroup>)
+    await user.tab()
+    await user.keyboard('{Delete}')
+    finishExit(screen.getByRole('listitem', { name: /One/ }))
+    await act(() => new Promise((resolve) => setTimeout(resolve, 250)))
+    expect(onRemove).toHaveBeenCalledOnce()
+    expect(onRemove).toHaveBeenCalledWith('a')
+  })
+
+  it('removes a tag with its pointer ×, named by the labels prop', async () => {
+    const user = userEvent.setup()
+    render(<Removable labels={{ remove: (label) => `Drop ${label}` }} />)
+    await user.click(screen.getByTitle('Drop Wholesale'))
+    finishExit(screen.getByRole('listitem', { name: /Wholesale/ }))
+    expect(screen.queryByText('Wholesale')).toBeNull()
+  })
+
+  it('selects several tags by click, Space and Enter in multiple mode', async () => {
+    const user = userEvent.setup()
+    const onSelectedChange = vi.fn()
+    render(
+      <TagGroup aria-label="Skills" selectionMode="multiple" defaultSelected={['react']} onSelectedChange={onSelectedChange}>
+        <Tag id="react">React</Tag><Tag id="design">Design</Tag><Tag id="data">Data</Tag>
+      </TagGroup>,
+    )
+    const listbox = screen.getByRole('listbox', { name: 'Skills' })
+    expect(listbox).toHaveAttribute('aria-multiselectable', 'true')
+    await user.click(screen.getByRole('option', { name: 'Design' }))
+    expect(onSelectedChange).toHaveBeenLastCalledWith(['react', 'design'])
+    await user.keyboard('{ArrowRight} ')
+    expect(onSelectedChange).toHaveBeenLastCalledWith(['react', 'design', 'data'])
+    await user.keyboard('{Home}{Enter}')
+    expect(onSelectedChange).toHaveBeenLastCalledWith(['design', 'data'])
+    expect(screen.getByRole('option', { name: 'Design' })).toHaveAttribute('aria-selected', 'true')
+  })
+
+  it('keeps one tag selected in single mode, and starts focus on it', async () => {
+    const user = userEvent.setup()
+    render(
+      <TagGroup aria-label="Plan" selectionMode="single" defaultSelected={['pro']}>
+        <Tag id="basic">Basic</Tag><Tag id="pro">Pro</Tag>
+      </TagGroup>,
+    )
+    await user.tab()
+    expect(screen.getByRole('option', { name: 'Pro' })).toHaveFocus()
+    await user.keyboard('{ArrowLeft} ')
+    expect(screen.getByRole('option', { name: 'Basic' })).toHaveAttribute('aria-selected', 'true')
+    expect(screen.getByRole('option', { name: 'Pro' })).toHaveAttribute('aria-selected', 'false')
+  })
+
+  it('skips a disabled tag and never removes it', async () => {
+    const user = userEvent.setup()
+    const onRemove = vi.fn()
+    render(
+      <TagGroup aria-label="Tags" onRemove={onRemove}>
+        <Tag id="a">One</Tag><Tag id="b" disabled>Two</Tag><Tag id="c">Three</Tag>
+      </TagGroup>,
+    )
+    await user.tab()
+    await user.keyboard('{ArrowRight}')
+    expect(screen.getByRole('listitem', { name: /Three/ })).toHaveFocus()
+    expect(screen.getByRole('listitem', { name: /Two/ })).toHaveAttribute('aria-disabled', 'true')
+    expect(screen.queryByTitle('Remove Two')).toBeNull()
+  })
+
+  it('collapses to maxRows with Show all (n), and expands in place', async () => {
+    const user = userEvent.setup()
+    const tops: Record<string, number> = { a: 0, b: 0, c: 30, d: 30, e: 60 }
+    const offset = vi.spyOn(HTMLElement.prototype, 'offsetTop', 'get').mockImplementation(function (this: HTMLElement) {
+      return tops[this.dataset.tagId ?? ''] ?? 0
+    })
+    render(
+      <TagGroup aria-label="Tags" maxRows={1}>
+        {['a', 'b', 'c', 'd', 'e'].map((id) => <Tag key={id} id={id}>{id.toUpperCase()}</Tag>)}
+      </TagGroup>,
+    )
+    expect(screen.getByRole('button', { name: 'Show all (5)' })).toBeInTheDocument()
+    expect(document.querySelector('[data-tag-id=c]')).toHaveAttribute('aria-hidden', 'true')
+    expect(document.querySelector('[data-tag-id=a]')).not.toHaveAttribute('aria-hidden')
+    await user.click(screen.getByRole('button', { name: 'Show all (5)' }))
+    expect(document.querySelector('[data-tag-id=c]')).not.toHaveAttribute('aria-hidden')
+    expect(screen.getByRole('button', { name: 'Show less' })).toBeInTheDocument()
+    offset.mockRestore()
+  })
+
+  it('shows skeleton tags while loading, and fades in only tags added after the first render', () => {
+    const { rerender } = render(<TagGroup aria-label="Tags" loading>{null}</TagGroup>)
+    expect(screen.getByRole('status')).toHaveTextContent('Loading tags')
+    rerender(<TagGroup aria-label="Tags"><Tag id="a">One</Tag></TagGroup>)
+    expect(screen.getByText('One').closest('[data-slot=tag]')).not.toHaveClass('animate-float-in')
+    rerender(<TagGroup aria-label="Tags"><Tag id="a">One</Tag><Tag id="b">Two</Tag></TagGroup>)
+    expect(screen.getByText('Two').closest('[data-slot=tag]')).toHaveClass('animate-float-in')
+  })
+})

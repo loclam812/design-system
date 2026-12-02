@@ -70,6 +70,16 @@ export const displayEntries: CatalogEntry[] = [
     demos: demosOf('card', [['patient', 'Patient card']]),
   },
   {
+    slug: 'tag',
+    name: 'Tag',
+    group: 'Display',
+    summary: 'Short, user-defined labels on a record that people may remove or pick; one Tab stop with arrow keys.',
+    exports: ['Tag', 'TagGroup'],
+    ruleKeys: ['TagGroup'],
+    Thumbnail: T.TagThumb,
+    demos: demosOf('tag', [['removable', 'Removable, with Delete and focus that moves on'], ['selectable', 'Selectable skills'], ['many', 'Many tags: two rows, Show all, a long label'], ['states', 'Read-only, disabled, loading and empty']]),
+  },
+  {
     slug: 'badge',
     name: 'Badge',
     group: 'Display',

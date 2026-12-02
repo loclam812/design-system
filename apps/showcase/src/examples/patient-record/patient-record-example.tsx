@@ -15,6 +15,8 @@ import {
   CardHeader,
   CardTitle,
   type Comment,
+  Tag,
+  TagGroup,
   CommentThread,
   DescriptionItem,
   DescriptionList,
@@ -117,6 +119,11 @@ export function PatientRecordExample() {
                       <DescriptionItem label="Phone">{patient.phone}</DescriptionItem>
                       <DescriptionItem label="Email">{patient.email}</DescriptionItem>
                     </DescriptionList>
+                    <TagGroup aria-label="Care tags" className="mt-4">
+                      <Tag id="mornings">Prefers mornings</Tag>
+                      <Tag id="interpreter">Interpreter: Polish</Tag>
+                      <Tag id="reminders">SMS reminders</Tag>
+                    </TagGroup>
                   </CardContent>
                 </Card>
               }

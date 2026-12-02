@@ -598,6 +598,19 @@ Groups one object and its actions on a raised surface.
 - One card groups one object.
 - A card that contains buttons is not clickable as a whole.
 
+### Tag
+
+Short, user-defined labels on a record that people may remove or pick; one Tab stop with arrow keys.
+
+`dist/components/tag/tag.d.ts`
+
+- Use tags for free labels; a status is a Badge, whose colour carries meaning. Tags are neutral and take no colours.
+- `onRemove` makes tags removable; `selectionMode` lets people pick among many short labels (up to about 20). 2-7 fixed options in a toolbar are a ToggleGroup; filtering a list page by fields is a FilterBar.
+- The group is one Tab stop: the arrow keys, Home and End move between tags, Delete or Backspace removes the focused tag, and focus moves to the next tag, else the previous, else the empty text. The × is for pointers.
+- A removed tag fades out before `onRemove` runs; a tag added later fades in.
+- Tags wrap; `maxRows` collapses them with "Show all (n)". Labels over 200px truncate and show the full text in a Tooltip.
+- All words come in `labels` (remove, showAll, showLess, empty, loading).
+
 ### Badge
 
 A compact status label with a semantic colour and a dot.

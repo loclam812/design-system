@@ -18,8 +18,8 @@ export const buttonVariants = cva(
       variant: {
         primary: 'bg-linear-to-b from-primary-hi to-primary-hover text-primary-fg shadow-primary disabled:shadow-none not-disabled:hover:from-primary not-disabled:hover:to-primary-press',
         secondary: 'border-border bg-surface-2 text-fg not-disabled:hover:bg-surface-3',
-        outline: 'border-border-strong bg-surface text-fg not-disabled:hover:bg-surface-2',
-        ghost: 'bg-transparent text-fg not-disabled:hover:bg-surface-2',
+        outline: 'border-border-strong bg-surface text-fg not-disabled:hover:bg-surface-2 not-disabled:active:bg-surface-3',
+        ghost: 'bg-transparent text-fg not-disabled:hover:bg-surface-2 not-disabled:active:bg-surface-3',
         danger: 'bg-danger text-danger-fg not-disabled:hover:bg-danger-hover focus-visible:ring-danger-ring focus-visible:shadow-none',
         link: [
           'relative inline whitespace-normal rounded-sm border-0 text-primary underline-offset-4',

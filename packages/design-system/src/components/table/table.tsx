@@ -63,7 +63,7 @@ export function TableRow({ className, selected, ...props }: TableRowProps) {
       data-state={selected ? 'selected' : undefined}
       aria-selected={selected || undefined}
       className={cn(
-        'hover:bg-surface-2 [tbody_&:last-child>td]:border-b-0',
+        'transition-colors hover:bg-surface-2 [tbody_&:last-child>td]:border-b-0',
         selected && 'bg-primary-soft hover:bg-primary-soft',
         className,
       )}

@@ -23,6 +23,7 @@ export function Checkbox({ label, description, className, ...props }: CheckboxPr
       className={cn(
         'inline-grid size-4 shrink-0 place-content-center rounded-[min(4px,var(--radius-sm))] border border-border-strong bg-surface text-primary-fg transition-colors',
         'data-[state=checked]:border-primary data-[state=checked]:bg-primary data-[state=indeterminate]:border-primary data-[state=indeterminate]:bg-primary',
+        'enabled:hover:data-[state=unchecked]:bg-surface-2 enabled:hover:data-[state=checked]:bg-primary-hover enabled:hover:data-[state=indeterminate]:bg-primary-hover enabled:active:data-[state=unchecked]:bg-surface-3 enabled:active:data-[state=checked]:bg-primary-press enabled:active:data-[state=indeterminate]:bg-primary-press',
         focusRing,
         'aria-invalid:border-danger aria-invalid:focus-visible:ring-danger-ring aria-invalid:focus-visible:shadow-none',
         'cursor-pointer disabled:cursor-not-allowed disabled:opacity-50',

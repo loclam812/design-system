@@ -52,7 +52,7 @@ export function Slider({
           aria-describedby={ariaDescribedby}
           aria-invalid={ariaInvalid}
           aria-required={ariaRequired}
-          className={cn('block size-4.5 cursor-grab rounded-full border-2 border-primary bg-surface shadow-sm active:cursor-grabbing data-[disabled]:cursor-not-allowed', controlFocusClasses)}
+          className={cn('block size-4.5 cursor-grab rounded-full border-2 border-primary bg-surface shadow-sm transition-colors not-data-[disabled]:hover:bg-primary-soft not-data-[disabled]:active:bg-primary active:cursor-grabbing data-[disabled]:cursor-not-allowed', controlFocusClasses)}
         />
       ))}
     </SliderPrimitive.Root>

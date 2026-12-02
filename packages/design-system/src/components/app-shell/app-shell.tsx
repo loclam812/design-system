@@ -84,7 +84,7 @@ export function SideNavItem({ asChild = false, active = false, className, ...pro
       aria-current={active ? 'page' : undefined}
       className={cn(
         'flex h-control items-center gap-2.5 rounded-sm px-2.5 text-body font-medium text-fg-muted no-underline [&_svg]:size-4 [&_svg]:shrink-0',
-        'hover:bg-surface-2 hover:text-fg',
+        'transition-colors hover:bg-surface-2 hover:text-fg active:bg-surface-3',
         focusRing,
         'aria-[current=page]:bg-primary-soft aria-[current=page]:text-primary-soft-fg',
         className,

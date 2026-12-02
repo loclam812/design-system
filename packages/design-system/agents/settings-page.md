@@ -12,13 +12,28 @@ Use when people tune preferences that take effect as soon as they change.
 
 ```tsx
 import {
-  FieldControl, FormSection, PageHeader, SegmentedControl, SegmentedControlItem, SettingRow, SettingsLayout, Switch,
+  FieldControl, FormSection, NumberInput, PageHeader, SegmentedControl, SegmentedControlItem, SettingRow, SettingsLayout, Switch,
   toast,
 } from 'design-system'
+import { useState } from 'react'
 
 const saved = () => toast.success('Saved')
 
 export default function SettingsPage() {
+  const [daysAhead, setDaysAhead] = useState<number | null>(60)
+  const [savedDays, setSavedDays] = useState(60)
+
+  function commitDays(value: number | null) {
+    if (value === savedDays) return
+    if (value !== null && Number.isInteger(value) && value >= 1 && value <= 365) {
+      setSavedDays(value)
+      saved()
+      return
+    }
+    setDaysAhead(savedDays)
+    toast.error('Enter a whole number of days from 1 to 365.')
+  }
+
   return (
     <SettingsLayout header={<PageHeader title="Settings" description="Changes are saved as you make them." />}>
       <FormSection title="Notifications" description="What the workspace emails and when.">
@@ -37,6 +52,11 @@ export default function SettingsPage() {
               <SegmentedControlItem value="15">15 min</SegmentedControlItem>
               <SegmentedControlItem value="30">30 min</SegmentedControlItem>
             </SegmentedControl>
+          </FieldControl>
+        </SettingRow>
+        <SettingRow title="Book up to (days)" description="How far ahead people can book, from 1 to 365 days.">
+          <FieldControl>
+            <NumberInput decimals={0} min={1} max={365} unit="days" className="w-36" value={daysAhead} onValueChange={setDaysAhead} onValueCommit={commitDays} />
           </FieldControl>
         </SettingRow>
       </FormSection>

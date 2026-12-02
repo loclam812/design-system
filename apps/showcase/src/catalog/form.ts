@@ -95,6 +95,19 @@ export const formEntries: CatalogEntry[] = [
     ]),
   },
   {
+    slug: 'number-input',
+    name: 'NumberInput',
+    group: 'Form',
+    summary: 'An exact number in the person\'s own format: raw while typing, formatted on blur, stepped with the arrow keys.',
+    exports: ['NumberInput'],
+    Thumbnail: T.NumberInputThumb,
+    demos: demosOf('number-input', [
+      ['price', 'Money and whole numbers, in two locales'],
+      ['seats', 'A count with − and +'],
+      ['validation', 'Out of range, shown on submit'],
+    ]),
+  },
+  {
     slug: 'otp-input',
     name: 'OtpInput',
     group: 'Form',

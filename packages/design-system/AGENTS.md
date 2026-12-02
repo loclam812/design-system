@@ -129,6 +129,21 @@ Single-line text input and multi-line Textarea.
 - Disabled means it cannot change right now; the field's help text says why.
 - Every focusable part has the same focus: a 2px ring with a soft glow, drawn inside where an edge would clip the glow. It is the library's signature; do not override it per product. A custom focusable element takes `focusRing`.
 
+### NumberInput
+
+An exact number in the person's own format: raw while typing, formatted on blur, stepped with the arrow keys.
+
+`dist/components/number-input/number-input.d.ts`
+
+- Use it for exact numbers: prices, quantities, measurements, days. For an approximate value, a Slider; for 2-5 fixed values, a SegmentedControl.
+- Shown raw while focused and formatted in the locale on blur ("1.234,50"); it accepts the locale's decimal separator. Pass `decimals` for money (2) and whole numbers (0).
+- The value is a number, `null` when empty (never 0), or `NaN` when the text is not a number. What people typed stays; the Field shows the error on submit ("Enter a number", "Enter 1 to 365").
+- ↑ ↓ step by `step`, Shift ten steps, and never pass `min` or `max`; the scroll wheel never changes the value.
+- `stepper` adds − and + for counts with a small range, such as seats; never for prices or measurements.
+- The unit or currency code goes in `unit`, after the number, and in the label ("Price (EUR)").
+- In a setting that applies on change, save in `onValueCommit` (blur, Enter, + or −) when the value is valid; otherwise put the last saved value back and say why with `toast.error`, as SettingsLayout rules.
+- Wrap it in FieldControl like any field; `name` submits the plain number.
+
 ### OtpInput
 
 A one-time code as separate digit boxes, with paste and keyboard navigation.

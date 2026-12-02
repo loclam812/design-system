@@ -1,5 +1,5 @@
 import {
-  AppBar, AppShell, Avatar, AvatarFallback, Button, CommandGroup, CommandItem, CommandPalette, CommandPaletteTrigger, Page,
+  AppBar, AppShell, Avatar, AvatarFallback, Button, CommandGroup, CommandItem, CommandPalette, CommandPaletteTrigger, NotificationCenter, Page,
   PageHeader, SideNav, SideNavFooter, SideNavItem, SideNavLabel,
 } from 'design-system'
 import { CalendarDays, HelpCircle, Settings, Users } from 'lucide-react'
@@ -24,6 +24,13 @@ export default function Default() {
           search={<CommandPaletteTrigger onClick={() => setOpen(true)} />}
           actions={
             <>
+              <NotificationCenter
+                notifications={[
+                  { id: 'n1', at: new Date(), href: '#patients', unread: true, title: <><strong>Lena Hahn</strong> assigned you a patient</> },
+                  { id: 'n2', at: new Date(Date.now() - 86_400_000), href: '#settings', title: 'Your export is ready' },
+                ]}
+                onOpen={(_item, event) => event.preventDefault()}
+              />
               <Button variant="ghost" size="sm" iconOnly aria-label="Help"><HelpCircle /></Button>
               <Avatar size="sm"><AvatarFallback>Dr. Hahn</AvatarFallback></Avatar>
             </>

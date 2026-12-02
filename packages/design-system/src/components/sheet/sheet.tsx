@@ -10,7 +10,7 @@ export const SheetTrigger = SheetPrimitive.Trigger
 export const SheetClose = SheetPrimitive.Close
 
 const sheetVariants = cva(
-  'fixed inset-y-0 z-50 flex w-full flex-col bg-surface text-fg shadow-lg transition-transform duration-200 ease-out focus-visible:outline-none motion-reduce:transition-none',
+  'fixed inset-y-0 z-50 flex w-full flex-col bg-surface text-fg shadow-lg transition-transform duration-(--duration-250) ease-(--ease-enter) focus-visible:outline-none motion-reduce:transition-none',
   {
     variants: {
       side: {

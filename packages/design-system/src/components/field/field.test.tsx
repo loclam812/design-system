@@ -66,7 +66,7 @@ describe('Field', () => {
   it('animates the slot and turns the motion off for reduced motion', () => {
     render(<Example />)
     const slot = document.querySelector('[data-slot="field-message"]')!
-    expect(slot).toHaveClass('duration-200', 'motion-reduce:transition-none')
+    expect(slot).toHaveClass('duration-(--duration-200)', 'motion-reduce:transition-none')
     expect(slot.firstElementChild).toHaveClass('min-h-0', 'overflow-hidden')
   })
 

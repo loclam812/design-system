@@ -47,6 +47,17 @@
   --chart-6: #008a17;
   --chart-7: #6a4ce2;
   --chart-8: #ec4647;
+  /* Motion: enter with ease-enter, leave with ease-exit, 50 to 100ms faster than the enter. Controls 100-150ms, small overlays 150 (exit 100), large overlays 250 (exit 200). */
+  --duration-0: 0ms;
+  --duration-50: 50ms;
+  --duration-100: 100ms;
+  --duration-150: 150ms;
+  --duration-200: 200ms;
+  --duration-250: 250ms;
+  --duration-400: 400ms;
+  --ease-enter: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
   --scrim: oklch(0.2 0.02 var(--brand-h) / 0.45);
   --elev-sm: 0 1px 2px oklch(0.2 0.02 var(--brand-h) / 0.08);
   --elev-md: 0 4px 12px -2px oklch(0.2 0.02 var(--brand-h) / 0.12), 0 2px 4px -2px oklch(0.2 0.02 var(--brand-h) / 0.08);
@@ -223,10 +234,12 @@
   --text-caption--line-height: 16px;
   --text-caption--font-weight: 500;
 
-  --animate-pop: ds-pop 250ms cubic-bezier(0.2, 0.7, 0.2, 1);
-  --animate-draw: ds-draw 250ms ease-out;
-  --animate-accordion-down: ds-accordion-down 200ms cubic-bezier(0.2, 0.7, 0.2, 1);
-  --animate-accordion-up: ds-accordion-up 160ms ease-out;
+  --default-transition-duration: var(--duration-150);
+  --default-transition-timing-function: var(--ease-standard);
+  --animate-pop: ds-pop var(--duration-250) var(--ease-enter);
+  --animate-draw: ds-draw var(--duration-250) var(--ease-enter);
+  --animate-accordion-down: ds-accordion-down var(--duration-200) var(--ease-enter);
+  --animate-accordion-up: ds-accordion-up var(--duration-150) var(--ease-exit);
 
   @keyframes ds-accordion-down {
     from { height: 0; }
@@ -247,6 +260,20 @@
   @keyframes ds-draw {
     from { stroke-dashoffset: 24; }
     to { stroke-dashoffset: 0; }
+  }
+}
+
+/* Reduced motion: every library part (and only those) finishes at once; the spinner keeps turning so it never looks stuck. */
+@media (prefers-reduced-motion: reduce) {
+  [data-slot], [data-slot] *, [data-slot]::before, [data-slot]::after {
+    animation-duration: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0ms !important;
+  }
+
+  [data-slot="spinner"] {
+    animation-duration: 1s !important;
+    animation-iteration-count: infinite !important;
   }
 }
 

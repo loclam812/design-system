@@ -86,7 +86,7 @@ export function SegmentedControl({ className, value, defaultValue, onValueChange
         data-slot="segmented-control-thumb"
         className={cn(
           'pointer-events-none absolute left-0 top-0 -z-10 rounded-sm bg-surface shadow-sm',
-          animate && 'transition-[transform,width,height] duration-200 ease-out',
+          animate && 'transition-[transform,width,height] duration-(--duration-200) ease-(--ease-standard)',
           'motion-reduce:transition-none',
           !thumb && 'invisible',
         )}

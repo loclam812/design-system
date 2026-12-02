@@ -44,7 +44,8 @@ const names = (list) => `{${list.join(', ')}}`
 export function readTokens(css) {
   const theme = css.slice(css.indexOf('@theme inline'))
   const group = (prefix) => [...new Set([...theme.matchAll(new RegExp(`--${prefix}-([a-z0-9-]+?)(?:--[a-z-]+)?:`, 'g'))].map((m) => m[1]))]
-  return { color: group('color'), text: group('text'), radius: group('radius'), shadow: group('shadow'), spacing: group('spacing') }
+  const motion = (prefix) => [...new Set([...css.matchAll(new RegExp(`--${prefix}-([a-z0-9]+):`, 'g'))].map((m) => m[1]))]
+  return { color: group('color'), text: group('text'), radius: group('radius'), shadow: group('shadow'), spacing: group('spacing'), duration: motion('duration'), ease: motion('ease') }
 }
 
 export function renderTokens(t) {
@@ -54,6 +55,7 @@ export function renderTokens(t) {
     `radius \`rounded-${names(t.radius)}\``,
     `shadow \`shadow-${names(t.shadow)}\``,
     `control height \`h-${names(t.spacing)}\``,
+    `motion \`duration-(--duration-${names(t.duration)})\`, \`ease-(--ease-${names(t.ease)})\``,
     'spacing Tailwind default scale (`p-4`, `gap-2`), never `[...]` values',
   ]
   return `Tokens (Tailwind utilities, nothing else): ${parts.join('; ')}.`

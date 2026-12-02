@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { EmptyState } from '../empty-state/empty-state.js'
-import { Table, TableBody, TableCell, TableEmpty, TableHead, TableHeader, TableRow, TableSelectCell, TableSelectHead, TableToolbar } from './table.js'
+import { Table, TableBody, TableCell, TableEmpty, TableHead, TableHeader, TableLoading, TableRow, TableSelectCell, TableSelectHead, TableToolbar } from './table.js'
 
 describe('TableHead', () => {
   it('right-aligns a numeric column header to match its cells', () => {
@@ -152,5 +152,19 @@ describe('TableSelectHead and TableSelectCell', () => {
   it('lets the product rename the select-all label', () => {
     render(<Table aria-label="T"><TableHeader><TableRow><TableSelectHead label="Alle Zeilen auswählen" checked={false} /></TableRow></TableHeader></Table>)
     expect(screen.getByRole('checkbox', { name: 'Alle Zeilen auswählen' })).toBeInTheDocument()
+  })
+
+  it('shows skeleton rows in place of the body while the data loads, and says so', () => {
+    render(
+      <Table aria-label="Orders">
+        <TableHeader><TableRow><TableHead>Order</TableHead><TableHead>Customer</TableHead><TableHead>Total</TableHead></TableRow></TableHeader>
+        <TableBody><TableLoading colSpan={3} rows={4} label="Loading orders" /></TableBody>
+      </Table>,
+    )
+    expect(screen.getByRole('status')).toHaveTextContent('Loading orders')
+    const rows = document.querySelectorAll('[data-slot=table-loading]')
+    expect(rows).toHaveLength(4)
+    expect(rows[0]!.querySelectorAll('td')).toHaveLength(3)
+    expect(rows[0]!.querySelectorAll('[data-slot=skeleton]')).toHaveLength(3)
   })
 })

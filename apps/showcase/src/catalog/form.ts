@@ -62,7 +62,7 @@ export const formEntries: CatalogEntry[] = [
     summary: 'Wires a label, control, help text and error message together, with the right ARIA.',
     exports: ['Field', 'FieldControl', 'FieldGroup', 'FieldLabel', 'FieldMessage'],
     Thumbnail: T.FieldThumb,
-    demos: demosOf('field', [['states', 'Help, error, disabled and multi-line']]),
+    demos: demosOf('field', [['states', 'Help, error, disabled and multi-line'], ['tones', 'Warning, and an async check: validating, then success or error']]),
   },
   {
     slug: 'setting-row',
@@ -324,7 +324,7 @@ export const formEntries: CatalogEntry[] = [
     exports: ['Progress', 'Spinner'],
     Thumbnail: T.ProgressThumb,
     demos: demosOf('progress', [
-      ['values', 'Values'],
+      ['values', 'Values, and an unknown amount'],
       ['spinner', 'Spinner'],
     ]),
     playground: {

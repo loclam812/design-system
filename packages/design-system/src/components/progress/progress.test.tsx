@@ -12,4 +12,12 @@ describe('Progress', () => {
     const { container } = render(<Progress aria-label="x" value={50} max={200} />)
     expect(container.querySelector('[data-slot=progress] > div')).toHaveStyle({ width: '25%' })
   })
+
+  it('shows an indeterminate bar in motion when the value is null', () => {
+    render(<Progress aria-label="Importing" value={null} />)
+    const bar = screen.getByRole('progressbar', { name: 'Importing' })
+    expect(bar).toHaveAttribute('data-state', 'indeterminate')
+    expect(bar).not.toHaveAttribute('aria-valuenow')
+    expect(bar.querySelector('[data-slot=progress-indicator]')).toHaveClass('animate-indeterminate')
+  })
 })

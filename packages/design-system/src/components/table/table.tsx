@@ -1,6 +1,7 @@
 import { ArrowDown, ArrowUp, ChevronsUpDown } from 'lucide-react'
 import type { ComponentProps, ReactNode } from 'react'
 import { cn } from '../../lib/cn.js'
+import { Skeleton } from '../skeleton/skeleton.js'
 import { focusRing } from '../../lib/focus.js'
 import { Button } from '../button/button.js'
 import { Checkbox, type CheckboxProps } from '../checkbox/checkbox.js'
@@ -21,6 +22,7 @@ export type TableProps = ComponentProps<'div'> & {
  * - Amounts, counts and other numbers: `numeric` on the TableHead and on its TableCells, so the column and its header align right.
  * - Filters above the table: a FilterBar in ListLayout's `toolbar`; it folds its filters into "Filters (n)" below 480px.
  * - The wrapper scrolls, so it is a focusable region that needs an accessible name (`aria-label` or `aria-labelledby`).
+ * - While the data loads, TableLoading fills the body with skeleton rows, so the headers stay.
  * - No results after a search or filter: a TableEmpty row holding an EmptyState, so the headers stay. Nothing yet (first use): an EmptyState in place of the table.
  * - Row selection is the first column: TableSelectHead and TableSelectCell. The product keeps the selection; filtering to zero rows clears it.
  */
@@ -132,6 +134,28 @@ export function TableEmpty({ className, ...props }: TableEmptyProps) {
       <td data-slot="table-empty" className={cn('p-0 [&_[data-slot=empty-state]]:border-0', className)} {...props} />
     </TableRow>
   )
+}
+
+export interface TableLoadingProps {
+  /** The number of columns, like TableEmpty's `colSpan`. */
+  colSpan: number
+  rows?: number
+  /** Said to screen readers while the rows load. */
+  label?: string
+}
+
+/** Skeleton rows in place of the body while the data loads, with a status for screen readers. */
+export function TableLoading({ colSpan, rows = 5, label = 'Loading' }: TableLoadingProps) {
+  return Array.from({ length: rows }, (_, row) => (
+    <TableRow key={row} data-slot="table-loading" className="hover:bg-transparent">
+      {Array.from({ length: colSpan }, (_, column) => (
+        <TableCell key={column}>
+          {row === 0 && column === 0 && <span role="status" className="sr-only">{label}</span>}
+          <Skeleton className={column === 0 ? 'w-3/4' : 'w-1/2'} />
+        </TableCell>
+      ))}
+    </TableRow>
+  ))
 }
 
 type SelectProps = Omit<CheckboxProps, 'label' | 'description' | 'aria-label'>

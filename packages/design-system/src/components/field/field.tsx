@@ -1,8 +1,9 @@
-import { CircleX } from 'lucide-react'
+import { CircleCheck, CircleX, TriangleAlert } from 'lucide-react'
 import { Slot } from 'radix-ui'
 import { createContext, type ComponentProps, type ReactNode, use, useId, useLayoutEffect, useState } from 'react'
 import { cn } from '../../lib/cn.js'
 import { Label } from '../label/label.js'
+import { Spinner } from '../spinner/spinner.js'
 
 interface FieldContextValue {
   controlId: string
@@ -11,6 +12,10 @@ interface FieldContextValue {
   hasLabel: boolean
   setHasLabel: (value: boolean) => void
   error?: ReactNode
+  warning?: ReactNode
+  success?: ReactNode
+  validating?: boolean
+  validatingLabel: string
   help?: ReactNode
   required?: boolean
   disabled?: boolean
@@ -28,6 +33,14 @@ export interface FieldProps extends Omit<ComponentProps<'div'>, 'children'> {
   children: ReactNode
   /** Replaces the help text in the same slot and marks the control invalid. */
   error?: ReactNode
+  /** A value that is allowed but worth a second look; shown in the warning tone, never marks the field invalid. */
+  warning?: ReactNode
+  /** Confirms a value that passed a check, such as an address that was verified. */
+  success?: ReactNode
+  /** An async check is running: the slot says so and the control is marked busy. */
+  validating?: boolean
+  /** The validating text. Defaults to "Checking…". */
+  validatingLabel?: string
   help?: ReactNode
   required?: boolean
   disabled?: boolean
@@ -42,14 +55,15 @@ export interface FieldProps extends Omit<ComponentProps<'div'>, 'children'> {
  *
  * Rules:
  * - One message mode for every form: the slot under the control collapses to zero height when empty and grows open when a help or error message appears.
- * - Errors replace the help text in the same slot.
+ * - Errors replace the help text in the same slot. The slot shows one message: error, else warning, else success, else validating, else help.
+ * - A warning never blocks submit and never marks the field invalid; success only confirms a check the person waited for (an address verified), never every valid field.
  * - Keep error text to one line, about 50 characters.
  * - Validate on submit. After that, re-check the fields that show an error on every keystroke, so the error clears as soon as the input is fixed.
  * - On submit with errors, focus moves to the first invalid field. Long forms (taller than one screen) also get an error summary at the top that links to each field.
  * - Disabled means it cannot change right now; the help text says why.
  * - Spacing: 6px label to control, 6px control to message when one shows, 16px between fields.
  */
-export function Field({ className, error, help, required, disabled, children, ...props }: FieldProps) {
+export function Field({ className, error, warning, success, validating, validatingLabel = 'Checking…', help, required, disabled, children, ...props }: FieldProps) {
   const id = useId()
   const [hasLabel, setHasLabel] = useState(false)
   const value: FieldContextValue = {
@@ -59,6 +73,10 @@ export function Field({ className, error, help, required, disabled, children, ..
     hasLabel,
     setHasLabel,
     error,
+    warning,
+    success,
+    validating,
+    validatingLabel,
     help,
     required,
     disabled,
@@ -88,8 +106,8 @@ export function FieldLabel({ className, ...props }: ComponentProps<typeof Label>
  * cannot reach (a radiogroup, a slider thumb, a combobox trigger whose text is its value).
  */
 export function FieldControl({ children, ...props }: ComponentProps<typeof Slot.Root> & Pick<ComponentProps<'input'>, 'disabled'>) {
-  const { controlId, labelId, messageId, hasLabel, error, help, required, disabled } = useField()
-  const hasMessage = Boolean(error || help)
+  const { controlId, labelId, messageId, hasLabel, error, warning, success, validating, help, required, disabled } = useField()
+  const hasMessage = Boolean(error || warning || success || validating || help)
   return (
     <Slot.Root
       id={controlId}
@@ -97,6 +115,7 @@ export function FieldControl({ children, ...props }: ComponentProps<typeof Slot.
       aria-describedby={hasMessage ? messageId : undefined}
       aria-invalid={error ? true : undefined}
       aria-required={required || undefined}
+      aria-busy={(validating && !error) || undefined}
       disabled={disabled}
       {...props}
     >
@@ -105,18 +124,26 @@ export function FieldControl({ children, ...props }: ComponentProps<typeof Slot.
   )
 }
 
-/** The one message slot: error, else help, else collapsed to zero height. */
+/** The one message slot: error, else warning, else success, else validating, else help, else collapsed to zero height. */
 export function FieldMessage({ className, ...props }: Omit<ComponentProps<'div'>, 'children'>) {
-  const { messageId, error, help } = useField()
-  const open = Boolean(error || help)
+  const { messageId, error, warning, success, validating, validatingLabel, help } = useField()
+  const tone = error ? 'error' : warning ? 'warning' : success ? 'success' : validating ? 'validating' : help ? 'help' : undefined
+  const content = {
+    error: <><CircleX aria-hidden="true" />{error}</>,
+    warning: <><TriangleAlert aria-hidden="true" />{warning}</>,
+    success: <><CircleCheck aria-hidden="true" />{success}</>,
+    validating: <><Spinner className="size-3" />{validatingLabel}</>,
+    help,
+  }
   return (
     <div
       data-slot="field-message"
       id={messageId}
-      data-state={open ? 'open' : 'closed'}
+      data-state={tone ? 'open' : 'closed'}
+      data-tone={tone}
       className={cn(
         'grid transition-[grid-template-rows,opacity,margin] duration-(--duration-200) ease-(--ease-enter) motion-reduce:transition-none',
-        open ? 'grid-rows-[1fr] opacity-100' : '-mt-1.5 grid-rows-[0fr] opacity-0',
+        tone ? 'grid-rows-[1fr] opacity-100' : '-mt-1.5 grid-rows-[0fr] opacity-0',
         className,
       )}
       {...props}
@@ -124,11 +151,11 @@ export function FieldMessage({ className, ...props }: Omit<ComponentProps<'div'>
       <div
         className={cn(
           'flex min-h-0 items-center gap-1.5 overflow-hidden text-caption font-normal leading-[18px]',
-          error ? 'text-danger-soft-fg' : 'text-fg-muted',
+          tone === 'error' ? 'text-danger-soft-fg' : tone === 'warning' ? 'text-warning-soft-fg' : tone === 'success' ? 'text-success-soft-fg' : 'text-fg-muted',
           '[&_svg]:size-3.5 [&_svg]:shrink-0',
         )}
       >
-        {error ? <><CircleX aria-hidden="true" />{error}</> : help}
+        {tone && content[tone]}
       </div>
     </div>
   )

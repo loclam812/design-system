@@ -303,7 +303,7 @@ export function CommentThread({
   }
 
   return (
-    <div ref={rootRef} data-slot="comment-thread" className={cn('@container grid gap-4', className)} {...props}>
+    <div ref={rootRef} data-slot="comment-thread" className={cn('@container grid w-full gap-4', className)} {...props}>
       {onShowEarlier && comments.length > 0 && (
         <Button variant="outline" size="sm" className="justify-self-start" loading={showingEarlier} onClick={onShowEarlier}>Show earlier comments</Button>
       )}

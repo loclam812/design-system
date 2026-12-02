@@ -612,6 +612,20 @@ A conversation about one record: oldest first, one level of replies, edit and de
 - Show a sent comment at once with `status: 'sending'`; on failure set `status: 'failed'`, which offers Retry and Delete. Never drop what people typed.
 - ⌘/Ctrl + Enter sends, Enter adds a line. Loading, error and empty are built in; do not wrap it in another EmptyState.
 
+### List
+
+A short stack of items to open, act on or pick: one Tab stop, arrow keys, and → into each ⋯ menu.
+
+`dist/components/list/list.d.ts`
+
+- Use it for items with a title and a little detail. Many columns, sorting or bulk actions are a Table; the split view's queue is a SplitList.
+- One mode per list: display, navigable (items with `href`), or selectable (`selectionMode`). An item may carry one ⋯ `actions` menu; selectable items carry none.
+- The list is one Tab stop: ↑ ↓, Home and End move between items; → moves into the ⋯ menu and ← back. Enter opens; Space picks (Enter too in single mode).
+- Several picks show a checkbox look and the whole row toggles; a single pick shows a fill and a check.
+- Pass about 20 items, then `onShowMore`. A removed item fades out and focus moves to the next item, else the previous, else the empty state.
+- Loading shows skeleton rows; with no items it shows `empty` (an EmptyState).
+- It lays out by its own width (an `@container`), so give it a width: inside a shrink-to-fit parent (a centred grid cell) it would collapse.
+
 ### Card
 
 Groups one object and its actions on a raised surface.

@@ -126,7 +126,7 @@ export function Timeline({ events, loading, error, onRetry, onShowOlder, showing
   }, [])
 
   return (
-    <div ref={rootRef} data-slot="timeline" className={cn('@container grid gap-4', className)} {...props}>
+    <div ref={rootRef} data-slot="timeline" className={cn('@container grid w-full gap-4', className)} {...props}>
       <ol aria-label={label} className="grid list-none gap-4 p-0">
         {groups.map((group) => (
           <li key={group.key} className="grid gap-2">

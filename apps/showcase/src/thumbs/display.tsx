@@ -2,7 +2,7 @@ import {
   Accordion, AccordionContent, AccordionItem, AccordionTrigger, Alert, AlertDescription, AlertTitle, Avatar,
   AvatarFallback, AvatarGroup, Badge, BarChart, Button, Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, CommentThread,
   DescriptionItem, DescriptionList,
-  EmptyState, FilterBar, Tag, TagGroup, FilterMultiSelect, FilterSelect, ScrollArea, Separator, Skeleton, Table, TableBody, TableCell, TableHead, TableHeader, TableRow, Timeline,
+  EmptyState, FilterBar, List, ListItem, Tag, TagGroup, FilterMultiSelect, FilterSelect, ScrollArea, Separator, Skeleton, Table, TableBody, TableCell, TableHead, TableHeader, TableRow, Timeline,
 } from 'design-system'
 import { CalendarDays, Plus } from 'lucide-react'
 
@@ -201,6 +201,17 @@ export function TagThumb() {
         <Tag id="b">Newsletter</Tag>
         <Tag id="c">Net 30</Tag>
       </TagGroup>
+    </div>
+  )
+}
+
+export function ListThumb() {
+  return (
+    <div className="w-64 rounded-lg border border-border bg-surface">
+      <List aria-label="To review">
+        <ListItem id="a" title="Returns" description="Waiting for a decision" trailing="7" />
+        <ListItem id="b" title="Reviews to answer" description="Older than two days" trailing="2" />
+      </List>
     </div>
   )
 }

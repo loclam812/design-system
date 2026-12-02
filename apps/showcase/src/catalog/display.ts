@@ -61,6 +61,16 @@ export const displayEntries: CatalogEntry[] = [
     demos: demosOf('comment-thread', [['discussion', 'Replies, edit, delete and a failed send', { frame: true }], ['states', 'Loading, empty and error', { frame: true }]]),
   },
   {
+    slug: 'list',
+    name: 'List',
+    group: 'Display',
+    summary: 'A short stack of items to open, act on or pick: one Tab stop, arrow keys, and → into each ⋯ menu.',
+    exports: ['List', 'ListItem'],
+    ruleKeys: ['List'],
+    Thumbnail: T.ListThumb,
+    demos: demosOf('list', [['navigable', 'Navigable: items are links', { frame: true }], ['apps', 'With a ⋯ menu; removal moves focus on', { frame: true }], ['selectable', 'Selectable: several and single', { frame: true }], ['states', 'Loading, display and Show more', { frame: true }]]),
+  },
+  {
     slug: 'card',
     name: 'Card',
     group: 'Display',

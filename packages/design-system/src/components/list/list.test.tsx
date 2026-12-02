@@ -1,0 +1,214 @@
+import { act, render, screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { useState } from 'react'
+import { DropdownMenuItem } from '../dropdown-menu/dropdown-menu.js'
+import { List, ListItem } from './list.js'
+
+const apps = ['Slack', 'Google Drive', 'Stripe']
+
+function Apps() {
+  const [connected, setConnected] = useState(apps)
+  return (
+    <>
+      <List aria-label="Connected apps" empty={<p>No apps connected</p>}>
+        {connected.map((app) => (
+          <ListItem
+            key={app}
+            id={app}
+            title={app}
+            description="Connected"
+            actionsLabel={`Actions for ${app}`}
+            actions={<DropdownMenuItem onSelect={() => setConnected((all) => all.filter((item) => item !== app))}>Disconnect</DropdownMenuItem>}
+          />
+        ))}
+      </List>
+      <button type="button" onClick={() => setConnected((all) => all.slice(1))}>Remove first</button>
+    </>
+  )
+}
+
+describe('List', () => {
+  it('shows display items as a list that takes no focus', () => {
+    render(<List aria-label="Files"><ListItem id="a" title="Contract.pdf" description="2 MB" /><ListItem id="b" title="Invoice.pdf" /></List>)
+    const items = within(screen.getByRole('list', { name: 'Files' })).getAllByRole('listitem')
+    expect(items).toHaveLength(2)
+    expect(document.querySelector('[data-slot=list] [tabindex]')).toBeNull()
+  })
+
+  it('is one Tab stop of links that the arrow keys, Home and End move between', async () => {
+    const user = userEvent.setup()
+    render(
+      <List aria-label="To review">
+        <ListItem id="returns" title="Returns" href="#returns" trailing="7" />
+        <ListItem id="reviews" title="Reviews to answer" href="#reviews" trailing="2" />
+        <ListItem id="refunds" title="Refunds" href="#refunds" trailing="1" />
+      </List>,
+    )
+    await user.tab()
+    const links = screen.getAllByRole('link')
+    expect(links[0]).toHaveFocus()
+    expect(links[0]).toHaveAttribute('href', '#returns')
+    await user.keyboard('{ArrowDown}')
+    expect(links[1]).toHaveFocus()
+    await user.keyboard('{End}')
+    expect(links[2]).toHaveFocus()
+    await user.keyboard('{Home}')
+    expect(links[0]).toHaveFocus()
+    await user.tab()
+    expect(document.body).toHaveFocus()
+  })
+
+  it('moves into the item’s actions with → and back with ←', async () => {
+    const user = userEvent.setup()
+    render(<Apps />)
+    await user.tab()
+    const firstRow = document.querySelector('[data-slot=list-row]')
+    expect(firstRow).toHaveFocus()
+    await user.keyboard('{ArrowRight}')
+    expect(screen.getByRole('button', { name: 'Actions for Slack' })).toHaveFocus()
+    await user.keyboard('{ArrowLeft}')
+    expect(firstRow).toHaveFocus()
+    await user.keyboard('{ArrowRight}{Enter}')
+    expect(await screen.findByRole('menuitem', { name: 'Disconnect' })).toBeInTheDocument()
+  })
+
+  it('selects several items by click and Space, with a checkbox look', async () => {
+    const user = userEvent.setup()
+    const onSelectedChange = vi.fn()
+    render(
+      <List aria-label="Notify" selectionMode="multiple" defaultSelected={['anna']} onSelectedChange={onSelectedChange}>
+        <ListItem id="anna" title="Anna Hahn" />
+        <ListItem id="chidi" title="Chidi Okafor" />
+      </List>,
+    )
+    expect(screen.getByRole('listbox', { name: 'Notify' })).toHaveAttribute('aria-multiselectable', 'true')
+    await user.click(screen.getByRole('option', { name: /Chidi Okafor/ }))
+    expect(onSelectedChange).toHaveBeenLastCalledWith(['anna', 'chidi'])
+    await user.keyboard('{ArrowUp} ')
+    expect(onSelectedChange).toHaveBeenLastCalledWith(['chidi'])
+    expect(screen.getByRole('option', { name: /Chidi Okafor/ }).querySelector('[data-slot=list-check]')).toBeInTheDocument()
+    expect(screen.getByRole('option', { name: /Anna Hahn/ }).querySelector('[data-slot=list-check]')).toBeNull()
+  })
+
+  it('keeps one item in single mode, starts focus on it, and selects with Enter', async () => {
+    const user = userEvent.setup()
+    render(
+      <List aria-label="Repeat" selectionMode="single" defaultSelected={['monthly']}>
+        <ListItem id="weekly" title="Weekly" />
+        <ListItem id="monthly" title="Monthly" />
+      </List>,
+    )
+    await user.tab()
+    expect(screen.getByRole('option', { name: /Monthly/ })).toHaveFocus()
+    await user.keyboard('{ArrowUp}{Enter}')
+    expect(screen.getByRole('option', { name: /Weekly/ })).toHaveAttribute('aria-selected', 'true')
+    expect(screen.getByRole('option', { name: /Monthly/ })).toHaveAttribute('aria-selected', 'false')
+  })
+
+  it('skips a disabled item', async () => {
+    const user = userEvent.setup()
+    render(
+      <List aria-label="Repeat" selectionMode="single">
+        <ListItem id="a" title="Daily" />
+        <ListItem id="b" title="Hourly" disabled />
+        <ListItem id="c" title="Weekly" />
+      </List>,
+    )
+    await user.tab()
+    await user.keyboard('{ArrowDown}')
+    expect(screen.getByRole('option', { name: /Weekly/ })).toHaveFocus()
+  })
+
+  it('fades a removed item out before it leaves', async () => {
+    const user = userEvent.setup()
+    render(<Apps />)
+    await user.click(screen.getByRole('button', { name: 'Remove first' }))
+    const leaving = document.querySelector('[data-item-id=Slack]')
+    expect(leaving).toHaveClass('animate-float-out')
+    expect(leaving).toHaveAttribute('aria-hidden', 'true')
+    await act(() => new Promise((resolve) => setTimeout(resolve, 250)))
+    expect(document.querySelector('[data-item-id=Slack]')).toBeNull()
+  })
+
+  it('moves focus to the next item, not the previous, when a middle item is removed', async () => {
+    const user = userEvent.setup()
+    function Middle() {
+      const [items, setItems] = useState(['Slack', 'Google Drive', 'Stripe'])
+      return (
+        <>
+          <List aria-label="Apps">{items.map((app) => <ListItem key={app} id={app} title={app} href={`#${app}`} />)}</List>
+          <button type="button" onClick={() => setItems((all) => all.filter((app) => app !== 'Google Drive'))}>Remove Drive</button>
+        </>
+      )
+    }
+    render(<Middle />)
+    await user.tab()
+    await user.keyboard('{ArrowDown}')
+    expect(screen.getByRole('link', { name: 'Google Drive' })).toHaveFocus()
+    await act(() => {
+      screen.getByRole('button', { name: 'Remove Drive' }).click()
+    })
+    expect(screen.getByRole('link', { name: 'Stripe' })).toHaveFocus()
+  })
+
+  it('moves focus to the next item after removing one from its ⋯ menu', async () => {
+    const user = userEvent.setup()
+    render(<Apps />)
+    await user.tab()
+    await user.keyboard('{ArrowDown}{ArrowRight}{Enter}')
+    await user.click(await screen.findByRole('menuitem', { name: 'Disconnect' }))
+    await waitFor(() => expect(document.querySelector('[data-item-id=Stripe] [data-slot=list-row]')).toHaveFocus())
+  })
+
+  it('moves focus to the empty state when the last focused item is removed', async () => {
+    const user = userEvent.setup()
+    function One() {
+      const [items, setItems] = useState(['Slack'])
+      return (
+        <>
+          <List aria-label="Apps" empty={<p>No apps connected</p>}>
+            {items.map((app) => <ListItem key={app} id={app} title={app} href={`#${app}`} />)}
+          </List>
+          <button type="button" onClick={() => setItems([])}>Remove all</button>
+        </>
+      )
+    }
+    render(<One />)
+    await user.tab()
+    await act(() => {
+      screen.getByRole('button', { name: 'Remove all' }).click()
+    })
+    expect(screen.getByText('No apps connected').closest('[data-slot=list-empty]')).toHaveFocus()
+  })
+
+  it('moves focus to the next item when the focused one is removed', async () => {
+    const user = userEvent.setup()
+    render(<Apps />)
+    await user.tab()
+    expect(document.querySelector('[data-item-id=Slack] [data-slot=list-row]')).toHaveFocus()
+    await act(() => {
+      screen.getByRole('button', { name: 'Remove first' }).click()
+    })
+    expect(document.querySelector('[data-item-id="Google Drive"] [data-slot=list-row]')).toHaveFocus()
+  })
+
+  it('has loading, empty and Show more', async () => {
+    const user = userEvent.setup()
+    const onShowMore = vi.fn()
+    const { rerender } = render(<List aria-label="Apps" loading>{null}</List>)
+    expect(screen.getByRole('status')).toHaveTextContent('Loading')
+    rerender(<List aria-label="Apps" empty={<p>No apps connected</p>}>{null}</List>)
+    expect(screen.getByText('No apps connected')).toBeInTheDocument()
+    rerender(<List aria-label="Apps" onShowMore={onShowMore}><ListItem id="a" title="Slack" /></List>)
+    await user.click(screen.getByRole('button', { name: 'Show more' }))
+    expect(onShowMore).toHaveBeenCalledOnce()
+    rerender(<List aria-label="Apps" onShowMore={onShowMore} showingMore><ListItem id="a" title="Slack" /></List>)
+    expect(screen.getByRole('button', { name: /Show more/ })).toHaveAttribute('aria-busy', 'true')
+  })
+
+  it('moves the trailing text under the title below 480px of its own width', () => {
+    render(<List aria-label="Apps"><ListItem id="a" title="Slack" trailing="3 days ago" /></List>)
+    expect(document.querySelector('[data-slot=list]')).toHaveClass('@container')
+    expect(document.querySelector('[data-slot=list-trailing]')).toHaveClass('@max-[480px]:basis-full')
+  })
+})

@@ -1,7 +1,8 @@
 import {
   Badge, BarChart, Button, Card, CardContent, CardHeader, CardTitle, DashboardLayout, DescriptionItem, DescriptionList,
-  LineChart, PageColumns, PageHeader, Sparkline, Table, TableBody, TableCell, TableHead, TableHeader, TableRow, Link,
+  LineChart, List, ListItem, PageColumns, PageHeader, Sparkline, Table, TableBody, TableCell, TableHead, TableHeader, TableRow, Link,
 } from 'design-system'
+import { Star, Undo2 } from 'lucide-react'
 
 const recentOrders = [
   { id: 'ORD-1031', customer: 'Ana Weber', total: '€ 84.00', status: 'Paid' },
@@ -86,10 +87,10 @@ export default function DashboardPage() {
       <Card>
         <CardHeader><CardTitle>To review</CardTitle></CardHeader>
         <CardContent>
-          <DescriptionList>
-            <DescriptionItem label="Returns">7</DescriptionItem>
-            <DescriptionItem label="Reviews to answer">2</DescriptionItem>
-          </DescriptionList>
+          <List aria-label="To review">
+            <ListItem id="returns" href="/returns" leading={<Undo2 />} title="Returns" description="Waiting for a refund decision" trailing="7" />
+            <ListItem id="reviews" href="/reviews" leading={<Star />} title="Reviews to answer" description="Older than two days" trailing="2" />
+          </List>
         </CardContent>
       </Card>
     </DashboardLayout>

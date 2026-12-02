@@ -12,9 +12,10 @@ Use when people tune preferences that take effect as soon as they change.
 
 ```tsx
 import {
-  FieldControl, FormSection, NumberInput, PageHeader, SegmentedControl, SegmentedControlItem, SettingRow, SettingsLayout, Switch,
+  DropdownMenuItem, FieldControl, FormSection, List, ListItem, NumberInput, PageHeader, SegmentedControl, SegmentedControlItem, SettingRow, SettingsLayout, Switch,
   toast,
 } from 'design-system'
+import { HardDrive, MessageSquare } from 'lucide-react'
 import { useState } from 'react'
 
 const saved = () => toast.success('Saved')
@@ -68,6 +69,28 @@ export default function SettingsPage() {
             <NumberInput decimals={0} min={1} max={365} unit="days" className="w-36" value={daysAhead} onValueChange={setDaysAhead} onValueCommit={commitDays} />
           </FieldControl>
         </SettingRow>
+      </FormSection>
+      <FormSection title="Connected apps" description="Apps that read or write workspace data.">
+        <List aria-label="Connected apps" className="col-span-full">
+          <ListItem
+            id="slack"
+            leading={<MessageSquare />}
+            title="Slack"
+            description="Posts new orders to #sales"
+            trailing="Connected Nov 3"
+            actionsLabel="Actions for Slack"
+            actions={<><DropdownMenuItem onSelect={() => toast('Opening Slack settings')}>Open settings</DropdownMenuItem><DropdownMenuItem onSelect={() => toast.success('Slack sync paused')}>Pause sync</DropdownMenuItem></>}
+          />
+          <ListItem
+            id="drive"
+            leading={<HardDrive />}
+            title="Google Drive"
+            description="Saves invoices as PDF"
+            trailing="Connected Oct 18"
+            actionsLabel="Actions for Google Drive"
+            actions={<><DropdownMenuItem onSelect={() => toast('Opening Google Drive settings')}>Open settings</DropdownMenuItem><DropdownMenuItem onSelect={() => toast.success('Google Drive sync paused')}>Pause sync</DropdownMenuItem></>}
+          />
+        </List>
       </FormSection>
     </SettingsLayout>
   )

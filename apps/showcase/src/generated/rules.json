@@ -227,6 +227,15 @@
     "A link is never disabled: when the destination is not available, show plain text instead.",
     "For client-side routing, pass the router's link as the child with `asChild`."
   ],
+  "List": [
+    "Use it for items with a title and a little detail. Many columns, sorting or bulk actions are a Table; the split view's queue is a SplitList.",
+    "One mode per list: display, navigable (items with `href`), or selectable (`selectionMode`). An item may carry one ⋯ `actions` menu; selectable items carry none.",
+    "The list is one Tab stop: ↑ ↓, Home and End move between items; → moves into the ⋯ menu and ← back. Enter opens; Space picks (Enter too in single mode).",
+    "Several picks show a checkbox look and the whole row toggles; a single pick shows a fill and a check.",
+    "Pass about 20 items, then `onShowMore`. A removed item fades out and focus moves to the next item, else the previous, else the empty state.",
+    "Loading shows skeleton rows; with no items it shows `empty` (an EmptyState).",
+    "It lays out by its own width (an `@container`), so give it a width: inside a shrink-to-fit parent (a centred grid cell) it would collapse."
+  ],
   "MultiSelect": [
     "Up to about 7 options: a Checkbox list (or a ToggleGroup for short labels in a row). From 8, or when search helps: MultiSelect. One value: Select or Combobox.",
     "Picks show as chips in the field: three, then \"+N more\". Each chip's × removes it without opening the list; Backspace on the field removes the last one.",

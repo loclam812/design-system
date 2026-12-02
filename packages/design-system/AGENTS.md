@@ -111,6 +111,7 @@ One setting that applies on change: title and description on the left, its contr
 - Title says what the setting is, in a few words; description says what changes when it is on, in one sentence.
 - Stack rows directly inside a FormSection; rows are divided by a line, and the last row has none.
 - When the row is too narrow, the control wraps under the text.
+- Set `loading` while a change saves; on failure put the control back and show `toast.error`.
 
 ### Label
 
@@ -155,7 +156,7 @@ A one-time code as separate digit boxes, with paste and keyboard navigation.
 - The digit count comes from the backend; never guess it.
 - A paste of the full code fills every box, so never block it; a shorter paste fills from the focused box.
 - Label the group ("Confirmation code") with a Field label or aria-label; each box is named "Digit n of N".
-- Never submit automatically without a visible confirmation (a button or a progress state).
+- Never submit automatically without a visible confirmation (a button or a progress state); `loading` is that state while the code is checked.
 - Show a wrong or expired code as a Field error and focus the first box by focusing the group (`ref.current?.focus()`).
 
 ### InputGroup
@@ -203,6 +204,7 @@ Turns a setting on or off immediately.
 
 - Takes effect immediately, with no Save button.
 - If the change waits for Save, use a Checkbox instead.
+- While the change saves, set `loading`: the switch keeps focus but takes no input until it ends.
 
 ### SegmentedControl
 
@@ -448,6 +450,7 @@ Short, non-blocking feedback after an action. Mount one Toaster, call toast().
 
 - Confirms an action the user just took; it never asks for a response.
 - Closes by itself after about 4 seconds. A problem the user must act on is an Alert or a dialog.
+- A toast with an `action` (Undo) stays until people act or close it.
 - Bottom right, at most 3 stacked.
 - Render one Toaster near the app root; call `toast.success('Saved')` from anywhere.
 
@@ -619,6 +622,7 @@ An inline message in info, success, warning or danger tone.
 `dist/components/alert/alert.d.ts`
 
 - Inline and persistent, about the page or section it sits in. It never closes by itself.
+- `onDismiss` adds a × for an alert people may hide (a tip, a notice they have read); never for one about a problem that still blocks work. After it, move focus to the next heading or control.
 - Danger is for problems that block work, for example unsaved changes.
 
 ### EmptyState

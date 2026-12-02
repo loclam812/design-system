@@ -2,7 +2,9 @@ import { Command, defaultFilter } from 'cmdk'
 import { Check, ChevronDown, Plus, X } from 'lucide-react'
 import { type ComponentProps, type KeyboardEvent, useState } from 'react'
 import { cn } from '../../lib/cn.js'
+import { blockWhile } from '../../lib/block-while.js'
 import { focusRing } from '../../lib/focus.js'
+import { Spinner } from '../spinner/spinner.js'
 import { Popover, PopoverContent, PopoverTrigger } from '../popover/popover.js'
 import { listRowClasses, selectTriggerClasses } from '../select/select.js'
 
@@ -26,6 +28,8 @@ export interface MultiSelectProps extends Omit<ComponentProps<'button'>, 'value'
   max?: number
   /** Lets people add a value that is not in `options` (tags). */
   creatable?: boolean
+  /** Options are loading: the trigger keeps focus but neither opens nor changes. */
+  loading?: boolean
 }
 
 const chipsShown = 3
@@ -56,6 +60,7 @@ export function MultiSelect({
   searchLabel = 'Search',
   max,
   creatable = false,
+  loading,
   disabled,
   className,
   onKeyDown,
@@ -83,7 +88,7 @@ export function MultiSelect({
 
   function removeLast(event: KeyboardEvent<HTMLButtonElement>) {
     onKeyDown?.(event)
-    if (event.defaultPrevented || event.key !== 'Backspace' || open || picked.length === 0) return
+    if (event.defaultPrevented || loading || event.key !== 'Backspace' || open || picked.length === 0) return
     event.preventDefault()
     change(picked.slice(0, -1))
   }
@@ -108,13 +113,14 @@ export function MultiSelect({
           onKeyDown={removeLast}
           className={cn(selectTriggerClasses, 'h-auto min-h-control py-1', className)}
           {...props}
+          {...blockWhile(loading)}
         >
           <span className="flex min-w-0 flex-1 flex-wrap items-center gap-1">
             {picked.length === 0 && <span>{placeholder}</span>}
             {picked.slice(0, chipsShown).map((item) => (
               <span key={item} data-slot="multi-select-chip" className="inline-flex max-w-full items-center gap-1 rounded-sm bg-surface-2 px-1.5 py-0.5 text-small text-fg">
                 <span className="truncate">{labelOf(item)}</span>
-                {!disabled && (
+                {!disabled && !loading && (
                   <span
                     aria-hidden="true"
                     title={`Remove ${labelOf(item)}`}
@@ -133,7 +139,7 @@ export function MultiSelect({
             ))}
             {picked.length > chipsShown && <span className="text-small text-fg-muted">+{picked.length - chipsShown} more</span>}
           </span>
-          <ChevronDown className="size-3 shrink-0 text-fg-muted" aria-hidden />
+          {loading ? <Spinner className="text-fg-muted" /> : <ChevronDown className="size-3 shrink-0 text-fg-muted" aria-hidden />}
         </button>
       </PopoverTrigger>
       <PopoverContent className="w-(--radix-popover-trigger-width) min-w-56 p-1">

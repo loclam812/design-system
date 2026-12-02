@@ -1,7 +1,8 @@
 import { cva, type VariantProps } from 'class-variance-authority'
 import { CircleCheck, Info, OctagonAlert, TriangleAlert } from 'lucide-react'
-import type { ComponentProps } from 'react'
+import { type ComponentProps, useRef, useState } from 'react'
 import { cn } from '../../lib/cn.js'
+import { CloseIconButton } from '../dialog/dialog.js'
 
 const alertVariants = cva('flex w-full gap-3 rounded-md border border-transparent px-3.5 py-3 text-body', {
   variants: {
@@ -25,20 +26,45 @@ export interface AlertProps extends ComponentProps<'div'>, VariantProps<typeof a
    * no role and is read in page order.
    */
   live?: boolean
+  /** Shows a × that fades the alert out, then calls this; remove the alert there. */
+  onDismiss?: () => void
+  /** The ×'s accessible name. Defaults to "Dismiss". */
+  dismissLabel?: string
 }
 
 /**
  * Rules:
  * - Inline and persistent, about the page or section it sits in. It never closes by itself.
+ * - `onDismiss` adds a × for an alert people may hide (a tip, a notice they have read); never for one about a problem that still blocks work. After it, move focus to the next heading or control.
  * - Danger is for problems that block work, for example unsaved changes.
  */
-export function Alert({ className, variant = 'info', live = false, children, ...props }: AlertProps) {
+export function Alert({ className, variant = 'info', live = false, onDismiss, dismissLabel = 'Dismiss', children, ...props }: AlertProps) {
   const Icon = icons[variant ?? 'info']
   const role = live ? (variant === 'danger' || variant === 'warning' ? 'alert' : 'status') : undefined
+  const [leaving, setLeaving] = useState(false)
+  const ref = useRef<HTMLDivElement>(null)
+  const done = useRef(false)
+  const finish = () => {
+    if (done.current) return
+    done.current = true
+    onDismiss?.()
+  }
   return (
-    <div data-slot="alert" role={role} className={cn(alertVariants({ variant }), className)} {...props}>
+    <div ref={ref} data-slot="alert" role={role} className={cn(alertVariants({ variant }), leaving && 'animate-fade-out', className)} {...props}>
       <Icon aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
-      <div className="min-w-0">{children}</div>
+      <div className="min-w-0 flex-1">{children}</div>
+      {onDismiss && (
+        <CloseIconButton
+          aria-label={dismissLabel}
+          className="-my-1 -mr-1.5 shrink-0 text-current"
+          onClick={() => {
+            setLeaving(true)
+            ref.current?.addEventListener('animationend', (event) => event.target === ref.current && finish())
+            // The exit animation ends it; this covers a page without the theme's animations.
+            setTimeout(finish, 300)
+          }}
+        />
+      )}
     </div>
   )
 }

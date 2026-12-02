@@ -83,6 +83,6 @@ export const overlayEntries: CatalogEntry[] = [
     summary: 'Short, non-blocking feedback after an action. Mount one Toaster, call toast().',
     exports: ['Toaster'],
     Thumbnail: T.ToasterThumb,
-    demos: demosOf('toast', [['setup', 'Mount once at the app root', { codeOnly: true }], ['variants', 'Variants']]),
+    demos: demosOf('toast', [['setup', 'Mount once at the app root', { codeOnly: true }], ['variants', 'Variants'], ['undo', 'With an action: stays until Undo or close']]),
   },
 ]

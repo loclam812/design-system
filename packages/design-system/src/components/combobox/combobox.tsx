@@ -1,7 +1,9 @@
 import { Command, defaultFilter } from 'cmdk'
 import { Check, ChevronDown } from 'lucide-react'
 import { type ComponentProps, useState } from 'react'
+import { blockWhile } from '../../lib/block-while.js'
 import { cn } from '../../lib/cn.js'
+import { Spinner } from '../spinner/spinner.js'
 import { focusRing } from '../../lib/focus.js'
 import { Popover, PopoverContent, PopoverTrigger } from '../popover/popover.js'
 import { listRowClasses, selectTriggerClasses } from '../select/select.js'
@@ -24,6 +26,8 @@ export interface ComboboxProps extends Omit<ComponentProps<'button'>, 'value' | 
   /** Accessible name of the search input; defaults to `searchPlaceholder`. */
   searchLabel?: string
   emptyText?: string
+  /** Options are loading: the trigger keeps focus but does not open. */
+  loading?: boolean
 }
 
 const scoreKeywords = (_value: string, search: string, keywords: string[] = []) =>
@@ -42,6 +46,7 @@ export function Combobox({
   defaultValue,
   name,
   disabled,
+  loading,
   onValueChange,
   placeholder = 'Select an option',
   searchPlaceholder = 'Search',
@@ -69,9 +74,10 @@ export function Combobox({
           disabled={disabled}
           className={cn(selectTriggerClasses, className)}
           {...props}
+          {...blockWhile(loading)}
         >
           <span>{selected?.label ?? placeholder}</span>
-          <ChevronDown className="size-3 shrink-0 text-fg-muted" aria-hidden />
+          {loading ? <Spinner className="text-fg-muted" /> : <ChevronDown className="size-3 shrink-0 text-fg-muted" aria-hidden />}
         </button>
       </PopoverTrigger>
       <PopoverContent className="w-(--radix-popover-trigger-width) min-w-56">

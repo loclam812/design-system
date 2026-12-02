@@ -8,6 +8,15 @@ const saved = () => toast.success('Saved')
 
 export default function SettingsPage() {
   const [daysAhead, setDaysAhead] = useState<number | null>(60)
+  const [saving, setSaving] = useState<string>()
+
+  function saveSwitch(key: string) {
+    setSaving(key)
+    setTimeout(() => {
+      setSaving(undefined)
+      saved()
+    }, 700)
+  }
   const [savedDays, setSavedDays] = useState(60)
 
   function commitDays(value: number | null) {
@@ -24,11 +33,11 @@ export default function SettingsPage() {
   return (
     <SettingsLayout header={<PageHeader title="Settings" description="Changes are saved as you make them." />}>
       <FormSection title="Notifications" description="What the workspace emails and when.">
-        <SettingRow title="Renewal reminders" description="Email customers a week before their plan renews.">
-          <FieldControl><Switch defaultChecked onCheckedChange={saved} /></FieldControl>
+        <SettingRow title="Renewal reminders" description="Email customers a week before their plan renews." loading={saving === 'reminders'}>
+          <FieldControl><Switch defaultChecked onCheckedChange={() => saveSwitch('reminders')} /></FieldControl>
         </SettingRow>
-        <SettingRow title="Daily summary" description="Email the day's numbers to the team at 07:00.">
-          <FieldControl><Switch onCheckedChange={saved} /></FieldControl>
+        <SettingRow title="Daily summary" description="Email the day's numbers to the team at 07:00." loading={saving === 'summary'}>
+          <FieldControl><Switch onCheckedChange={() => saveSwitch('summary')} /></FieldControl>
         </SettingRow>
       </FormSection>
       <FormSection title="Scheduling" description="How the booking page offers time slots.">

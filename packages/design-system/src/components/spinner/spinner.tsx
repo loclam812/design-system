@@ -1,17 +1,29 @@
-import type { ComponentProps } from 'react'
+import { type ComponentProps, useEffect, useState } from 'react'
 import { cn } from '../../lib/cn.js'
+
+export interface SpinnerProps extends ComponentProps<'span'> {
+  /** Milliseconds before it shows; it keeps its space meanwhile. 0 shows it at once. */
+  delay?: number
+}
 
 /**
  * Spinner for actions or content with an unknown layout. Use Skeleton when the layout is known.
- * Show it after about 300ms, so fast loads do not flash.
+ * It stays invisible for its first 300ms (`delay`), so a fast load never flashes it.
  */
-export function Spinner({ className, ...props }: ComponentProps<'span'>) {
+export function Spinner({ className, delay = 300, ...props }: SpinnerProps) {
+  const [shown, setShown] = useState(delay <= 0)
+  useEffect(() => {
+    if (delay <= 0) return
+    const timer = setTimeout(() => setShown(true), delay)
+    return () => clearTimeout(timer)
+  }, [delay])
   return (
     <span
       data-slot="spinner"
       aria-hidden="true"
       className={cn(
         'inline-block size-3.5 shrink-0 animate-spin rounded-full border-2 border-current border-r-transparent',
+        !shown && 'invisible',
         className,
       )}
       {...props}

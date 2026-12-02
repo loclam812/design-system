@@ -16,6 +16,7 @@ interface FieldContextValue {
   success?: ReactNode
   validating?: boolean
   validatingLabel: string
+  busy?: boolean
   help?: ReactNode
   required?: boolean
   disabled?: boolean
@@ -41,6 +42,8 @@ export interface FieldProps extends Omit<ComponentProps<'div'>, 'children'> {
   validating?: boolean
   /** The validating text. Defaults to "Checking…". */
   validatingLabel?: string
+  /** A save or load for this control is running: FieldControl marks the control busy. */
+  busy?: boolean
   help?: ReactNode
   required?: boolean
   disabled?: boolean
@@ -63,7 +66,7 @@ export interface FieldProps extends Omit<ComponentProps<'div'>, 'children'> {
  * - Disabled means it cannot change right now; the help text says why.
  * - Spacing: 6px label to control, 6px control to message when one shows, 16px between fields.
  */
-export function Field({ className, error, warning, success, validating, validatingLabel = 'Checking…', help, required, disabled, children, ...props }: FieldProps) {
+export function Field({ className, error, warning, success, validating, validatingLabel = 'Checking…', busy, help, required, disabled, children, ...props }: FieldProps) {
   const id = useId()
   const [hasLabel, setHasLabel] = useState(false)
   const value: FieldContextValue = {
@@ -77,6 +80,7 @@ export function Field({ className, error, warning, success, validating, validati
     success,
     validating,
     validatingLabel,
+    busy,
     help,
     required,
     disabled,
@@ -106,7 +110,7 @@ export function FieldLabel({ className, ...props }: ComponentProps<typeof Label>
  * cannot reach (a radiogroup, a slider thumb, a combobox trigger whose text is its value).
  */
 export function FieldControl({ children, ...props }: ComponentProps<typeof Slot.Root> & Pick<ComponentProps<'input'>, 'disabled'>) {
-  const { controlId, labelId, messageId, hasLabel, error, warning, success, validating, help, required, disabled } = useField()
+  const { controlId, labelId, messageId, hasLabel, error, warning, success, validating, busy, help, required, disabled } = useField()
   const hasMessage = Boolean(error || warning || success || validating || help)
   return (
     <Slot.Root
@@ -115,7 +119,7 @@ export function FieldControl({ children, ...props }: ComponentProps<typeof Slot.
       aria-describedby={hasMessage ? messageId : undefined}
       aria-invalid={error ? true : undefined}
       aria-required={required || undefined}
-      aria-busy={(validating && !error) || undefined}
+      aria-busy={(validating && !error) || busy || undefined}
       disabled={disabled}
       {...props}
     >

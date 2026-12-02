@@ -534,6 +534,21 @@ What happened to one record, who did it and when: newest first, grouped by day.
 - Pass about 20 events, then `onShowOlder` appends the next page; set `showingOlder` while it loads and `olderError` when it fails. Focus moves to the first older event once it loads.
 - Loading, error and empty are built in (`loading`, `error` with `onRetry`, no events); do not wrap it in another EmptyState.
 
+### CommentThread
+
+A conversation about one record: oldest first, one level of replies, edit and delete, and a composer.
+
+`dist/components/comment-thread/comment-thread.d.ts`
+
+- Use it for people talking about one record (a ticket, a customer, an order). For what happened to the record, use a Timeline; the two can sit side by side.
+- Oldest first, the composer at the bottom; pass the latest page and `onShowEarlier` for older ones.
+- One level of replies, two shown, then "Show n more replies".
+- Times are absolute, like Timeline ("Today 14:05"); never "2 min ago".
+- Plain text with line breaks; no mentions yet.
+- Only my comments get Edit and Delete. An edit marks the comment "(edited)"; a deleted comment with replies stays as "Comment deleted", without one it is removed.
+- Show a sent comment at once with `status: 'sending'`; on failure set `status: 'failed'`, which offers Retry and Delete. Never drop what people typed.
+- ⌘/Ctrl + Enter sends, Enter adds a line. Loading, error and empty are built in; do not wrap it in another EmptyState.
+
 ### Card
 
 Groups one object and its actions on a raised surface.

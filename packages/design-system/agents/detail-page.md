@@ -13,9 +13,10 @@ Use when people read and act on one record, such as a customer or an order.
 ```tsx
 import {
   Alert, AlertDescription, AlertTitle, Avatar, AvatarFallback, Badge, Breadcrumb, BreadcrumbItem, BreadcrumbLink,
-  BreadcrumbPage, Button, Card, CardContent, CardHeader, CardTitle, DescriptionItem, DescriptionList, PageColumns,
+  BreadcrumbPage, Button, Card, type Comment, CommentThread, CardContent, CardHeader, CardTitle, DescriptionItem, DescriptionList, PageColumns,
   DetailLayout, PageHeader, PageHeaderMeta, Tabs, TabsContent, TabsList, TabsTrigger, Timeline, type TimelineEvent,
 } from 'design-system'
+import { useState } from 'react'
 
 const daysAgo = (days: number, hours: number, minutes: number) => {
   const date = new Date()
@@ -31,7 +32,21 @@ const activity: TimelineEvent[] = [
   { id: 'a4', kind: 'system', at: daysAgo(19, 10, 2), title: 'Order ORD-1031 placed' },
 ]
 
+const lena = { name: 'Lena Hahn' }
+const firstComments: Comment[] = [
+  { id: 'n1', author: { name: 'Jonas Keller' }, at: daysAgo(1, 11, 24), body: 'She asked for the VAT number on every invoice. Can billing set that up?' },
+  { id: 'n2', author: lena, mine: true, at: daysAgo(1, 12, 2), body: 'Done for the next renewal.' },
+]
+
 export default function DetailPage() {
+  const [comments, setComments] = useState(firstComments)
+
+  function send(body: string) {
+    const comment: Comment = { id: crypto.randomUUID(), author: lena, mine: true, at: new Date(), body, status: 'sending' }
+    setComments((all) => [...all, comment])
+    setTimeout(() => setComments((all) => all.map((item) => (item.id === comment.id ? { ...item, status: undefined } : item))), 600)
+  }
+
   return (
     <DetailLayout
       header={
@@ -103,10 +118,27 @@ export default function DetailPage() {
           </Card>
         </TabsContent>
         <TabsContent value="activity">
-          <Card>
-            <CardHeader><CardTitle>Activity</CardTitle></CardHeader>
-            <CardContent><Timeline aria-label="Activity" events={activity} /></CardContent>
-          </Card>
+          <PageColumns
+            aside={
+              <Card>
+                <CardHeader><CardTitle>Activity</CardTitle></CardHeader>
+                <CardContent><Timeline aria-label="Activity" events={activity} /></CardContent>
+              </Card>
+            }
+          >
+            <Card>
+              <CardHeader><CardTitle>Comments</CardTitle></CardHeader>
+              <CardContent>
+                <CommentThread
+                  aria-label="Comments"
+                  comments={comments}
+                  onSend={send}
+                  onEdit={(id, body) => setComments(comments.map((item) => (item.id === id ? { ...item, body, edited: true } : item)))}
+                  onDelete={(id) => setComments(comments.filter((item) => item.id !== id))}
+                />
+              </CardContent>
+            </Card>
+          </PageColumns>
         </TabsContent>
       </Tabs>
     </DetailLayout>

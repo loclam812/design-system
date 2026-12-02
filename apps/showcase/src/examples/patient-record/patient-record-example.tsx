@@ -14,6 +14,8 @@ import {
   CardContent,
   CardHeader,
   CardTitle,
+  type Comment,
+  CommentThread,
   DescriptionItem,
   DescriptionList,
   PageColumns,
@@ -35,10 +37,25 @@ import {
   toast,
 } from 'design-system'
 import { FileText } from 'lucide-react'
+import { useState } from 'react'
 import { ClinicShell } from '../_shared/clinic-shell'
 import { documents, medications, patient, visits, vitals } from './data'
 
+const nurse = { name: 'Mira Schulz' }
+const careTeamStart: Comment[] = [
+  { id: 'k1', author: { name: 'Dr. Hahn' }, at: new Date(2026, 10, 12, 10, 50), body: 'TSH back in range. Keep the dose; recheck in three months.' },
+  { id: 'k2', author: nurse, mine: true, at: new Date(2026, 10, 12, 11, 5), body: 'Booked the recheck for February.' },
+]
+
 export function PatientRecordExample() {
+  const [careTeam, setCareTeam] = useState(careTeamStart)
+
+  function send(body: string) {
+    const comment: Comment = { id: crypto.randomUUID(), author: nurse, mine: true, at: new Date(), body, status: 'sending' }
+    setCareTeam((all) => [...all, comment])
+    setTimeout(() => setCareTeam((all) => all.map((item) => (item.id === comment.id ? { ...item, status: undefined } : item))), 600)
+  }
+
   return (
     <ClinicShell active="patients">
       <DetailLayout
@@ -131,6 +148,20 @@ export function PatientRecordExample() {
                       </DescriptionItem>
                     ))}
                   </DescriptionList>
+                </CardContent>
+              </Card>
+              <Card>
+                <CardHeader>
+                  <CardTitle>Care team comments</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <CommentThread
+                    aria-label="Care team comments"
+                    comments={careTeam}
+                    onSend={send}
+                    onEdit={(id, body) => setCareTeam(careTeam.map((item) => (item.id === id ? { ...item, body, edited: true } : item)))}
+                    onDelete={(id) => setCareTeam(careTeam.filter((item) => item.id !== id))}
+                  />
                 </CardContent>
               </Card>
             </PageColumns>

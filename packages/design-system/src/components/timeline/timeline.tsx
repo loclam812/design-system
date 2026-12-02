@@ -2,6 +2,7 @@ import { ArrowRightLeft, CircleDot, Cog, StickyNote } from 'lucide-react'
 import { type ComponentProps, type ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { cn } from '../../lib/cn.js'
 import { focusRing } from '../../lib/focus.js'
+import { dayLabel, timeOfDay } from '../../lib/time-labels.js'
 import { Button } from '../button/button.js'
 import { EmptyState } from '../empty-state/empty-state.js'
 import { Skeleton } from '../skeleton/skeleton.js'
@@ -40,18 +41,6 @@ const markers = { change: ArrowRightLeft, status: CircleDot, note: StickyNote, s
 
 const dayKey = (date: Date) => `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`
 
-function dayLabel(date: Date, now: Date, locale?: string) {
-  const start = (value: Date) => new Date(value.getFullYear(), value.getMonth(), value.getDate()).getTime()
-  const days = Math.round((start(date) - start(now)) / 86_400_000)
-  if (days === 0 || days === -1) {
-    const word = new Intl.RelativeTimeFormat(locale, { numeric: 'auto' }).format(days, 'day')
-    return word.charAt(0).toUpperCase() + word.slice(1)
-  }
-  return new Intl.DateTimeFormat(locale, { weekday: 'short', day: 'numeric', month: 'short', year: date.getFullYear() === now.getFullYear() ? undefined : 'numeric' })
-    .format(date)
-    .replace(',', '')
-}
-
 function Note({ children }: { children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null)
   const [overflows, setOverflows] = useState(false)
@@ -85,8 +74,7 @@ function Note({ children }: { children: ReactNode }) {
  * - Loading, error and empty are built in (`loading`, `error` with `onRetry`, no events); do not wrap it in another EmptyState.
  */
 export function Timeline({ events, loading, error, onRetry, onShowOlder, showingOlder, olderError, locale, now = new Date(), className, 'aria-label': label, ...props }: TimelineProps) {
-  const twelveHour = new Intl.DateTimeFormat(locale, { hour: 'numeric' }).resolvedOptions().hour12
-  const time = new Intl.DateTimeFormat(locale, { hour: twelveHour ? 'numeric' : '2-digit', minute: '2-digit' })
+  const time = timeOfDay(locale)
   const rootRef = useRef<HTMLDivElement>(null)
   const loadedBefore = useRef<Set<string> | null>(null)
   const sorted = [...events].sort((a, b) => b.at.getTime() - a.at.getTime())

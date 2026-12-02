@@ -94,6 +94,16 @@
     "Below 640px the palette fills the width at the top of the screen, with Cancel.",
     "A `shortcut` on an item is a hint only; the product binds the key itself."
   ],
+  "CommentThread": [
+    "Use it for people talking about one record (a ticket, a customer, an order). For what happened to the record, use a Timeline; the two can sit side by side.",
+    "Oldest first, the composer at the bottom; pass the latest page and `onShowEarlier` for older ones.",
+    "One level of replies, two shown, then \"Show n more replies\".",
+    "Times are absolute, like Timeline (\"Today 14:05\"); never \"2 min ago\".",
+    "Plain text with line breaks; no mentions yet.",
+    "Only my comments get Edit and Delete. An edit marks the comment \"(edited)\"; a deleted comment with replies stays as \"Comment deleted\", without one it is removed.",
+    "Show a sent comment at once with `status: 'sending'`; on failure set `status: 'failed'`, which offers Retry and Delete. Never drop what people typed.",
+    "⌘/Ctrl + Enter sends, Enter adds a line. Loading, error and empty are built in; do not wrap it in another EmptyState."
+  ],
   "DatePicker": [
     "The week starts on Monday.",
     "Typing a date is not supported in v1; pick from the calendar.",

@@ -42,6 +42,15 @@ export const displayEntries: CatalogEntry[] = [
     demos: demosOf('timeline', [['customer-activity', 'Customer activity with Show older', { frame: true }], ['ticket-history', 'Ticket history in a narrow pane', { frame: true }], ['states', 'Loading, empty and error', { frame: true }]]),
   },
   {
+    slug: 'comment-thread',
+    name: 'CommentThread',
+    group: 'Display',
+    summary: 'A conversation about one record: oldest first, one level of replies, edit and delete, and a composer.',
+    exports: ['CommentThread'],
+    Thumbnail: T.CommentThreadThumb,
+    demos: demosOf('comment-thread', [['discussion', 'Replies, edit, delete and a failed send', { frame: true }], ['states', 'Loading, empty and error', { frame: true }]]),
+  },
+  {
     slug: 'card',
     name: 'Card',
     group: 'Display',

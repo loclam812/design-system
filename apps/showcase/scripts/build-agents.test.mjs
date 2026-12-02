@@ -20,7 +20,7 @@ const input = {
   ],
   catalog: [{ slug: 'button', name: 'Button', summary: 'Triggers an action.', ruleKeys: ['Button'] }],
   rules: { Button: ['Use one primary button per view.'] },
-  tokens: { color: ['bg', 'fg'], text: ['body'], radius: ['md'], shadow: ['sm'], spacing: ['control'] },
+  tokens: { color: ['bg', 'fg'], text: ['body'], radius: ['md'], shadow: ['sm'], spacing: ['control'], duration: ['150'], ease: ['enter'] },
   dts: { Button: 'dist/components/button/button.d.ts' },
 }
 
@@ -126,5 +126,6 @@ describe('generated agent files', () => {
 
   it('read tokens from the theme', () => {
     expect(renderTokens(loadAgentInputs(root).tokens)).toContain('fg-muted')
+    expect(renderTokens(loadAgentInputs(root).tokens)).toContain('motion `duration-(--duration-{0, 50, 100, 150, 200, 250, 400})`, `ease-(--ease-{enter, exit, standard})`')
   })
 })

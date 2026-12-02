@@ -38,7 +38,7 @@ export function AccordionTrigger({ className, children, ...props }: ComponentPro
         {...props}
       >
         {children}
-        <ChevronDown aria-hidden className="ml-auto size-3 shrink-0 text-fg-muted transition-transform duration-150 motion-reduce:transition-none group-data-[state=open]:rotate-180" />
+        <ChevronDown aria-hidden className="ml-auto size-3 shrink-0 text-fg-muted transition-transform duration-(--duration-150) motion-reduce:transition-none group-data-[state=open]:rotate-180" />
       </AccordionPrimitive.Trigger>
     </AccordionPrimitive.Header>
   )

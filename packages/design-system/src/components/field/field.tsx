@@ -115,7 +115,7 @@ export function FieldMessage({ className, ...props }: Omit<ComponentProps<'div'>
       id={messageId}
       data-state={open ? 'open' : 'closed'}
       className={cn(
-        'grid transition-[grid-template-rows,opacity,margin] duration-200 ease-[cubic-bezier(.2,.7,.2,1)] motion-reduce:transition-none',
+        'grid transition-[grid-template-rows,opacity,margin] duration-(--duration-200) ease-(--ease-enter) motion-reduce:transition-none',
         open ? 'grid-rows-[1fr] opacity-100' : '-mt-1.5 grid-rows-[0fr] opacity-0',
         className,
       )}

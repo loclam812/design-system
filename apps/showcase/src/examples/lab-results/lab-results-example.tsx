@@ -17,7 +17,7 @@ import {
   SplitLayout,
   SplitList,
   SplitListItem,
-  toast,
+  toast, Link,
 } from 'design-system'
 import { ArrowLeft, CircleCheck, FlaskConical, Search, SearchX } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
@@ -154,8 +154,7 @@ export function LabResultsExample() {
           listLabel="Lab results"
           detailOpen={showDetail && Boolean(open)}
           back={
-            <Button variant="link" asChild>
-              <a
+            <Link
                 href="#results"
                 onClick={(event) => {
                   event.preventDefault()
@@ -164,8 +163,7 @@ export function LabResultsExample() {
               >
                 <ArrowLeft aria-hidden />
                 Back to results
-              </a>
-            </Button>
+              </Link>
           }
           listHeader={
             <>

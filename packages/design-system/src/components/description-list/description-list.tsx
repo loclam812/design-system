@@ -36,7 +36,7 @@ export interface DescriptionListProps extends ComponentProps<'dl'> {
  * - `layout="inline"` (default) puts the label left and the value right. `layout="stacked"` puts a small label above a large value, for key figures such as totals or readings; add `unit`, which follows the value in small text, joined to it so the two stay on one line wherever the figure fits.
  * - Key figures on a dashboard are stacked items in one Card, 2 to 6 of them; `columns={4}` when wide.
  * - `change` holds the amount and the period only ("3 from last week", never "3 more"); `trend` draws the arrow and is read as "up" or "down". `tone` says whether the change is good or bad: it picks the colour, never the direction, and is read as "better" or "worse". Leave `tone` out when the change is neither.
- * - `action` is one link to the list behind the figure, such as `<Button variant="link" asChild><a href="/queue">Open the queue</a></Button>`.
+ * - `action` is one link to the list behind the figure, such as `<Link href="/queue">Open the queue</Link>`.
  * - `chart` holds a Sparkline under the value: the figure's shape over time, never a second number.
  */
 export function DescriptionList({ columns = 1, layout = 'inline', className, ...props }: DescriptionListProps) {

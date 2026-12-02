@@ -1,5 +1,5 @@
 import {
-  Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbPage, NotificationCenter, Pagination, Tabs, TabsContent, TabsList, TabsTrigger,
+  Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbPage, Link, NotificationCenter, Pagination, Tabs, TabsContent, TabsList, TabsTrigger,
 } from 'design-system'
 
 export function TabsThumb() {
@@ -35,6 +35,15 @@ export function NotificationCenterThumb() {
     <div className="flex w-64 items-center justify-end gap-2 rounded-lg border border-border bg-surface px-3 py-2">
       <span className="mr-auto text-small text-fg-muted">App bar</span>
       <NotificationCenter notifications={unread} />
+    </div>
+  )
+}
+
+export function LinkThumb() {
+  return (
+    <div className="grid w-60 gap-2 text-body">
+      <p>Read the <Link asChild inline><span>refund policy</span></Link> first.</p>
+      <Link asChild><span>Open the orders</span></Link>
     </div>
   )
 }

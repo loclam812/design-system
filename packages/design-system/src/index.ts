@@ -128,6 +128,8 @@ export {
   TableEmpty,
   TableHead,
   TableHeader,
+  TableLoading,
+  type TableLoadingProps,
   TableRow,
   TableSelectCell,
   TableSelectHead,

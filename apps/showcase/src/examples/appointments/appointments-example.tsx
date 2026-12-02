@@ -23,7 +23,6 @@ import {
   Page,
   PageHeader,
   Pagination,
-  Skeleton,
   StatePage,
   Table,
   TableBody,
@@ -31,6 +30,7 @@ import {
   TableEmpty,
   TableHead,
   TableHeader,
+  TableLoading,
   TableRow,
   toast,
 } from 'design-system'
@@ -167,7 +167,6 @@ export function AppointmentsExample({ state = 'ready' }: { state?: string }) {
         pagination={filtered.length > pageSize && <Pagination page={current} pageCount={pageCount} onPageChange={setPage} />}
       >
         <>
-          {view === 'loading' && <span role="status" className="sr-only">Loading appointments</span>}
           <Table aria-label={view === 'loading' ? 'Loading appointments' : 'Appointments'} aria-busy={view === 'loading' || undefined}>
             <TableHeader>
               <TableRow>
@@ -183,15 +182,7 @@ export function AppointmentsExample({ state = 'ready' }: { state?: string }) {
             </TableHeader>
             <TableBody>
               {view === 'loading'
-                ? Array.from({ length: 6 }, (_, i) => (
-                    <TableRow key={i}>
-                      {Array.from({ length: 6 }, (_, j) => (
-                        <TableCell key={j}>
-                          <Skeleton className="h-5" />
-                        </TableCell>
-                      ))}
-                    </TableRow>
-                  ))
+                ? <TableLoading colSpan={6} rows={6} label="Loading appointments" />
                 : visible.length === 0
                 ? (
                     <TableEmpty colSpan={6}>

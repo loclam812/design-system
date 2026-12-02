@@ -194,4 +194,29 @@ describe('FieldControl around a Select trigger', () => {
     expect(trigger).toHaveAttribute('aria-required', 'true')
     expect(trigger).toHaveAccessibleDescription('Choose a doctor.')
   })
+
+  it('shows a warning or a success in the message slot, in its tone, without marking the field invalid', () => {
+    const { rerender } = render(<Example warning="This address bounced last month." />)
+    const message = document.querySelector('[data-slot=field-message]')!
+    expect(message).toHaveAttribute('data-tone', 'warning')
+    expect(message).toHaveTextContent('This address bounced last month.')
+    expect(screen.getByRole('textbox', { name: 'Email' })).not.toHaveAttribute('aria-invalid')
+    expect(screen.getByRole('textbox', { name: 'Email' })).toHaveAccessibleDescription('This address bounced last month.')
+    rerender(<Example success="Address verified." />)
+    expect(message).toHaveAttribute('data-tone', 'success')
+    expect(message).toHaveTextContent('Address verified.')
+  })
+
+  it('shows a validating state while an async check runs, and marks the control busy', () => {
+    render(<Example validating help="We send a code to this address." />)
+    expect(document.querySelector('[data-slot=field-message]')).toHaveTextContent('Checking…')
+    expect(screen.getByRole('textbox', { name: 'Email' })).toHaveAttribute('aria-busy', 'true')
+  })
+
+  it('lets an error win over warning, success, validating and help', () => {
+    render(<Example error="Enter a valid email." warning="Bounced before." success="Verified." validating help="Help" />)
+    const message = document.querySelector('[data-slot=field-message]')!
+    expect(message).toHaveAttribute('data-tone', 'error')
+    expect(message).toHaveTextContent(/^Enter a valid email\.$/)
+  })
 })

@@ -3,9 +3,14 @@ import type { ComponentProps } from 'react'
 import { cn } from '../../lib/cn.js'
 
 /**
- * `value` runs from 0 to `max` (default 100); `null` or omitted means no progress yet.
+ * `value` runs from 0 to `max` (default 100); `null` or omitted means the amount is unknown: the bar moves without end.
+ *
+ * Rules:
+ * - Pass a value whenever the work can be measured (an upload, the steps of an import); `null` only while it cannot.
+ * - Under reduced motion an unknown amount shows a still bar in the middle.
  */
 export function Progress({ className, value, max = 100, ...props }: ComponentProps<typeof ProgressPrimitive.Root>) {
+  const unknown = value == null
   const percent = Math.min(100, Math.max(0, ((value ?? 0) / max) * 100))
   return (
     <ProgressPrimitive.Root
@@ -16,8 +21,12 @@ export function Progress({ className, value, max = 100, ...props }: ComponentPro
       {...props}
     >
       <ProgressPrimitive.Indicator
-        className="h-full rounded-full bg-primary transition-[width]"
-        style={{ width: `${percent}%` }}
+        data-slot="progress-indicator"
+        className={cn(
+          'h-full rounded-full bg-primary transition-[width]',
+          unknown && 'animate-indeterminate motion-reduce:translate-x-3/4 motion-reduce:animate-none',
+        )}
+        style={{ width: unknown ? '40%' : `${percent}%` }}
       />
     </ProgressPrimitive.Root>
   )

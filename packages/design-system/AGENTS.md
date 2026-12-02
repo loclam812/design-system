@@ -92,7 +92,8 @@ Wires a label, control, help text and error message together, with the right ARI
 `dist/components/field/field.d.ts`
 
 - One message mode for every form: the slot under the control collapses to zero height when empty and grows open when a help or error message appears.
-- Errors replace the help text in the same slot.
+- Errors replace the help text in the same slot. The slot shows one message: error, else warning, else success, else validating, else help.
+- A warning never blocks submit and never marks the field invalid; success only confirms a check the person waited for (an address verified), never every valid field.
 - Keep error text to one line, about 50 characters.
 - Validate on submit. After that, re-check the fields that show an error on every keystroke, so the error clears as soon as the input is fixed.
 - On submit with errors, focus moves to the first invalid field. Long forms (taller than one screen) also get an error summary at the top that links to each field.
@@ -340,6 +341,9 @@ A bar for known progress, plus a Spinner for unknown waits.
 
 `dist/components/progress/progress.d.ts`
 
+- Pass a value whenever the work can be measured (an upload, the steps of an import); `null` only while it cannot.
+- Under reduced motion an unknown amount shows a still bar in the middle.
+
 ### Form validation
 
 The form pattern: validate on submit, show errors inline, focus the first invalid field.
@@ -347,7 +351,8 @@ The form pattern: validate on submit, show errors inline, focus the first invali
 `dist/components/field/field.d.ts`
 
 - One message mode for every form: the slot under the control collapses to zero height when empty and grows open when a help or error message appears.
-- Errors replace the help text in the same slot.
+- Errors replace the help text in the same slot. The slot shows one message: error, else warning, else success, else validating, else help.
+- A warning never blocks submit and never marks the field invalid; success only confirms a check the person waited for (an address verified), never every valid field.
 - Keep error text to one line, about 50 characters.
 - Validate on submit. After that, re-check the fields that show an error on every keystroke, so the error clears as soon as the input is fixed.
 - On submit with errors, focus moves to the first invalid field. Long forms (taller than one screen) also get an error summary at the top that links to each field.
@@ -535,6 +540,7 @@ Dense rows with sorting, selection and a bulk-action toolbar.
 - Amounts, counts and other numbers: `numeric` on the TableHead and on its TableCells, so the column and its header align right.
 - Filters above the table: a FilterBar in ListLayout's `toolbar`; it folds its filters into "Filters (n)" below 480px.
 - The wrapper scrolls, so it is a focusable region that needs an accessible name (`aria-label` or `aria-labelledby`).
+- While the data loads, TableLoading fills the body with skeleton rows, so the headers stay.
 - No results after a search or filter: a TableEmpty row holding an EmptyState, so the headers stay. Nothing yet (first use): an EmptyState in place of the table.
 - Row selection is the first column: TableSelectHead and TableSelectCell. The product keeps the selection; filtering to zero rows clears it.
 

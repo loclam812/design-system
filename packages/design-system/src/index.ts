@@ -163,6 +163,7 @@ export {
 } from './components/page-layout/page-layout.js'
 export { SplitLayout, SplitList, SplitListItem, type SplitLayoutProps, type SplitListItemProps } from './components/split-layout/split-layout.js'
 export { StatePage, type StatePageProps } from './components/state-page/state-page.js'
+export { NumberInput, type NumberInputProps } from './components/number-input/number-input.js'
 export { OtpInput, type OtpInputProps } from './components/otp-input/otp-input.js'
 export { AuthHeader, AuthLayout, type AuthHeaderProps, type AuthLayoutProps } from './components/auth-layout/auth-layout.js'
 export { DescriptionItem, DescriptionList, type DescriptionItemProps, type DescriptionListProps } from './components/description-list/description-list.js'

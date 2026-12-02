@@ -16,6 +16,7 @@ import {
   InputGroup,
   InputGroupAddon,
   InputGroupIcon,
+  NumberInput,
   OtpInput,
   Label,
   Progress,
@@ -326,3 +327,12 @@ export function MultiSelectThumb() {
   )
 }
 
+
+export function NumberInputThumb() {
+  return (
+    <div className="grid w-56 gap-3">
+      <NumberInput aria-label="Price" decimals={2} unit="EUR" defaultValue={1234.5} locale="en-US" />
+      <NumberInput aria-label="Seats" decimals={0} min={1} max={50} defaultValue={3} stepper />
+    </div>
+  )
+}

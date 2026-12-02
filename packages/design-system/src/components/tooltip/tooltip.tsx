@@ -1,6 +1,7 @@
 import { Tooltip as TooltipPrimitive } from 'radix-ui'
 import type { ComponentProps } from 'react'
 import { cn } from '../../lib/cn.js'
+import { floatingMotion } from '../../lib/motion.js'
 
 export const Tooltip = TooltipPrimitive.Root
 export const TooltipTrigger = TooltipPrimitive.Trigger
@@ -20,7 +21,7 @@ export function TooltipContent({ className, sideOffset = 6, ...props }: Componen
       <TooltipPrimitive.Content
         data-slot="tooltip-content"
         sideOffset={sideOffset}
-        className={cn('z-50 max-w-xs rounded-sm bg-fg px-2 py-1 text-caption text-bg', className)}
+        className={cn('z-50 max-w-xs rounded-sm bg-fg px-2 py-1 text-caption text-bg', floatingMotion, className)}
         {...props}
       />
     </TooltipPrimitive.Portal>

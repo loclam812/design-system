@@ -3,6 +3,7 @@ import { Check, Circle } from 'lucide-react'
 import { DropdownMenu as MenuPrimitive } from 'radix-ui'
 import type { ComponentProps } from 'react'
 import { cn } from '../../lib/cn.js'
+import { floatingMotion } from '../../lib/motion.js'
 import { listGroupHeadingClasses, listRowClasses } from '../select/select.js'
 
 export const DropdownMenu = MenuPrimitive.Root
@@ -36,7 +37,7 @@ export function DropdownMenuContent({ className, sideOffset = 6, align = 'start'
         data-slot="dropdown-menu-content"
         sideOffset={sideOffset}
         align={align}
-        className={cn('z-50 max-h-(--radix-dropdown-menu-content-available-height) min-w-[220px] overflow-y-auto rounded-md border border-border bg-surface p-1 text-fg shadow-md focus-visible:outline-none', className)}
+        className={cn('z-50 max-h-(--radix-dropdown-menu-content-available-height) min-w-[220px] overflow-y-auto rounded-md border border-border bg-surface p-1 text-fg shadow-md focus-visible:outline-none', floatingMotion, className)}
         {...props}
       />
     </MenuPrimitive.Portal>

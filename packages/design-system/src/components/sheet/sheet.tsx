@@ -10,12 +10,12 @@ export const SheetTrigger = SheetPrimitive.Trigger
 export const SheetClose = SheetPrimitive.Close
 
 const sheetVariants = cva(
-  'fixed inset-y-0 z-50 flex w-full flex-col bg-surface text-fg shadow-lg transition-transform duration-(--duration-250) ease-(--ease-enter) focus-visible:outline-none motion-reduce:transition-none',
+  'fixed inset-y-0 z-50 flex w-full flex-col bg-surface text-fg shadow-lg focus-visible:outline-none motion-reduce:transition-none',
   {
     variants: {
       side: {
-        right: 'right-0 border-l border-border starting:translate-x-full',
-        left: 'left-0 border-r border-border starting:-translate-x-full',
+        right: 'right-0 border-l border-border data-[state=open]:animate-sheet-in-right data-[state=closed]:animate-sheet-out-right',
+        left: 'left-0 border-r border-border data-[state=open]:animate-sheet-in-left data-[state=closed]:animate-sheet-out-left',
       },
       size: { md: 'min-[480px]:w-[400px]', lg: 'min-[480px]:w-[640px]' },
     },

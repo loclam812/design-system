@@ -4,6 +4,7 @@ import { Dialog as DialogPrimitive } from 'radix-ui'
 import { type ComponentProps, createContext, type ReactNode, useContext, useEffect, useState } from 'react'
 import { cn } from '../../lib/cn.js'
 import { focusRing } from '../../lib/focus.js'
+import { dialogMotion } from '../../lib/motion.js'
 import { usePortalContainer } from '../../lib/portal-container.js'
 import { Button } from '../button/button.js'
 import { dialogScrimClasses } from '../dialog/dialog.js'
@@ -85,12 +86,13 @@ export function CommandPalette({ open, onOpenChange, onQueryChange, loading = fa
   return (
     <DialogPrimitive.Root open={open} onOpenChange={changeOpen}>
       <DialogPrimitive.Portal container={container}>
-        <DialogPrimitive.Overlay className={dialogScrimClasses} />
+        <DialogPrimitive.Overlay data-slot="command-palette-overlay" className={dialogScrimClasses} />
         <DialogPrimitive.Content
           data-slot="command-palette"
           aria-describedby={undefined}
           className={cn(
             'fixed left-1/2 top-[12vh] z-50 flex max-h-[76vh] w-[calc(100%-2rem)] max-w-[560px] -translate-x-1/2 flex-col overflow-hidden rounded-lg border border-border bg-surface text-fg shadow-lg',
+            dialogMotion,
             'max-[639px]:inset-x-0 max-[639px]:top-0 max-[639px]:h-dvh max-[639px]:max-h-none max-[639px]:w-full max-[639px]:max-w-none max-[639px]:translate-x-0 max-[639px]:rounded-none max-[639px]:border-0',
           )}
         >

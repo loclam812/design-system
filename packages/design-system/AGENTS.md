@@ -477,6 +477,19 @@ Moves through long lists page by page, collapsing distant pages.
 - Expects 1 <= page <= pageCount.
 - Focus stays on the clicked control after re-render; if that control becomes disabled, focus moves to the current page.
 
+### NotificationCenter
+
+A bell in the app bar with the unread count, opening a panel of notifications that link to their records.
+
+`dist/components/notification-center/notification-center.d.ts`
+
+- Put it in AppBar `actions`, before the user menu. One per app.
+- The counter shows up to 9, then "9+"; the bell's name carries the exact number ("Notifications, 12 unread").
+- Opening the panel marks nothing; opening an item marks it read (in `onOpen`); Mark all as read clears the rest.
+- Each item is one sentence with the person first in `<strong>`, and links to its record. No menu per item.
+- Newest first under day headings, with times like Timeline. Pass about 20, then `onShowOlder`.
+- Loading, error and "You're all caught up" are built in. New notifications update the counter; this piece shows no toast.
+
 ### DescriptionList
 
 Label and value pairs for detail pages, and the key figures of a dashboard with their change and a link.

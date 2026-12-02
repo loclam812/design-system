@@ -209,6 +209,14 @@
     "Free text only with `creatable` (tags): an \"Add \"…\"\" row appears when nothing matches exactly. Without it, values come only from `options`.",
     "Wrap it in FieldControl like any field; errors show under it (form validation rule)."
   ],
+  "NotificationCenter": [
+    "Put it in AppBar `actions`, before the user menu. One per app.",
+    "The counter shows up to 9, then \"9+\"; the bell's name carries the exact number (\"Notifications, 12 unread\").",
+    "Opening the panel marks nothing; opening an item marks it read (in `onOpen`); Mark all as read clears the rest.",
+    "Each item is one sentence with the person first in `<strong>`, and links to its record. No menu per item.",
+    "Newest first under day headings, with times like Timeline. Pass about 20, then `onShowOlder`.",
+    "Loading, error and \"You're all caught up\" are built in. New notifications update the counter; this piece shows no toast."
+  ],
   "NumberInput": [
     "Use it for exact numbers: prices, quantities, measurements, days. For an approximate value, a Slider; for 2-5 fixed values, a SegmentedControl.",
     "Shown raw while focused and formatted in the locale on blur (\"1.234,50\"); it accepts the locale's decimal separator. Pass `decimals` for money (2) and whole numbers (0).",

@@ -30,4 +30,13 @@ export const navigationEntries: CatalogEntry[] = [
     Thumbnail: T.PaginationThumb,
     demos: demosOf('pagination', [['default', 'Middle page with count'], ['few-pages', 'Few pages']]),
   },
+  {
+    slug: 'notification-center',
+    name: 'NotificationCenter',
+    group: 'Navigation',
+    summary: 'A bell in the app bar with the unread count, opening a panel of notifications that link to their records.',
+    exports: ['NotificationCenter'],
+    Thumbnail: T.NotificationCenterThumb,
+    demos: demosOf('notification-center', [['inbox', 'Unread, Mark all as read and Show older'], ['states', 'Loading, error and empty']]),
+  },
 ]

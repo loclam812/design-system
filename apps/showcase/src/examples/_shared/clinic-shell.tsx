@@ -1,5 +1,5 @@
 import {
-  AppBar, AppShell, Avatar, AvatarFallback, Button, CommandGroup, CommandItem, CommandPalette, CommandPaletteTrigger, SideNav,
+  AppBar, AppShell, Avatar, AvatarFallback, Button, CommandGroup, CommandItem, CommandPalette, CommandPaletteTrigger, NotificationCenter, type NotificationItem, SideNav,
   SideNavFooter, SideNavItem, SideNavLabel, toast,
 } from 'design-system'
 import { CalendarDays, CalendarPlus, CircleHelp, FlaskConical, LayoutDashboard, Settings, UserCog, UserPlus, Users } from 'lucide-react'
@@ -20,12 +20,21 @@ const items = [
 
 const recentPatients = ['Ana Weber', 'Jonas Keller', 'Mira Schulz']
 
+const hoursAgo = (hours: number) => new Date(Date.now() - hours * 3_600_000)
+
+const firstNotifications: NotificationItem[] = [
+  { id: 'n1', at: hoursAgo(1), href: '#lab-results', unread: true, title: <>Lab results for <strong>Ana Weber</strong> are ready</> },
+  { id: 'n2', at: hoursAgo(3), href: '#patients', unread: true, title: <><strong>Dr. Okafor</strong> commented on Jonas Keller</> },
+  { id: 'n3', at: hoursAgo(27), href: '#appointments', title: <><strong>Mira Schulz</strong> cancelled Monday 09:30</> },
+]
+
 const opening = (target: string) => () => toast(`Opening ${target}`, { description: 'In the product, this goes there directly.' })
 
 export function ClinicShell({ active, children }: { active: ClinicSection; children: ReactNode }) {
   const [searching, setSearching] = useState(false)
   const [query, setQuery] = useState('')
   const inPreview = useContext(InPreview)
+  const [notifications, setNotifications] = useState(firstNotifications)
   const nav = (
     <SideNav>
       <SideNavLabel>Praxis Mitte</SideNavLabel>
@@ -46,7 +55,20 @@ export function ClinicShell({ active, children }: { active: ClinicSection; child
   const appBar = (
     <AppBar
       search={<CommandPaletteTrigger placeholder="Search the practice" onClick={() => setSearching(true)} />}
-      actions={<Button variant="ghost" size="sm" iconOnly aria-label="Help"><CircleHelp /></Button>}
+      actions={
+        <>
+          <NotificationCenter
+            notifications={notifications}
+            onOpen={(item, event) => {
+              event.preventDefault()
+              setNotifications((all) => all.map((other) => (other.id === item.id ? { ...other, unread: false } : other)))
+              opening(item.href.slice(1))()
+            }}
+            onMarkAllRead={() => setNotifications((all) => all.map((item) => ({ ...item, unread: false })))}
+          />
+          <Button variant="ghost" size="sm" iconOnly aria-label="Help"><CircleHelp /></Button>
+        </>
+      }
     />
   )
   return (

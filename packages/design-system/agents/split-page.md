@@ -82,8 +82,11 @@ export default function SplitPage() {
   const rootRef = useRef<HTMLDivElement>(null)
   const focusNext = useRef<string | undefined>(undefined)
   const [priority, setPriority] = useState<string>()
+  const [query, setQuery] = useState('')
   const [discussions, setDiscussions] = useState<Record<string, Comment[]>>({})
-  const shown = queue.filter((item) => priority === undefined || (priority === 'urgent') === item.urgent)
+  const shown = queue.filter(
+    (item) => (priority === undefined || (priority === 'urgent') === item.urgent) && item.customer.toLowerCase().includes(query.trim().toLowerCase()),
+  )
   const open = queue.find((item) => item.id === openId)
 
   useEffect(() => {
@@ -149,7 +152,17 @@ export default function SplitPage() {
               <Badge dot={false}>{queue.length} open</Badge>
             </div>
             {queue.length > 0 && (
-              <FilterBar onClearAll={() => setPriority(undefined)} results={shown.length}>
+              <FilterBar
+                searchLabel="Search tickets"
+                searchPlaceholder="Customer"
+                searchValue={query}
+                onSearchChange={setQuery}
+                onClearAll={() => {
+                  setPriority(undefined)
+                  setQuery('')
+                }}
+                results={shown.length}
+              >
                 <FilterSelect label="Priority" options={priorities} value={priority} onValueChange={setPriority} />
               </FilterBar>
             )}
@@ -163,7 +176,10 @@ export default function SplitPage() {
               icon={<Inbox />}
               title="No tickets match this filter"
               description="Other tickets are still open."
-              action={<Button size="sm" variant="outline" onClick={() => setPriority(undefined)}>Clear filter</Button>}
+              action={<Button size="sm" variant="outline" onClick={() => {
+                setPriority(undefined)
+                setQuery('')
+              }}>Clear filter</Button>}
             />
           ) : (
             <SplitList>
@@ -189,7 +205,7 @@ export default function SplitPage() {
           <Page>
             {!shown.includes(open) && (
               <Alert>
-                <AlertDescription>The Priority filter hides this ticket from the list.</AlertDescription>
+                <AlertDescription>The search or filter hides this ticket from the list.</AlertDescription>
               </Alert>
             )}
             <PageHeader headingLevel={2} title={open.subject} description={open.customer} actions={<Button onClick={() => resolve(open)}>Resolve</Button>} />

@@ -17,6 +17,7 @@ import {
   InputGroupAddon,
   InputGroupIcon,
   NumberInput,
+  SearchField,
   OtpInput,
   Label,
   Progress,
@@ -333,6 +334,14 @@ export function NumberInputThumb() {
     <div className="grid w-56 gap-3">
       <NumberInput aria-label="Price" decimals={2} unit="EUR" defaultValue={1234.5} locale="en-US" />
       <NumberInput aria-label="Seats" decimals={0} min={1} max={50} defaultValue={3} stepper />
+    </div>
+  )
+}
+
+export function SearchFieldThumb() {
+  return (
+    <div className="w-60">
+      <SearchField aria-label="Search orders" defaultValue="ana" onSearch={() => {}} />
     </div>
   )
 }

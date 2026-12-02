@@ -131,6 +131,17 @@ Single-line text input and multi-line Textarea.
 - Disabled means it cannot change right now; the field's help text says why.
 - Every focusable part has the same focus: a 2px ring with a soft glow, drawn inside where an edge would clip the glow. It is the library's signature; do not override it per product. A custom focusable element takes `focusRing`.
 
+### SearchField
+
+Narrows the list on the page by text: waits for typing to stop, searches at once on Enter, clears with Escape.
+
+`dist/components/search-field/search-field.d.ts`
+
+- Use it to narrow what the page shows. To go somewhere from suggestions, use the CommandPalette; to pick a value, a Combobox. On a list page with filters, FilterBar holds it.
+- The search runs 300ms after typing stops and at once on Enter; a slow server sets `searching`, and the field never locks.
+- The clear button and Escape empty a filled field and keep focus there; Escape on an empty field passes on, so a dialog around it closes.
+- Name it with `aria-label` or a Field label ("Search orders"); a placeholder is only an example.
+
 ### NumberInput
 
 An exact number in the person's own format: raw while typing, formatted on blur, stepped with the arrow keys.
@@ -565,7 +576,7 @@ Narrows a list: a search, filters that show their value and a ×, and Clear all;
 
 `dist/components/filter-bar/filter-bar.d.ts`
 
-- Put it alone in ListLayout's `toolbar`, or above a SplitLayout list. For a search with no filters, use an InputGroup.
+- Put it alone in ListLayout's `toolbar`, or above a SplitLayout list. For a search with no filters, use a SearchField.
 - Filters apply at once; the search waits about 300ms after typing stops. A slow server shows the table loading; the bar never waits or locks.
 - An active filter's trigger shows its value ("Status: Shipped", "Category: Shoes +1") and a × that removes it; focus returns to the trigger. Clear all removes every filter and the search, then focuses the search.
 - Three kinds: FilterSelect (one of), FilterMultiSelect (any of) and FilterDateRange. A filter list gets a search from 8 options.
@@ -749,7 +760,7 @@ Ready frames for a dashboard, a list page, a form page, a detail page and a sett
 
 `dist/components/page-layout/page-layout.d.ts`
 
-- **ListLayout**: Put a FilterBar alone in `toolbar` when the list has filters; a search with no filters is an InputGroup that grows up to 320px. Below 480px the FilterBar folds its filters into "Filters (n)".
+- **ListLayout**: Put a FilterBar alone in `toolbar` when the list has filters; a search with no filters is a SearchField that grows up to 320px. Below 480px the FilterBar folds its filters into "Filters (n)".
 - **ListLayout**: Children are the Table. When a search or filter matches nothing, keep the Table and put a TableEmpty in its body; an EmptyState replaces the Table only when there is nothing yet (first use).
 - **ListLayout**: Show `summary` and `pagination` only when there are rows; leave them out for an empty result.
 - **FormLayout**: Children are FormSections; the frame stacks them 24px apart in a column up to 768px wide.

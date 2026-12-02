@@ -18,7 +18,7 @@ export interface ListLayoutProps extends Omit<ComponentProps<'div'>, 'title'> {
  * The frame of a list page: header, toolbar, the table (children) and a footer with the count and pagination.
  *
  * Rules:
- * - Put a FilterBar alone in `toolbar` when the list has filters; a search with no filters is an InputGroup that grows up to 320px. Below 480px the FilterBar folds its filters into "Filters (n)".
+ * - Put a FilterBar alone in `toolbar` when the list has filters; a search with no filters is a SearchField that grows up to 320px. Below 480px the FilterBar folds its filters into "Filters (n)".
  * - Children are the Table. When a search or filter matches nothing, keep the Table and put a TableEmpty in its body; an EmptyState replaces the Table only when there is nothing yet (first use).
  * - Show `summary` and `pagination` only when there are rows; leave them out for an empty result.
  */

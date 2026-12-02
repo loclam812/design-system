@@ -94,7 +94,7 @@ export const displayEntries: CatalogEntry[] = [
     summary: 'An inline message in info, success, warning or danger tone.',
     exports: ['Alert', 'AlertDescription', 'AlertTitle'],
     Thumbnail: T.AlertThumb,
-    demos: demosOf('alert', [['variants', 'Variants']]),
+    demos: demosOf('alert', [['variants', 'Variants'], ['dismissible', 'Dismissible, closing with the exit motion']]),
   },
   {
     slug: 'empty-state',

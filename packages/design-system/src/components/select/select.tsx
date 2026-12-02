@@ -1,7 +1,9 @@
 import { Check, ChevronDown } from 'lucide-react'
 import { Select as SelectPrimitive } from 'radix-ui'
 import type { ComponentProps } from 'react'
+import { blockWhile } from '../../lib/block-while.js'
 import { cn } from '../../lib/cn.js'
+import { Spinner } from '../spinner/spinner.js'
 import { floatingMotion } from '../../lib/motion.js'
 import { openRing } from '../../lib/focus.js'
 import { controlFocusClasses, triggerHoverClasses } from '../input/input.js'
@@ -21,7 +23,7 @@ export const selectTriggerClasses = [
   'data-[placeholder]:text-fg-muted data-[state=open]:border-primary aria-invalid:data-[state=open]:border-danger',
   openRing,
   'aria-invalid:data-[state=open]:ring-danger-ring aria-invalid:data-[state=open]:shadow-none',
-  'cursor-pointer disabled:cursor-not-allowed disabled:bg-surface-2 disabled:text-fg-muted',
+  'cursor-pointer aria-busy:cursor-progress disabled:cursor-not-allowed disabled:bg-surface-2 disabled:text-fg-muted',
   '[&>span]:truncate',
 ]
 
@@ -36,11 +38,11 @@ export const selectTriggerClasses = [
  * Inside a Field, `aria-required` reaches the trigger. For native form validation set `required` on `Select` (the Radix root),
  * which marks its hidden native select required.
  */
-export function SelectTrigger({ className, children, ...props }: ComponentProps<typeof SelectPrimitive.Trigger>) {
+export function SelectTrigger({ className, children, loading, ...props }: ComponentProps<typeof SelectPrimitive.Trigger> & { loading?: boolean }) {
   return (
-    <SelectPrimitive.Trigger data-slot="select-trigger" className={cn(selectTriggerClasses, className)} {...props}>
+    <SelectPrimitive.Trigger data-slot="select-trigger" className={cn(selectTriggerClasses, className)} {...props} {...blockWhile(loading)}>
       {children}
-      <SelectPrimitive.Icon asChild><ChevronDown className="size-3 shrink-0 text-fg-muted" aria-hidden /></SelectPrimitive.Icon>
+      {loading ? <Spinner className="text-fg-muted" /> : <SelectPrimitive.Icon asChild><ChevronDown className="size-3 shrink-0 text-fg-muted" aria-hidden /></SelectPrimitive.Icon>}
     </SelectPrimitive.Trigger>
   )
 }

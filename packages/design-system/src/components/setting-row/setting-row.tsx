@@ -1,10 +1,14 @@
 import type { ReactNode } from 'react'
+import { blockWhile } from '../../lib/block-while.js'
 import { cn } from '../../lib/cn.js'
 import { Field, FieldLabel, FieldMessage, type FieldProps } from '../field/field.js'
+import { Spinner } from '../spinner/spinner.js'
 
-export interface SettingRowProps extends Omit<FieldProps, 'title' | 'help' | 'error' | 'required'> {
+export interface SettingRowProps extends Omit<FieldProps, 'title' | 'help' | 'error' | 'required' | 'busy'> {
   title: ReactNode
   description?: ReactNode
+  /** The change is saving: a spinner shows and the control keeps focus but takes no input until it ends. */
+  loading?: boolean
 }
 
 /**
@@ -17,10 +21,13 @@ export interface SettingRowProps extends Omit<FieldProps, 'title' | 'help' | 'er
  * - Title says what the setting is, in a few words; description says what changes when it is on, in one sentence.
  * - Stack rows directly inside a FormSection; rows are divided by a line, and the last row has none.
  * - When the row is too narrow, the control wraps under the text.
+ * - Set `loading` while a change saves; on failure put the control back and show `toast.error`.
  */
-export function SettingRow({ title, description, className, children, ...props }: SettingRowProps) {
+export function SettingRow({ title, description, loading, className, children, ...props }: SettingRowProps) {
+  const { onClickCapture, onPointerDownCapture, onKeyDownCapture } = blockWhile(loading)
   return (
     <Field
+      busy={loading}
       data-slot="setting-row"
       help={description}
       className={cn(
@@ -33,7 +40,10 @@ export function SettingRow({ title, description, className, children, ...props }
         <FieldLabel>{title}</FieldLabel>
         {description ? <FieldMessage /> : null}
       </div>
-      {children}
+      <div className="flex items-center gap-2" onClickCapture={onClickCapture} onPointerDownCapture={onPointerDownCapture} onKeyDownCapture={onKeyDownCapture}>
+        {loading && <Spinner className="text-fg-muted" />}
+        {children}
+      </div>
     </Field>
   )
 }

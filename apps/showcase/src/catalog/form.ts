@@ -117,6 +117,7 @@ export const formEntries: CatalogEntry[] = [
     demos: demosOf('otp-input', [
       ['basic', 'In a field'],
       ['states', 'Length, invalid and disabled'],
+      ['checking', 'Checking the code: loading, then success'],
     ]),
   },
   {
@@ -230,7 +231,7 @@ export const formEntries: CatalogEntry[] = [
     summary: 'A searchable select for long or grouped lists.',
     exports: ['Combobox'],
     Thumbnail: T.ComboboxThumb,
-    demos: demosOf('combobox', [['grouped-doctors', 'Grouped doctors']]),
+    demos: demosOf('combobox', [['grouped-doctors', 'Grouped doctors'], ['loading', 'Options loading']]),
   },
   {
     slug: 'multi-select',

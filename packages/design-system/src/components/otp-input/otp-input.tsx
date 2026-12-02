@@ -1,5 +1,6 @@
 import { useRef, useState, type ChangeEvent, type ClipboardEvent, type ComponentProps, type KeyboardEvent } from 'react'
 import { cn } from '../../lib/cn.js'
+import { Spinner } from '../spinner/spinner.js'
 import { controlFocusClasses } from '../input/input.js'
 
 export type OtpInputProps = Omit<ComponentProps<'div'>, 'defaultValue' | 'onChange'> & {
@@ -14,6 +15,8 @@ export type OtpInputProps = Omit<ComponentProps<'div'>, 'defaultValue' | 'onChan
   /** Renders a hidden input with the current code so the value submits with a form. */
   name?: string
   disabled?: boolean
+  /** The code is being checked: the boxes keep focus but take no typing or paste. */
+  loading?: boolean
   /** Accessible name of each box. Defaults to "Digit n of N". */
   getDigitLabel?: (index: number, length: number) => string
 }
@@ -28,7 +31,7 @@ const sanitize = (value: string, length: number) => value.replace(/\D/g, '').sli
  * - The digit count comes from the backend; never guess it.
  * - A paste of the full code fills every box, so never block it; a shorter paste fills from the focused box.
  * - Label the group ("Confirmation code") with a Field label or aria-label; each box is named "Digit n of N".
- * - Never submit automatically without a visible confirmation (a button or a progress state).
+ * - Never submit automatically without a visible confirmation (a button or a progress state); `loading` is that state while the code is checked.
  * - Show a wrong or expired code as a Field error and focus the first box by focusing the group (`ref.current?.focus()`).
  */
 export function OtpInput({
@@ -39,6 +42,7 @@ export function OtpInput({
   onComplete,
   name,
   disabled,
+  loading,
   autoFocus,
   getDigitLabel = defaultDigitLabel,
   'aria-invalid': ariaInvalid,
@@ -75,6 +79,7 @@ export function OtpInput({
   }
 
   function keyDown(index: number, event: KeyboardEvent<HTMLInputElement>) {
+    if (loading) return
     const target = { ArrowLeft: index - 1, ArrowRight: index + 1, Home: 0, End: length - 1 }[event.key]
     if (target !== undefined) {
       event.preventDefault()
@@ -90,6 +95,7 @@ export function OtpInput({
   }
 
   function change(index: number, event: ChangeEvent<HTMLInputElement>) {
+    if (loading) return
     const text = event.target.value
     if (text === '') return remove(index)
     const { inputType, data } = event.nativeEvent as InputEvent
@@ -98,6 +104,7 @@ export function OtpInput({
   }
 
   function paste(index: number, event: ClipboardEvent<HTMLInputElement>) {
+    if (loading) return
     event.preventDefault()
     const text = event.clipboardData.getData('text')
     fill(sanitize(text, length + 1).length === length ? 0 : index, text)
@@ -110,7 +117,8 @@ export function OtpInput({
       tabIndex={-1}
       aria-invalid={ariaInvalid}
       aria-describedby={describedBy}
-      className={cn('flex gap-2 outline-none', className)}
+      aria-busy={loading || undefined}
+      className={cn('flex items-center gap-2 outline-none', className)}
       onFocus={(event) => {
         if (event.target === event.currentTarget) focusBox(0)
       }}
@@ -132,6 +140,7 @@ export function OtpInput({
           autoFocus={index === 0 ? autoFocus : undefined}
           maxLength={length}
           disabled={disabled}
+          readOnly={loading}
           value={code[index] ?? ''}
           className={cn(
             'h-control-lg w-control min-w-0 cursor-text rounded-md border border-border-strong bg-surface p-0 text-center font-display text-h2 tabular-nums text-fg transition-colors',
@@ -144,6 +153,7 @@ export function OtpInput({
           onFocus={(e) => e.target.select()}
         />
       ))}
+      {loading && <Spinner className="text-fg-muted" />}
       {name && <input type="hidden" name={name} value={code} disabled={disabled} />}
     </div>
   )

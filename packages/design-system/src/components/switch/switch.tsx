@@ -1,14 +1,17 @@
 import { Switch as SwitchPrimitive } from 'radix-ui'
 import type { ComponentProps } from 'react'
 import { cn } from '../../lib/cn.js'
+import { blockWhile } from '../../lib/block-while.js'
 import { focusRing } from '../../lib/focus.js'
+import { Spinner } from '../spinner/spinner.js'
 
 /**
  * Rules:
  * - Takes effect immediately, with no Save button.
  * - If the change waits for Save, use a Checkbox instead.
+ * - While the change saves, set `loading`: the switch keeps focus but takes no input until it ends.
  */
-export function Switch({ className, ...props }: ComponentProps<typeof SwitchPrimitive.Root>) {
+export function Switch({ className, loading, children, ...props }: ComponentProps<typeof SwitchPrimitive.Root> & { loading?: boolean }) {
   return (
     <SwitchPrimitive.Root
       data-slot="switch"
@@ -18,15 +21,19 @@ export function Switch({ className, ...props }: ComponentProps<typeof SwitchPrim
         'enabled:hover:data-[state=unchecked]:border-fg-muted enabled:hover:data-[state=checked]:bg-primary-hover enabled:active:data-[state=unchecked]:bg-border enabled:active:data-[state=checked]:bg-primary-press',
         "before:absolute before:inset-x-0 before:-inset-y-1 before:content-['']",
         focusRing,
-        'cursor-pointer disabled:cursor-not-allowed disabled:opacity-50',
+        'cursor-pointer aria-busy:cursor-progress disabled:cursor-not-allowed disabled:opacity-50',
         className,
       )}
       {...props}
+      {...blockWhile(loading)}
     >
       <SwitchPrimitive.Thumb
         data-slot="switch-thumb"
-        className="pointer-events-none block size-3.5 translate-x-0.5 rounded-full bg-fg-muted transition-transform data-[state=checked]:translate-x-[18px] data-[state=checked]:bg-primary-fg"
-      />
+        className="pointer-events-none grid size-3.5 translate-x-0.5 place-items-center rounded-full bg-fg-muted text-surface transition-transform data-[state=checked]:translate-x-[18px] data-[state=checked]:bg-primary-fg data-[state=checked]:text-primary"
+      >
+        {loading && <Spinner className="size-2.5 border" />}
+      </SwitchPrimitive.Thumb>
+      {children}
     </SwitchPrimitive.Root>
   )
 }

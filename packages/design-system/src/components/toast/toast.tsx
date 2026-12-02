@@ -1,13 +1,27 @@
 import { CircleAlert, CircleCheck, Info, TriangleAlert } from 'lucide-react'
 import { cn } from '../../lib/cn.js'
-import { Toaster as Sonner, toast, type ToasterProps } from 'sonner'
+import { type ExternalToast, Toaster as Sonner, toast as sonnerToast, type ToasterProps } from 'sonner'
 
-export { toast }
+type Show = (message: Parameters<typeof sonnerToast>[0], options?: ExternalToast) => string | number
+
+const persistent = (options?: ExternalToast) => (options?.action ? { duration: Infinity, closeButton: true, ...options } : options)
+const keep = (show: Show): Show => (message, options) => show(message, persistent(options))
+
+/** Sonner's toast; one with an `action` stays until people act or close it. */
+export const toast: typeof sonnerToast = Object.assign(keep(sonnerToast), {
+  ...sonnerToast,
+  success: keep(sonnerToast.success),
+  error: keep(sonnerToast.error),
+  info: keep(sonnerToast.info),
+  warning: keep(sonnerToast.warning),
+  message: keep(sonnerToast.message),
+})
 
 /**
  * Rules:
  * - Confirms an action the user just took; it never asks for a response.
  * - Closes by itself after about 4 seconds. A problem the user must act on is an Alert or a dialog.
+ * - A toast with an `action` (Undo) stays until people act or close it.
  * - Bottom right, at most 3 stacked.
  * - Render one Toaster near the app root; call `toast.success('Saved')` from anywhere.
  */

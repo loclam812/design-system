@@ -95,6 +95,15 @@ export const formEntries: CatalogEntry[] = [
     ]),
   },
   {
+    slug: 'search-field',
+    name: 'SearchField',
+    group: 'Form',
+    summary: 'Narrows the list on the page by text: waits for typing to stop, searches at once on Enter, clears with Escape.',
+    exports: ['SearchField'],
+    Thumbnail: T.SearchFieldThumb,
+    demos: demosOf('search-field', [['basic', 'Searching a slow list']]),
+  },
+  {
     slug: 'number-input',
     name: 'NumberInput',
     group: 'Form',

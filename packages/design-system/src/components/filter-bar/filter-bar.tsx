@@ -1,5 +1,5 @@
 import { Command, defaultFilter } from 'cmdk'
-import { Check, ChevronDown, Search, SlidersHorizontal, X } from 'lucide-react'
+import { Check, ChevronDown, SlidersHorizontal, X } from 'lucide-react'
 import { type ComponentProps, createContext, type ReactNode, useCallback, useContext, useEffect, useId, useMemo, useRef, useState } from 'react'
 import type { DateRange } from 'react-day-picker'
 import { cn } from '../../lib/cn.js'
@@ -8,11 +8,10 @@ import { Button } from '../button/button.js'
 import { Checkbox } from '../checkbox/checkbox.js'
 import { Combobox } from '../combobox/combobox.js'
 import { DateRangePanel, DateRangePicker, type DateRangePreset, formatRange } from '../date-range-picker/date-range-picker.js'
-import { Input } from '../input/input.js'
-import { InputGroup, InputGroupClear, InputGroupIcon } from '../input-group/input-group.js'
 import { MultiSelect } from '../multi-select/multi-select.js'
 import { Popover, PopoverContent, PopoverTrigger } from '../popover/popover.js'
 import { RadioGroup, RadioGroupItem } from '../radio-group/radio-group.js'
+import { SearchField } from '../search-field/search-field.js'
 import { listRowClasses } from '../select/select.js'
 import { Sheet, SheetBody, SheetClose, SheetContent, SheetFooter, SheetHeader, SheetTitle, SheetTrigger } from '../sheet/sheet.js'
 
@@ -21,7 +20,6 @@ export interface FilterOption {
   label: string
 }
 
-const searchDelay = 300
 const searchFrom = 8
 
 interface FilterBarState {
@@ -62,7 +60,7 @@ export interface FilterBarProps extends Omit<ComponentProps<'div'>, 'children'> 
  * the filters fold into "Filters (n)", which opens a Sheet.
  *
  * Rules:
- * - Put it alone in ListLayout's `toolbar`, or above a SplitLayout list. For a search with no filters, use an InputGroup.
+ * - Put it alone in ListLayout's `toolbar`, or above a SplitLayout list. For a search with no filters, use a SearchField.
  * - Filters apply at once; the search waits about 300ms after typing stops. A slow server shows the table loading; the bar never waits or locks.
  * - An active filter's trigger shows its value ("Status: Shipped", "Category: Shoes +1") and a × that removes it; focus returns to the trigger. Clear all removes every filter and the search, then focuses the search.
  * - Three kinds: FilterSelect (one of), FilterMultiSelect (any of) and FilterDateRange. A filter list gets a search from 8 options.
@@ -82,56 +80,39 @@ export function FilterBar({
   ...props
 }: FilterBarProps) {
   const [active, setActive] = useState<Record<string, boolean>>({})
-  const [text, setText] = useState(searchValue)
-  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+  const [clearKey, setClearKey] = useState(0)
   const rootRef = useRef<HTMLDivElement>(null)
   const searchRef = useRef<HTMLInputElement>(null)
   const report = useCallback((id: string, on: boolean) => setActive((all) => (Boolean(all[id]) === on ? all : { ...all, [id]: on })), [])
   const bar = useMemo(() => ({ inSheet: false, report }), [report])
   const sheet = useMemo(() => ({ inSheet: true, report }), [report])
   const count = Object.values(active).filter(Boolean).length
-  const anyOn = count > 0 || text !== '' || searchValue !== ''
+  const anyOn = count > 0 || searchValue !== ''
 
+  // Clear all remounts the search (dropping a search that was still waiting), then focuses it.
   useEffect(() => {
-    if (timer.current === undefined) setText(searchValue)
-  }, [searchValue])
-
-  useEffect(() => () => clearTimeout(timer.current), [])
-
-  function search(value: string, delay: number) {
-    setText(value)
-    clearTimeout(timer.current)
-    timer.current = setTimeout(() => {
-      timer.current = undefined
-      onSearchChange?.(value)
-    }, delay)
-  }
-
-  function clearAll() {
-    clearTimeout(timer.current)
-    timer.current = undefined
-    setText('')
-    onClearAll()
+    if (clearKey === 0) return
     const target = searchRef.current ?? rootRef.current?.querySelector<HTMLElement>('[data-slot=filter-trigger]')
     target?.focus()
+  }, [clearKey])
+
+  function clearAll() {
+    onClearAll()
+    setClearKey((key) => key + 1)
   }
 
   return (
     <div ref={rootRef} data-slot="filter-bar" className={cn('@container flex w-full flex-wrap items-center gap-2', className)} {...props}>
       {onSearchChange && (
-        <InputGroup className="max-w-xs flex-1 basis-48 @max-[480px]:max-w-none @max-[480px]:basis-full">
-          <InputGroupIcon><Search /></InputGroupIcon>
-          <Input
-            ref={searchRef}
-            type="search"
-            aria-label={searchLabel}
-            placeholder={searchPlaceholder}
-            value={text}
-            onChange={(event) => search(event.target.value, searchDelay)}
-            className="[&::-webkit-search-cancel-button]:appearance-none"
-          />
-          <InputGroupClear aria-label="Clear search" value={text} onClear={() => search('', 0)} />
-        </InputGroup>
+        <SearchField
+          key={clearKey}
+          ref={searchRef}
+          aria-label={searchLabel}
+          placeholder={searchPlaceholder}
+          value={searchValue}
+          onSearch={onSearchChange}
+          className="max-w-xs flex-1 basis-48 @max-[480px]:max-w-none @max-[480px]:basis-full"
+        />
       )}
       <FilterBarContext.Provider value={bar}>
         <div data-slot="filter-bar-filters" className="contents @max-[480px]:hidden">{children}</div>

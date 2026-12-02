@@ -37,6 +37,7 @@ export { Popover, PopoverAnchor, PopoverContent, PopoverTrigger } from './compon
 export { Progress } from './components/progress/progress.js'
 export { Stepper, type StepperLabels, type StepperProps } from './components/stepper/stepper.js'
 export { RadioGroup, RadioGroupItem, type RadioGroupItemProps } from './components/radio-group/radio-group.js'
+export { SearchField, type SearchFieldProps } from './components/search-field/search-field.js'
 export {
   SegmentedControl,
   SegmentedControlItem,

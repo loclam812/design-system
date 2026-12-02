@@ -9,15 +9,13 @@ import {
   DescriptionItem,
   DescriptionList,
   EmptyState,
-  Input,
-  InputGroup,
-  InputGroupIcon,
   Page,
   PageHeader,
   SplitLayout,
   SplitList,
   SplitListItem,
   toast, Link,
+  SearchField,
 } from 'design-system'
 import { ArrowLeft, CircleCheck, FlaskConical, Search, SearchX } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
@@ -172,10 +170,7 @@ export function LabResultsExample() {
                 <Badge dot={false}>{queue.length} to review</Badge>
               </div>
               {queue.length > 0 && (
-                <InputGroup>
-                  <InputGroupIcon><Search /></InputGroupIcon>
-                  <Input type="search" aria-label="Filter by patient" placeholder="Filter by patient" value={query} onChange={(e) => setQuery(e.target.value)} />
-                </InputGroup>
+                <SearchField aria-label="Filter by patient" placeholder="Filter by patient" value={query} onSearch={setQuery} />
               )}
             </>
           }

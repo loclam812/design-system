@@ -505,7 +505,7 @@ describe('lab results', () => {
   it('reviews within the filter, and offers Clear filter when nothing matches', async () => {
     const user = userEvent.setup()
     render(<LabResultsExample />)
-    await user.type(screen.getByRole('searchbox', { name: 'Filter by patient' }), 'ana')
+    await user.type(screen.getByRole('searchbox', { name: 'Filter by patient' }), 'ana{Enter}')
     await user.click(screen.getByRole('link', { name: /Ana Weber/ }))
     await user.click(screen.getByRole('button', { name: 'Mark reviewed' }))
     expect(screen.queryByRole('heading', { level: 2, name: 'Blood count' })).toBeNull()
@@ -518,7 +518,7 @@ describe('lab results', () => {
     const user = userEvent.setup()
     render(<LabResultsExample />)
     await user.click(screen.getByRole('link', { name: /Jonas Keller/ }))
-    await user.type(screen.getByRole('searchbox', { name: 'Filter by patient' }), 'ana')
+    await user.type(screen.getByRole('searchbox', { name: 'Filter by patient' }), 'ana{Enter}')
     expect(screen.getByText('Not in the current filter.')).toBeInTheDocument()
   })
 

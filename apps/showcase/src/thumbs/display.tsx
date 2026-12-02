@@ -1,6 +1,6 @@
 import {
   Accordion, AccordionContent, AccordionItem, AccordionTrigger, Alert, AlertDescription, AlertTitle, Avatar,
-  AvatarFallback, AvatarGroup, Badge, Button, Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle,
+  AvatarFallback, AvatarGroup, Badge, Button, Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, CommentThread,
   DescriptionItem, DescriptionList,
   EmptyState, FilterBar, FilterMultiSelect, FilterSelect, ScrollArea, Separator, Skeleton, Table, TableBody, TableCell, TableHead, TableHeader, TableRow, Timeline,
 } from 'design-system'
@@ -164,6 +164,23 @@ export function FilterBarThumb() {
         <FilterSelect label="Status" options={[{ value: 'shipped', label: 'Shipped' }]} value="shipped" onValueChange={() => {}} />
         <FilterMultiSelect label="Category" options={[]} value={[]} onValueChange={() => {}} />
       </FilterBar>
+    </div>
+  )
+}
+
+export function CommentThreadThumb() {
+  const now = new Date(2026, 11, 2, 16, 0)
+  return (
+    <div className="w-72 rounded-lg border border-border bg-surface p-4">
+      <CommentThread
+        aria-label="Comments"
+        now={now}
+        onSend={() => {}}
+        comments={[
+          { id: '1', author: { name: 'Lena Hahn' }, at: new Date(2026, 11, 2, 9, 41), body: 'Can someone ask for the order number?' },
+          { id: '2', author: { name: 'Sara Lind' }, mine: true, at: new Date(2026, 11, 2, 10, 5), body: 'Asked just now.' },
+        ]}
+      />
     </div>
   )
 }

@@ -1,5 +1,5 @@
 import {
-  Alert, AlertDescription, Badge, Button, Card, CardContent, CardHeader, CardTitle, DescriptionItem, DescriptionList, EmptyState, Page, PageHeader, SplitLayout,
+  Alert, AlertDescription, Badge, type Comment, CommentThread, Button, Card, CardContent, CardHeader, CardTitle, DescriptionItem, DescriptionList, EmptyState, Page, PageHeader, SplitLayout,
   FilterBar, FilterSelect, SplitList, SplitListItem, Timeline, type TimelineEvent, toast,
 } from 'design-system'
 import { ArrowLeft, CircleCheck, Inbox } from 'lucide-react'
@@ -11,6 +11,24 @@ const tickets = [
   { id: 't3', customer: 'Mira Schulz', subject: 'Invoice for my company', message: 'I need an invoice with our VAT number.', urgent: false },
 ]
 type Ticket = (typeof tickets)[number]
+
+const sara = { name: 'Sara Lind' }
+
+const mapComments = (list: Comment[], id: string, change: (comment: Comment) => Comment | null): Comment[] =>
+  list.flatMap((comment) => {
+    const next = comment.id === id ? change(comment) : { ...comment, replies: comment.replies && mapComments(comment.replies, id, change) }
+    return next ? [next] : []
+  })
+
+const firstDiscussion = (ticket: Ticket): Comment[] => [
+  {
+    id: `${ticket.id}-c1`,
+    author: { name: 'Tom Berg' },
+    at: today(9, 25),
+    body: `Sara, can you take this one? ${ticket.customer} wrote twice already.`,
+    replies: [{ id: `${ticket.id}-c2`, author: sara, mine: true, at: today(9, 31), body: 'On it.' }],
+  },
+]
 
 const priorities = [
   { value: 'urgent', label: 'Urgent' },
@@ -51,6 +69,7 @@ export default function SplitPage() {
   const rootRef = useRef<HTMLDivElement>(null)
   const focusNext = useRef<string | undefined>(undefined)
   const [priority, setPriority] = useState<string>()
+  const [discussions, setDiscussions] = useState<Record<string, Comment[]>>({})
   const shown = queue.filter((item) => priority === undefined || (priority === 'urgent') === item.urgent)
   const open = queue.find((item) => item.id === openId)
 
@@ -66,6 +85,18 @@ export default function SplitPage() {
     select(id)
     setShowDetail(true)
     focusNext.current = '[data-slot=split-layout-detail] h2'
+  }
+
+  const discussion = open ? (discussions[open.id] ?? firstDiscussion(open)) : []
+  const changeDiscussion = (next: Comment[]) => open && setDiscussions((all) => ({ ...all, [open.id]: next }))
+
+  function send(body: string, parentId?: string) {
+    const comment: Comment = { id: crypto.randomUUID(), author: sara, mine: true, at: new Date(), body, status: 'sending' }
+    changeDiscussion(parentId ? mapComments(discussion, parentId, (parent) => ({ ...parent, replies: [...(parent.replies ?? []), comment] })) : [...discussion, comment])
+    setTimeout(() => {
+      if (!open) return
+      setDiscussions((all) => ({ ...all, [open.id]: mapComments(all[open.id] ?? [], comment.id, (sent) => ({ ...sent, status: undefined })) }))
+    }, 600)
   }
 
   function resolve(item: Ticket) {
@@ -162,6 +193,18 @@ export default function SplitPage() {
             <Card>
               <CardHeader><CardTitle>History</CardTitle></CardHeader>
               <CardContent><Timeline aria-label="Ticket history" events={ticketHistory(open)} /></CardContent>
+            </Card>
+            <Card>
+              <CardHeader><CardTitle>Internal discussion</CardTitle></CardHeader>
+              <CardContent>
+                <CommentThread
+                  aria-label="Internal discussion"
+                  comments={discussion}
+                  onSend={send}
+                  onEdit={(id, body) => changeDiscussion(mapComments(discussion, id, (comment) => ({ ...comment, body, edited: true })))}
+                  onDelete={(id) => changeDiscussion(mapComments(discussion, id, (comment) => (comment.replies?.length ? { ...comment, deleted: true } : null)))}
+                />
+              </CardContent>
             </Card>
           </Page>
         ) : queue.length > 0 ? (

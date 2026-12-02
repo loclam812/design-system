@@ -6,6 +6,7 @@ export { Button, ButtonGroup, buttonVariants, type ButtonNativeProps, type Butto
 export { Calendar, type CalendarOptions, type CalendarProps } from './components/calendar/calendar.js'
 export { Checkbox, type CheckboxProps } from './components/checkbox/checkbox.js'
 export { Combobox, type ComboboxOption, type ComboboxProps } from './components/combobox/combobox.js'
+export { type Comment, type CommentAuthor, CommentThread, type CommentThreadProps } from './components/comment-thread/comment-thread.js'
 export {
   CommandError, CommandGroup, CommandItem, CommandLoading, CommandPalette, CommandPaletteTrigger,
   type CommandGroupProps, type CommandItemProps, type CommandPaletteProps, type CommandPaletteTriggerProps,

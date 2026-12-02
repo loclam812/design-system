@@ -240,6 +240,28 @@
   --animate-draw: ds-draw var(--duration-250) var(--ease-enter);
   --animate-accordion-down: ds-accordion-down var(--duration-200) var(--ease-enter);
   --animate-accordion-up: ds-accordion-up var(--duration-150) var(--ease-exit);
+  --animate-fade-in: ds-fade-in var(--duration-250) var(--ease-enter);
+  --animate-fade-out: ds-fade-out var(--duration-200) var(--ease-exit) forwards;
+  --animate-dialog-in: ds-dialog-in var(--duration-250) var(--ease-enter);
+  --animate-dialog-out: ds-dialog-out var(--duration-200) var(--ease-exit) forwards;
+  --animate-float-in: ds-float-in var(--duration-150) var(--ease-enter);
+  --animate-float-out: ds-float-out var(--duration-100) var(--ease-exit) forwards;
+  --animate-sheet-in-right: ds-sheet-in-right var(--duration-250) var(--ease-enter);
+  --animate-sheet-out-right: ds-sheet-out-right var(--duration-200) var(--ease-exit) forwards;
+  --animate-sheet-in-left: ds-sheet-in-left var(--duration-250) var(--ease-enter);
+  --animate-sheet-out-left: ds-sheet-out-left var(--duration-200) var(--ease-exit) forwards;
+
+  /* Overlays animate `transform`; their position uses the separate `translate` property, so the two never fight. */
+  @keyframes ds-fade-in { from { opacity: 0; } }
+  @keyframes ds-fade-out { to { opacity: 0; } }
+  @keyframes ds-dialog-in { from { opacity: 0; transform: scale(0.96); } }
+  @keyframes ds-dialog-out { to { opacity: 0; transform: scale(0.96); } }
+  @keyframes ds-float-in { from { opacity: 0; transform: translate(var(--float-x, 0), var(--float-y, 0)) scale(0.98); } }
+  @keyframes ds-float-out { to { opacity: 0; transform: scale(0.98); } }
+  @keyframes ds-sheet-in-right { from { transform: translateX(100%); } }
+  @keyframes ds-sheet-out-right { to { transform: translateX(100%); } }
+  @keyframes ds-sheet-in-left { from { transform: translateX(-100%); } }
+  @keyframes ds-sheet-out-left { to { transform: translateX(-100%); } }
 
   @keyframes ds-accordion-down {
     from { height: 0; }

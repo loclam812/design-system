@@ -1,6 +1,7 @@
 import { Popover as PopoverPrimitive } from 'radix-ui'
 import type { ComponentProps } from 'react'
 import { cn } from '../../lib/cn.js'
+import { floatingMotion } from '../../lib/motion.js'
 
 export const Popover = PopoverPrimitive.Root
 export const PopoverTrigger = PopoverPrimitive.Trigger
@@ -19,6 +20,7 @@ export function PopoverContent({ className, sideOffset = 6, align = 'start', ...
         align={align}
         className={cn(
           'z-50 max-w-(--radix-popover-content-available-width) rounded-md border border-border bg-surface p-1 text-body text-fg shadow-md focus-visible:outline-none',
+          floatingMotion,
           className,
         )}
         {...props}

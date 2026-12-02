@@ -4,16 +4,20 @@ import { Dialog as DialogPrimitive } from 'radix-ui'
 import type { ComponentProps } from 'react'
 import { cn } from '../../lib/cn.js'
 import { Button, type ButtonProps } from '../button/button.js'
+import { dialogMotion, scrimMotion } from '../../lib/motion.js'
 import { usePortalContainer } from '../../lib/portal-container.js'
 
 export const Dialog = DialogPrimitive.Root
 export const DialogTrigger = DialogPrimitive.Trigger
 export const DialogClose = DialogPrimitive.Close
 
-export const dialogScrimClasses = 'fixed inset-0 z-50 bg-scrim'
+export const dialogScrimClasses = `fixed inset-0 z-50 bg-scrim ${scrimMotion}`
 
 export const dialogPanelVariants = cva(
-  'fixed left-1/2 top-1/2 z-50 flex max-h-[calc(100dvh-32px)] w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 flex-col gap-3 overflow-y-auto rounded-lg border border-border bg-surface p-5 text-fg shadow-lg focus-visible:outline-none',
+  [
+    'fixed left-1/2 top-1/2 z-50 flex max-h-[calc(100dvh-32px)] w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 flex-col gap-3 overflow-y-auto rounded-lg border border-border bg-surface p-5 text-fg shadow-lg focus-visible:outline-none',
+    dialogMotion,
+  ],
   {
     variants: { size: { sm: 'max-w-[360px]', md: 'max-w-[420px]', lg: 'max-w-[560px]' } },
     defaultVariants: { size: 'md' },

@@ -2,6 +2,7 @@ import { Check, ChevronDown } from 'lucide-react'
 import { Select as SelectPrimitive } from 'radix-ui'
 import type { ComponentProps } from 'react'
 import { cn } from '../../lib/cn.js'
+import { floatingMotion } from '../../lib/motion.js'
 import { openRing } from '../../lib/focus.js'
 import { controlFocusClasses } from '../input/input.js'
 
@@ -52,6 +53,7 @@ export function SelectContent({ className, children, position = 'popper', sideOf
         sideOffset={sideOffset}
         className={cn(
           'z-50 max-h-(--radix-select-content-available-height) min-w-(--radix-select-trigger-width) overflow-y-auto rounded-md border border-border bg-surface p-1 text-fg shadow-md',
+          floatingMotion,
           className,
         )}
         {...props}

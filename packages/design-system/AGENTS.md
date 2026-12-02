@@ -569,6 +569,7 @@ Dense rows with sorting, selection and a bulk-action toolbar.
 - While the data loads, TableLoading fills the body with skeleton rows, so the headers stay.
 - No results after a search or filter: a TableEmpty row holding an EmptyState, so the headers stay. Nothing yet (first use): an EmptyState in place of the table.
 - Row selection is the first column: TableSelectHead and TableSelectCell. The product keeps the selection; filtering to zero rows clears it.
+- A row that holds more (an order's line items) opens a TableDetailRow under it with a TableExpandCell; the detail spans every column. Child rows in the same columns (a tree table) are not supported.
 
 ### FilterBar
 
@@ -625,6 +626,20 @@ A short stack of items to open, act on or pick: one Tab stop, arrow keys, and �
 - Pass about 20 items, then `onShowMore`. A removed item fades out and focus moves to the next item, else the previous, else the empty state.
 - Loading shows skeleton rows; with no items it shows `empty` (an EmptyState).
 - It lays out by its own width (an `@container`), so give it a width: inside a shrink-to-fit parent (a centred grid cell) it would collapse.
+
+### TreeView
+
+Things that nest, to open, act on or pick: one Tab stop, arrow keys, children loaded on demand, and checks that cascade.
+
+`dist/components/tree-view/tree-view.d.ts`
+
+- Use it for a hierarchy of any depth. One level of sections is an Accordion; one level of items is a List.
+- Pass the whole shape in `items`; an item with `hasChildren` and no `children` loads them on demand: opening it calls `onLoadChildren`, a loading row shows until the children arrive, and `error` shows a row with Retry.
+- The tree is one Tab stop: ↑ ↓, Home and End move between visible items, skipping disabled ones; → opens a parent or moves to its first child; ← closes a parent or moves to the parent. Enter runs `onAction` (and selects in single mode); Space picks.
+- `selectionMode="multiple"` checks a parent with all its children; a parent shows checked, partly checked or unchecked from its children. A disabled item keeps its state.
+- Opening turns the chevron and fades the children in; closing is instant.
+- Each level indents 16px, 12px below 480px of the tree's own width (an `@container`, so give it a width). Long labels truncate and show the full label in a Tooltip.
+- All words come in `labels` (loading, error, retry, expand, collapse). No drag and drop.
 
 ### Card
 

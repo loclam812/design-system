@@ -1,7 +1,11 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { EmptyState } from '../empty-state/empty-state.js'
-import { Table, TableBody, TableCell, TableEmpty, TableHead, TableHeader, TableLoading, TableRow, TableSelectCell, TableSelectHead, TableToolbar } from './table.js'
+import { useState } from 'react'
+import {
+  Table, TableBody, TableCell, TableDetailRow, TableEmpty, TableExpandCell, TableHead, TableHeader, TableLoading, TableRow, TableSelectCell, TableSelectHead,
+  TableToolbar,
+} from './table.js'
 
 describe('TableHead', () => {
   it('right-aligns a numeric column header to match its cells', () => {
@@ -166,5 +170,51 @@ describe('TableSelectHead and TableSelectCell', () => {
     expect(rows).toHaveLength(4)
     expect(rows[0]!.querySelectorAll('td')).toHaveLength(3)
     expect(rows[0]!.querySelectorAll('[data-slot=skeleton]')).toHaveLength(3)
+  })
+})
+
+describe('TableExpandCell and TableDetailRow', () => {
+  function Orders() {
+    const [open, setOpen] = useState(false)
+    return (
+      <Table aria-label="Orders">
+        <TableBody>
+          <TableRow>
+            <TableExpandCell label="Line items of ORD-1021" expanded={open} onExpandedChange={setOpen} controls="ord-1021-items" />
+            <TableCell>ORD-1021</TableCell>
+            <TableCell numeric>84.00</TableCell>
+          </TableRow>
+          <TableDetailRow id="ord-1021-items" open={open} colSpan={3}>2 × Linen shirt</TableDetailRow>
+        </TableBody>
+      </Table>
+    )
+  }
+
+  it('opens a detail row under the row that spans every column, and closes it', async () => {
+    const user = userEvent.setup()
+    render(<Orders />)
+    const toggle = screen.getByRole('button', { name: 'Line items of ORD-1021' })
+    expect(toggle).toHaveAttribute('aria-expanded', 'false')
+    expect(toggle).toHaveAttribute('aria-controls', 'ord-1021-items')
+    const detail = document.getElementById('ord-1021-items')!
+    expect(detail).not.toBeVisible()
+    await user.click(toggle)
+    expect(toggle).toHaveAttribute('aria-expanded', 'true')
+    expect(detail).toBeVisible()
+    expect(detail.querySelector('td')).toHaveAttribute('colspan', '3')
+    expect(detail).toHaveTextContent('2 × Linen shirt')
+    toggle.focus()
+    await user.keyboard('{Enter}')
+    expect(detail).not.toBeVisible()
+  })
+
+  it('fades the detail in and turns the chevron', async () => {
+    const user = userEvent.setup()
+    render(<Orders />)
+    expect(document.querySelector('[data-slot=table-detail] td')).toHaveClass('animate-float-in')
+    const chevron = screen.getByRole('button').querySelector('svg')!
+    expect(chevron).not.toHaveClass('rotate-90')
+    await user.click(screen.getByRole('button'))
+    expect(chevron).toHaveClass('rotate-90')
   })
 })

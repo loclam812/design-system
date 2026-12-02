@@ -28,9 +28,9 @@ export const displayEntries: CatalogEntry[] = [
     name: 'Table',
     group: 'Display',
     summary: 'Dense rows with sorting, selection and a bulk-action toolbar.',
-    exports: ['Table', 'TableBody', 'TableCell', 'TableEmpty', 'TableHead', 'TableHeader', 'TableLoading', 'TableRow', 'TableSelectCell', 'TableSelectHead', 'TableToolbar'],
+    exports: ['Table', 'TableBody', 'TableCell', 'TableDetailRow', 'TableEmpty', 'TableExpandCell', 'TableHead', 'TableHeader', 'TableLoading', 'TableRow', 'TableSelectCell', 'TableSelectHead', 'TableToolbar'],
     Thumbnail: T.TableThumb,
-    demos: demosOf('table', [['select-sort-bulk', 'Select, sort and bulk actions'], ['loading', 'Loading'], ['empty', 'Empty result']]),
+    demos: demosOf('table', [['select-sort-bulk', 'Select, sort and bulk actions'], ['expandable', 'Rows that open to their line items'], ['loading', 'Loading'], ['empty', 'Empty result']]),
   },
   {
     slug: 'filter-bar',
@@ -69,6 +69,16 @@ export const displayEntries: CatalogEntry[] = [
     ruleKeys: ['List'],
     Thumbnail: T.ListThumb,
     demos: demosOf('list', [['navigable', 'Navigable: items are links', { frame: true }], ['apps', 'With a ⋯ menu; removal moves focus on', { frame: true }], ['selectable', 'Selectable: several and single', { frame: true }], ['states', 'Loading, display and Show more', { frame: true }]]),
+  },
+  {
+    slug: 'tree-view',
+    name: 'TreeView',
+    group: 'Display',
+    summary: 'Things that nest, to open, act on or pick: one Tab stop, arrow keys, children loaded on demand, and checks that cascade.',
+    exports: ['TreeView'],
+    ruleKeys: ['TreeView'],
+    Thumbnail: T.TreeViewThumb,
+    demos: demosOf('tree-view', [['folders', 'Folders: open one, a long label, a disabled item', { frame: true }], ['permissions', 'Permissions: checks that cascade, a partly checked parent', { frame: true }], ['states', 'Loaded on demand, failed with Retry, and empty', { frame: true }]]),
   },
   {
     slug: 'card',

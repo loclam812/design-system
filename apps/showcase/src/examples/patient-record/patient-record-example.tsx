@@ -37,8 +37,9 @@ import {
   TabsTrigger,
   Timeline,
   toast,
+  TreeView,
 } from 'design-system'
-import { FileText } from 'lucide-react'
+import { FileText, Folder } from 'lucide-react'
 import { useState } from 'react'
 import { ClinicShell } from '../_shared/clinic-shell'
 import { documents, medications, patient, visits, vitals } from './data'
@@ -49,8 +50,11 @@ const careTeamStart: Comment[] = [
   { id: 'k2', author: nurse, mine: true, at: new Date(2026, 10, 12, 11, 5), body: 'Booked the recheck for February.' },
 ]
 
+const folders = [...new Set(documents.map((d) => d.kind))]
+
 export function PatientRecordExample() {
   const [careTeam, setCareTeam] = useState(careTeamStart)
+  const [folder, setFolder] = useState('all')
 
   function send(body: string) {
     const comment: Comment = { id: crypto.randomUUID(), author: nurse, mine: true, at: new Date(), body, status: 'sending' }
@@ -189,26 +193,38 @@ export function PatientRecordExample() {
             {documents.length === 0 ? (
               <EmptyState icon={<FileText />} title="No documents yet" description="Lab reports and referrals appear here once they are uploaded." />
             ) : (
-              <Table aria-label="Documents">
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Name</TableHead>
-                    <TableHead>Kind</TableHead>
-                    <TableHead>Added</TableHead>
-                    <TableHead>Size</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {documents.map((d) => (
-                    <TableRow key={d.name}>
-                      <TableCell><span className="font-medium">{d.name}</span></TableCell>
-                      <TableCell>{d.kind}</TableCell>
-                      <TableCell>{d.added}</TableCell>
-                      <TableCell>{d.size}</TableCell>
+              <div className="grid items-start gap-4 @3xl:grid-cols-4">
+                <div className="rounded-lg border border-border bg-surface p-1">
+                  <TreeView
+                    aria-label="Folders"
+                    items={[{ id: 'all', label: 'All documents', icon: <Folder aria-hidden />, children: folders.map((kind) => ({ id: kind, label: `${kind}s`, icon: <Folder aria-hidden /> })) }]}
+                    selectionMode="single"
+                    selected={[folder]}
+                    onSelectedChange={([next]) => next && setFolder(next)}
+                    defaultExpanded={['all']}
+                  />
+                </div>
+                <Table aria-label={folder === 'all' ? 'Documents' : `Documents: ${folder}`} className="@3xl:col-span-3">
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Name</TableHead>
+                      <TableHead>Kind</TableHead>
+                      <TableHead>Added</TableHead>
+                      <TableHead>Size</TableHead>
                     </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
+                  </TableHeader>
+                  <TableBody>
+                    {documents.filter((d) => folder === 'all' || d.kind === folder).map((d) => (
+                      <TableRow key={d.name}>
+                        <TableCell><span className="font-medium">{d.name}</span></TableCell>
+                        <TableCell>{d.kind}</TableCell>
+                        <TableCell>{d.added}</TableCell>
+                        <TableCell>{d.size}</TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </div>
             )}
           </TabsContent>
         </Tabs>

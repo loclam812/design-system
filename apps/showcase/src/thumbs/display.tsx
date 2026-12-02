@@ -2,7 +2,7 @@ import {
   Accordion, AccordionContent, AccordionItem, AccordionTrigger, Alert, AlertDescription, AlertTitle, Avatar,
   AvatarFallback, AvatarGroup, Badge, BarChart, Button, Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, CommentThread,
   DescriptionItem, DescriptionList,
-  EmptyState, FilterBar, List, ListItem, Tag, TagGroup, FilterMultiSelect, FilterSelect, ScrollArea, Separator, Skeleton, Table, TableBody, TableCell, TableHead, TableHeader, TableRow, Timeline,
+  EmptyState, FilterBar, List, ListItem, Tag, TagGroup, FilterMultiSelect, FilterSelect, ScrollArea, Separator, Skeleton, Table, TableBody, TableCell, TableHead, TableHeader, TableRow, Timeline, TreeView,
 } from 'design-system'
 import { CalendarDays, Plus } from 'lucide-react'
 
@@ -212,6 +212,20 @@ export function ListThumb() {
         <ListItem id="a" title="Returns" description="Waiting for a decision" trailing="7" />
         <ListItem id="b" title="Reviews to answer" description="Older than two days" trailing="2" />
       </List>
+    </div>
+  )
+}
+
+export function TreeViewThumb() {
+  return (
+    <div className="w-56 rounded-lg border border-border bg-surface p-1">
+      <TreeView
+        aria-label="Folders"
+        selectionMode="single"
+        defaultSelected={['labs']}
+        defaultExpanded={['docs']}
+        items={[{ id: 'docs', label: 'Documents', children: [{ id: 'labs', label: 'Lab reports' }, { id: 'letters', label: 'Letters' }] }, { id: 'images', label: 'Images', hasChildren: true }]}
+      />
     </div>
   )
 }

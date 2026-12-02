@@ -33,6 +33,8 @@ import {
   SheetFooter,
   SheetHeader,
   SheetTitle,
+  TreeView,
+  type TreeViewItem,
   Table,
   TableBody,
   TableCell,
@@ -46,6 +48,40 @@ import { useRef, useState, type FormEvent, type MouseEvent } from 'react'
 import { ClinicShell } from '../_shared/clinic-shell'
 import { members as seed, type Member, type Role } from './data'
 
+const permissions: TreeViewItem[] = [
+  {
+    id: 'patients',
+    label: 'Patients',
+    children: [
+      { id: 'patients.view', label: 'View records' },
+      { id: 'patients.edit', label: 'Edit records' },
+      { id: 'patients.upload', label: 'Upload documents' },
+    ],
+  },
+  {
+    id: 'schedule',
+    label: 'Schedule',
+    children: [
+      { id: 'schedule.view', label: 'View the schedule' },
+      { id: 'schedule.book', label: 'Book and move appointments' },
+    ],
+  },
+  {
+    id: 'billing',
+    label: 'Billing',
+    children: [
+      { id: 'billing.view', label: 'View invoices' },
+      { id: 'billing.refund', label: 'Issue refunds' },
+    ],
+  },
+]
+
+const rolePermissions: Record<Role, string[]> = {
+  Reception: ['patients.view', 'schedule', 'schedule.view', 'schedule.book', 'billing.view'],
+  Doctor: ['patients', 'patients.view', 'patients.edit', 'patients.upload', 'schedule.view'],
+  Admin: ['patients', 'patients.view', 'patients.edit', 'patients.upload', 'schedule', 'schedule.view', 'schedule.book', 'billing', 'billing.view', 'billing.refund'],
+}
+
 const teamOptions = ['Front desk', 'Cardiology', 'Pediatrics', 'Lab', 'Billing', 'Night shift', 'Weekend', 'Telehealth'].map((team) => ({ value: team, label: team }))
 
 export function TeamExample() {
@@ -53,6 +89,7 @@ export function TeamExample() {
   const [inviteOpen, setInviteOpen] = useState(false)
   const [email, setEmail] = useState('')
   const [role, setRole] = useState<Role>('Reception')
+  const [granted, setGranted] = useState(rolePermissions.Reception)
   const [teams, setTeams] = useState<string[]>([])
   const [emailError, setEmailError] = useState<string>()
   const emailRef = useRef<HTMLInputElement>(null)
@@ -166,7 +203,7 @@ export function TeamExample() {
               </Field>
               <Field>
                 <FieldLabel>Role</FieldLabel>
-                <Select value={role} onValueChange={(v) => setRole(v as Role)}>
+                <Select value={role} onValueChange={(v) => { setRole(v as Role); setGranted(rolePermissions[v as Role]) }}>
                   <FieldControl>
                     <SelectTrigger>
                       <SelectValue />
@@ -179,6 +216,19 @@ export function TeamExample() {
                   </SelectContent>
                 </Select>
               </Field>
+              <div className="grid gap-1.5">
+                <span id="invite-permissions" className="text-small font-medium text-fg">Permissions</span>
+                <div className="rounded-md border border-border p-1">
+                  <TreeView
+                    aria-labelledby="invite-permissions"
+                    items={permissions}
+                    selectionMode="multiple"
+                    selected={granted}
+                    onSelectedChange={setGranted}
+                    defaultExpanded={['patients', 'schedule', 'billing']}
+                  />
+                </div>
+              </div>
               <Field help="Optional. They see the schedules of these teams.">
                 <FieldLabel>Teams</FieldLabel>
                 <FieldControl>

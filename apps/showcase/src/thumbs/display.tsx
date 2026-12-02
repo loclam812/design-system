@@ -2,7 +2,7 @@ import {
   Accordion, AccordionContent, AccordionItem, AccordionTrigger, Alert, AlertDescription, AlertTitle, Avatar,
   AvatarFallback, AvatarGroup, Badge, BarChart, Button, Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, CommentThread,
   DescriptionItem, DescriptionList,
-  EmptyState, FilterBar, FilterMultiSelect, FilterSelect, ScrollArea, Separator, Skeleton, Table, TableBody, TableCell, TableHead, TableHeader, TableRow, Timeline,
+  EmptyState, FilterBar, Tag, TagGroup, FilterMultiSelect, FilterSelect, ScrollArea, Separator, Skeleton, Table, TableBody, TableCell, TableHead, TableHeader, TableRow, Timeline,
 } from 'design-system'
 import { CalendarDays, Plus } from 'lucide-react'
 
@@ -189,6 +189,18 @@ export function ChartThumb() {
   return (
     <div className="w-64 rounded-lg border border-border bg-surface p-4">
       <BarChart title="Orders by status" data={[{ label: 'Paid', value: 41 }, { label: 'Shipped', value: 33 }, { label: 'Pending', value: 18 }]} />
+    </div>
+  )
+}
+
+export function TagThumb() {
+  return (
+    <div className="w-60">
+      <TagGroup aria-label="Customer tags" onRemove={() => {}}>
+        <Tag id="a">Wholesale</Tag>
+        <Tag id="b">Newsletter</Tag>
+        <Tag id="c">Net 30</Tag>
+      </TagGroup>
     </div>
   )
 }

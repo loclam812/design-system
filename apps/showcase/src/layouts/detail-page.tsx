@@ -1,7 +1,7 @@
 import {
   Alert, AlertDescription, AlertTitle, Avatar, AvatarFallback, Badge, Breadcrumb, BreadcrumbItem, BreadcrumbLink,
   BreadcrumbPage, Button, Card, type Comment, CommentThread, CardContent, CardHeader, CardTitle, DescriptionItem, DescriptionList, PageColumns,
-  DetailLayout, LineChart, PageHeader, PageHeaderMeta, Tabs, TabsContent, TabsList, TabsTrigger, Timeline, type TimelineEvent,
+  DetailLayout, LineChart, PageHeader, PageHeaderMeta, Tag, TagGroup, Tabs, TabsContent, TabsList, TabsTrigger, Timeline, type TimelineEvent,
 } from 'design-system'
 import { useState } from 'react'
 
@@ -27,6 +27,7 @@ const firstComments: Comment[] = [
 
 export default function DetailPage() {
   const [comments, setComments] = useState(firstComments)
+  const [tags, setTags] = useState(['Wholesale', 'Newsletter', 'Net 30', 'EU VAT'])
 
   function send(body: string) {
     const comment: Comment = { id: crypto.randomUUID(), author: lena, mine: true, at: new Date(), body, status: 'sending' }
@@ -75,15 +76,25 @@ export default function DetailPage() {
         <TabsContent value="overview">
           <PageColumns
             aside={
-              <Card>
-                <CardHeader><CardTitle>Summary</CardTitle></CardHeader>
-                <CardContent>
-                  <DescriptionList>
-                    <DescriptionItem label="Customer since">Mar 4, 2021</DescriptionItem>
-                    <DescriptionItem label="Account manager">Lena Hahn</DescriptionItem>
-                  </DescriptionList>
-                </CardContent>
-              </Card>
+              <>
+                <Card>
+                  <CardHeader><CardTitle>Summary</CardTitle></CardHeader>
+                  <CardContent>
+                    <DescriptionList>
+                      <DescriptionItem label="Customer since">Mar 4, 2021</DescriptionItem>
+                      <DescriptionItem label="Account manager">Lena Hahn</DescriptionItem>
+                    </DescriptionList>
+                  </CardContent>
+                </Card>
+                <Card>
+                  <CardHeader><CardTitle>Tags</CardTitle></CardHeader>
+                  <CardContent>
+                    <TagGroup aria-label="Customer tags" onRemove={(id) => setTags((all) => all.filter((tag) => tag !== id))}>
+                      {tags.map((tag) => <Tag key={tag} id={tag}>{tag}</Tag>)}
+                    </TagGroup>
+                  </CardContent>
+                </Card>
+              </>
             }
           >
             <Card>

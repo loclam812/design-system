@@ -145,6 +145,7 @@ export {
 } from './components/table/table.js'
 export { Tabs, TabsContent, TabsList, TabsTrigger } from './components/tabs/tabs.js'
 export { type TimelineEvent, Timeline, type TimelineProps } from './components/timeline/timeline.js'
+export { Tag, TagGroup, type TagGroupLabels, type TagGroupProps, type TagProps } from './components/tag/tag.js'
 export { Toaster, toast } from './components/toast/toast.js'
 export { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './components/tooltip/tooltip.js'
 export {

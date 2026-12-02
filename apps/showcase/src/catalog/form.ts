@@ -90,7 +90,7 @@ export const formEntries: CatalogEntry[] = [
     exports: ['Input', 'Textarea'],
     Thumbnail: T.InputThumb,
     demos: demosOf('input', [
-      ['states', 'Default, invalid and disabled'],
+      ['states', 'Default, invalid, read-only and disabled; hover a field for its stronger border'],
       ['multi-line', 'Multi-line'],
     ]),
   },

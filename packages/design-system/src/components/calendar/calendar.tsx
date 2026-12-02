@@ -19,7 +19,7 @@ const navButton =
   `inline-flex size-control-sm cursor-pointer items-center justify-center rounded-sm text-fg hover:bg-surface-2 disabled:cursor-not-allowed aria-disabled:cursor-not-allowed ${focusRing}`
 
 const dayButton = [
-  'size-8 cursor-pointer rounded-sm text-[13px] tabular-nums text-fg hover:bg-surface-2',
+  'size-8 cursor-pointer rounded-sm text-[13px] tabular-nums text-fg transition-colors hover:bg-surface-2 active:bg-surface-3',
   focusRing,
 ].join(' ')
 
@@ -67,7 +67,7 @@ export function Calendar({ className, classNames, weekStartsOn = 1, showOutsideD
         outside: '[&>button]:text-fg-muted [&>button]:opacity-55',
         disabled: '[&>button]:cursor-not-allowed [&>button]:opacity-40 [&>button]:hover:bg-transparent',
         hidden: 'invisible',
-        selected: '[&>button]:bg-primary [&>button]:font-semibold [&>button]:text-primary-fg [&>button]:hover:bg-primary-hover',
+        selected: '[&>button]:bg-primary [&>button]:font-semibold [&>button]:text-primary-fg [&>button]:hover:bg-primary-hover [&>button]:active:bg-primary-press',
         range_start: 'ds-range-start [&:not(.ds-range-end)>button]:rounded-r-none',
         range_end: 'ds-range-end [&:not(.ds-range-start)>button]:rounded-l-none',
         range_middle:

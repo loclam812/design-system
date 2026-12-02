@@ -4,7 +4,7 @@ import type { ComponentProps } from 'react'
 import { cn } from '../../lib/cn.js'
 import { floatingMotion } from '../../lib/motion.js'
 import { openRing } from '../../lib/focus.js'
-import { controlFocusClasses } from '../input/input.js'
+import { controlFocusClasses, triggerHoverClasses } from '../input/input.js'
 
 export const Select = SelectPrimitive.Root
 export const SelectGroup = SelectPrimitive.Group
@@ -16,6 +16,7 @@ export const listGroupHeadingClasses = 'px-2 pb-0.5 pt-1.5 text-[11px] uppercase
 export const selectTriggerClasses = [
   'flex h-control w-full items-center justify-between gap-2 rounded-md border border-border-strong bg-surface px-3 text-left text-body text-fg',
   'transition-colors',
+  triggerHoverClasses,
   controlFocusClasses,
   'data-[placeholder]:text-fg-muted data-[state=open]:border-primary aria-invalid:data-[state=open]:border-danger',
   openRing,

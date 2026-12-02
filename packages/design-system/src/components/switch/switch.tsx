@@ -15,6 +15,7 @@ export function Switch({ className, ...props }: ComponentProps<typeof SwitchPrim
       className={cn(
         'relative inline-flex h-5 w-9 shrink-0 items-center rounded-full border border-border-strong bg-surface-3 transition-colors',
         'data-[state=checked]:border-primary data-[state=checked]:bg-primary',
+        'enabled:hover:data-[state=unchecked]:border-fg-muted enabled:hover:data-[state=checked]:bg-primary-hover enabled:active:data-[state=unchecked]:bg-border enabled:active:data-[state=checked]:bg-primary-press',
         "before:absolute before:inset-x-0 before:-inset-y-1 before:content-['']",
         focusRing,
         'cursor-pointer disabled:cursor-not-allowed disabled:opacity-50',

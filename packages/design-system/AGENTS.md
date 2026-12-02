@@ -12,7 +12,7 @@ Build screens by composing these components and layouts. Never re-create them.
 - Each page starts from a layout below.
 - When no component fits, ask before building one.
 
-Tokens (Tailwind utilities, nothing else): colours `bg|text|border-{bg, surface, surface-2, surface-3, fg, fg-muted, border, border-strong, primary, primary-hover, primary-press, primary-hi, glow, primary-fg, primary-soft, primary-soft-fg, ring, danger, danger-hover, danger-fg, danger-soft, danger-soft-fg, danger-ring, success, success-soft, success-soft-fg, warning, warning-soft, warning-soft-fg, scrim}`; type `text-{display, h1, h2, body, small, caption}`; radius `rounded-{sm, md, lg}`; shadow `shadow-{sm, md, lg, primary}`; control height `h-{control-sm, control, control-lg}`; spacing Tailwind default scale (`p-4`, `gap-2`), never `[...]` values.
+Tokens (Tailwind utilities, nothing else): colours `bg|text|border-{bg, surface, surface-2, surface-3, fg, fg-muted, border, border-strong, primary, primary-hover, primary-press, primary-hi, glow, primary-fg, primary-soft, primary-soft-fg, ring, danger, danger-hover, danger-fg, danger-soft, danger-soft-fg, danger-ring, success, success-soft, success-soft-fg, warning, warning-soft, warning-soft-fg, chart-1, chart-2, chart-3, chart-4, chart-5, chart-6, chart-7, chart-8, scrim}`; type `text-{display, h1, h2, body, small, caption}`; radius `rounded-{sm, md, lg}`; shadow `shadow-{sm, md, lg, primary}`; control height `h-{control-sm, control, control-lg}`; spacing Tailwind default scale (`p-4`, `gap-2`), never `[...]` values.
 
 ## Check your work
 
@@ -503,6 +503,24 @@ Label and value pairs for detail pages, and the key figures of a dashboard with 
 - Key figures on a dashboard are stacked items in one Card, 2 to 6 of them; `columns={4}` when wide.
 - `change` holds the amount and the period only ("3 from last week", never "3 more"); `trend` draws the arrow and is read as "up" or "down". `tone` says whether the change is good or bad: it picks the colour, never the direction, and is read as "better" or "worse". Leave `tone` out when the change is neither.
 - `action` is one link to the list behind the figure, such as `<Button variant="link" asChild><a href="/queue">Open the queue</a></Button>`.
+- `chart` holds a Sparkline under the value: the figure's shape over time, never a second number.
+
+### Charts
+
+Sparkline, BarChart and LineChart: the shape of a figure, a comparison and a trend, readable by keyboard and as a table.
+
+`dist/components/chart/chart.d.ts`
+
+- **LineChart**: Use it for change over time, up to 4 series. More: fold into "Other" or split into small multiples. Never two y-axes.
+- **LineChart**: One series uses the brand colour and needs no legend. Two to four take the chart palette in order, with a legend and, from 480px wide, a label at each line's end; colour follows the series, never its rank.
+- **LineChart**: Missing values are `null`: the line breaks there instead of dropping to zero.
+- **LineChart**: Hover or ← → reads every series at a point; Chart | Table shows the data as a table. Loading, error with `onRetry`, and empty are built in.
+- **BarChart**: Use it to compare up to about 12 categories or buckets; fold the rest into "Other". Part of a whole is a bar too, never a pie.
+- **BarChart**: Bars start at zero; each row ends with its value. Sort by value unless the order means something (days, steps).
+- **BarChart**: One series, in the brand colour. Hover or ← → reads a bar; Chart | Table shows the data as a table.
+- **BarChart**: Loading, error with `onRetry`, and empty are built in.
+- **Sparkline**: Put it under a key figure (DescriptionItem `chart`); the figure and its change text carry the numbers, the sparkline only the shape.
+- **Sparkline**: One series, in the brand colour. `label` names the figure for screen readers.
 
 ### Table
 
@@ -721,7 +739,7 @@ Ready frames for a dashboard, a list page, a form page, a detail page and a sett
 - **DashboardLayout**: Children are the widgets, each a Card with a title: a Table widget takes the full row; Card widgets without a Table sit side by side in PageColumns.
 - **DashboardLayout**: A widget that fails shows its message and a Retry button inside its own Card; the rest of the page stays. Only when everything fails does a StatePage replace the frame.
 - **DashboardLayout**: A widget with nothing to show holds an EmptyState with one way forward, never a blank Card.
-- **DashboardLayout**: No charts yet: trends are the `change` text of a figure.
+- **DashboardLayout**: A figure's shape over time is a Sparkline in its DescriptionItem `chart`; a trend widget is a LineChart, a comparison a BarChart, each in its own Card.
 
 ### SplitLayout
 

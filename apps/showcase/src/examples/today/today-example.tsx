@@ -1,4 +1,7 @@
 import {
+  BarChart,
+  PageColumns,
+  Sparkline,
   Badge,
   Button,
   Card,
@@ -22,6 +25,14 @@ import { CloudOff } from 'lucide-react'
 import { useState } from 'react'
 import { ClinicShell } from '../_shared/clinic-shell'
 import { labResults, schedule, statusVariant } from './data'
+
+const week = [
+  { label: 'Mon', value: 14 },
+  { label: 'Tue', value: 19 },
+  { label: 'Wed', value: 11 },
+  { label: 'Thu', value: 17 },
+  { label: 'Fri', value: 9 },
+]
 
 const header = <PageHeader title="Today" description="Monday, December 1 · Praxis Mitte" actions={<Button>New appointment</Button>} />
 
@@ -97,7 +108,7 @@ export function TodayExample({ state = 'ready' }: { state?: string }) {
           <Card>
             <CardContent>
               <DescriptionList layout="stacked" columns={4}>
-                <DescriptionItem label="Appointments" change="2 from last Monday" trend="up">{schedule.length}</DescriptionItem>
+                <DescriptionItem label="Appointments" change="2 from last Monday" trend="up" chart={<Sparkline label="Appointments, last five Mondays" values={[10, 12, 9, 11, schedule.length]} />}>{schedule.length}</DescriptionItem>
                 <DescriptionItem label="Waiting now" action={<Button variant="link" asChild><a href="#queue">Open the queue</a></Button>}>2</DescriptionItem>
                 <DescriptionItem label="No-shows this week" change="3 from last week" trend="up" tone="bad">5</DescriptionItem>
                 <DescriptionItem label="Average wait" unit="min" change="4 min from last week" trend="down" tone="good">12</DescriptionItem>
@@ -134,7 +145,16 @@ export function TodayExample({ state = 'ready' }: { state?: string }) {
             </Table>
           </CardContent>
         </Card>
-        <LabResults failed={state === 'partial'} />
+        <PageColumns
+          aside={
+            <Card>
+              <CardHeader><CardTitle>Appointments this week</CardTitle></CardHeader>
+              <CardContent><BarChart title="Appointments this week" data={week} labelHeading="Day" valueHeading="Appointments" /></CardContent>
+            </Card>
+          }
+        >
+          <LabResults failed={state === 'partial'} />
+        </PageColumns>
       </DashboardLayout>
     </ClinicShell>
   )

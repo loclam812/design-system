@@ -1,6 +1,6 @@
 import {
   Accordion, AccordionContent, AccordionItem, AccordionTrigger, Alert, AlertDescription, AlertTitle, Avatar,
-  AvatarFallback, AvatarGroup, Badge, Button, Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, CommentThread,
+  AvatarFallback, AvatarGroup, Badge, BarChart, Button, Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, CommentThread,
   DescriptionItem, DescriptionList,
   EmptyState, FilterBar, FilterMultiSelect, FilterSelect, ScrollArea, Separator, Skeleton, Table, TableBody, TableCell, TableHead, TableHeader, TableRow, Timeline,
 } from 'design-system'
@@ -181,6 +181,14 @@ export function CommentThreadThumb() {
           { id: '2', author: { name: 'Sara Lind' }, mine: true, at: new Date(2026, 11, 2, 10, 5), body: 'Asked just now.' },
         ]}
       />
+    </div>
+  )
+}
+
+export function ChartThumb() {
+  return (
+    <div className="w-64 rounded-lg border border-border bg-surface p-4">
+      <BarChart title="Orders by status" data={[{ label: 'Paid', value: 41 }, { label: 'Shipped', value: 33 }, { label: 'Pending', value: 18 }]} />
     </div>
   )
 }

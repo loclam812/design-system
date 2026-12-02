@@ -176,7 +176,7 @@ export interface DashboardLayoutProps extends Omit<ComponentProps<'div'>, 'title
  * - Children are the widgets, each a Card with a title: a Table widget takes the full row; Card widgets without a Table sit side by side in PageColumns.
  * - A widget that fails shows its message and a Retry button inside its own Card; the rest of the page stays. Only when everything fails does a StatePage replace the frame.
  * - A widget with nothing to show holds an EmptyState with one way forward, never a blank Card.
- * - No charts yet: trends are the `change` text of a figure.
+ * - A figure's shape over time is a Sparkline in its DescriptionItem `chart`; a trend widget is a LineChart, a comparison a BarChart, each in its own Card.
  */
 export function DashboardLayout({ header, stats, className, children, ...props }: DashboardLayoutProps) {
   return (

@@ -37,6 +37,7 @@ export interface DescriptionListProps extends ComponentProps<'dl'> {
  * - Key figures on a dashboard are stacked items in one Card, 2 to 6 of them; `columns={4}` when wide.
  * - `change` holds the amount and the period only ("3 from last week", never "3 more"); `trend` draws the arrow and is read as "up" or "down". `tone` says whether the change is good or bad: it picks the colour, never the direction, and is read as "better" or "worse". Leave `tone` out when the change is neither.
  * - `action` is one link to the list behind the figure, such as `<Button variant="link" asChild><a href="/queue">Open the queue</a></Button>`.
+ * - `chart` holds a Sparkline under the value: the figure's shape over time, never a second number.
  */
 export function DescriptionList({ columns = 1, layout = 'inline', className, ...props }: DescriptionListProps) {
   return (
@@ -65,11 +66,13 @@ export interface DescriptionItemProps extends Omit<ComponentProps<'div'>, 'child
   /** Whether `change` is good or bad news; it alone picks the colour. */
   tone?: keyof typeof toneClasses
   /** One link to the list behind the figure. */
+  /** A Sparkline under the value and its change: the shape of the figure over time. */
+  chart?: ReactNode
   action?: ReactNode
   children?: ReactNode
 }
 
-export function DescriptionItem({ label, unit, change, trend, tone = 'neutral', action, children, className, ...props }: DescriptionItemProps) {
+export function DescriptionItem({ label, unit, change, trend, tone = 'neutral', chart, action, children, className, ...props }: DescriptionItemProps) {
   const Arrow = trend === 'up' ? ArrowUp : ArrowDown
   const stacked = useContext(LayoutContext) === 'stacked'
   return (
@@ -85,6 +88,7 @@ export function DescriptionItem({ label, unit, change, trend, tone = 'neutral', 
             {tone !== 'neutral' && <span className="sr-only">, {tone === 'good' ? 'better' : 'worse'}</span>}
           </span>
         )}
+        {chart && <span data-slot="description-chart" className="mt-2 block">{chart}</span>}
         {action && <span data-slot="description-action" className="mt-1 block text-small font-normal">{action}</span>}
       </dd>
     </div>

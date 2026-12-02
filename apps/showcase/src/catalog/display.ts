@@ -14,6 +14,16 @@ export const displayEntries: CatalogEntry[] = [
     demos: demosOf('description-list', [['patient-details', 'Patient details', { frame: true }], ['vitals', 'Stacked layout for key figures', { frame: true }], ['key-figures', 'Dashboard figures: change, tone and a link', { frame: true }]]),
   },
   {
+    slug: 'chart',
+    name: 'Charts',
+    group: 'Display',
+    summary: 'Sparkline, BarChart and LineChart: the shape of a figure, a comparison and a trend, readable by keyboard and as a table.',
+    exports: ['BarChart', 'LineChart', 'Sparkline'],
+    ruleKeys: ['LineChart', 'BarChart', 'Sparkline'],
+    Thumbnail: T.ChartThumb,
+    demos: demosOf('chart', [['line', 'Line: two series, a gap, keyboard and table', { frame: true }], ['bar', 'Bar: categories from zero', { frame: true }], ['sparkline', 'Sparklines in key figures', { frame: true }], ['states', 'Loading, error and empty', { frame: true }]]),
+  },
+  {
     slug: 'table',
     name: 'Table',
     group: 'Display',

@@ -38,6 +38,15 @@
   --warning: oklch(0.75 0.15 75);
   --warning-soft: oklch(0.96 0.05 85);
   --warning-soft-fg: oklch(0.45 0.1 70);
+  /* Chart series, in this order; tested for colour blindness against the surface (dataviz validator). */
+  --chart-1: #257de0;
+  --chart-2: #f47230;
+  --chart-3: #00b894;
+  --chart-4: #f2a600;
+  --chart-5: #ee7fac;
+  --chart-6: #008a17;
+  --chart-7: #6a4ce2;
+  --chart-8: #ec4647;
   --scrim: oklch(0.2 0.02 var(--brand-h) / 0.45);
   --elev-sm: 0 1px 2px oklch(0.2 0.02 var(--brand-h) / 0.08);
   --elev-md: 0 4px 12px -2px oklch(0.2 0.02 var(--brand-h) / 0.12), 0 2px 4px -2px oklch(0.2 0.02 var(--brand-h) / 0.08);
@@ -77,6 +86,14 @@
     --warning: oklch(0.8 0.14 80);
     --warning-soft: oklch(0.3 0.06 80);
     --warning-soft-fg: oklch(0.86 0.11 85);
+    --chart-1: #338ced;
+    --chart-2: #e76624;
+    --chart-3: #00a888;
+    --chart-4: #d28e05;
+    --chart-5: #e24d8b;
+    --chart-6: #0aac23;
+    --chart-7: #9887ef;
+    --chart-8: #eb6263;
     --scrim: oklch(0.05 0.01 var(--brand-h) / 0.6);
     --elev-sm: 0 1px 2px oklch(0 0 0 / 0.4);
     --elev-md: 0 6px 16px -4px oklch(0 0 0 / 0.5);
@@ -116,6 +133,14 @@
   --warning: oklch(0.8 0.14 80);
   --warning-soft: oklch(0.3 0.06 80);
   --warning-soft-fg: oklch(0.86 0.11 85);
+  --chart-1: #338ced;
+  --chart-2: #e76624;
+  --chart-3: #00a888;
+  --chart-4: #d28e05;
+  --chart-5: #e24d8b;
+  --chart-6: #0aac23;
+  --chart-7: #9887ef;
+  --chart-8: #eb6263;
   --scrim: oklch(0.05 0.01 var(--brand-h) / 0.6);
   --elev-sm: 0 1px 2px oklch(0 0 0 / 0.4);
   --elev-md: 0 6px 16px -4px oklch(0 0 0 / 0.5);
@@ -158,6 +183,14 @@
   --color-warning: var(--warning);
   --color-warning-soft: var(--warning-soft);
   --color-warning-soft-fg: var(--warning-soft-fg);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-chart-6: var(--chart-6);
+  --color-chart-7: var(--chart-7);
+  --color-chart-8: var(--chart-8);
   --color-scrim: var(--scrim);
 
   --radius-sm: max(2px, calc(var(--radius) - 3px));

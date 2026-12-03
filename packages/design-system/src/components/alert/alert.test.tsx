@@ -28,4 +28,10 @@ describe('Alert', () => {
     expect(screen.getByTestId('a')).toHaveClass('bg-success-soft', 'text-success-soft-fg')
     expect(screen.getByTestId('a').querySelector('svg')).toHaveAttribute('aria-hidden', 'true')
   })
+
+  it('colours info with the info tokens, not the brand colour', () => {
+    render(<Alert data-testid="a">Heads up</Alert>)
+    expect(screen.getByTestId('a')).toHaveClass('bg-info-soft', 'text-info-soft-fg')
+    expect(screen.getByTestId('a')).not.toHaveClass('bg-primary-soft')
+  })
 })

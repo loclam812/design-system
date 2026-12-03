@@ -132,7 +132,7 @@ export function TimePicker(allProps: TimePickerProps) {
                   title={booked ? bookedLabel(slot) : undefined}
                   aria-label={booked ? bookedLabel(slot) : undefined}
                   className={cn(
-                    'h-[calc(var(--spacing-control-sm)-2px)] rounded-sm border border-border bg-surface text-[13px] tabular-nums text-fg hover:bg-surface-2',
+                    'h-[calc(var(--spacing-control-sm)-2px)] rounded-sm border border-border bg-surface text-small tabular-nums text-fg hover:bg-surface-2',
                     focusRing,
                     'aria-selected:border-primary aria-selected:bg-primary aria-selected:font-semibold aria-selected:text-primary-fg aria-selected:hover:bg-primary-hover',
                     'cursor-pointer disabled:cursor-not-allowed disabled:border-transparent disabled:bg-surface-2 disabled:text-fg-muted disabled:line-through disabled:hover:bg-surface-2',

@@ -139,7 +139,7 @@ export function NotificationCenter({
         <Button variant="ghost" size="sm" iconOnly aria-label={unreadCount > 0 ? `${label}, ${unreadCount} unread` : label} className="relative">
           <Bell />
           {unreadCount > 0 && (
-            <span aria-hidden="true" className="absolute -right-0.5 -top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-danger px-1 text-[10px] font-semibold leading-none text-danger-fg">
+            <span aria-hidden="true" className="absolute -right-0.5 -top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-danger px-1 text-micro font-semibold leading-none text-danger-fg">
               {unreadCount > 9 ? '9+' : unreadCount}
             </span>
           )}

@@ -9,6 +9,7 @@ describe('Badge', () => {
 
   it.each([
     ['primary', 'bg-primary-soft'],
+    ['info', 'bg-info-soft'],
     ['success', 'bg-success-soft'],
     ['warning', 'bg-warning-soft'],
     ['danger', 'bg-danger-soft'],

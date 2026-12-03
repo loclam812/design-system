@@ -19,7 +19,7 @@ const navButton =
   `inline-flex size-control-sm cursor-pointer items-center justify-center rounded-sm text-fg hover:bg-surface-2 disabled:cursor-not-allowed aria-disabled:cursor-not-allowed ${focusRing}`
 
 const dayButton = [
-  'size-8 cursor-pointer rounded-sm text-[13px] tabular-nums text-fg transition-colors hover:bg-surface-2 active:bg-surface-3',
+  'size-8 cursor-pointer rounded-sm text-small tabular-nums text-fg transition-colors hover:bg-surface-2 active:bg-surface-3',
   focusRing,
 ].join(' ')
 
@@ -56,7 +56,7 @@ export function Calendar({ className, classNames, weekStartsOn = 1, showOutsideD
         button_previous: navButton,
         button_next: navButton,
         month_grid: 'border-separate border-spacing-x-0 border-spacing-y-0.5 text-center',
-        weekday: 'py-1 text-[11px] font-normal text-fg-muted',
+        weekday: 'py-1 text-micro font-normal text-fg-muted',
         day: 'p-0 text-center',
         day_button: dayButton,
         today: [

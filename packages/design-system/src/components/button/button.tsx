@@ -107,7 +107,7 @@ export function ButtonGroup({ className, ...props }: ComponentProps<'div'>) {
       data-slot="button-group"
       role="group"
       className={cn(
-        'inline-flex *:rounded-none *:first:rounded-l-md *:last:rounded-r-md [&>*+*]:-ml-px *:focus-visible:z-10',
+        'inline-flex *:rounded-none *:first:rounded-s-md *:last:rounded-e-md [&>*+*]:-ms-px *:focus-visible:z-10',
         className,
       )}
       {...props}

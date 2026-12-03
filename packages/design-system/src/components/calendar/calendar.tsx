@@ -1,6 +1,7 @@
 import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp } from 'lucide-react'
 import { DayPicker, type DayPickerProps, type PropsBase } from 'react-day-picker'
 import { cn } from '../../lib/cn.js'
+import { useDirection } from '../../lib/direction.js'
 import { focusRing, focusWithinRing } from '../../lib/focus.js'
 
 export type CalendarProps = DayPickerProps
@@ -34,11 +35,14 @@ function mergeClassNames(base: Record<string, string>, extra: CalendarProps['cla
  * - The week starts on Monday.
  * - Pass a `locale` to localise month and weekday names; the week start stays Monday unless `weekStartsOn` is set.
  * - Selected values are local calendar dates (midnight in the user's time zone). Never serialise them with `toISOString()`; use `toLocalDateString` from date-picker.
+ * - Inside DirectionProvider in right-to-left, the grid, the arrow keys and the month chevrons mirror.
  * - Today has a dot under the number (light on a filled day, dark inside a range), the selected day a primary fill, and days outside the month are muted.
  */
 export function Calendar({ className, classNames, weekStartsOn = 1, showOutsideDays = true, ...props }: CalendarProps) {
+  const dir = useDirection()
   return (
     <DayPicker
+      dir={dir}
       data-slot="calendar"
       weekStartsOn={weekStartsOn}
       showOutsideDays={showOutsideDays}
@@ -46,13 +50,13 @@ export function Calendar({ className, classNames, weekStartsOn = 1, showOutsideD
       components={{ Chevron }}
       classNames={mergeClassNames({
         months: 'relative',
-        month_caption: 'mb-2 flex h-control-sm items-center pr-16 text-small font-semibold',
+        month_caption: 'mb-2 flex h-control-sm items-center pe-16 text-small font-semibold',
         caption_label: 'inline-flex items-center gap-1',
         dropdowns: 'flex items-center gap-1',
         dropdown_root:
           `relative inline-flex h-control-sm items-center rounded-sm px-1.5 hover:bg-surface-2 ${focusWithinRing} data-[disabled=true]:opacity-50`,
         dropdown: 'absolute inset-0 w-full cursor-pointer appearance-none opacity-0',
-        nav: 'absolute right-0 top-0 flex items-center gap-1',
+        nav: 'absolute end-0 top-0 flex items-center gap-1',
         button_previous: navButton,
         button_next: navButton,
         month_grid: 'border-separate border-spacing-x-0 border-spacing-y-0.5 text-center',
@@ -68,8 +72,8 @@ export function Calendar({ className, classNames, weekStartsOn = 1, showOutsideD
         disabled: '[&>button]:cursor-not-allowed [&>button]:opacity-40 [&>button]:hover:bg-transparent',
         hidden: 'invisible',
         selected: '[&>button]:bg-primary [&>button]:font-semibold [&>button]:text-primary-fg [&>button]:hover:bg-primary-hover [&>button]:active:bg-primary-press',
-        range_start: 'ds-range-start [&:not(.ds-range-end)>button]:rounded-r-none',
-        range_end: 'ds-range-end [&:not(.ds-range-start)>button]:rounded-l-none',
+        range_start: 'ds-range-start [&:not(.ds-range-end)>button]:rounded-e-none',
+        range_end: 'ds-range-end [&:not(.ds-range-start)>button]:rounded-s-none',
         range_middle:
           '[&>button]:rounded-none [&>button]:bg-primary-soft! [&>button]:font-normal! [&>button]:text-primary-soft-fg! [&>button]:hover:bg-primary-soft! [&>button]:after:bg-primary-soft-fg!',
       }, classNames)}

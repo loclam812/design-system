@@ -2,6 +2,7 @@ import { Menu } from 'lucide-react'
 import { Slot } from 'radix-ui'
 import { createContext, use, useState, type ComponentProps, type MouseEvent, type ReactNode } from 'react'
 import { cn } from '../../lib/cn.js'
+import { useDirection } from '../../lib/direction.js'
 import { focusRing } from '../../lib/focus.js'
 import { Button } from '../button/button.js'
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '../sheet/sheet.js'
@@ -37,6 +38,7 @@ export interface AppShellProps extends Omit<ComponentProps<'div'>, 'children'> {
  */
 export function AppShell({ nav, appBar, labels, children, className, ...props }: AppShellProps) {
   const [drawerOpen, setDrawerOpen] = useState(false)
+  const direction = useDirection()
 
   function closeOnNavigate(event: MouseEvent<HTMLElement>) {
     if ((event.target as HTMLElement).closest('a')) setDrawerOpen(false)
@@ -47,7 +49,7 @@ export function AppShell({ nav, appBar, labels, children, className, ...props }:
       <Sheet open={drawerOpen} onOpenChange={setDrawerOpen}>
       <div data-slot="app-shell" className={cn('@container h-dvh overflow-hidden bg-bg text-fg', className)} {...props}>
         <div className="grid h-full grid-cols-[220px_minmax(0,1fr)] @max-[640px]:grid-cols-1">
-          <aside data-slot="app-shell-sidebar" className="flex min-h-0 flex-col overflow-y-auto overscroll-contain border-r border-border bg-surface @max-[640px]:hidden">
+          <aside data-slot="app-shell-sidebar" className="flex min-h-0 flex-col overflow-y-auto overscroll-contain border-e border-border bg-surface @max-[640px]:hidden">
             {nav}
           </aside>
           <div className="flex min-h-0 min-w-0 flex-col">
@@ -57,7 +59,7 @@ export function AppShell({ nav, appBar, labels, children, className, ...props }:
             </main>
           </div>
         </div>
-        <SheetContent side="left" className="w-[min(280px,85vw)] min-[480px]:w-[min(280px,85vw)]" aria-describedby={undefined} onClick={closeOnNavigate}>
+        <SheetContent side={direction === 'rtl' ? 'right' : 'left'} className="w-[min(280px,85vw)] min-[480px]:w-[min(280px,85vw)]" aria-describedby={undefined} onClick={closeOnNavigate}>
           <SheetHeader labels={{ close: labels?.close }}><SheetTitle>{labels?.navigation ?? 'Navigation'}</SheetTitle></SheetHeader>
           {nav}
         </SheetContent>
@@ -155,7 +157,7 @@ export function AppBar({ search, actions, labels, className, ...props }: AppBarP
         </SheetTrigger>
       )}
       {search && <div className="min-w-0 max-w-[320px] flex-1">{search}</div>}
-      {actions && <div className="ml-auto flex items-center gap-2">{actions}</div>}
+      {actions && <div className="ms-auto flex items-center gap-2">{actions}</div>}
     </header>
   )
 }

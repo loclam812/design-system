@@ -2,6 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
 import { OtpInput } from './otp-input.js'
+import { DirectionProvider } from '../../lib/direction.js'
 
 describe('OtpInput', () => {
   it('renders a labelled group of N boxes named by position', () => {
@@ -163,5 +164,23 @@ describe('OtpInput', () => {
   it('uses a custom digit label', () => {
     render(<OtpInput aria-label="Code" length={2} getDigitLabel={(i) => `Ziffer ${i + 1}`} />)
     expect(screen.getByLabelText('Ziffer 2')).toBeInTheDocument()
+  })
+})
+
+describe('OtpInput in right-to-left', () => {
+  it('moves to the next box with ← and the previous with →', async () => {
+    const user = userEvent.setup()
+    render(
+      <DirectionProvider dir="rtl">
+        <div dir="rtl">
+          <OtpInput aria-label="Code" length={4} defaultValue="1234" />
+        </div>
+      </DirectionProvider>,
+    )
+    await user.click(screen.getByLabelText('Digit 2 of 4'))
+    await user.keyboard('{ArrowLeft}')
+    expect(screen.getByLabelText('Digit 3 of 4')).toHaveFocus()
+    await user.keyboard('{ArrowRight}')
+    expect(screen.getByLabelText('Digit 2 of 4')).toHaveFocus()
   })
 })

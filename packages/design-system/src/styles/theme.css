@@ -268,6 +268,7 @@
   --animate-sheet-in-left: ds-sheet-in-left var(--duration-250) var(--ease-enter);
   --animate-sheet-out-left: ds-sheet-out-left var(--duration-200) var(--ease-exit) forwards;
   --animate-indeterminate: ds-indeterminate 1.4s var(--ease-standard) infinite;
+  --animate-indeterminate-rtl: ds-indeterminate-rtl 1.4s var(--ease-standard) infinite;
 
   /* Overlays animate `transform`; their position uses the separate `translate` property, so the two never fight. */
   @keyframes ds-fade-in { from { opacity: 0; } }
@@ -281,6 +282,7 @@
   @keyframes ds-sheet-in-left { from { transform: translateX(-100%); } }
   @keyframes ds-sheet-out-left { to { transform: translateX(-100%); } }
   @keyframes ds-indeterminate { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+  @keyframes ds-indeterminate-rtl { from { transform: translateX(100%); } to { transform: translateX(-250%); } }
 
   @keyframes ds-accordion-down {
     from { height: 0; }

@@ -37,7 +37,7 @@ export function SplitLayout({ listLabel, listHeader, list, detailOpen, back, cla
       <div className="grid h-full min-h-0 grid-cols-[20rem_minmax(0,1fr)] @max-[768px]/split:grid-cols-1 has-[>[data-slot=split-layout-detail]:empty]:grid-cols-1">
         <section
           aria-label={listLabel}
-          className="@container flex min-h-0 flex-col border-r border-border bg-surface @max-[768px]/split:border-r-0 group-data-[detail=open]/split:@max-[768px]/split:hidden"
+          className="@container flex min-h-0 flex-col border-e border-border bg-surface @max-[768px]/split:border-e-0 group-data-[detail=open]/split:@max-[768px]/split:hidden"
         >
           {listHeader && <div data-slot="split-layout-list-header" className="grid gap-3 border-b border-border p-4">{listHeader}</div>}
           <div data-slot="split-layout-rows" className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-2">{list}</div>

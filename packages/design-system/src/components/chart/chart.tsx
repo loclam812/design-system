@@ -199,6 +199,7 @@ export interface BarChartProps extends ChartStateProps {
  * - Bars start at zero; each row ends with its value. Sort by value unless the order means something (days, steps).
  * - One series, in the brand colour. Hover or ← → reads a bar; Chart | Table shows the data as a table.
  * - Loading, error with `onRetry`, and empty are built in.
+ * - In right-to-left the plot stays left to right; ← → follow the plot, not the reading direction.
  * - Words come in `chartLabels` (loading, error, retry, emptyTitle, emptyDescription, chart, table, view, barSummary).
  */
 export function BarChart({ title, data, formatValue, locale, labelHeading = 'Label', valueHeading = 'Value', className, chartLabels, ...state }: BarChartProps) {
@@ -292,6 +293,7 @@ export interface LineChartProps extends ChartStateProps {
  * - One series uses the brand colour and needs no legend. Two to four take the chart palette in order, with a legend and, from 480px wide, a label at each line's end; colour follows the series, never its rank.
  * - Missing values are `null`: the line breaks there instead of dropping to zero.
  * - Hover or ← → reads every series at a point; Chart | Table shows the data as a table. Loading, error with `onRetry`, and empty are built in.
+ * - In right-to-left the plot stays left to right; ← → follow the plot, not the reading direction.
  * - Words come in `chartLabels` (loading, error, retry, emptyTitle, emptyDescription, chart, table, legend, noData, view, lineSummary).
  */
 export function LineChart({ title, labels, series, formatValue, locale, labelHeading = 'Label', className, chartLabels, ...state }: LineChartProps) {
@@ -352,7 +354,7 @@ export function LineChart({ title, labels, series, formatValue, locale, labelHea
         <p key={line.name} className="flex items-center gap-2">
           {several && <span aria-hidden="true" className={cn('size-2 rounded-full', swatches[index])} />}
           <span className="text-fg-muted">{line.name}</span>
-          <span className="ml-auto pl-3 tabular-nums">{line.values[active] === null ? (chartLabels?.noData ?? 'No data') : format(line.values[active]!)}</span>
+          <span className="ms-auto ps-3 tabular-nums">{line.values[active] === null ? (chartLabels?.noData ?? 'No data') : format(line.values[active]!)}</span>
         </p>
       ))}
     </>

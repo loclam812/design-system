@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { Pagination, paginationSlots } from './pagination.js'
+import { DirectionProvider } from '../../lib/direction.js'
 
 describe('paginationSlots', () => {
   const cases = Array.from({ length: 15 }, (_, i) => i + 1).flatMap((total) =>
@@ -124,5 +125,20 @@ describe('Pagination labels', () => {
   it('writes the count from a German label', () => {
     render(<Pagination page={2} pageCount={12} onPageChange={() => {}} showCount labels={{ count: (page, total) => `Seite ${page} von ${total}` }} />)
     expect(screen.getByText('Seite 2 von 12')).toBeInTheDocument()
+  })
+})
+
+describe('Pagination in right-to-left', () => {
+  it('mirrors the previous and next chevrons', () => {
+    render(
+      <DirectionProvider dir="rtl">
+        <div dir="rtl">
+          <Pagination page={2} pageCount={5} onPageChange={() => {}} />
+        </div>
+      </DirectionProvider>,
+    )
+    for (const name of ['Previous page', 'Next page']) {
+      expect(screen.getByRole('button', { name }).querySelector('svg')).toHaveClass('rtl:rotate-180')
+    }
   })
 })

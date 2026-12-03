@@ -145,7 +145,7 @@ export function MultiSelect({
                       event.stopPropagation()
                       change(picked.filter((current) => current !== item))
                     }}
-                    className="-mr-0.5 grid size-4 cursor-pointer place-items-center rounded-sm text-fg-muted hover:bg-surface-3 hover:text-fg"
+                    className="-me-0.5 grid size-4 cursor-pointer place-items-center rounded-sm text-fg-muted hover:bg-surface-3 hover:text-fg"
                   >
                     <X className="size-3" />
                   </span>

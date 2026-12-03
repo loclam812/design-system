@@ -20,7 +20,7 @@ export function Label({ className, required, children, ...props }: LabelProps) {
       {...props}
     >
       {children}
-      {required && <span aria-hidden="true" className="ml-0.5 text-danger">*</span>}
+      {required && <span aria-hidden="true" className="ms-0.5 text-danger">*</span>}
     </LabelPrimitive.Root>
   )
 }

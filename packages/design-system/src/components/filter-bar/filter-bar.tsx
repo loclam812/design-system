@@ -226,7 +226,7 @@ function FilterTrigger({ label, summary, open, onOpenChange, onRemove, removeLab
             ref={triggerRef}
             type="button"
             data-slot="filter-trigger"
-            className={cn('flex h-full min-w-0 items-center gap-1.5 rounded-md px-3', !on && 'hover:bg-surface-2', on && 'pr-1.5', focusRing)}
+            className={cn('flex h-full min-w-0 items-center gap-1.5 rounded-md px-3', !on && 'hover:bg-surface-2', on && 'pe-1.5', focusRing)}
           >
             <span className="truncate">
               {label}
@@ -243,7 +243,7 @@ function FilterTrigger({ label, summary, open, onOpenChange, onRemove, removeLab
               onRemove()
               triggerRef.current?.focus()
             }}
-            className={cn('mr-1 grid size-6 shrink-0 place-items-center rounded-sm hover:bg-primary/10 [&_svg]:size-3.5', focusRing)}
+            className={cn('me-1 grid size-6 shrink-0 place-items-center rounded-sm hover:bg-primary/10 [&_svg]:size-3.5', focusRing)}
           >
             <X aria-hidden />
           </button>

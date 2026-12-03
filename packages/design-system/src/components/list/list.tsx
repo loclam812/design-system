@@ -4,6 +4,7 @@ import {
   useEffect, useRef, useState,
 } from 'react'
 import { cn } from '../../lib/cn.js'
+import { inlineKey, useDirection } from '../../lib/direction.js'
 import { focusRingInset } from '../../lib/focus.js'
 import { Button } from '../button/button.js'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from '../dropdown-menu/dropdown-menu.js'
@@ -66,7 +67,7 @@ const itemsOf = (children: ReactNode) =>
  * Rules:
  * - Use it for items with a title and a little detail. Many columns, sorting or bulk actions are a Table; the split view's queue is a SplitList.
  * - One mode per list: display, navigable (items with `href`), or selectable (`selectionMode`). An item may carry one ⋯ `actions` menu; selectable items carry none.
- * - The list is one Tab stop: ↑ ↓, Home and End move between items; → moves into the ⋯ menu and ← back. Enter opens; Space picks (Enter too in single mode).
+ * - The list is one Tab stop: ↑ ↓, Home and End move between items; → moves into the ⋯ menu and ← back (swapped in right-to-left inside DirectionProvider). Enter opens; Space picks (Enter too in single mode).
  * - Several picks show a checkbox look and the whole row toggles; a single pick shows a fill and a check.
  * - Pass about 20 items, then `onShowMore`. A removed item fades out and focus moves to the next item, else the previous, else the empty state.
  * - Loading shows skeleton rows; with no items it shows `empty` (an EmptyState).
@@ -92,6 +93,7 @@ export function List({
   const [uncontrolled, setUncontrolled] = useState(defaultSelected)
   const picked = selected ?? uncontrolled
   const [focusId, setFocusId] = useState<string>()
+  const direction = useDirection()
   const rootRef = useRef<HTMLDivElement>(null)
   const emptyRef = useRef<HTMLDivElement>(null)
   const pendingFocus = useRef<string | null>(null)
@@ -166,6 +168,7 @@ export function List({
   }
 
   function keyDown(event: KeyboardEvent<HTMLElement>) {
+    const key = inlineKey(event.key, direction)
     const target = event.target as HTMLElement
     const item = target.closest<HTMLElement>('[data-item-id]')
     const row = item?.matches('[data-slot=list-row]') ? item : item?.querySelector<HTMLElement>('[data-slot=list-row]')
@@ -178,16 +181,16 @@ export function List({
       Home: all[0],
       End: all.at(-1),
     }
-    if (event.key in moves) {
+    if (key in moves) {
       event.preventDefault()
-      focusRow(moves[event.key])
-    } else if (event.key === 'ArrowRight' && target === row) {
+      focusRow(moves[key])
+    } else if (key === 'ArrowRight' && target === row) {
       const actions = item.querySelector<HTMLElement>('[data-slot=list-actions]')
       if (actions) {
         event.preventDefault()
         actions.focus()
       }
-    } else if (event.key === 'ArrowLeft' && target.matches('[data-slot=list-actions]')) {
+    } else if (key === 'ArrowLeft' && target.matches('[data-slot=list-actions]')) {
       event.preventDefault()
       row.focus()
     } else if (selectable && target === row && (event.key === ' ' || (event.key === 'Enter' && selectionMode === 'single'))) {
@@ -287,7 +290,7 @@ export function ListItem({ id, title, description, leading, trailing, href, acti
         {description && <span className="truncate text-small text-fg-muted">{description}</span>}
       </span>
       {trailing && (
-        <span data-slot="list-trailing" className="shrink-0 text-small text-fg-muted @max-[480px]:basis-full @max-[480px]:pl-10">
+        <span data-slot="list-trailing" className="shrink-0 text-small text-fg-muted @max-[480px]:basis-full @max-[480px]:ps-10">
           {trailing}
         </span>
       )}
@@ -331,7 +334,7 @@ export function ListItem({ id, title, description, leading, trailing, href, acti
       {actions && !disabled && (
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="ghost" size="sm" iconOnly data-slot="list-actions" tabIndex={-1} aria-label={actionsLabel} className="mr-2 shrink-0 text-fg-muted">
+            <Button variant="ghost" size="sm" iconOnly data-slot="list-actions" tabIndex={-1} aria-label={actionsLabel} className="me-2 shrink-0 text-fg-muted">
               <MoreHorizontal />
             </Button>
           </DropdownMenuTrigger>

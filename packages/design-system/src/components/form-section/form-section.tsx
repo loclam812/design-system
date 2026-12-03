@@ -70,7 +70,7 @@ export function ActionBar({ status, leading, labels, className, children, ...pro
       {...props}
     >
       {leading}
-      <span role="status" className="mr-auto text-small text-fg-muted">{status}</span>
+      <span role="status" className="me-auto text-small text-fg-muted">{status}</span>
       {children}
     </div>
   )

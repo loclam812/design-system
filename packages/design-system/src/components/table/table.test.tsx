@@ -6,12 +6,13 @@ import {
   Table, TableBody, TableCell, TableDetailRow, TableEmpty, TableExpandCell, TableHead, TableHeader, TableLoading, TableRow, TableSelectCell, TableSelectHead,
   TableToolbar,
 } from './table.js'
+import { DirectionProvider } from '../../lib/direction.js'
 
 describe('TableHead', () => {
   it('right-aligns a numeric column header to match its cells', () => {
     render(<table><thead><tr><TableHead numeric>Total</TableHead></tr></thead></table>)
-    expect(screen.getByRole('columnheader', { name: 'Total' })).toHaveClass('text-right')
-    expect(screen.getByRole('columnheader', { name: 'Total' })).not.toHaveClass('text-left')
+    expect(screen.getByRole('columnheader', { name: 'Total' })).toHaveClass('text-end')
+    expect(screen.getByRole('columnheader', { name: 'Total' })).not.toHaveClass('text-start')
   })
 
   it('renders a sort button and sets aria-sort on the th', async () => {
@@ -137,10 +138,10 @@ describe('TableSelectHead and TableSelectCell', () => {
     render(<Selection />)
     const all = screen.getByRole('checkbox', { name: 'Select all rows' })
     expect(all).toHaveAttribute('data-state', 'indeterminate')
-    expect(all.closest('th')).toHaveClass('w-10', 'pr-0')
+    expect(all.closest('th')).toHaveClass('w-10', 'pe-0')
     const row = screen.getByRole('checkbox', { name: 'Select Anna Weber' })
     expect(row).toBeChecked()
-    expect(row.closest('td')).toHaveClass('w-10', 'pr-0')
+    expect(row.closest('td')).toHaveClass('w-10', 'pe-0')
   })
 
   it('reports changes and leaves the selection state to the product', async () => {
@@ -223,5 +224,27 @@ describe('TableToolbar labels', () => {
   it('writes the selected count from a German label', () => {
     render(<TableToolbar selectedCount={2} bulkActions={<button>Abbrechen</button>} labels={{ selected: (count) => `${count} ausgewählt` }} />)
     expect(screen.getAllByText('2 ausgewählt')).toHaveLength(2)
+  })
+})
+
+describe('TableExpandCell in right-to-left', () => {
+  it('mirrors the closed chevron and keeps the open one pointing down', () => {
+    const cell = (expanded: boolean) => (
+      <DirectionProvider dir="rtl">
+        <div dir="rtl">
+          <Table aria-label="Orders">
+            <TableBody>
+              <TableRow>
+                <TableExpandCell label="Line items" expanded={expanded} onExpandedChange={() => {}} controls="items" />
+              </TableRow>
+            </TableBody>
+          </Table>
+        </div>
+      </DirectionProvider>
+    )
+    const { rerender } = render(cell(false))
+    expect(screen.getByRole('button', { name: 'Line items' }).querySelector('svg')).toHaveClass('rtl:rotate-180')
+    rerender(cell(true))
+    expect(screen.getByRole('button', { name: 'Line items' }).querySelector('svg')).not.toHaveClass('rtl:rotate-180')
   })
 })

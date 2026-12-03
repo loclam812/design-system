@@ -54,8 +54,8 @@ export function DropdownMenuItem({
 
 export function DropdownMenuCheckboxItem({ className, children, ...props }: ComponentProps<typeof MenuPrimitive.CheckboxItem>) {
   return (
-    <MenuPrimitive.CheckboxItem data-slot="dropdown-menu-checkbox-item" className={cn(itemVariants(), 'relative pl-8', className)} {...props}>
-      <MenuPrimitive.ItemIndicator className="absolute left-2 text-primary">
+    <MenuPrimitive.CheckboxItem data-slot="dropdown-menu-checkbox-item" className={cn(itemVariants(), 'relative ps-8', className)} {...props}>
+      <MenuPrimitive.ItemIndicator className="absolute start-2 text-primary">
         <Check aria-hidden />
       </MenuPrimitive.ItemIndicator>
       {children}
@@ -65,8 +65,8 @@ export function DropdownMenuCheckboxItem({ className, children, ...props }: Comp
 
 export function DropdownMenuRadioItem({ className, children, ...props }: ComponentProps<typeof MenuPrimitive.RadioItem>) {
   return (
-    <MenuPrimitive.RadioItem data-slot="dropdown-menu-radio-item" className={cn(itemVariants(), 'relative pl-8', className)} {...props}>
-      <MenuPrimitive.ItemIndicator className="absolute left-2 text-primary">
+    <MenuPrimitive.RadioItem data-slot="dropdown-menu-radio-item" className={cn(itemVariants(), 'relative ps-8', className)} {...props}>
+      <MenuPrimitive.ItemIndicator className="absolute start-2 text-primary">
         <Circle className="size-2 fill-current" aria-hidden />
       </MenuPrimitive.ItemIndicator>
       {children}
@@ -83,5 +83,5 @@ export function DropdownMenuSeparator({ className, ...props }: ComponentProps<ty
 }
 
 export function DropdownMenuShortcut({ className, ...props }: ComponentProps<'span'>) {
-  return <span data-slot="dropdown-menu-shortcut" className={cn('ml-auto font-mono text-caption text-fg-muted', className)} {...props} />
+  return <span data-slot="dropdown-menu-shortcut" className={cn('ms-auto font-mono text-caption text-fg-muted', className)} {...props} />
 }

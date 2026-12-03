@@ -35,6 +35,7 @@ export interface PaginationProps extends Omit<ComponentProps<'nav'>, 'onChange'>
  * - The last page shows the total; "10 11 12" would only take space.
  * - "…" always hides 2 or more pages; a single hidden page is shown as its number.
  * - Expects 1 <= page <= pageCount.
+ * - In right-to-left (inside DirectionProvider) the previous and next chevrons mirror.
  * - Words come in `labels` (navigation, previousPage, nextPage, page, count).
  * - Focus stays on the clicked control after re-render; if that control becomes disabled, focus moves to the current page.
  */
@@ -74,7 +75,7 @@ export function Pagination({ ref, page, pageCount, onPageChange, showCount = fal
       {...props}
     >
       <Button variant="ghost" size="sm" iconOnly aria-label={labels?.previousPage ?? 'Previous page'} disabled={page <= 1} onClick={() => go(page - 1)}>
-        <ChevronLeft />
+        <ChevronLeft className="rtl:rotate-180" />
       </Button>
       {paginationSlots(page, pageCount).map((slot, i) =>
         slot === '…' ? (
@@ -94,9 +95,9 @@ export function Pagination({ ref, page, pageCount, onPageChange, showCount = fal
         ),
       )}
       <Button variant="ghost" size="sm" iconOnly aria-label={labels?.nextPage ?? 'Next page'} disabled={page >= pageCount} onClick={() => go(page + 1)}>
-        <ChevronRight />
+        <ChevronRight className="rtl:rotate-180" />
       </Button>
-      {showCount && <span className="ml-2 text-small tabular-nums text-fg-muted">{labels?.count?.(page, pageCount) ?? `Page ${page} of ${pageCount}`}</span>}
+      {showCount && <span className="ms-2 text-small tabular-nums text-fg-muted">{labels?.count?.(page, pageCount) ?? `Page ${page} of ${pageCount}`}</span>}
     </nav>
   )
 }

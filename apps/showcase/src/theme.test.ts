@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { act, renderHook } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { resetSiteTheme, useSiteTheme } from './theme'
@@ -7,6 +8,7 @@ afterEach(() => {
   localStorage.clear()
   delete document.documentElement.dataset.tenant
   delete document.documentElement.dataset.mode
+  document.documentElement.removeAttribute('dir')
   resetSiteTheme()
 })
 
@@ -27,12 +29,23 @@ describe('useSiteTheme', () => {
     expect(document.documentElement.dataset.mode).toBeUndefined()
   })
 
+  it('sets dir on <html> and persists it', () => {
+    const { result } = renderHook(() => useSiteTheme())
+    expect(result.current.dir).toBe('ltr')
+    act(() => result.current.setDir('rtl'))
+    expect(document.documentElement.dir).toBe('rtl')
+    expect(localStorage.getItem('ds-dir')).toBe('rtl')
+    expect(result.current.dir).toBe('rtl')
+  })
+
   it('restores the stored choice on a fresh mount', () => {
     localStorage.setItem('ds-tenant', 'warm')
     localStorage.setItem('ds-mode', 'dark')
+    localStorage.setItem('ds-dir', 'rtl')
     resetSiteTheme()
     const { result } = renderHook(() => useSiteTheme())
-    expect(result.current).toMatchObject({ tenant: 'warm', mode: 'dark' })
+    expect(result.current).toMatchObject({ tenant: 'warm', mode: 'dark', dir: 'rtl' })
+    expect(document.documentElement.dir).toBe('rtl')
     expect(document.documentElement.dataset.tenant).toBe('warm')
   })
 
@@ -62,5 +75,15 @@ describe('useSiteTheme', () => {
     const second = renderHook(() => useSiteTheme())
     expect(second.result.current.tenant).toBe('warm')
     expect(document.documentElement.dataset.tenant).toBe('warm')
+  })
+})
+
+describe('first paint', () => {
+  it('index.html sets dir from storage before React renders', () => {
+    const html = readFileSync('index.html', 'utf8')
+    const script = html.match(/<script>([\s\S]*?)<\/script>/)?.[1] ?? ''
+    localStorage.setItem('ds-dir', 'rtl')
+    new Function(script)()
+    expect(document.documentElement.dir).toBe('rtl')
   })
 })

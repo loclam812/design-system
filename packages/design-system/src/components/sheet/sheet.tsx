@@ -47,7 +47,7 @@ export function SheetHeader({ className, children, labels, ...props }: Component
     <header data-slot="sheet-header" className={cn('flex items-start justify-between gap-3 border-b border-border px-5 py-4', className)} {...props}>
       <div className="grid gap-0.5">{children}</div>
       <SheetPrimitive.Close asChild>
-        <CloseIconButton labels={labels} className="-mr-1.5 -mt-1" />
+        <CloseIconButton labels={labels} className="-me-1.5 -mt-1" />
       </SheetPrimitive.Close>
     </header>
   )

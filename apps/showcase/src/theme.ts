@@ -4,12 +4,15 @@ import { prefersMotion } from './motion'
 
 export type Tenant = 'default' | 'clinic' | 'warm'
 export type Mode = 'light' | 'dark' | 'auto'
+export type Dir = 'ltr' | 'rtl'
 
 export const tenants: readonly Tenant[] = ['default', 'clinic', 'warm']
 export const modes: readonly Mode[] = ['light', 'dark', 'auto']
+export const dirs: readonly Dir[] = ['ltr', 'rtl']
 
 const TENANT_KEY = 'ds-tenant'
 const MODE_KEY = 'ds-mode'
+const DIR_KEY = 'ds-dir'
 
 function readStored<T extends string>(key: string, allowed: readonly T[], fallback: T): T {
   try {
@@ -28,20 +31,21 @@ function writeStored(key: string, value: string) {
   }
 }
 
-export function applyTheme(tenant: Tenant, mode: Mode) {
+export function applyTheme(tenant: Tenant, mode: Mode, dir: Dir = 'ltr') {
   const root = document.documentElement
   if (tenant === 'default') delete root.dataset.tenant
   else root.dataset.tenant = tenant
   if (mode === 'auto') delete root.dataset.mode
   else root.dataset.mode = mode
+  root.dir = dir
 }
 
 const listeners = new Set<() => void>()
-let state = { tenant: readStored(TENANT_KEY, tenants, 'default'), mode: readStored(MODE_KEY, modes, 'auto') }
+let state = { tenant: readStored(TENANT_KEY, tenants, 'default'), mode: readStored(MODE_KEY, modes, 'auto'), dir: readStored(DIR_KEY, dirs, 'ltr') }
 
 function update(next: Partial<typeof state>) {
   state = { ...state, ...next }
-  applyTheme(state.tenant, state.mode)
+  applyTheme(state.tenant, state.mode, state.dir)
   listeners.forEach((listener) => listener())
 }
 
@@ -53,12 +57,12 @@ function subscribe(listener: () => void) {
 const getSnapshot = () => state
 
 export function initSiteTheme() {
-  applyTheme(state.tenant, state.mode)
+  applyTheme(state.tenant, state.mode, state.dir)
 }
 
 export function resetSiteTheme() {
-  state = { tenant: readStored(TENANT_KEY, tenants, 'default'), mode: readStored(MODE_KEY, modes, 'auto') }
-  applyTheme(state.tenant, state.mode)
+  state = { tenant: readStored(TENANT_KEY, tenants, 'default'), mode: readStored(MODE_KEY, modes, 'auto'), dir: readStored(DIR_KEY, dirs, 'ltr') }
+  applyTheme(state.tenant, state.mode, state.dir)
   listeners.forEach((listener) => listener())
 }
 
@@ -86,7 +90,12 @@ function setMode(mode: Mode, origin?: Origin) {
   animateChange(() => update({ mode }), origin)
 }
 
+function setDir(dir: Dir) {
+  writeStored(DIR_KEY, dir)
+  update({ dir })
+}
+
 export function useSiteTheme() {
   const snapshot = useSyncExternalStore(subscribe, getSnapshot)
-  return { tenant: snapshot.tenant, mode: snapshot.mode, setTenant, setMode }
+  return { tenant: snapshot.tenant, mode: snapshot.mode, dir: snapshot.dir, setTenant, setMode, setDir }
 }

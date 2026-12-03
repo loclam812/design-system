@@ -24,7 +24,8 @@ export function Progress({ className, value, max = 100, ...props }: ComponentPro
         data-slot="progress-indicator"
         className={cn(
           'h-full rounded-full bg-primary transition-[width]',
-          unknown && 'animate-indeterminate motion-reduce:translate-x-3/4 motion-reduce:animate-none',
+          unknown &&
+            'animate-indeterminate rtl:animate-indeterminate-rtl motion-reduce:translate-x-3/4 motion-reduce:animate-none rtl:motion-reduce:-translate-x-3/4 rtl:motion-reduce:animate-none',
         )}
         style={{ width: unknown ? '40%' : `${percent}%` }}
       />

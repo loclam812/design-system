@@ -142,7 +142,7 @@ describe('CommentThread', () => {
   it('narrows its reply indent below 480px of its own width', () => {
     setup()
     expect(document.querySelector('[data-slot=comment-thread]')).toHaveClass('@container')
-    expect(document.querySelector('[data-slot=comment-replies]')).toHaveClass('@max-[480px]:ml-3')
+    expect(document.querySelector('[data-slot=comment-replies]')).toHaveClass('@max-[480px]:ms-3')
   })
 
   describe('labels', () => {

@@ -13,6 +13,7 @@ const GOLDEN_RULES = [
   'Signed-in pages render inside `AppShell`, whose main area is the `@container` the layouts respond to. The Auth layout sits outside it.',
   'Each page starts from a layout below.',
   'When no component fits, ask before building one.',
+  'For right-to-left, set `dir` on `<html>` (a `lang` alone is not enough, and a nested `dir="ltr"` island still flips the `rtl:` icons) and wrap the app in `DirectionProvider` with the same value, so keys and chevrons mirror.',
 ]
 
 const CHECK_YOUR_WORK = [

@@ -91,7 +91,7 @@ export function DescriptionItem({ label, unit, change, trend, tone = 'neutral', 
   return (
     <div data-slot="description-item" className={cn('flex min-w-0 gap-x-4', stacked ? 'flex-col' : 'justify-between text-body', className)} {...props}>
       <dt className={cn('shrink-0 text-fg-muted', stacked && 'text-caption')}>{label}</dt>
-      <dd className={cn('min-w-0 wrap-anywhere', stacked ? 'font-display text-h2 tabular-nums' : 'text-right font-medium')}>
+      <dd className={cn('min-w-0 wrap-anywhere', stacked ? 'font-display text-h2 tabular-nums' : 'text-end font-medium')}>
         {children}
         {unit && <span className="whitespace-nowrap text-small font-normal text-fg-muted">{'\u00a0'}{unit}</span>}
         {change != null && change !== '' && (

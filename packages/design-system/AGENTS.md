@@ -11,6 +11,7 @@ Build screens by composing these components and layouts. Never re-create them.
 - Signed-in pages render inside `AppShell`, whose main area is the `@container` the layouts respond to. The Auth layout sits outside it.
 - Each page starts from a layout below.
 - When no component fits, ask before building one.
+- For right-to-left, set `dir` on `<html>` (a `lang` alone is not enough, and a nested `dir="ltr"` island still flips the `rtl:` icons) and wrap the app in `DirectionProvider` with the same value, so keys and chevrons mirror.
 
 Tokens (Tailwind utilities, nothing else): colours `bg|text|border-{bg, surface, surface-2, surface-3, fg, fg-muted, border, border-strong, primary, primary-hover, primary-press, primary-hi, glow, primary-fg, primary-soft, primary-soft-fg, ring, danger, danger-hover, danger-fg, danger-soft, danger-soft-fg, danger-ring, success, success-soft, success-soft-fg, warning, warning-soft, warning-soft-fg, info, info-soft, info-soft-fg, chart-1, chart-2, chart-3, chart-4, chart-5, chart-6, chart-7, chart-8, scrim}`; type `text-{display, h1, h2, body-lg, body, small, caption, micro}`; radius `rounded-{sm, md, lg}`; shadow `shadow-{sm, md, lg, primary}`; control height `h-{control-sm, control, control-lg}`; motion `duration-(--duration-{0, 50, 100, 150, 200, 250, 400})`, `ease-(--ease-{enter, exit, standard})`; spacing Tailwind default scale (`p-4`, `gap-2`), never `[...]` values.
 
@@ -169,6 +170,7 @@ A one-time code as separate digit boxes, with paste and keyboard navigation.
 - A paste of the full code fills every box, so never block it; a shorter paste fills from the focused box.
 - Label the group ("Confirmation code") with a Field label or aria-label; each box is named "Digit n of N".
 - Never submit automatically without a visible confirmation (a button or a progress state); `loading` is that state while the code is checked.
+- Inside DirectionProvider in right-to-left, ← and → swap so → still moves toward the last box.
 - Show a wrong or expired code as a Field error and focus the first box by focusing the group (`ref.current?.focus()`).
 
 ### InputGroup
@@ -217,6 +219,7 @@ Turns a setting on or off immediately.
 - Takes effect immediately, with no Save button.
 - If the change waits for Save, use a Checkbox instead.
 - While the change saves, set `loading`: the switch keeps focus but takes no input until it ends.
+- Mirrors in right-to-left when wrapped in DirectionProvider: the thumb travels toward the end of the line.
 
 ### SegmentedControl
 
@@ -310,7 +313,7 @@ Pick a time from a list of slots, some of which can be unavailable.
 - Shows real slots, not a free clock. Booked slots are visible but disabled and struck through, so people see why a time is missing.
 - Slot length comes from what is being booked (15 minutes in the demo).
 - Times use 24-hour format, tabular figures.
-- Arrow keys move between free slots (left and right by one, up and down by a row), Home and End jump to the first and last free slot.
+- Arrow keys move between free slots (left and right by one, up and down by a row; ← → swap in right-to-left inside DirectionProvider), Home and End jump to the first and last free slot.
 
 ### Calendar
 
@@ -321,6 +324,7 @@ The month grid behind the date pickers, for single dates or ranges.
 - The week starts on Monday.
 - Pass a `locale` to localise month and weekday names; the week start stays Monday unless `weekStartsOn` is set.
 - Selected values are local calendar dates (midnight in the user's time zone). Never serialise them with `toISOString()`; use `toLocalDateString` from date-picker.
+- Inside DirectionProvider in right-to-left, the grid, the arrow keys and the month chevrons mirror.
 - Today has a dot under the number (light on a filled day, dark inside a range), the selected day a primary fill, and days outside the month are muted.
 
 ### FileUpload
@@ -527,6 +531,7 @@ Moves through long lists page by page, collapsing distant pages.
 - The last page shows the total; "10 11 12" would only take space.
 - "…" always hides 2 or more pages; a single hidden page is shown as its number.
 - Expects 1 <= page <= pageCount.
+- In right-to-left (inside DirectionProvider) the previous and next chevrons mirror.
 - Words come in `labels` (navigation, previousPage, nextPage, page, count).
 - Focus stays on the clicked control after re-render; if that control becomes disabled, focus moves to the current page.
 
@@ -570,11 +575,13 @@ Sparkline, BarChart and LineChart: the shape of a figure, a comparison and a tre
 - **LineChart**: One series uses the brand colour and needs no legend. Two to four take the chart palette in order, with a legend and, from 480px wide, a label at each line's end; colour follows the series, never its rank.
 - **LineChart**: Missing values are `null`: the line breaks there instead of dropping to zero.
 - **LineChart**: Hover or ← → reads every series at a point; Chart | Table shows the data as a table. Loading, error with `onRetry`, and empty are built in.
+- **LineChart**: In right-to-left the plot stays left to right; ← → follow the plot, not the reading direction.
 - **LineChart**: Words come in `chartLabels` (loading, error, retry, emptyTitle, emptyDescription, chart, table, legend, noData, view, lineSummary).
 - **BarChart**: Use it to compare up to about 12 categories or buckets; fold the rest into "Other". Part of a whole is a bar too, never a pie.
 - **BarChart**: Bars start at zero; each row ends with its value. Sort by value unless the order means something (days, steps).
 - **BarChart**: One series, in the brand colour. Hover or ← → reads a bar; Chart | Table shows the data as a table.
 - **BarChart**: Loading, error with `onRetry`, and empty are built in.
+- **BarChart**: In right-to-left the plot stays left to right; ← → follow the plot, not the reading direction.
 - **BarChart**: Words come in `chartLabels` (loading, error, retry, emptyTitle, emptyDescription, chart, table, view, barSummary).
 - **Sparkline**: Put it under a key figure (DescriptionItem `chart`); the figure and its change text carry the numbers, the sparkline only the shape.
 - **Sparkline**: One series, in the brand colour. `label` names the figure for screen readers.
@@ -641,7 +648,7 @@ A short stack of items to open, act on or pick: one Tab stop, arrow keys, and �
 
 - Use it for items with a title and a little detail. Many columns, sorting or bulk actions are a Table; the split view's queue is a SplitList.
 - One mode per list: display, navigable (items with `href`), or selectable (`selectionMode`). An item may carry one ⋯ `actions` menu; selectable items carry none.
-- The list is one Tab stop: ↑ ↓, Home and End move between items; → moves into the ⋯ menu and ← back. Enter opens; Space picks (Enter too in single mode).
+- The list is one Tab stop: ↑ ↓, Home and End move between items; → moves into the ⋯ menu and ← back (swapped in right-to-left inside DirectionProvider). Enter opens; Space picks (Enter too in single mode).
 - Several picks show a checkbox look and the whole row toggles; a single pick shows a fill and a check.
 - Pass about 20 items, then `onShowMore`. A removed item fades out and focus moves to the next item, else the previous, else the empty state.
 - Loading shows skeleton rows; with no items it shows `empty` (an EmptyState).
@@ -655,7 +662,7 @@ Things that nest, to open, act on or pick: one Tab stop, arrow keys, children lo
 
 - Use it for a hierarchy of any depth. One level of sections is an Accordion; one level of items is a List.
 - Pass the whole shape in `items`; an item with `hasChildren` and no `children` loads them on demand: opening it calls `onLoadChildren`, a loading row shows until the children arrive, and `error` shows a row with Retry.
-- The tree is one Tab stop: ↑ ↓, Home and End move between visible items, skipping disabled ones; → opens a parent or moves to its first child; ← closes a parent or moves to the parent. Enter runs `onAction` (and selects in single mode); Space picks.
+- The tree is one Tab stop: ↑ ↓, Home and End move between visible items, skipping disabled ones; → opens a parent or moves to its first child; ← closes a parent or moves to the parent. Enter runs `onAction` (and selects in single mode); Space picks. In right-to-left (inside DirectionProvider) → and ← swap and the chevron mirrors.
 - `selectionMode="multiple"` checks a parent with all its children; a parent shows checked, partly checked or unchecked from its children. A disabled item keeps its state.
 - Opening turns the chevron and fades the children in; closing is instant.
 - Each level indents 16px, 12px below 480px of the tree's own width (an `@container`, so give it a width). Long labels truncate and show the full label in a Tooltip.
@@ -678,7 +685,7 @@ Short, user-defined labels on a record that people may remove or pick; one Tab s
 
 - Use tags for free labels; a status is a Badge, whose colour carries meaning. Tags are neutral and take no colours.
 - `onRemove` makes tags removable; `selectionMode` lets people pick among many short labels (up to about 20). 2-7 fixed options in a toolbar are a ToggleGroup; filtering a list page by fields is a FilterBar.
-- The group is one Tab stop: the arrow keys, Home and End move between tags, Delete or Backspace removes the focused tag, and focus moves to the next tag, else the previous, else the empty text. The × is for pointers.
+- The group is one Tab stop: the arrow keys (← → swapped in right-to-left inside DirectionProvider), Home and End move between tags, Delete or Backspace removes the focused tag, and focus moves to the next tag, else the previous, else the empty text. The × is for pointers.
 - A removed tag fades out before `onRemove` runs; a tag added later fades in.
 - Tags wrap; `maxRows` collapses them with "Show all (n)". Labels over 200px truncate and show the full text in a Tooltip.
 - All words come in `labels` (remove, showAll, showLess, empty, loading).

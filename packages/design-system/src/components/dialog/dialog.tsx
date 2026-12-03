@@ -47,7 +47,7 @@ export function CloseIconButton({ labels, className, ...props }: ButtonProps & {
 export function DialogCloseButton({ labels, className }: { labels?: DialogLabels; className?: string }) {
   return (
     <DialogPrimitive.Close asChild>
-      <CloseIconButton labels={labels} className={cn('absolute right-3 top-3', className)} />
+      <CloseIconButton labels={labels} className={cn('absolute end-3 top-3', className)} />
     </DialogPrimitive.Close>
   )
 }
@@ -82,7 +82,7 @@ export function DialogContent({ className, size, showClose = true, labels, child
 }
 
 export function DialogHeader({ className, ...props }: ComponentProps<'div'>) {
-  return <div data-slot="dialog-header" className={cn('grid shrink-0 gap-1 pr-8', className)} {...props} />
+  return <div data-slot="dialog-header" className={cn('grid shrink-0 gap-1 pe-8', className)} {...props} />
 }
 
 export function DialogTitle({ className, ...props }: ComponentProps<typeof DialogPrimitive.Title>) {

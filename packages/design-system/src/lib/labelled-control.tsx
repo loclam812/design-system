@@ -18,7 +18,7 @@ export function LabelledControl({ label, description, describedBy, className, ch
         <span className="mt-0.5 flex">{children(ids)}</span>
         <span className="group-has-disabled/labelled:opacity-50">{label}</span>
       </label>
-      {description && <p id={descriptionId} className="ml-6.5 text-small text-fg-muted group-has-disabled/labelled:opacity-50">{description}</p>}
+      {description && <p id={descriptionId} className="ms-6.5 text-small text-fg-muted group-has-disabled/labelled:opacity-50">{description}</p>}
     </div>
   )
 }

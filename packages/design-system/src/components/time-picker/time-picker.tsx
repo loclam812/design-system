@@ -1,6 +1,7 @@
 import { Clock } from 'lucide-react'
 import { type ComponentProps, type KeyboardEvent, useRef, useState } from 'react'
 import { cn } from '../../lib/cn.js'
+import { inlineKey, useDirection } from '../../lib/direction.js'
 import { focusRing } from '../../lib/focus.js'
 import { Popover, PopoverContent, PopoverTrigger } from '../popover/popover.js'
 import { selectTriggerClasses } from '../select/select.js'
@@ -40,7 +41,7 @@ export interface TimePickerProps extends Omit<ComponentProps<'button'>, 'value' 
  * - Shows real slots, not a free clock. Booked slots are visible but disabled and struck through, so people see why a time is missing.
  * - Slot length comes from what is being booked (15 minutes in the demo).
  * - Times use 24-hour format, tabular figures.
- * - Arrow keys move between free slots (left and right by one, up and down by a row), Home and End jump to the first and last free slot.
+ * - Arrow keys move between free slots (left and right by one, up and down by a row; ← → swap in right-to-left inside DirectionProvider), Home and End jump to the first and last free slot.
  */
 export function TimePicker(allProps: TimePickerProps) {
   const {
@@ -59,6 +60,7 @@ export function TimePicker(allProps: TimePickerProps) {
   const [open, setOpen] = useState(false)
   const [internal, setInternal] = useState(defaultValue)
   const value = (valueProp !== undefined ? valueProp : internal) ?? undefined
+  const direction = useDirection()
   const listRef = useRef<HTMLDivElement>(null)
   const bookedLabel = labels?.booked ?? ((slot: string) => `${slot} booked`)
   const isFree = (slot: string | undefined): slot is string => slot !== undefined && !disabledSlots.includes(slot)
@@ -72,6 +74,7 @@ export function TimePicker(allProps: TimePickerProps) {
   function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
     const columns = getComputedStyle(event.currentTarget).gridTemplateColumns.split(' ').filter((track) => track.endsWith('px')).length || 4
     const current = slots.indexOf(document.activeElement?.textContent ?? '')
+    const key = inlineKey(event.key, direction)
     const targets: Record<string, number> = {
       ArrowRight: move(current, 1),
       ArrowLeft: move(current, -1),
@@ -80,7 +83,7 @@ export function TimePicker(allProps: TimePickerProps) {
       Home: slots.findIndex(isFree),
       End: slots.findLastIndex(isFree),
     }
-    const target = targets[event.key]
+    const target = targets[key]
     if (current < 0 || target === undefined) return
     event.preventDefault()
     listRef.current?.querySelectorAll<HTMLElement>('[role="option"]')[target]?.focus()

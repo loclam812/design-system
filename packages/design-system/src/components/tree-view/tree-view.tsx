@@ -1,6 +1,7 @@
 import { Check, ChevronRight, Minus } from 'lucide-react'
 import { type ComponentProps, type KeyboardEvent, type ReactNode, useLayoutEffect, useRef, useState } from 'react'
 import { cn } from '../../lib/cn.js'
+import { inlineKey, useDirection } from '../../lib/direction.js'
 import { focusRingInset } from '../../lib/focus.js'
 import { Button } from '../button/button.js'
 import { Spinner } from '../spinner/spinner.js'
@@ -86,7 +87,7 @@ function normalize(items: TreeViewItem[], picked: Set<string>) {
  * Rules:
  * - Use it for a hierarchy of any depth. One level of sections is an Accordion; one level of items is a List.
  * - Pass the whole shape in `items`; an item with `hasChildren` and no `children` loads them on demand: opening it calls `onLoadChildren`, a loading row shows until the children arrive, and `error` shows a row with Retry.
- * - The tree is one Tab stop: ↑ ↓, Home and End move between visible items, skipping disabled ones; → opens a parent or moves to its first child; ← closes a parent or moves to the parent. Enter runs `onAction` (and selects in single mode); Space picks.
+ * - The tree is one Tab stop: ↑ ↓, Home and End move between visible items, skipping disabled ones; → opens a parent or moves to its first child; ← closes a parent or moves to the parent. Enter runs `onAction` (and selects in single mode); Space picks. In right-to-left (inside DirectionProvider) → and ← swap and the chevron mirrors.
  * - `selectionMode="multiple"` checks a parent with all its children; a parent shows checked, partly checked or unchecked from its children. A disabled item keeps its state.
  * - Opening turns the chevron and fades the children in; closing is instant.
  * - Each level indents 16px, 12px below 480px of the tree's own width (an `@container`, so give it a width). Long labels truncate and show the full label in a Tooltip.
@@ -108,6 +109,7 @@ export function TreeView({
   className,
   ...props
 }: TreeViewProps) {
+  const direction = useDirection()
   const [uncontrolledSelected, setUncontrolledSelected] = useState(defaultSelected)
   const [uncontrolledExpanded, setUncontrolledExpanded] = useState(defaultExpanded)
   const picked = new Set(selected ?? uncontrolledSelected)
@@ -176,6 +178,7 @@ export function TreeView({
   }
 
   function keyDown(event: KeyboardEvent<HTMLElement>) {
+    const key = inlineKey(event.key, direction)
     const id = (event.target as HTMLElement).closest<HTMLElement>('[data-row-id]')?.dataset.rowId
     const row = rows.find((each) => rowId(each) === id)
     if (!row || !id) return
@@ -186,29 +189,29 @@ export function TreeView({
       Home: focusable[0],
       End: focusable.at(-1),
     }
-    if (event.key in moves) {
+    if (key in moves) {
       event.preventDefault()
-      return focusRow(moves[event.key])
+      return focusRow(moves[key])
     }
     if (row.kind !== 'item') {
       if (row.kind === 'error' && event.key === 'Enter') {
         event.preventDefault()
         onLoadChildren?.(row.owner)
-      } else if (event.key === 'ArrowLeft') {
+      } else if (key === 'ArrowLeft') {
         event.preventDefault()
         focusRow(row.owner)
       }
       return
     }
     const { item } = row
-    if (event.key === 'ArrowRight' && isParent(item)) {
+    if (key === 'ArrowRight' && isParent(item)) {
       event.preventDefault()
       if (!open.has(item.id)) setOpen(item, true)
       else {
         const next = rows[rows.indexOf(row) + 1]
         if (next && focusable.includes(rowId(next))) focusRow(rowId(next))
       }
-    } else if (event.key === 'ArrowLeft') {
+    } else if (key === 'ArrowLeft') {
       event.preventDefault()
       if (isParent(item) && open.has(item.id)) setOpen(item, false)
       else focusRow(row.parent)
@@ -252,7 +255,7 @@ export function TreeView({
               aria-disabled={failed ? undefined : true}
               tabIndex={failed ? (tabStop === id ? 0 : -1) : undefined}
               style={indent}
-              className={cn('flex min-h-9 items-center gap-2 pr-2 text-small text-fg-muted', indentClass, failed && focusRingInset, entering)}
+              className={cn('flex min-h-9 items-center gap-2 pe-2 text-small text-fg-muted', indentClass, failed && focusRingInset, entering)}
             >
               <span aria-hidden="true" className="size-4 shrink-0" />
               {failed ? (
@@ -330,11 +333,11 @@ function TreeRow({ row, open, state, selectionMode, tabIndex, labels, className,
       onClick={onClick}
       style={style}
       className={cn(
-        'relative flex min-h-9 min-w-0 items-center gap-2 rounded-sm pr-2 text-body text-fg',
+        'relative flex min-h-9 min-w-0 items-center gap-2 rounded-sm pe-2 text-body text-fg',
         indentClass,
         !item.disabled && ['cursor-pointer transition-colors hover:bg-surface-2 active:bg-surface-3', focusRingInset],
         selectionMode === 'single' && state === true &&
-          'bg-primary-soft text-primary-soft-fg before:absolute before:inset-y-1 before:left-0 before:w-0.5 before:rounded-full before:bg-primary hover:bg-primary-soft',
+          'bg-primary-soft text-primary-soft-fg before:absolute before:inset-y-1 before:start-0 before:w-0.5 before:rounded-full before:bg-primary hover:bg-primary-soft',
         item.disabled && 'opacity-50',
         className,
       )}
@@ -350,7 +353,7 @@ function TreeRow({ row, open, state, selectionMode, tabIndex, labels, className,
           }}
           className="grid size-4 shrink-0 place-items-center rounded-sm text-fg-muted hover:text-fg"
         >
-          <ChevronRight className={cn('size-4 transition-transform duration-(--duration-150) ease-(--ease-standard)', open && 'rotate-90')} />
+          <ChevronRight className={cn('size-4 transition-transform duration-(--duration-150) ease-(--ease-standard)', open ? 'rotate-90' : 'rtl:rotate-180')} />
         </span>
       ) : (
         <span aria-hidden="true" className="size-4 shrink-0" />

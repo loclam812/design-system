@@ -93,13 +93,13 @@ export function TableHead({ className, sort, onSort, numeric, children, ...props
       aria-sort={sortable ? (sort || 'none') : undefined}
       className={cn(
         'h-control whitespace-nowrap border-b border-border bg-surface-2 px-3 text-caption text-fg-muted',
-        numeric ? 'text-right' : 'text-left',
+        numeric ? 'text-end' : 'text-start',
         className,
       )}
       {...props}
     >
       {onSort ? (
-        <Button variant="ghost" size="sm" className="-ml-2.5 text-caption text-fg-muted" onClick={onSort}>
+        <Button variant="ghost" size="sm" className="-ms-2.5 text-caption text-fg-muted" onClick={onSort}>
           {children}
           <Icon aria-hidden className={cn(!sort && 'opacity-60')} />
         </Button>
@@ -117,7 +117,7 @@ export function TableCell({ className, numeric, ...props }: TableCellProps) {
   return (
     <td
       data-slot="table-cell"
-      className={cn('h-[calc(var(--control-h)+8px)] border-b border-border px-3', numeric && 'text-right tabular-nums', className)}
+      className={cn('h-[calc(var(--control-h)+8px)] border-b border-border px-3', numeric && 'text-end tabular-nums', className)}
       {...props}
     />
   )
@@ -168,12 +168,12 @@ export interface TableExpandCellProps extends Omit<ComponentProps<'td'>, 'childr
   controls: string
 }
 
-/** A chevron button that opens the row's TableDetailRow; the chevron turns when open. */
+/** A chevron button that opens the row's TableDetailRow; the chevron turns when open and mirrors in RTL inside DirectionProvider. */
 export function TableExpandCell({ label, expanded, onExpandedChange, controls, className, ...props }: TableExpandCellProps) {
   return (
-    <td data-slot="table-expand-cell" className={cn('w-10 border-b border-border pr-0 pl-2', className)} {...props}>
+    <td data-slot="table-expand-cell" className={cn('w-10 border-b border-border pe-0 ps-2', className)} {...props}>
       <Button variant="ghost" size="sm" iconOnly aria-label={label} aria-expanded={expanded} aria-controls={controls} onClick={() => onExpandedChange(!expanded)}>
-        <ChevronRight aria-hidden className={cn('transition-transform duration-(--duration-150) ease-(--ease-standard)', expanded && 'rotate-90')} />
+        <ChevronRight aria-hidden className={cn('transition-transform duration-(--duration-150) ease-(--ease-standard)', expanded ? 'rotate-90' : 'rtl:rotate-180')} />
       </Button>
     </td>
   )
@@ -191,7 +191,7 @@ export interface TableDetailRowProps extends Omit<ComponentProps<'tr'>, 'id'> {
 export function TableDetailRow({ id, open, colSpan, className, children, ...props }: TableDetailRowProps) {
   return (
     <tr id={id} data-slot="table-detail" hidden={!open} className={cn('bg-surface-2/50', className)} {...props}>
-      <td colSpan={colSpan} className="animate-float-in border-b border-border px-3 py-3 pl-12">{children}</td>
+      <td colSpan={colSpan} className="animate-float-in border-b border-border px-3 py-3 ps-12">{children}</td>
     </tr>
   )
 }
@@ -206,7 +206,7 @@ export interface TableSelectHeadProps extends SelectProps {
 /** The select-all header cell. Pass `checked="indeterminate"` when some rows are selected. */
 export function TableSelectHead({ label = 'Select all rows', className, ...props }: TableSelectHeadProps) {
   return (
-    <th data-slot="table-select-head" className={cn('h-control w-10 border-b border-border bg-surface-2 pr-0 pl-3', className)}>
+    <th data-slot="table-select-head" className={cn('h-control w-10 border-b border-border bg-surface-2 pe-0 ps-3', className)}>
       <Checkbox aria-label={label} {...props} />
     </th>
   )
@@ -219,7 +219,7 @@ export interface TableSelectCellProps extends SelectProps {
 
 export function TableSelectCell({ label, className, ...props }: TableSelectCellProps) {
   return (
-    <td data-slot="table-select-cell" className={cn('w-10 border-b border-border pr-0 pl-3', className)}>
+    <td data-slot="table-select-cell" className={cn('w-10 border-b border-border pe-0 ps-3', className)}>
       <Checkbox aria-label={label} {...props} />
     </td>
   )
@@ -250,7 +250,7 @@ export function TableToolbar({ className, children, selectedCount = 0, bulkActio
     <div
       data-slot="table-toolbar"
       className={cn(
-        'flex min-h-[calc(var(--control-h)+6px)] items-center gap-2 rounded-md py-1.5 pr-2 pl-3 text-small',
+        'flex min-h-[calc(var(--control-h)+6px)] items-center gap-2 rounded-md py-1.5 pe-2 ps-3 text-small',
         bulk ? 'bg-primary-soft font-medium text-primary-soft-fg' : 'bg-surface-2 text-fg-muted',
         className,
       )}
@@ -259,7 +259,7 @@ export function TableToolbar({ className, children, selectedCount = 0, bulkActio
       <span className="sr-only" aria-live="polite">{bulk ? selectedText : ''}</span>
       {bulk ? (
         <>
-          <span aria-hidden className="mr-auto">{selectedText}</span>
+          <span aria-hidden className="me-auto">{selectedText}</span>
           {bulkActions}
         </>
       ) : children}

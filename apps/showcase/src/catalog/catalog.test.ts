@@ -15,6 +15,9 @@ const NOT_COMPONENTS = [
   'toLocalDateString',
   'toast',
   'PortalContainer',
+  'DirectionProvider',
+  'useDirection',
+  'inlineKey',
 ]
 
 const covered = new Set(catalog.flatMap((entry) => entry.exports))

@@ -22,7 +22,7 @@ export function Spinner({ className, delay = 300, ...props }: SpinnerProps) {
       data-slot="spinner"
       aria-hidden="true"
       className={cn(
-        'inline-block size-3.5 shrink-0 animate-spin rounded-full border-2 border-current border-r-transparent',
+        'inline-block size-3.5 shrink-0 animate-spin rounded-full border-2 border-current border-e-transparent',
         !shown && 'invisible',
         className,
       )}

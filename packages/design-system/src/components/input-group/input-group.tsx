@@ -26,10 +26,10 @@ export function InputGroup({ className, ...props }: ComponentProps<'div'>) {
       data-slot="input-group"
       className={cn(
         'relative flex w-full items-center',
-        '[&:has([data-slot=input-group-icon])_input]:pl-9',
-        '[&:has([data-slot=input-group-clear])_input]:pr-9',
-        '[&:has([data-slot=input-group-password-toggle])_input]:pr-9',
-        '[&:has([data-slot=input-group-addon])_input]:pr-10',
+        '[&:has([data-slot=input-group-icon])_input]:ps-9',
+        '[&:has([data-slot=input-group-clear])_input]:pe-9',
+        '[&:has([data-slot=input-group-password-toggle])_input]:pe-9',
+        '[&:has([data-slot=input-group-addon])_input]:pe-10',
         className,
       )}
       {...props}
@@ -43,7 +43,7 @@ export function InputGroupIcon({ className, ...props }: ComponentProps<'span'>) 
     <span
       data-slot="input-group-icon"
       aria-hidden="true"
-      className={cn('pointer-events-none absolute left-3 flex text-fg-muted [&_svg]:size-4', className)}
+      className={cn('pointer-events-none absolute start-3 flex text-fg-muted [&_svg]:size-4', className)}
       {...props}
     />
   )
@@ -54,7 +54,7 @@ export function InputGroupAddon({ className, ...props }: ComponentProps<'span'>)
     <span
       data-slot="input-group-addon"
       aria-hidden="true"
-      className={cn('pointer-events-none absolute right-3 text-small text-fg-muted', className)}
+      className={cn('pointer-events-none absolute end-3 text-small text-fg-muted', className)}
       {...props}
     />
   )
@@ -75,7 +75,7 @@ export function InputGroupClear({ value, onClear, className, 'aria-label': label
       size="sm"
       iconOnly
       aria-label={label}
-      className={cn('absolute right-[3px] text-fg-muted', className)}
+      className={cn('absolute end-[3px] text-fg-muted', className)}
       onClick={(event) => {
         event.currentTarget.closest<HTMLElement>('[data-slot=input-group]')?.querySelector('input')?.focus()
         onClear()
@@ -110,7 +110,7 @@ export function InputGroupPasswordToggle({ label = 'Show password', className, .
       variant="ghost"
       size="sm"
       iconOnly
-      className={cn('absolute right-[3px] text-fg-muted', className)}
+      className={cn('absolute end-[3px] text-fg-muted', className)}
       disabled={reveal?.inputDisabled}
       {...props}
       data-slot="input-group-password-toggle"

@@ -109,7 +109,7 @@ export function Combobox({
                       className={cn(itemClasses, option.value === current && 'font-medium text-primary-soft-fg')}
                     >
                       {option.label}
-                      {option.value === current && <Check className="ml-auto size-4 text-primary" aria-hidden />}
+                      {option.value === current && <Check className="ms-auto size-4 text-primary" aria-hidden />}
                     </Command.Item>
                   ))}
               </Command.Group>

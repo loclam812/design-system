@@ -93,7 +93,7 @@ export function AvatarGroup({
   const shown = Math.max(0, max)
   const extra = items.length - shown
   return (
-    <div data-slot="avatar-group" className={cn('flex *:not-first:-ml-2.5', className)} {...props}>
+    <div data-slot="avatar-group" className={cn('flex *:not-first:-ms-2.5', className)} {...props}>
       {items.slice(0, shown)}
       {extra > 0 && (
         <span className={cn(avatarVariants({ size }), 'inline-grid place-items-center bg-surface-3 text-fg')}>

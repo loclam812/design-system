@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { Calendar } from './calendar.js'
+import { DirectionProvider } from '../../lib/direction.js'
 
 describe('Calendar', () => {
   it('starts the week on Monday by default', () => {
@@ -35,14 +36,14 @@ describe('Calendar', () => {
   it('joins a selected range into one continuous band', () => {
     render(<Calendar mode="range" defaultMonth={new Date(2026, 10, 1)} selected={{ from: new Date(2026, 10, 14), to: new Date(2026, 10, 20) }} />)
     expect(document.querySelector('table')).toHaveClass('border-spacing-x-0')
-    expect(screen.getByRole('button', { name: /November 14/ }).parentElement).toHaveClass('[&:not(.ds-range-end)>button]:rounded-r-none')
-    expect(screen.getByRole('button', { name: /November 20/ }).parentElement).toHaveClass('[&:not(.ds-range-start)>button]:rounded-l-none')
+    expect(screen.getByRole('button', { name: /November 14/ }).parentElement).toHaveClass('[&:not(.ds-range-end)>button]:rounded-e-none')
+    expect(screen.getByRole('button', { name: /November 20/ }).parentElement).toHaveClass('[&:not(.ds-range-start)>button]:rounded-s-none')
   })
 
   it('keeps a one-day range rounded on both sides', () => {
     render(<Calendar mode="range" defaultMonth={new Date(2026, 10, 1)} selected={{ from: new Date(2026, 10, 14), to: new Date(2026, 10, 14) }} />)
     const cell = screen.getByRole('button', { name: /November 14/ }).parentElement
-    expect(cell).toHaveClass('ds-range-start', 'ds-range-end', '[&:not(.ds-range-end)>button]:rounded-r-none', '[&:not(.ds-range-start)>button]:rounded-l-none')
+    expect(cell).toHaveClass('ds-range-start', 'ds-range-end', '[&:not(.ds-range-end)>button]:rounded-e-none', '[&:not(.ds-range-start)>button]:rounded-s-none')
   })
 
   it('marks today with a dot that turns light on a selected day', () => {
@@ -60,5 +61,16 @@ describe('Calendar', () => {
     render(<Calendar mode="range" selected={{ from: shift(-2), to: shift(2) }} defaultMonth={today} />)
     const cell = document.querySelector('td[data-today]')!
     expect(cell.className).toContain('[&>button]:after:bg-primary-soft-fg!')
+  })
+})
+
+describe('Calendar in right-to-left', () => {
+  it('lays the grid out right to left', () => {
+    render(
+      <DirectionProvider dir="rtl">
+        <Calendar mode="single" defaultMonth={new Date(2026, 10, 1)} />
+      </DirectionProvider>,
+    )
+    expect(document.querySelector('[data-slot=calendar]')).toHaveAttribute('dir', 'rtl')
   })
 })

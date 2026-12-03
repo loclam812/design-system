@@ -4,6 +4,7 @@ import {
   useEffect, useLayoutEffect, useRef, useState,
 } from 'react'
 import { cn } from '../../lib/cn.js'
+import { inlineKey, useDirection } from '../../lib/direction.js'
 import { focusRing } from '../../lib/focus.js'
 import { Skeleton } from '../skeleton/skeleton.js'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '../tooltip/tooltip.js'
@@ -72,7 +73,7 @@ const sameSet = (a: Set<string>, b: Set<string>) => a.size === b.size && [...a].
  * Rules:
  * - Use tags for free labels; a status is a Badge, whose colour carries meaning. Tags are neutral and take no colours.
  * - `onRemove` makes tags removable; `selectionMode` lets people pick among many short labels (up to about 20). 2-7 fixed options in a toolbar are a ToggleGroup; filtering a list page by fields is a FilterBar.
- * - The group is one Tab stop: the arrow keys, Home and End move between tags, Delete or Backspace removes the focused tag, and focus moves to the next tag, else the previous, else the empty text. The × is for pointers.
+ * - The group is one Tab stop: the arrow keys (← → swapped in right-to-left inside DirectionProvider), Home and End move between tags, Delete or Backspace removes the focused tag, and focus moves to the next tag, else the previous, else the empty text. The × is for pointers.
  * - A removed tag fades out before `onRemove` runs; a tag added later fades in.
  * - Tags wrap; `maxRows` collapses them with "Show all (n)". Labels over 200px truncate and show the full text in a Tooltip.
  * - All words come in `labels` (remove, showAll, showLess, empty, loading).
@@ -97,6 +98,7 @@ export function TagGroup({
   const interactive = selectable || removable
   const [uncontrolled, setUncontrolled] = useState(defaultSelected)
   const picked = selected ?? uncontrolled
+  const direction = useDirection()
   const [focusId, setFocusId] = useState<string>()
   const [leaving, setLeaving] = useState<Set<string>>(() => new Set())
   const [overflow, setOverflow] = useState<Set<string>>(() => new Set())
@@ -179,6 +181,7 @@ export function TagGroup({
   }
 
   function keyDown(event: KeyboardEvent<HTMLDivElement>) {
+    const key = inlineKey(event.key, direction)
     const current = (event.target as HTMLElement).closest<HTMLElement>('[data-slot=tag]')?.dataset.tagId
     if (!current || !interactive) return
     const index = enabled.indexOf(current)
@@ -190,9 +193,9 @@ export function TagGroup({
       Home: enabled[0],
       End: enabled.at(-1),
     }
-    if (event.key in moves) {
+    if (key in moves) {
       event.preventDefault()
-      const target = moves[event.key]
+      const target = moves[key]
       if (target) {
         setFocusId(target)
         rootRef.current?.querySelector<HTMLElement>(`[data-tag-id="${CSS.escape(target)}"]`)?.focus()
@@ -318,7 +321,7 @@ export function Tag({ id, children, disabled, className }: TagProps) {
             event.stopPropagation()
             group.startRemove(id, event.currentTarget.closest<HTMLElement>('[data-slot=tag]'))
           }}
-          className="-mr-1 grid size-4 cursor-pointer place-items-center rounded-sm text-fg-muted hover:bg-border hover:text-fg"
+          className="-me-1 grid size-4 cursor-pointer place-items-center rounded-sm text-fg-muted hover:bg-border hover:text-fg"
         >
           <X className="size-3" />
         </span>

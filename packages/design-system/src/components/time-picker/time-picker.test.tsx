@@ -2,6 +2,7 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { Field, FieldControl, FieldLabel, FieldMessage } from '../field/field.js'
 import { TimePicker, timeSlots } from './time-picker.js'
+import { DirectionProvider } from '../../lib/direction.js'
 
 beforeAll(() => {
   Element.prototype.scrollIntoView = vi.fn()
@@ -171,5 +172,22 @@ describe('TimePicker', () => {
     rerender(<TimePicker aria-label="Time" name="slot" slots={['09:00', '09:30']} value={null} />)
     expect(trigger).toHaveTextContent('Pick a time')
     expect(container.querySelector('input[name="slot"]')).toHaveValue('')
+  })
+})
+
+describe('TimePicker in right-to-left', () => {
+  it('moves to the next free slot with ← and back with →', async () => {
+    render(
+      <DirectionProvider dir="rtl">
+        <div dir="rtl">
+          <TimePicker aria-label="Time" slots={['09:00', '09:15', '09:30']} disabledSlots={['09:15']} />
+        </div>
+      </DirectionProvider>,
+    )
+    await userEvent.click(screen.getByRole('combobox', { name: 'Time' }))
+    await userEvent.keyboard('{ArrowLeft}')
+    expect(screen.getByRole('option', { name: '09:30' })).toHaveFocus()
+    await userEvent.keyboard('{ArrowRight}')
+    expect(screen.getByRole('option', { name: '09:00' })).toHaveFocus()
   })
 })

@@ -1,7 +1,7 @@
 import { SegmentedControl, SegmentedControlItem, Tooltip, TooltipContent, TooltipTrigger } from 'design-system'
 import { Monitor, Moon, Sun } from 'lucide-react'
 import { useRef } from 'react'
-import { type Mode, type Origin, type Tenant, useSiteTheme } from '../theme'
+import { type Dir, type Mode, type Origin, type Tenant, useSiteTheme } from '../theme'
 
 const tenantLabels: Record<Tenant, string> = { default: 'Default', clinic: 'Clinic', warm: 'Warm' }
 const modeItems: { value: Mode; label: string; icon: typeof Sun }[] = [
@@ -11,7 +11,7 @@ const modeItems: { value: Mode; label: string; icon: typeof Sun }[] = [
 ]
 
 export function ThemeControls({ className }: { className?: string }) {
-  const { tenant, mode, setTenant, setMode } = useSiteTheme()
+  const { tenant, mode, dir, setTenant, setMode, setDir } = useSiteTheme()
   const pointer = useRef<Origin | undefined>(undefined)
 
   function changeMode(value: Mode) {
@@ -41,6 +41,10 @@ export function ThemeControls({ className }: { className?: string }) {
             <TooltipContent>{label}</TooltipContent>
           </Tooltip>
         ))}
+      </SegmentedControl>
+      <SegmentedControl aria-label="Direction" value={dir} onValueChange={(value) => setDir(value as Dir)}>
+        <SegmentedControlItem value="ltr">LTR</SegmentedControlItem>
+        <SegmentedControlItem value="rtl">RTL</SegmentedControlItem>
       </SegmentedControl>
     </div>
   )

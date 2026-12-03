@@ -184,7 +184,7 @@ export function CommandItem({ value, icon, meta, shortcut, onSelect, keywords, c
       {icon}
       <span className="min-w-0 flex-1 truncate">
         {children}
-        {meta && <span className="ml-2 text-small text-fg-muted">{meta}</span>}
+        {meta && <span className="ms-2 text-small text-fg-muted">{meta}</span>}
       </span>
       {shortcut && <kbd className="font-mono text-caption text-fg-muted">{shortcut}</kbd>}
     </Command.Item>

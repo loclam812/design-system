@@ -20,4 +20,13 @@ describe('Progress', () => {
     expect(bar).not.toHaveAttribute('aria-valuenow')
     expect(bar.querySelector('[data-slot=progress-indicator]')).toHaveClass('animate-indeterminate')
   })
+
+  it('runs the indeterminate bar toward the end of the line in right-to-left', () => {
+    render(<Progress aria-label="Importing" value={null} />)
+    expect(screen.getByRole('progressbar').querySelector('[data-slot=progress-indicator]')).toHaveClass(
+      'rtl:animate-indeterminate-rtl',
+      'rtl:motion-reduce:animate-none',
+      'rtl:motion-reduce:-translate-x-3/4',
+    )
+  })
 })

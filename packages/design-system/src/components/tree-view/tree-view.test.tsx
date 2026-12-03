@@ -2,6 +2,7 @@ import { act, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
 import { TreeView, type TreeViewItem } from './tree-view.js'
+import { DirectionProvider } from '../../lib/direction.js'
 
 const documents: TreeViewItem[] = [
   {
@@ -289,5 +290,35 @@ describe('TreeView', () => {
     expect(document.querySelector('[data-slot=tree-view]')).toHaveClass('@container')
     expect(item('2025')).toHaveClass('[--tree-indent:--spacing(4)]', '@max-[480px]:[--tree-indent:--spacing(3)]')
     expect(item('2025').querySelector('[data-slot=tree-label]')).toHaveClass('truncate')
+  })
+})
+
+describe('TreeView in right-to-left', () => {
+  const renderRtl = () =>
+    render(
+      <DirectionProvider dir="rtl">
+        <div dir="rtl">
+          <TreeView aria-label="Folders" items={documents} defaultExpanded={['docs']} />
+        </div>
+      </DirectionProvider>,
+    )
+
+  it('opens and moves into a parent with ←, closes and moves out with →', async () => {
+    const user = userEvent.setup()
+    renderRtl()
+    await user.click(item('2026'))
+    await user.keyboard('{ArrowLeft}')
+    expect(item('2026')).toHaveAttribute('aria-expanded', 'true')
+    await user.keyboard('{ArrowLeft}')
+    expect(item('Lab reports')).toHaveFocus()
+    await user.keyboard('{ArrowRight}')
+    expect(item('2026')).toHaveFocus()
+    await user.keyboard('{ArrowRight}')
+    expect(item('2026')).toHaveAttribute('aria-expanded', 'false')
+  })
+
+  it('mirrors the chevron', () => {
+    renderRtl()
+    expect(item('2026').querySelector('[data-slot=tree-chevron] svg')).toHaveClass('rtl:rotate-180')
   })
 })

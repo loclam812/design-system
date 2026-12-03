@@ -179,7 +179,7 @@ function Composer({ label, submitLabel, onSubmit, onCancel, autoFocus, inputRef,
         className="field-sizing-content max-h-60 min-h-18"
       />
       <div className="flex flex-wrap items-center justify-end gap-2">
-        <span className="mr-auto text-caption text-fg-muted">{sendHint}</span>
+        <span className="me-auto text-caption text-fg-muted">{sendHint}</span>
         {onCancel && <Button variant="outline" size="sm" onClick={() => onCancel(text.trim() !== '')}>{cancelLabel}</Button>}
         <Button size="sm" disabled={!ready} onClick={submit}>{submitLabel}</Button>
       </div>
@@ -293,7 +293,7 @@ export function CommentThread({
                 {comment.mine && settled && (onEdit || onDelete) && (
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
-                      <Button variant="ghost" size="sm" iconOnly aria-label={words.commentActions} data-comment-menu={comment.id} className="ml-auto text-fg-muted">
+                      <Button variant="ghost" size="sm" iconOnly aria-label={words.commentActions} data-comment-menu={comment.id} className="ms-auto text-fg-muted">
                         <MoreHorizontal />
                       </Button>
                     </DropdownMenuTrigger>
@@ -314,7 +314,7 @@ export function CommentThread({
             )}
           </div>
           {!comment.deleted && (
-            <div className="grid justify-items-start gap-1 pl-9 @max-[480px]:pl-0">
+            <div className="grid justify-items-start gap-1 ps-9 @max-[480px]:ps-0">
               {editingId === comment.id ? (
                 <div className="w-full">
                   <Composer
@@ -350,7 +350,7 @@ export function CommentThread({
             </div>
           )}
           {(shown.length > 0 || replyingTo === comment.id) && (
-            <ol data-slot="comment-replies" className="mt-2 ml-9 grid list-none gap-4 p-0 @max-[480px]:ml-3">
+            <ol data-slot="comment-replies" className="mt-2 ms-9 grid list-none gap-4 p-0 @max-[480px]:ms-3">
               {shown.map((reply) => renderComment(reply, true))}
               {replies.length > shown.length && (
                 <li>

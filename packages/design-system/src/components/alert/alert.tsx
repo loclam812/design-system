@@ -56,7 +56,7 @@ export function Alert({ className, variant = 'info', live = false, onDismiss, di
       {onDismiss && (
         <CloseIconButton
           aria-label={dismissLabel}
-          className="-my-1 -mr-1.5 shrink-0 text-current"
+          className="-my-1 -me-1.5 shrink-0 text-current"
           onClick={() => {
             setLeaving(true)
             ref.current?.addEventListener('animationend', (event) => event.target === ref.current && finish())

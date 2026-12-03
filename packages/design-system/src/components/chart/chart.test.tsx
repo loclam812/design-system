@@ -1,5 +1,6 @@
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { DirectionProvider } from '../../lib/direction.js'
 import { BarChart, LineChart, Sparkline } from './chart.js'
 
 const euros = (value: number) => `€ ${value.toLocaleString('en-US')}`
@@ -24,6 +25,19 @@ describe('BarChart', () => {
     expect(screen.getByRole('group', { name: 'Orders by status: highest Pending 48, lowest Delivered 17' })).toBeInTheDocument()
     const rows = document.querySelectorAll('[data-slot=bar-row]')
     expect([...rows].map((row) => row.textContent)).toEqual(['Pending48', 'Shipped41', 'Delivered17'])
+  })
+
+  it('rounds the far end of each bar by physical side, because bars are placed from the left even in right-to-left', () => {
+    render(
+      <DirectionProvider dir="rtl">
+        <div dir="rtl">
+          <BarChart title="Change" data={[{ label: 'Up', value: 5 }, { label: 'Down', value: -5 }]} />
+        </div>
+      </DirectionProvider>,
+    )
+    const [up, down] = [...document.querySelectorAll('[data-slot=bar]')]
+    expect(up).toHaveClass('rounded-r-sm')
+    expect(down).toHaveClass('rounded-l-sm')
   })
 
   it('draws every bar from zero, so lengths compare', () => {

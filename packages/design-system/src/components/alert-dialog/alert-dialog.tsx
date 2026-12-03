@@ -46,7 +46,7 @@ export function AlertDialogContent({ className, size, showClose = false, labels,
       >
         {showClose && (
           <AlertDialogPrimitive.Cancel asChild>
-            <CloseIconButton labels={labels} className="absolute right-3 top-3" />
+            <CloseIconButton labels={labels} className="absolute end-3 top-3" />
           </AlertDialogPrimitive.Cancel>
         )}
         {children}
@@ -62,7 +62,7 @@ export function AlertDialogHeader({ className, ...props }: ComponentProps<'div'>
 export const AlertDialogFooter = DialogFooter
 
 export function AlertDialogTitle({ className, ...props }: ComponentProps<typeof AlertDialogPrimitive.Title>) {
-  return <AlertDialogPrimitive.Title data-slot="alert-dialog-title" className={cn(dialogTitleClasses, 'pr-8', className)} {...props} />
+  return <AlertDialogPrimitive.Title data-slot="alert-dialog-title" className={cn(dialogTitleClasses, 'pe-8', className)} {...props} />
 }
 
 export function AlertDialogDescription({ className, ...props }: ComponentProps<typeof AlertDialogPrimitive.Description>) {

@@ -2,6 +2,7 @@ import { act, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
 import { Tag, TagGroup, type TagGroupProps } from './tag.js'
+import { DirectionProvider } from '../../lib/direction.js'
 
 const finishExit = (element: Element) => act(() => void element.dispatchEvent(new Event('animationend', { bubbles: true })))
 
@@ -161,5 +162,25 @@ describe('TagGroup', () => {
     expect(screen.getByText('One').closest('[data-slot=tag]')).not.toHaveClass('animate-float-in')
     rerender(<TagGroup aria-label="Tags"><Tag id="a">One</Tag><Tag id="b">Two</Tag></TagGroup>)
     expect(screen.getByText('Two').closest('[data-slot=tag]')).toHaveClass('animate-float-in')
+  })
+})
+
+describe('TagGroup in right-to-left', () => {
+  it('moves to the next tag with ← and the previous with →', async () => {
+    const user = userEvent.setup()
+    render(
+      <DirectionProvider dir="rtl">
+        <div dir="rtl">
+          <TagGroup aria-label="Plan" selectionMode="single" defaultSelected={['basic']}>
+            <Tag id="basic">Basic</Tag><Tag id="pro">Pro</Tag>
+          </TagGroup>
+        </div>
+      </DirectionProvider>,
+    )
+    await user.tab()
+    await user.keyboard('{ArrowLeft}')
+    expect(screen.getByRole('option', { name: 'Pro' })).toHaveFocus()
+    await user.keyboard('{ArrowRight}')
+    expect(screen.getByRole('option', { name: 'Basic' })).toHaveFocus()
   })
 })

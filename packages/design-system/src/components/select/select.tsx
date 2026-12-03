@@ -16,7 +16,7 @@ export const listRowClasses = 'flex h-[calc(var(--spacing-control-sm)+2px)] curs
 export const listGroupHeadingClasses = 'px-2 pb-0.5 pt-1.5 text-micro uppercase tracking-[.06em] text-fg-muted'
 
 export const selectTriggerClasses = [
-  'flex h-control w-full items-center justify-between gap-2 rounded-md border border-border-strong bg-surface px-3 text-left text-body text-fg',
+  'flex h-control w-full items-center justify-between gap-2 rounded-md border border-border-strong bg-surface px-3 text-start text-body text-fg',
   'transition-colors',
   triggerHoverClasses,
   controlFocusClasses,
@@ -73,7 +73,7 @@ export function SelectItem({ className, children, ...props }: ComponentProps<typ
       data-slot="select-item"
       className={cn(
         listRowClasses,
-        'relative pr-8',
+        'relative pe-8',
         'data-[highlighted]:bg-surface-2 data-[state=checked]:font-medium data-[state=checked]:text-primary-soft-fg',
         'data-[disabled]:cursor-not-allowed data-[disabled]:text-fg-muted data-[disabled]:hover:bg-transparent',
         className,
@@ -81,7 +81,7 @@ export function SelectItem({ className, children, ...props }: ComponentProps<typ
       {...props}
     >
       <SelectPrimitive.ItemText>{children}</SelectPrimitive.ItemText>
-      <SelectPrimitive.ItemIndicator className="absolute right-2 text-primary">
+      <SelectPrimitive.ItemIndicator className="absolute end-2 text-primary">
         <Check className="size-4" aria-hidden />
       </SelectPrimitive.ItemIndicator>
     </SelectPrimitive.Item>

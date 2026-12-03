@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
 import { DropdownMenuItem } from '../dropdown-menu/dropdown-menu.js'
 import { List, ListItem } from './list.js'
+import { DirectionProvider } from '../../lib/direction.js'
 
 const apps = ['Slack', 'Google Drive', 'Stripe']
 
@@ -210,5 +211,26 @@ describe('List', () => {
     render(<List aria-label="Apps"><ListItem id="a" title="Slack" trailing="3 days ago" /></List>)
     expect(document.querySelector('[data-slot=list]')).toHaveClass('@container')
     expect(document.querySelector('[data-slot=list-trailing]')).toHaveClass('@max-[480px]:basis-full')
+  })
+})
+
+describe('List in right-to-left', () => {
+  it('moves into the actions with ← and back with →', async () => {
+    const user = userEvent.setup()
+    render(
+      <DirectionProvider dir="rtl">
+        <div dir="rtl">
+          <List aria-label="Apps">
+            <ListItem id="slack" title="Slack" actionsLabel="Actions for Slack" actions={<DropdownMenuItem>Disconnect</DropdownMenuItem>} />
+          </List>
+        </div>
+      </DirectionProvider>,
+    )
+    await user.tab()
+    const row = document.querySelector('[data-slot=list-row]')
+    await user.keyboard('{ArrowLeft}')
+    expect(screen.getByRole('button', { name: 'Actions for Slack' })).toHaveFocus()
+    await user.keyboard('{ArrowRight}')
+    expect(row).toHaveFocus()
   })
 })

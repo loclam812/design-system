@@ -30,7 +30,7 @@ export function AccordionTrigger({ className, children, ...props }: ComponentPro
       <AccordionPrimitive.Trigger
         data-slot="accordion-trigger"
         className={cn(
-          'group flex flex-1 items-center gap-2 px-3.5 py-3 text-left text-body font-medium transition-colors hover:bg-surface-2',
+          'group flex flex-1 items-center gap-2 px-3.5 py-3 text-start text-body font-medium transition-colors hover:bg-surface-2',
           focusRingInset,
           'cursor-pointer disabled:cursor-not-allowed disabled:opacity-50',
           className,
@@ -38,7 +38,7 @@ export function AccordionTrigger({ className, children, ...props }: ComponentPro
         {...props}
       >
         {children}
-        <ChevronDown aria-hidden className="ml-auto size-3 shrink-0 text-fg-muted transition-transform duration-(--duration-150) motion-reduce:transition-none group-data-[state=open]:rotate-180" />
+        <ChevronDown aria-hidden className="ms-auto size-3 shrink-0 text-fg-muted transition-transform duration-(--duration-150) motion-reduce:transition-none group-data-[state=open]:rotate-180" />
       </AccordionPrimitive.Trigger>
     </AccordionPrimitive.Header>
   )

@@ -1,9 +1,10 @@
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { DirectionProvider } from '../../lib/direction.js'
 import { AppBar, AppShell, SideNav, SideNavFooter, SideNavItem, SideNavLabel } from './app-shell.js'
 
-function renderShell() {
-  return render(
+function renderShell({ rtl = false } = {}) {
+  const shell = (
     <AppShell
       nav={
         <SideNav>
@@ -16,7 +17,16 @@ function renderShell() {
       appBar={<AppBar search={<input aria-label="Search" />} actions={<button>Help</button>} />}
     >
       <p>Page content</p>
-    </AppShell>,
+    </AppShell>
+  )
+  return render(
+    rtl ? (
+      <DirectionProvider dir="rtl">
+        <div dir="rtl">{shell}</div>
+      </DirectionProvider>
+    ) : (
+      shell
+    ),
   )
 }
 
@@ -116,5 +126,17 @@ describe('AppShell labels', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Navigation öffnen', hidden: true }))
     expect(await screen.findByRole('dialog', { name: 'Navigationsmenü' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Schließen' })).toBeInTheDocument()
+  })
+
+  it('opens the drawer from the right in right-to-left, where the sidebar sits', async () => {
+    renderShell({ rtl: true })
+    await userEvent.click(screen.getByRole('button', { name: 'Open navigation' }))
+    expect(await screen.findByRole('dialog')).toHaveClass('right-0')
+  })
+
+  it('opens the drawer from the left in left-to-right', async () => {
+    renderShell()
+    await userEvent.click(screen.getByRole('button', { name: 'Open navigation' }))
+    expect(await screen.findByRole('dialog')).toHaveClass('left-0')
   })
 })

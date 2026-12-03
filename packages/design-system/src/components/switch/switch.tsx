@@ -10,6 +10,7 @@ import { Spinner } from '../spinner/spinner.js'
  * - Takes effect immediately, with no Save button.
  * - If the change waits for Save, use a Checkbox instead.
  * - While the change saves, set `loading`: the switch keeps focus but takes no input until it ends.
+ * - Mirrors in right-to-left when wrapped in DirectionProvider: the thumb travels toward the end of the line.
  */
 export function Switch({ className, loading, children, ...props }: ComponentProps<typeof SwitchPrimitive.Root> & { loading?: boolean }) {
   return (
@@ -29,7 +30,7 @@ export function Switch({ className, loading, children, ...props }: ComponentProp
     >
       <SwitchPrimitive.Thumb
         data-slot="switch-thumb"
-        className="pointer-events-none grid size-3.5 translate-x-0.5 place-items-center rounded-full bg-fg-muted text-surface transition-transform data-[state=checked]:translate-x-[18px] data-[state=checked]:bg-primary-fg data-[state=checked]:text-primary"
+        className="pointer-events-none grid size-3.5 translate-x-0.5 rtl:-translate-x-0.5 place-items-center rounded-full bg-fg-muted text-surface transition-transform data-[state=checked]:translate-x-[18px] rtl:data-[state=checked]:-translate-x-[18px] data-[state=checked]:bg-primary-fg data-[state=checked]:text-primary"
       >
         {loading && <Spinner className="size-2.5 border" />}
       </SwitchPrimitive.Thumb>

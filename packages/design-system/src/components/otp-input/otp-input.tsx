@@ -1,5 +1,6 @@
 import { useRef, useState, type ChangeEvent, type ClipboardEvent, type ComponentProps, type KeyboardEvent } from 'react'
 import { cn } from '../../lib/cn.js'
+import { inlineKey, useDirection } from '../../lib/direction.js'
 import { Spinner } from '../spinner/spinner.js'
 import { controlFocusClasses } from '../input/input.js'
 
@@ -32,6 +33,7 @@ const sanitize = (value: string, length: number) => value.replace(/\D/g, '').sli
  * - A paste of the full code fills every box, so never block it; a shorter paste fills from the focused box.
  * - Label the group ("Confirmation code") with a Field label or aria-label; each box is named "Digit n of N".
  * - Never submit automatically without a visible confirmation (a button or a progress state); `loading` is that state while the code is checked.
+ * - Inside DirectionProvider in right-to-left, ← and → swap so → still moves toward the last box.
  * - Show a wrong or expired code as a Field error and focus the first box by focusing the group (`ref.current?.focus()`).
  */
 export function OtpInput({
@@ -53,6 +55,7 @@ export function OtpInput({
 }: OtpInputProps) {
   const [inner, setInner] = useState(defaultValue)
   const code = sanitize(value ?? inner, length)
+  const direction = useDirection()
   const boxes = useRef<(HTMLInputElement | null)[]>([])
 
   function commit(next: string) {
@@ -80,7 +83,7 @@ export function OtpInput({
 
   function keyDown(index: number, event: KeyboardEvent<HTMLInputElement>) {
     if (loading) return
-    const target = { ArrowLeft: index - 1, ArrowRight: index + 1, Home: 0, End: length - 1 }[event.key]
+    const target = { ArrowLeft: index - 1, ArrowRight: index + 1, Home: 0, End: length - 1 }[inlineKey(event.key, direction)]
     if (target !== undefined) {
       event.preventDefault()
       focusBox(target)

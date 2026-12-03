@@ -34,6 +34,7 @@ describe('renderAgents', () => {
     expect(index).toContain('Tokens (Tailwind utilities, nothing else): colours `bg|text|border-{bg, fg}`')
     expect(index).toContain('node_modules/design-system/agents/list-page.md')
     expect(index).toContain('- Use one primary button per view.')
+    expect(index).toContain('`DirectionProvider`')
     expect(index).toContain('`dist/components/button/button.d.ts`')
     expect(index).not.toContain('return <div />')
   })

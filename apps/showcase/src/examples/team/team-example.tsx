@@ -26,6 +26,8 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
+  List,
+  ListItem,
   Sheet,
   SheetBody,
   SheetContent,
@@ -91,6 +93,7 @@ export function TeamExample() {
   const [role, setRole] = useState<Role>('Reception')
   const [granted, setGranted] = useState(rolePermissions.Reception)
   const [teams, setTeams] = useState<string[]>([])
+  const [notify, setNotify] = useState<string[]>([])
   const [emailError, setEmailError] = useState<string>()
   const emailRef = useRef<HTMLInputElement>(null)
   const [removing, setRemoving] = useState<Member>()
@@ -120,8 +123,11 @@ export function TeamExample() {
     setInviteOpen(false)
     setEmail('')
     setTeams([])
+    setNotify([])
     setEmailError(undefined)
-    toast.success(`Invitation sent to ${email}`)
+    const told = members.filter((m) => notify.includes(m.email)).map((m) => m.name)
+    const note = told.length > 0 ? ` ${new Intl.ListFormat('en', { type: 'conjunction' }).format(told)} ${told.length === 1 ? 'was' : 'were'} told.` : ''
+    toast.success(`Invitation sent to ${email}.${note}`)
   }
 
   return (
@@ -236,6 +242,16 @@ export function TeamExample() {
                 </FieldControl>
                 <FieldMessage />
               </Field>
+              <div className="grid gap-1.5">
+                <span aria-hidden="true" className="text-small font-medium text-fg">Tell teammates</span>
+                <div className="rounded-md border border-border">
+                  <List aria-label="Tell teammates" selectionMode="multiple" selected={notify} onSelectedChange={setNotify}>
+                    {members.filter((m) => m.status === 'Active').map((m) => (
+                      <ListItem key={m.email} id={m.email} title={m.name} description={m.role} />
+                    ))}
+                  </List>
+                </div>
+              </div>
             </SheetBody>
             <SheetFooter>
               <Button type="button" variant="outline" onClick={() => setInviteOpen(false)}>

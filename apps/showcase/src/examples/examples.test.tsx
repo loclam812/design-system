@@ -176,6 +176,29 @@ describe('team', () => {
     expect(teams).toHaveTextContent('Billing')
   })
 
+  it('picks teammates to notify from a selectable list of active members, and names them in the toast', async () => {
+    const user = userEvent.setup()
+    const success = vi.spyOn(toast, 'success')
+    render(<TeamExample />)
+    await user.click(screen.getByRole('button', { name: 'Invite teammate' }))
+    const notify = screen.getByRole('listbox', { name: 'Tell teammates' })
+    expect(notify).toHaveAttribute('aria-multiselectable', 'true')
+    expect(within(notify).getAllByRole('option').map((option) => option.textContent)).toEqual([
+      expect.stringContaining('Anna Hahn'),
+      expect.stringContaining('Chidi Okafor'),
+      expect.stringContaining('Ingrid Lindqvist'),
+      expect.stringContaining('Marta Kowalski'),
+    ])
+    await user.click(within(notify).getByRole('option', { name: /Chidi Okafor/ }))
+    await user.click(within(notify).getByRole('option', { name: /Marta Kowalski/ }))
+    await user.type(screen.getByRole('textbox', { name: /Work email/ }), 'new.person@praxis-mitte.de')
+    await user.click(screen.getByRole('button', { name: 'Send invitation' }))
+    expect(success).toHaveBeenLastCalledWith('Invitation sent to new.person@praxis-mitte.de. Chidi Okafor and Marta Kowalski were told.')
+    success.mockRestore()
+    await user.click(screen.getByRole('button', { name: 'Invite teammate' }))
+    expect(within(screen.getByRole('listbox', { name: 'Tell teammates' })).queryAllByRole('option', { selected: true })).toHaveLength(0)
+  })
+
   it("removes a member from the row's ⋯ menu, never from a bare button", async () => {
     const user = userEvent.setup()
     render(<TeamExample />)

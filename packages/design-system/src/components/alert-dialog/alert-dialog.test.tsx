@@ -104,4 +104,15 @@ describe('AlertDialog where both buttons act', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Open' }))
     expect(screen.getByRole('button', { name: 'Save changes' })).toHaveFocus()
   })
+
+  it('names its close button from labels', () => {
+    render(
+      <AlertDialog open>
+        <AlertDialogContent showClose labels={{ close: 'Schließen' }}>
+          <AlertDialogHeader><AlertDialogTitle>Änderungen speichern?</AlertDialogTitle><AlertDialogDescription>Sonst gehen sie verloren.</AlertDialogDescription></AlertDialogHeader>
+        </AlertDialogContent>
+      </AlertDialog>,
+    )
+    expect(screen.getByRole('button', { name: 'Schließen' })).toBeInTheDocument()
+  })
 })

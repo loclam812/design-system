@@ -23,6 +23,10 @@ export interface SecondaryAction {
   onSelect: () => void
 }
 
+export interface PageHeaderLabels {
+  moreActions?: string
+}
+
 export interface PageHeaderProps extends Omit<ComponentProps<'div'>, 'title'> {
   title: ReactNode
   description?: ReactNode
@@ -38,6 +42,7 @@ export interface PageHeaderProps extends Omit<ComponentProps<'div'>, 'title'> {
   secondaryActions?: SecondaryAction[]
   /** The heading level of the title. Default 1. */
   headingLevel?: 1 | 2 | 3 | 4 | 5 | 6
+  labels?: PageHeaderLabels
 }
 
 /**
@@ -48,8 +53,9 @@ export interface PageHeaderProps extends Omit<ComponentProps<'div'>, 'title'> {
  * - Breadcrumb only on pages below the top level.
  * - One h1 per page: use `headingLevel={2}` when the header sits inside a region that already has the page h1.
  * - 24px from the header to the content, on every page.
+ * - Words come in `labels` (moreActions).
  */
-export function PageHeader({ title, description, meta, breadcrumb, leading, actions, secondaryActions = [], headingLevel = 1, className, ...props }: PageHeaderProps) {
+export function PageHeader({ title, description, meta, breadcrumb, leading, actions, secondaryActions = [], headingLevel = 1, labels, className, ...props }: PageHeaderProps) {
   const Heading = `h${headingLevel}` as const
   return (
     <div data-slot="page-header" className={cn('grid gap-2', className)} {...props}>
@@ -73,7 +79,7 @@ export function PageHeader({ title, description, meta, breadcrumb, leading, acti
             {secondaryActions.length > 0 && (
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button variant="outline" iconOnly aria-label="More actions" className="hidden @max-[640px]:inline-flex">
+                  <Button variant="outline" iconOnly aria-label={labels?.moreActions ?? 'More actions'} className="hidden @max-[640px]:inline-flex">
                     <MoreHorizontal aria-hidden />
                   </Button>
                 </DropdownMenuTrigger>

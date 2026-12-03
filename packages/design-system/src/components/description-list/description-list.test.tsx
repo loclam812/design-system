@@ -146,3 +146,28 @@ describe('DescriptionItem change and action', () => {
     expect(chart!.compareDocumentPosition(document.querySelector('[data-slot=description-action]')!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   })
 })
+
+describe('DescriptionItem labels', () => {
+  it('reads the trend and the tone in the given words', () => {
+    render(
+      <DescriptionList layout="stacked">
+        <DescriptionItem label="Umsatz" change="3 zur Vorwoche" trend="up" tone="good" labels={{ up: 'gestiegen ', down: 'gesunken ', better: ', besser', worse: ', schlechter' }}>
+          12
+        </DescriptionItem>
+      </DescriptionList>,
+    )
+    const change = document.querySelector('[data-slot=description-change]')!
+    expect(change).toHaveTextContent('gestiegen 3 zur Vorwoche, besser')
+  })
+
+  it('reads a fall and a worse change in the given words', () => {
+    render(
+      <DescriptionList layout="stacked">
+        <DescriptionItem label="Wartezeit" change="4 Min. zur Vorwoche" trend="down" tone="bad" labels={{ down: 'gesunken ', worse: ', schlechter' }}>
+          18
+        </DescriptionItem>
+      </DescriptionList>,
+    )
+    expect(document.querySelector('[data-slot=description-change]')).toHaveTextContent('gesunken 4 Min. zur Vorwoche, schlechter')
+  })
+})

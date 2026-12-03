@@ -3,15 +3,24 @@ import type { ComponentProps } from 'react'
 import { cn } from '../../lib/cn.js'
 import { focusRing } from '../../lib/focus.js'
 
+export interface BreadcrumbLabels {
+  breadcrumb?: string
+}
+
+export interface BreadcrumbProps extends ComponentProps<'nav'> {
+  labels?: BreadcrumbLabels
+}
+
 /**
  * Rules:
  * - Shows where the page sits in the hierarchy. The last item is the current page and is not a link.
  * - Hidden on top-level pages.
  * - `className` styles the inner list; other props go to the nav.
+ * - Words come in `labels` (breadcrumb).
  */
-export function Breadcrumb({ className, children, ...props }: ComponentProps<'nav'>) {
+export function Breadcrumb({ className, children, labels, ...props }: BreadcrumbProps) {
   return (
-    <nav data-slot="breadcrumb" aria-label="Breadcrumb" {...props}>
+    <nav data-slot="breadcrumb" aria-label={labels?.breadcrumb ?? 'Breadcrumb'} {...props}>
       <ol className={cn('flex list-none flex-wrap items-center gap-1.5 p-0 text-body', className)}>{children}</ol>
     </nav>
   )

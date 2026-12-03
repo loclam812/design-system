@@ -8,11 +8,17 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '../s
 
 const ShellContext = createContext(false)
 
+export interface AppShellLabels {
+  navigation?: string
+  close?: string
+}
+
 export interface AppShellProps extends Omit<ComponentProps<'div'>, 'children'> {
   /** A SideNav. Shown as the 220px sidebar, and as the drawer below 640px. */
   nav: ReactNode
   /** An AppBar. */
   appBar: ReactNode
+  labels?: AppShellLabels
   children: ReactNode
 }
 
@@ -27,8 +33,9 @@ export interface AppShellProps extends Omit<ComponentProps<'div'>, 'children'> {
  * - Page padding 24px, 16px below 640px. Below 640px the sidebar becomes a drawer behind the menu button.
  * - Tables use the full width; forms and reading content cap at about 720px.
  * - Error pages keep the AppShell around them, so navigation still works.
+ * - Words come in `labels` (navigation: the drawer's title, close: its X).
  */
-export function AppShell({ nav, appBar, children, className, ...props }: AppShellProps) {
+export function AppShell({ nav, appBar, labels, children, className, ...props }: AppShellProps) {
   const [drawerOpen, setDrawerOpen] = useState(false)
 
   function closeOnNavigate(event: MouseEvent<HTMLElement>) {
@@ -51,7 +58,7 @@ export function AppShell({ nav, appBar, children, className, ...props }: AppShel
           </div>
         </div>
         <SheetContent side="left" className="w-[min(280px,85vw)] min-[480px]:w-[min(280px,85vw)]" aria-describedby={undefined} onClick={closeOnNavigate}>
-          <SheetHeader><SheetTitle>Navigation</SheetTitle></SheetHeader>
+          <SheetHeader labels={{ close: labels?.close }}><SheetTitle>{labels?.navigation ?? 'Navigation'}</SheetTitle></SheetHeader>
           {nav}
         </SheetContent>
       </div>
@@ -60,8 +67,20 @@ export function AppShell({ nav, appBar, children, className, ...props }: AppShel
   )
 }
 
-export function SideNav({ className, ...props }: ComponentProps<'nav'>) {
-  return <nav data-slot="side-nav" aria-label="Main" className={cn('flex flex-1 flex-col gap-0.5 p-3', className)} {...props} />
+export interface SideNavLabels {
+  main?: string
+}
+
+export interface SideNavProps extends ComponentProps<'nav'> {
+  labels?: SideNavLabels
+}
+
+/**
+ * Rules:
+ * - Words come in `labels` (main).
+ */
+export function SideNav({ labels, className, ...props }: SideNavProps) {
+  return <nav data-slot="side-nav" aria-label={labels?.main ?? 'Main'} className={cn('flex flex-1 flex-col gap-0.5 p-3', className)} {...props} />
 }
 
 export interface SideNavItemProps extends ComponentProps<'a'> {
@@ -102,19 +121,25 @@ export function SideNavFooter({ className, ...props }: ComponentProps<'div'>) {
   return <div data-slot="side-nav-footer" className={cn('mt-auto flex items-center gap-2 border-t border-border pt-3 text-small text-fg-muted', className)} {...props} />
 }
 
+export interface AppBarLabels {
+  openNavigation?: string
+}
+
 export interface AppBarProps extends Omit<ComponentProps<'header'>, 'children'> {
   /** Global search, for example an InputGroup. */
   search?: ReactNode
   /** Right-aligned actions such as help and the user menu. */
   actions?: ReactNode
+  labels?: AppBarLabels
 }
 
 /**
  * Rules:
  * - 56px high. Slots: menu button (automatic below 640px), search, right actions.
  * - The menu button opens the AppShell drawer and only appears below 640px.
+ * - Words come in `labels` (openNavigation).
  */
-export function AppBar({ search, actions, className, ...props }: AppBarProps) {
+export function AppBar({ search, actions, labels, className, ...props }: AppBarProps) {
   const inShell = use(ShellContext)
   return (
     <header
@@ -124,7 +149,7 @@ export function AppBar({ search, actions, className, ...props }: AppBarProps) {
     >
       {inShell && (
         <SheetTrigger asChild>
-          <Button variant="ghost" size="sm" iconOnly aria-label="Open navigation" className="hidden @max-[640px]:inline-flex">
+          <Button variant="ghost" size="sm" iconOnly aria-label={labels?.openNavigation ?? 'Open navigation'} className="hidden @max-[640px]:inline-flex">
             <Menu aria-hidden />
           </Button>
         </SheetTrigger>

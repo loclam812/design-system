@@ -19,6 +19,12 @@ const matchReadable = (_value: string, search: string, keywords: string[] = []) 
 
 const isMac = () => typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform)
 
+export interface CommandPaletteLabels {
+  tryAnother?: string
+  cancel?: string
+  noResults?: (query: string) => string
+}
+
 export interface CommandPaletteProps {
   open: boolean
   onOpenChange: (open: boolean) => void
@@ -31,16 +37,17 @@ export interface CommandPaletteProps {
   label?: string
   /** Listen for ⌘K / Ctrl+K. On by default; turn it off on every palette but the app's one. */
   shortcut?: boolean
+  labels?: CommandPaletteLabels
   /** CommandGroups: Recent, Pages, Records, Actions. */
   children: ReactNode
 }
 
-function Empty() {
+function Empty({ tryAnother, noResults }: { tryAnother?: string; noResults?: (query: string) => string }) {
   const search = useCommandState((state) => state.search)
   return (
     <Command.Empty className="grid gap-1 px-4 py-8 text-center">
-      <span className="text-body font-medium">No results for "{search}"</span>
-      <span className="text-small text-fg-muted">Try another word or a shorter one.</span>
+      <span className="text-body font-medium">{noResults?.(search) ?? `No results for "${search}"`}</span>
+      <span className="text-small text-fg-muted">{tryAnother ?? 'Try another word or a shorter one.'}</span>
     </Command.Empty>
   )
 }
@@ -57,8 +64,9 @@ function Empty() {
  * - Choosing an item closes the palette, then runs it. An action that needs a confirm or more input opens the product's AlertDialog or Dialog after the palette closes; there are no nested pages.
  * - Below 640px the palette fills the width at the top of the screen, with Cancel.
  * - A `shortcut` on an item is a hint only; the product binds the key itself.
+ * - Words come in `labels` (tryAnother, cancel, noResults).
  */
-export function CommandPalette({ open, onOpenChange, onQueryChange, loading = false, shortcut = true, placeholder = 'Search pages, records and actions', label = 'Command palette', children }: CommandPaletteProps) {
+export function CommandPalette({ open, onOpenChange, onQueryChange, loading = false, shortcut = true, placeholder = 'Search pages, records and actions', label = 'Command palette', labels, children }: CommandPaletteProps) {
   const [search, setSearch] = useState('')
   const container = usePortalContainer()
 
@@ -108,11 +116,11 @@ export function CommandPalette({ open, onOpenChange, onQueryChange, loading = fa
                   className="h-12 min-w-0 flex-1 bg-transparent text-body outline-hidden placeholder:text-fg-muted"
                 />
                 <DialogPrimitive.Close asChild>
-                  <Button variant="ghost" size="sm" className="min-[640px]:hidden">Cancel</Button>
+                  <Button variant="ghost" size="sm" className="min-[640px]:hidden">{labels?.cancel ?? 'Cancel'}</Button>
                 </DialogPrimitive.Close>
               </div>
               <Command.List className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-1.5">
-                {!loading && <Empty />}
+                {!loading && <Empty tryAnother={labels?.tryAnother} noResults={labels?.noResults} />}
                 {children}
               </Command.List>
             </Command>
@@ -192,11 +200,19 @@ export function CommandLoading({ children = 'Searching…' }: { children?: React
   )
 }
 
-export function CommandError({ children, onRetry }: { children: ReactNode; onRetry: () => void }) {
+export interface CommandErrorLabels {
+  retry?: string
+}
+
+/**
+ * Rules:
+ * - Words come in `labels` (retry).
+ */
+export function CommandError({ children, onRetry, labels }: { children: ReactNode; onRetry: () => void; labels?: CommandErrorLabels }) {
   return (
     <div role="status" className="flex items-center gap-2.5 px-2.5 py-2 text-small text-fg-muted">
       <span className="min-w-0 flex-1">{children}</span>
-      <Button variant="outline" size="sm" onClick={onRetry}>Retry</Button>
+      <Button variant="outline" size="sm" onClick={onRetry}>{labels?.retry ?? 'Retry'}</Button>
     </div>
   )
 }
@@ -204,12 +220,14 @@ export function CommandError({ children, onRetry }: { children: ReactNode; onRet
 export interface CommandPaletteTriggerProps extends Omit<ComponentProps<'button'>, 'children'> {
   /** The text it shows, like a search field's placeholder. */
   placeholder?: string
+  /** The name of the Ctrl key in the shortcut it shows off a Mac. */
+  controlKey?: string
 }
 
 /** The search field in the AppBar: a button that opens the palette and shows the platform's shortcut. */
-export function CommandPaletteTrigger({ placeholder = 'Search', className, ...props }: CommandPaletteTriggerProps) {
-  const [keys, setKeys] = useState('Ctrl K')
-  useEffect(() => setKeys(isMac() ? '⌘K' : 'Ctrl K'), [])
+export function CommandPaletteTrigger({ placeholder = 'Search', controlKey = 'Ctrl', className, ...props }: CommandPaletteTriggerProps) {
+  const [keys, setKeys] = useState(`${controlKey} K`)
+  useEffect(() => setKeys(isMac() ? '⌘K' : `${controlKey} K`), [controlKey])
   return (
     <button type="button" data-slot="command-palette-trigger" aria-label={placeholder} aria-keyshortcuts={keys === '⌘K' ? 'Meta+K' : 'Control+K'} className={cn(selectTriggerClasses, focusRing, 'w-full max-w-80 text-fg-muted', className)} {...props}>
       <span className="flex min-w-0 items-center gap-2">

@@ -19,7 +19,7 @@ export const layoutEntries: CatalogEntry[] = [
     group: 'Layout',
     summary: 'The application frame: side navigation, app bar and a responsive drawer.',
     exports: ['AppBar', 'AppShell', 'SideNav', 'SideNavFooter', 'SideNavItem', 'SideNavLabel'],
-    ruleKeys: ['AppShell', 'SideNavItem', 'AppBar'],
+    ruleKeys: ['AppShell', 'SideNav', 'SideNavItem', 'AppBar'],
     Thumbnail: T.AppShellThumb,
     demos: demosOf('app-shell', [['default', 'Shell with navigation and search', { frame: true }]]),
   },

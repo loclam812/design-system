@@ -12,12 +12,21 @@ export function paginationSlots(page: number, total: number): PaginationSlot[] {
   return [1, '…', page - 1, page, page + 1, '…', total]
 }
 
+export interface PaginationLabels {
+  navigation?: string
+  previousPage?: string
+  nextPage?: string
+  page?: (page: number) => string
+  count?: (page: number, pageCount: number) => string
+}
+
 export interface PaginationProps extends Omit<ComponentProps<'nav'>, 'onChange'> {
   page: number
   pageCount: number
   onPageChange: (page: number) => void
   /** Show "Page 2 of 12" after the controls. */
   showCount?: boolean
+  labels?: PaginationLabels
 }
 
 /**
@@ -26,9 +35,10 @@ export interface PaginationProps extends Omit<ComponentProps<'nav'>, 'onChange'>
  * - The last page shows the total; "10 11 12" would only take space.
  * - "…" always hides 2 or more pages; a single hidden page is shown as its number.
  * - Expects 1 <= page <= pageCount.
+ * - Words come in `labels` (navigation, previousPage, nextPage, page, count).
  * - Focus stays on the clicked control after re-render; if that control becomes disabled, focus moves to the current page.
  */
-export function Pagination({ ref, page, pageCount, onPageChange, showCount = false, className, ...props }: PaginationProps) {
+export function Pagination({ ref, page, pageCount, onPageChange, showCount = false, labels, className, ...props }: PaginationProps) {
   const navRef = useRef<HTMLElement>(null)
   const pending = useRef<number | null>(null)
 
@@ -59,11 +69,11 @@ export function Pagination({ ref, page, pageCount, onPageChange, showCount = fal
     <nav
       ref={setNav}
       data-slot="pagination"
-      aria-label="Pagination"
+      aria-label={labels?.navigation ?? 'Pagination'}
       className={cn('flex flex-wrap items-center gap-1', className)}
       {...props}
     >
-      <Button variant="ghost" size="sm" iconOnly aria-label="Previous page" disabled={page <= 1} onClick={() => go(page - 1)}>
+      <Button variant="ghost" size="sm" iconOnly aria-label={labels?.previousPage ?? 'Previous page'} disabled={page <= 1} onClick={() => go(page - 1)}>
         <ChevronLeft />
       </Button>
       {paginationSlots(page, pageCount).map((slot, i) =>
@@ -74,7 +84,7 @@ export function Pagination({ ref, page, pageCount, onPageChange, showCount = fal
             key={slot}
             variant="ghost"
             size="sm"
-            aria-label={`Page ${slot}`}
+            aria-label={labels?.page?.(slot) ?? `Page ${slot}`}
             aria-current={slot === page ? 'page' : undefined}
             className={cn('min-w-control-sm px-2 tabular-nums', slot === page && 'bg-primary-soft text-primary-soft-fg not-disabled:hover:bg-primary-soft')}
             onClick={() => go(slot)}
@@ -83,10 +93,10 @@ export function Pagination({ ref, page, pageCount, onPageChange, showCount = fal
           </Button>
         ),
       )}
-      <Button variant="ghost" size="sm" iconOnly aria-label="Next page" disabled={page >= pageCount} onClick={() => go(page + 1)}>
+      <Button variant="ghost" size="sm" iconOnly aria-label={labels?.nextPage ?? 'Next page'} disabled={page >= pageCount} onClick={() => go(page + 1)}>
         <ChevronRight />
       </Button>
-      {showCount && <span className="ml-2 text-small tabular-nums text-fg-muted">Page {page} of {pageCount}</span>}
+      {showCount && <span className="ml-2 text-small tabular-nums text-fg-muted">{labels?.count?.(page, pageCount) ?? `Page ${page} of ${pageCount}`}</span>}
     </nav>
   )
 }

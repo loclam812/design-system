@@ -171,3 +171,109 @@ describe('FilterBar', () => {
     expect(trigger(/^Status/)).toHaveTextContent(/^Status$/)
   })
 })
+
+describe('FilterBar labels', () => {
+  const bar = {
+    filters: (count: number) => (count > 0 ? `Filter (${count})` : 'Filter'),
+    clearAll: 'Alle löschen',
+    close: 'Schließen',
+    showResults: (count?: number) => (count === undefined ? 'Ergebnisse anzeigen' : `${count} Ergebnisse anzeigen`),
+  }
+  const filter = {
+    remove: (label: string) => `Filter ${label} entfernen`,
+    search: (label: string) => `${label} durchsuchen`,
+    loading: 'Optionen werden geladen',
+    error: 'Optionen konnten nicht geladen werden.',
+    retry: 'Erneut versuchen',
+    noResults: (query: string) => `Keine Ergebnisse für „${query}“`,
+    selected: (count: number) => `${count} ausgewählt`,
+    selectedOption: ', ausgewählt',
+    clear: 'Leeren',
+  }
+
+  it('takes the words of the bar, its sheet and its filters from labels', async () => {
+    const user = userEvent.setup()
+    const onRetry = vi.fn()
+    const { rerender } = render(
+      <FilterBar onClearAll={() => {}} results={12} labels={bar}>
+        <FilterSelect label="Status" options={statuses} value="shipped" onValueChange={() => {}} labels={filter} />
+        <FilterMultiSelect label="Kategorie" options={owners} value={['ana', 'ben']} onValueChange={() => {}} labels={filter} />
+      </FilterBar>,
+    )
+    await user.click(screen.getByRole('button', { name: 'Filter (2)' }))
+    const sheet = screen.getByRole('dialog', { name: 'Filter' })
+    expect(within(sheet).getByRole('button', { name: 'Alle löschen' })).toBeInTheDocument()
+    expect(within(sheet).getByRole('button', { name: '12 Ergebnisse anzeigen' })).toBeInTheDocument()
+    expect(within(sheet).getByRole('button', { name: 'Schließen' })).toBeInTheDocument()
+    await user.keyboard('{Escape}')
+    expect(screen.getAllByRole('button', { name: 'Filter Status entfernen' })).toHaveLength(1)
+    await user.click(screen.getByRole('button', { name: /^Kategorie/ }))
+    expect(screen.getByRole('option', { name: 'Ana, ausgewählt' })).toBeInTheDocument()
+    await user.type(screen.getByRole('combobox', { name: 'Kategorie durchsuchen' }), 'zzz')
+    expect(screen.getByText('Keine Ergebnisse für „zzz“')).toBeInTheDocument()
+    await user.clear(screen.getByRole('combobox', { name: 'Kategorie durchsuchen' }))
+    expect(screen.getByText('2 ausgewählt')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Leeren' })).toBeInTheDocument()
+    await user.keyboard('{Escape}')
+    rerender(
+      <FilterBar onClearAll={() => {}} labels={bar}>
+        <FilterMultiSelect label="Owner" options={owners} value={[]} onValueChange={() => {}} loading labels={filter} />
+      </FilterBar>,
+    )
+    await user.click(screen.getByRole('button', { name: /^Owner/ }))
+    expect(screen.getByText('Optionen werden geladen')).toBeInTheDocument()
+    await user.keyboard('{Escape}')
+    rerender(
+      <FilterBar onClearAll={() => {}} labels={bar}>
+        <FilterMultiSelect label="Owner" options={owners} value={[]} onValueChange={() => {}} error onRetry={onRetry} labels={filter} />
+      </FilterBar>,
+    )
+    await user.click(screen.getByRole('button', { name: /^Owner/ }))
+    expect(screen.getByText(/Optionen konnten nicht geladen werden\./)).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Erneut versuchen' }))
+    expect(onRetry).toHaveBeenCalledOnce()
+  })
+
+  it('names the search field and the words of a multi filter inside the sheet from labels', async () => {
+    const user = userEvent.setup()
+    render(
+      <FilterBar onClearAll={() => {}} labels={bar}>
+        <FilterMultiSelect label="Kategorie" options={owners} value={[owners[0]!.value]} onValueChange={() => {}} labels={filter} />
+      </FilterBar>,
+    )
+    await user.click(screen.getByRole('button', { name: 'Filter (1)' }))
+    const sheet = screen.getByRole('dialog', { name: 'Filter' })
+    await user.click(within(sheet).getByRole('combobox', { name: /Kategorie/ }))
+    expect(screen.getByPlaceholderText('Kategorie durchsuchen')).toBeInTheDocument()
+    expect(screen.getByText('1 ausgewählt')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Leeren' })).toBeInTheDocument()
+    await user.type(screen.getByPlaceholderText('Kategorie durchsuchen'), 'zzz')
+    expect(screen.getByText('Keine Ergebnisse für „zzz“')).toBeInTheDocument()
+  })
+
+  it('names the chips of a multi filter inside the sheet from labels', async () => {
+    const user = userEvent.setup()
+    render(
+      <FilterBar onClearAll={() => {}} labels={bar}>
+        <FilterMultiSelect label="Kategorie" options={owners} value={owners.slice(0, 1).map((owner) => owner.value)} onValueChange={() => {}} labels={{ ...filter, removeOption: (name: string) => `${name} abwählen` }} />
+      </FilterBar>,
+    )
+    await user.click(screen.getByRole('button', { name: 'Filter (1)' }))
+    expect(screen.getByTitle(`${owners[0]!.label} abwählen`)).toBeInTheDocument()
+  })
+
+  it('falls back to the English words when a label is explicitly undefined', () => {
+    render(<FilterBar onClearAll={() => {}} labels={{ clearAll: undefined, filters: undefined }}><FilterSelect label="Status" options={owners} value={owners[0]!.value} onValueChange={() => {}} /></FilterBar>)
+    expect(screen.getByRole('button', { name: 'Clear all' })).toBeInTheDocument()
+  })
+
+  it('names the date filter remove button from labels', () => {
+    render(
+      <FilterBar onClearAll={() => {}} labels={bar}>
+        <FilterDateRange label="Datum" value={{ from: new Date(2026, 10, 1), to: new Date(2026, 10, 30) }} onValueChange={() => {}} labels={filter} />
+      </FilterBar>,
+    )
+    expect(screen.getByRole('button', { name: 'Filter Datum entfernen' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Alle löschen' })).toBeInTheDocument()
+  })
+})

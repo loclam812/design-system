@@ -102,3 +102,45 @@ describe('Timeline', () => {
     expect(document.querySelector('[data-slot=timeline-event]')).toHaveClass('@max-[480px]:flex-col')
   })
 })
+
+describe('Timeline labels', () => {
+  const german = {
+    loading: 'Aktivität wird geladen',
+    error: 'Aktivität konnte nicht geladen werden.',
+    retry: 'Erneut versuchen',
+    emptyTitle: 'Noch keine Aktivität',
+    emptyDescription: 'Änderungen und Notizen erscheinen hier.',
+    showOlder: 'Ältere anzeigen',
+    olderError: 'Ältere Aktivität konnte nicht geladen werden.',
+    showMore: 'Mehr anzeigen',
+    showLess: 'Weniger anzeigen',
+  }
+
+  it('takes every word from labels', async () => {
+    const user = userEvent.setup()
+    const onRetry = vi.fn()
+    const { rerender } = render(<Timeline events={[]} loading labels={german} />)
+    expect(screen.getByRole('status')).toHaveTextContent('Aktivität wird geladen')
+    rerender(<Timeline events={[]} error onRetry={onRetry} labels={german} />)
+    expect(screen.getByRole('status')).toHaveTextContent('Aktivität konnte nicht geladen werden.')
+    await user.click(screen.getByRole('button', { name: 'Erneut versuchen' }))
+    expect(onRetry).toHaveBeenCalledOnce()
+    rerender(<Timeline events={[]} labels={german} />)
+    expect(screen.getByText('Noch keine Aktivität')).toBeInTheDocument()
+    expect(screen.getByText('Änderungen und Notizen erscheinen hier.')).toBeInTheDocument()
+    rerender(<Timeline events={events} now={now} labels={german} onShowOlder={() => {}} />)
+    expect(screen.getByRole('button', { name: 'Ältere anzeigen' })).toBeInTheDocument()
+    rerender(<Timeline events={events} now={now} labels={german} onShowOlder={() => {}} olderError />)
+    expect(screen.getByRole('status')).toHaveTextContent('Ältere Aktivität konnte nicht geladen werden.')
+    expect(screen.getByRole('button', { name: 'Erneut versuchen' })).toBeInTheDocument()
+  })
+
+  it('names the note toggle from labels', async () => {
+    const user = userEvent.setup()
+    const scrollHeight = vi.spyOn(HTMLElement.prototype, 'scrollHeight', 'get').mockReturnValue(100)
+    render(<Timeline events={[events[2]!]} now={now} labels={german} />)
+    await user.click(screen.getByRole('button', { name: 'Mehr anzeigen' }))
+    expect(screen.getByRole('button', { name: 'Weniger anzeigen' })).toBeInTheDocument()
+    scrollHeight.mockRestore()
+  })
+})

@@ -69,3 +69,10 @@ describe('Page', () => {
     expect(screen.getByText('content')).toHaveClass('grid', 'min-w-0', 'grid-cols-1')
   })
 })
+
+describe('PageHeader labels', () => {
+  it('names the overflow button from German labels', () => {
+    render(<PageHeader title="Patienten" secondaryActions={[{ label: 'Exportieren', onSelect: () => {} }]} labels={{ moreActions: 'Weitere Aktionen' }} />)
+    expect(screen.getByRole('button', { name: 'Weitere Aktionen', hidden: true })).toBeInTheDocument()
+  })
+})

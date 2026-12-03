@@ -58,4 +58,15 @@ describe('Sheet', () => {
     await userEvent.click(document.querySelector('[data-slot="sheet-overlay"]') as HTMLElement)
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
+
+  it('names its close button from labels', () => {
+    render(
+      <Sheet open>
+        <SheetContent>
+          <SheetHeader labels={{ close: 'Schließen' }}><SheetTitle>Anna Weber</SheetTitle><SheetDescription>Akte</SheetDescription></SheetHeader>
+        </SheetContent>
+      </Sheet>,
+    )
+    expect(screen.getByRole('button', { name: 'Schließen' })).toBeInTheDocument()
+  })
 })

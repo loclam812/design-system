@@ -2,7 +2,7 @@ import { cva, type VariantProps } from 'class-variance-authority'
 import { Dialog as SheetPrimitive } from 'radix-ui'
 import type { ComponentProps } from 'react'
 import { cn } from '../../lib/cn.js'
-import { CloseIconButton, dialogDescriptionClasses, dialogFooterClasses, dialogScrimClasses, dialogTitleClasses } from '../dialog/dialog.js'
+import { CloseIconButton, type DialogLabels, dialogDescriptionClasses, dialogFooterClasses, dialogScrimClasses, dialogTitleClasses } from '../dialog/dialog.js'
 import { usePortalContainer } from '../../lib/portal-container.js'
 
 export const Sheet = SheetPrimitive.Root
@@ -29,7 +29,7 @@ export interface SheetContentProps extends ComponentProps<typeof SheetPrimitive.
  * Rules:
  * - For the details or edit form of one item from a list. The list stays visible on wide screens.
  * - Opens from the right, 400px wide (640px for long forms), full width below 480px.
- * - Always has an X (in SheetHeader). Primary action on the right in the footer.
+ * - Always has an X (in SheetHeader), named from SheetHeader's `labels` (close). Primary action on the right in the footer.
  * - Closing with unsaved changes asks first, using the "Save changes?" AlertDialog.
  * - One level only. A sheet never opens another sheet.
  */
@@ -42,12 +42,12 @@ export function SheetContent({ className, side, size, ...props }: SheetContentPr
   )
 }
 
-export function SheetHeader({ className, children, ...props }: ComponentProps<'header'>) {
+export function SheetHeader({ className, children, labels, ...props }: ComponentProps<'header'> & { labels?: DialogLabels }) {
   return (
     <header data-slot="sheet-header" className={cn('flex items-start justify-between gap-3 border-b border-border px-5 py-4', className)} {...props}>
       <div className="grid gap-0.5">{children}</div>
       <SheetPrimitive.Close asChild>
-        <CloseIconButton className="-mr-1.5 -mt-1" />
+        <CloseIconButton labels={labels} className="-mr-1.5 -mt-1" />
       </SheetPrimitive.Close>
     </header>
   )

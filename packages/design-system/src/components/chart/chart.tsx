@@ -17,6 +17,26 @@ type Format = (value: number) => string
 const defaultFormat = (locale?: string): Format => (value) =>
   new Intl.NumberFormat(locale, { notation: Math.abs(value) >= 10_000 ? 'compact' : 'standard', maximumFractionDigits: 1 }).format(value)
 
+const defaultLineSummary = (title: string, names: string[], from: string, to: string, latest: { name: string; value: string | null }[]) =>
+  `${title}: ${names.join(' and ')}, ${from} to ${to}. Latest: ${latest.map((point) => `${point.name} ${point.value ?? 'no data'}`).join(', ')}.`
+
+export interface ChartLabels {
+  loading?: string
+  error?: string
+  retry?: string
+  emptyTitle?: string
+  emptyDescription?: string
+  chart?: string
+  table?: string
+  legend?: string
+  noData?: string
+  view?: (title: string) => string
+  sparklineSummary?: (label: string, from: string, to: string, high: string, low: string) => string
+  barSummary?: (title: string, highest: string, lowest: string) => string
+  /** `latest` holds each series' last value, formatted, or `null` when it has none. */
+  lineSummary?: (title: string, series: string[], from: string, to: string, latest: { name: string; value: string | null }[]) => string
+}
+
 interface ChartStateProps {
   /** Names the chart: its table, its view switch, and the start of its summary. */
   title: string
@@ -26,6 +46,8 @@ interface ChartStateProps {
   loading?: boolean
   error?: boolean
   onRetry?: () => void
+  /** Replaces the fixed words. Named `chartLabels` because LineChart's `labels` are its x-axis labels. */
+  chartLabels?: ChartLabels
   className?: string
 }
 
@@ -71,6 +93,7 @@ function ChartFrame({
   loading,
   error,
   onRetry,
+  chartLabels,
   empty,
   table,
   className,
@@ -80,7 +103,7 @@ function ChartFrame({
   if (loading) {
     return (
       <div data-slot="chart" className={cn('grid gap-2', className)}>
-        <span role="status" className="sr-only">Loading chart</span>
+        <span role="status" className="sr-only">{chartLabels?.loading ?? 'Loading chart'}</span>
         <Skeleton className="h-45 w-full" />
       </div>
     )
@@ -88,17 +111,17 @@ function ChartFrame({
   if (error) {
     return (
       <div data-slot="chart" role="status" className={cn('flex flex-wrap items-center gap-3 text-small text-fg-muted', className)}>
-        Could not load the chart.
-        {onRetry && <Button variant="outline" size="sm" onClick={onRetry}>Retry</Button>}
+        {chartLabels?.error ?? 'Could not load the chart.'}
+        {onRetry && <Button variant="outline" size="sm" onClick={onRetry}>{chartLabels?.retry ?? 'Retry'}</Button>}
       </div>
     )
   }
-  if (empty) return <EmptyState data-slot="chart" className={className} title="No data for this period" description="Values appear here once there are some." />
+  if (empty) return <EmptyState data-slot="chart" className={className} title={chartLabels?.emptyTitle ?? 'No data for this period'} description={chartLabels?.emptyDescription ?? 'Values appear here once there are some.'} />
   return (
     <div data-slot="chart" className={cn('grid gap-3', className)}>
-      <SegmentedControl aria-label={`${title} view`} value={view} onValueChange={setView} className="justify-self-end">
-        <SegmentedControlItem value="chart">Chart</SegmentedControlItem>
-        <SegmentedControlItem value="table">Table</SegmentedControlItem>
+      <SegmentedControl aria-label={chartLabels?.view?.(title) ?? `${title} view`} value={view} onValueChange={setView} className="justify-self-end">
+        <SegmentedControlItem value="chart">{chartLabels?.chart ?? 'Chart'}</SegmentedControlItem>
+        <SegmentedControlItem value="table">{chartLabels?.table ?? 'Table'}</SegmentedControlItem>
       </SegmentedControl>
       {view === 'table' ? table : children}
     </div>
@@ -124,6 +147,7 @@ export interface SparklineProps {
   formatValue?: Format
   locale?: string
   className?: string
+  chartLabels?: ChartLabels
 }
 
 /**
@@ -132,8 +156,9 @@ export interface SparklineProps {
  * Rules:
  * - Put it under a key figure (DescriptionItem `chart`); the figure and its change text carry the numbers, the sparkline only the shape.
  * - One series, in the brand colour. `label` names the figure for screen readers.
+ * - Words come in `chartLabels` (sparklineSummary).
  */
-export function Sparkline({ label, values, formatValue, locale, className }: SparklineProps) {
+export function Sparkline({ label, values, formatValue, locale, className, chartLabels }: SparklineProps) {
   if (values.length < 2) return null
   const format = formatValue ?? defaultFormat(locale)
   const min = Math.min(...values)
@@ -145,7 +170,10 @@ export function Sparkline({ label, values, formatValue, locale, className }: Spa
     <svg
       data-slot="sparkline"
       role="img"
-      aria-label={`${label}: from ${format(values[0]!)} to ${format(values.at(-1)!)}, high ${format(max)}, low ${format(min)}`}
+      aria-label={
+        chartLabels?.sparklineSummary?.(label, format(values[0]!), format(values.at(-1)!), format(max), format(min)) ??
+        `${label}: from ${format(values[0]!)} to ${format(values.at(-1)!)}, high ${format(max)}, low ${format(min)}`
+      }
       viewBox="0 0 100 32"
       preserveAspectRatio="none"
       className={cn('block h-8 w-full overflow-visible', className)}
@@ -171,8 +199,9 @@ export interface BarChartProps extends ChartStateProps {
  * - Bars start at zero; each row ends with its value. Sort by value unless the order means something (days, steps).
  * - One series, in the brand colour. Hover or ← → reads a bar; Chart | Table shows the data as a table.
  * - Loading, error with `onRetry`, and empty are built in.
+ * - Words come in `chartLabels` (loading, error, retry, emptyTitle, emptyDescription, chart, table, view, barSummary).
  */
-export function BarChart({ title, data, formatValue, locale, labelHeading = 'Label', valueHeading = 'Value', className, ...state }: BarChartProps) {
+export function BarChart({ title, data, formatValue, locale, labelHeading = 'Label', valueHeading = 'Value', className, chartLabels, ...state }: BarChartProps) {
   const format = formatValue ?? defaultFormat(locale)
   const { active, setActive, onKeyDown, onFocus, onBlur } = useActivePoint(data.length)
   const values = data.map((item) => item.value)
@@ -190,11 +219,14 @@ export function BarChart({ title, data, formatValue, locale, labelHeading = 'Lab
   )
 
   return (
-    <ChartFrame title={title} className={className} empty={data.length === 0} table={table} {...state}>
+    <ChartFrame title={title} className={className} chartLabels={chartLabels} empty={data.length === 0} table={table} {...state}>
       <div
         role="group"
         tabIndex={0}
-        aria-label={`${title}: highest ${highest.label} ${format(highest.value)}, lowest ${lowest.label} ${format(lowest.value)}`}
+        aria-label={
+          chartLabels?.barSummary?.(title, `${highest.label} ${format(highest.value)}`, `${lowest.label} ${format(lowest.value)}`) ??
+          `${title}: highest ${highest.label} ${format(highest.value)}, lowest ${lowest.label} ${format(lowest.value)}`
+        }
         onKeyDown={onKeyDown}
         onFocus={onFocus}
         onBlur={onBlur}
@@ -243,7 +275,7 @@ export interface LineSeries {
 }
 
 export interface LineChartProps extends ChartStateProps {
-  /** The x-axis labels, oldest first, one per value. */
+  /** The x-axis labels, oldest first, one per value. The component's own words go in `chartLabels`. */
   labels: string[]
   /** Up to 4 series; colour follows the order. */
   series: LineSeries[]
@@ -260,8 +292,9 @@ export interface LineChartProps extends ChartStateProps {
  * - One series uses the brand colour and needs no legend. Two to four take the chart palette in order, with a legend and, from 480px wide, a label at each line's end; colour follows the series, never its rank.
  * - Missing values are `null`: the line breaks there instead of dropping to zero.
  * - Hover or ← → reads every series at a point; Chart | Table shows the data as a table. Loading, error with `onRetry`, and empty are built in.
+ * - Words come in `chartLabels` (loading, error, retry, emptyTitle, emptyDescription, chart, table, legend, noData, view, lineSummary).
  */
-export function LineChart({ title, labels, series, formatValue, locale, labelHeading = 'Label', className, ...state }: LineChartProps) {
+export function LineChart({ title, labels, series, formatValue, locale, labelHeading = 'Label', className, chartLabels, ...state }: LineChartProps) {
   const format = formatValue ?? defaultFormat(locale)
   const [ref, width] = useWidth()
   const { active, setActive, onKeyDown, onFocus, onBlur } = useActivePoint(labels.length)
@@ -285,9 +318,13 @@ export function LineChart({ title, labels, series, formatValue, locale, labelHea
     const index = line.values.findLastIndex((value) => value !== null)
     return { name: line.name, index, value: line.values[index] ?? null }
   })
-  const summary = `${title}: ${lines.map((line) => line.name).join(' and ')}, ${labels[0] ?? ''} to ${labels.at(-1) ?? ''}. Latest: ${latest
-    .map((point) => `${point.name} ${point.value === null ? 'no data' : format(point.value)}`)
-    .join(', ')}.`
+  const summary = (chartLabels?.lineSummary ?? defaultLineSummary)(
+    title,
+    lines.map((line) => line.name),
+    labels[0] ?? '',
+    labels.at(-1) ?? '',
+    latest.map((point) => ({ name: point.name, value: point.value === null ? null : format(point.value) })),
+  )
 
   const path = (values: (number | null)[]) =>
     values.reduce((d, value, index) => (value === null ? `${d} ` : `${d}${d === '' || d.endsWith(' ') ? 'M' : 'L'}${x(index).toFixed(1)},${y(value).toFixed(1)}`), '').replace(/\s+/g, '')
@@ -315,14 +352,14 @@ export function LineChart({ title, labels, series, formatValue, locale, labelHea
         <p key={line.name} className="flex items-center gap-2">
           {several && <span aria-hidden="true" className={cn('size-2 rounded-full', swatches[index])} />}
           <span className="text-fg-muted">{line.name}</span>
-          <span className="ml-auto pl-3 tabular-nums">{line.values[active] === null ? 'No data' : format(line.values[active]!)}</span>
+          <span className="ml-auto pl-3 tabular-nums">{line.values[active] === null ? (chartLabels?.noData ?? 'No data') : format(line.values[active]!)}</span>
         </p>
       ))}
     </>
   )
 
   return (
-    <ChartFrame title={title} className={className} empty={all.length === 0} table={table} {...state}>
+    <ChartFrame title={title} className={className} chartLabels={chartLabels} empty={all.length === 0} table={table} {...state}>
       <div className="grid gap-2">
         <div
           ref={ref}
@@ -380,7 +417,7 @@ export function LineChart({ title, labels, series, formatValue, locale, labelHea
           <span id={liveId} aria-live="polite" className="sr-only">{readout}</span>
         </div>
         {several && (
-          <ul aria-label="Legend" className="flex list-none flex-wrap gap-x-4 gap-y-1 p-0 text-small text-fg-muted">
+          <ul aria-label={chartLabels?.legend ?? 'Legend'} className="flex list-none flex-wrap gap-x-4 gap-y-1 p-0 text-small text-fg-muted">
             {lines.map((line, index) => (
               <li key={line.name} className="flex items-center gap-1.5">
                 <span aria-hidden="true" className={cn('size-2.5 rounded-full', swatches[index])} />

@@ -18,6 +18,19 @@ export interface NotificationItem {
   unread?: boolean
 }
 
+export interface NotificationCenterLabels {
+  /** The bell's name with the unread count; receives the panel `label`. */
+  bell?: (label: string, unread: number) => string
+  unread?: string
+  markAllRead?: string
+  loading?: string
+  error?: string
+  retry?: string
+  emptyTitle?: string
+  emptyDescription?: string
+  showOlder?: string
+}
+
 export interface NotificationCenterProps {
   notifications: NotificationItem[]
   /** Called when people open an item: mark it read, and navigate (call `event.preventDefault()` for a client-side router). */
@@ -35,6 +48,7 @@ export interface NotificationCenterProps {
   now?: Date
   /** Defaults to "Notifications". */
   label?: string
+  labels?: NotificationCenterLabels
 }
 
 const dayKey = (date: Date) => `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`
@@ -49,6 +63,7 @@ const dayKey = (date: Date) => `${date.getFullYear()}-${date.getMonth()}-${date.
  * - Each item is one sentence with the person first in `<strong>`, and links to its record. No menu per item.
  * - Newest first under day headings, with times like Timeline. Pass about 20, then `onShowOlder`.
  * - Loading, error and "You're all caught up" are built in. New notifications update the counter; this piece shows no toast.
+ * - Words come in `labels` (bell, unread, markAllRead, loading, error, retry, emptyTitle, emptyDescription, showOlder).
  */
 export function NotificationCenter({
   notifications,
@@ -62,6 +77,7 @@ export function NotificationCenter({
   locale,
   now = new Date(),
   label = 'Notifications',
+  labels,
 }: NotificationCenterProps) {
   const [open, setOpen] = useState(false)
   const headingId = useId()
@@ -81,19 +97,19 @@ export function NotificationCenter({
   if (loading) {
     body = (
       <div className="grid gap-3 p-2">
-        <span role="status" className="sr-only">Loading notifications</span>
+        <span role="status" className="sr-only">{labels?.loading ?? 'Loading notifications'}</span>
         {[0, 1, 2].map((row) => <div key={row} className="grid gap-1.5"><Skeleton className="w-4/5" /><Skeleton className="w-1/4" /></div>)}
       </div>
     )
   } else if (error) {
     body = (
       <div role="status" className="flex flex-wrap items-center gap-3 p-2 text-small text-fg-muted">
-        Could not load notifications.
-        {onRetry && <Button variant="outline" size="sm" onClick={onRetry}>Retry</Button>}
+        {labels?.error ?? 'Could not load notifications.'}
+        {onRetry && <Button variant="outline" size="sm" onClick={onRetry}>{labels?.retry ?? 'Retry'}</Button>}
       </div>
     )
   } else if (notifications.length === 0) {
-    body = <EmptyState className="border-0" title="You're all caught up" description="New mentions and updates appear here." />
+    body = <EmptyState className="border-0" title={labels?.emptyTitle ?? "You're all caught up"} description={labels?.emptyDescription ?? 'New mentions and updates appear here.'} />
   } else {
     body = (
       <>
@@ -116,7 +132,7 @@ export function NotificationCenter({
                       <span aria-hidden="true" className={cn('mt-2 size-2 rounded-full', item.unread && 'bg-primary')} />
                       <span className="grid gap-0.5">
                         <span className={cn('text-body [&_strong]:font-semibold', item.unread && 'font-medium')}>
-                          {item.unread && <span className="sr-only">Unread: </span>}
+                          {item.unread && <span className="sr-only">{labels?.unread ?? 'Unread: '}</span>}
                           {item.title}
                         </span>
                         <time dateTime={item.at.toISOString()} className="text-small tabular-nums text-fg-muted">{time.format(item.at)}</time>
@@ -128,7 +144,7 @@ export function NotificationCenter({
             </li>
           ))}
         </ol>
-        {onShowOlder && <Button variant="outline" size="sm" className="mx-2 my-1 justify-self-start" loading={showingOlder} onClick={onShowOlder}>Show older</Button>}
+        {onShowOlder && <Button variant="outline" size="sm" className="mx-2 my-1 justify-self-start" loading={showingOlder} onClick={onShowOlder}>{labels?.showOlder ?? 'Show older'}</Button>}
       </>
     )
   }
@@ -136,7 +152,7 @@ export function NotificationCenter({
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
-        <Button variant="ghost" size="sm" iconOnly aria-label={unreadCount > 0 ? `${label}, ${unreadCount} unread` : label} className="relative">
+        <Button variant="ghost" size="sm" iconOnly aria-label={unreadCount > 0 ? (labels?.bell ?? ((name, count) => `${name}, ${count} unread`))(label, unreadCount) : label} className="relative">
           <Bell />
           {unreadCount > 0 && (
             <span aria-hidden="true" className="absolute -right-0.5 -top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-danger px-1 text-micro font-semibold leading-none text-danger-fg">
@@ -167,7 +183,7 @@ export function NotificationCenter({
                 onMarkAllRead()
               }}
             >
-              Mark all as read
+              {labels?.markAllRead ?? 'Mark all as read'}
             </Button>
           )}
         </header>

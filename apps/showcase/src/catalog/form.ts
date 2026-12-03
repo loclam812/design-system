@@ -305,7 +305,7 @@ export const formEntries: CatalogEntry[] = [
     group: 'Form',
     summary: 'A drop zone with per-file progress rows for uploads.',
     exports: ['FileItem', 'FileList', 'FileUpload'],
-    ruleKeys: ['FileUpload'],
+    ruleKeys: ['FileUpload', 'FileItem'],
     Thumbnail: T.FileUploadThumb,
     demos: demosOf('file-upload', [
       ['rows', 'File rows'],

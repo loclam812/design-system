@@ -32,18 +32,22 @@ export const dialogDescriptionClasses = 'text-body text-fg-muted [&_strong]:font
 // The body scrolls, which would clip a field's 7px focus glow; -m-2 p-2 gives the glow room without moving the content.
 export const dialogBodyClasses = '-m-2 min-h-0 flex-1 overflow-y-auto p-2'
 
-export function CloseIconButton({ className, ...props }: ButtonProps) {
+export interface DialogLabels {
+  close?: string
+}
+
+export function CloseIconButton({ labels, className, ...props }: ButtonProps & { labels?: DialogLabels }) {
   return (
-    <Button variant="ghost" size="sm" iconOnly aria-label="Close" className={cn('text-fg-muted', className)} {...props}>
+    <Button variant="ghost" size="sm" iconOnly aria-label={labels?.close ?? 'Close'} className={cn('text-fg-muted', className)} {...props}>
       <X aria-hidden />
     </Button>
   )
 }
 
-export function DialogCloseButton({ className }: { className?: string }) {
+export function DialogCloseButton({ labels, className }: { labels?: DialogLabels; className?: string }) {
   return (
     <DialogPrimitive.Close asChild>
-      <CloseIconButton className={cn('absolute right-3 top-3', className)} />
+      <CloseIconButton labels={labels} className={cn('absolute right-3 top-3', className)} />
     </DialogPrimitive.Close>
   )
 }
@@ -51,6 +55,7 @@ export function DialogCloseButton({ className }: { className?: string }) {
 export interface DialogContentProps extends ComponentProps<typeof DialogPrimitive.Content>, VariantProps<typeof dialogPanelVariants> {
   /** Shows the built-in X. On by default. */
   showClose?: boolean
+  labels?: DialogLabels
 }
 
 /**
@@ -61,15 +66,16 @@ export interface DialogContentProps extends ComponentProps<typeof DialogPrimitiv
  * - Bold only the facts that decide the click: who, when, and what can't be undone. The rest stays muted.
  * - Long content scrolls inside DialogBody; the header and footer stay visible.
  * - For a decision that needs an answer (destructive or irreversible), use AlertDialog.
+ * - Words come in `labels` (close).
  * - When Save sends a request, keep the dialog open until it ends: control `open`, set `loading` on Save and `disabled` on Cancel and the fields, and ignore `onOpenChange` while it runs. Close on success; on failure stay open and show the error.
  */
-export function DialogContent({ className, size, showClose = true, children, ...props }: DialogContentProps) {
+export function DialogContent({ className, size, showClose = true, labels, children, ...props }: DialogContentProps) {
   return (
     <DialogPrimitive.Portal container={usePortalContainer()}>
       <DialogPrimitive.Overlay data-slot="dialog-overlay" className={dialogScrimClasses} />
       <DialogPrimitive.Content data-slot="dialog-content" className={cn(dialogPanelVariants({ size }), className)} {...props}>
         {children}
-        {showClose && <DialogCloseButton />}
+        {showClose && <DialogCloseButton labels={labels} />}
       </DialogPrimitive.Content>
     </DialogPrimitive.Portal>
   )

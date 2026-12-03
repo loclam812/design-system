@@ -36,6 +36,7 @@ export interface DescriptionListProps extends ComponentProps<'dl'> {
  * - `layout="inline"` (default) puts the label left and the value right. `layout="stacked"` puts a small label above a large value, for key figures such as totals or readings; add `unit`, which follows the value in small text, joined to it so the two stay on one line wherever the figure fits.
  * - Key figures on a dashboard are stacked items in one Card, 2 to 6 of them; `columns={4}` when wide.
  * - `change` holds the amount and the period only ("3 from last week", never "3 more"); `trend` draws the arrow and is read as "up" or "down". `tone` says whether the change is good or bad: it picks the colour, never the direction, and is read as "better" or "worse". Leave `tone` out when the change is neither.
+ * - Words come in `labels` on DescriptionItem (up, down, better, worse), each holding its own punctuation and spacing.
  * - `action` is one link to the list behind the figure, such as `<Link href="/queue">Open the queue</Link>`.
  * - `chart` holds a Sparkline under the value: the figure's shape over time, never a second number.
  */
@@ -56,6 +57,17 @@ export function DescriptionList({ columns = 1, layout = 'inline', className, ...
 
 const toneClasses = { good: 'text-success-soft-fg', bad: 'text-danger-soft-fg', neutral: 'text-fg-muted' } as const
 
+export interface DescriptionItemLabels {
+  /** Read before the change when `trend` is "up"; holds its trailing space. */
+  up?: string
+  /** Read before the change when `trend` is "down"; holds its trailing space. */
+  down?: string
+  /** Read after the change when `tone` is "good"; holds its leading comma. */
+  better?: string
+  /** Read after the change when `tone` is "bad"; holds its leading comma. */
+  worse?: string
+}
+
 export interface DescriptionItemProps extends Omit<ComponentProps<'div'>, 'children'> {
   label: ReactNode
   unit?: ReactNode
@@ -69,10 +81,11 @@ export interface DescriptionItemProps extends Omit<ComponentProps<'div'>, 'child
   /** A Sparkline under the value and its change: the shape of the figure over time. */
   chart?: ReactNode
   action?: ReactNode
+  labels?: DescriptionItemLabels
   children?: ReactNode
 }
 
-export function DescriptionItem({ label, unit, change, trend, tone = 'neutral', chart, action, children, className, ...props }: DescriptionItemProps) {
+export function DescriptionItem({ label, unit, change, trend, tone = 'neutral', chart, action, labels, children, className, ...props }: DescriptionItemProps) {
   const Arrow = trend === 'up' ? ArrowUp : ArrowDown
   const stacked = useContext(LayoutContext) === 'stacked'
   return (
@@ -83,9 +96,9 @@ export function DescriptionItem({ label, unit, change, trend, tone = 'neutral', 
         {unit && <span className="whitespace-nowrap text-small font-normal text-fg-muted">{'\u00a0'}{unit}</span>}
         {change != null && change !== '' && (
           <span data-slot="description-change" className={cn('flex items-center gap-1 text-small font-normal', !stacked && 'justify-end', toneClasses[tone])}>
-            {trend && <><Arrow aria-hidden="true" className="size-3.5 shrink-0" /><span className="sr-only">{trend} </span></>}
+            {trend && <><Arrow aria-hidden="true" className="size-3.5 shrink-0" /><span className="sr-only">{trend === 'up' ? (labels?.up ?? 'up ') : (labels?.down ?? 'down ')}</span></>}
             <span>{change}</span>
-            {tone !== 'neutral' && <span className="sr-only">, {tone === 'good' ? 'better' : 'worse'}</span>}
+            {tone !== 'neutral' && <span className="sr-only">{tone === 'good' ? (labels?.better ?? ', better') : (labels?.worse ?? ', worse')}</span>}
           </span>
         )}
         {chart && <span data-slot="description-chart" className="mt-2 block">{chart}</span>}

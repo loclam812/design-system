@@ -96,3 +96,36 @@ describe('NotificationCenter', () => {
     expect(screen.getByRole('button', { name: /Show older/ })).toHaveAttribute('aria-busy', 'true')
   })
 })
+
+describe('NotificationCenter labels', () => {
+  const german = {
+    bell: (label: string, count: number) => `${label}, ${count} ungelesen`,
+    unread: 'Ungelesen: ',
+    markAllRead: 'Alle als gelesen markieren',
+    loading: 'Benachrichtigungen werden geladen',
+    error: 'Benachrichtigungen konnten nicht geladen werden.',
+    retry: 'Erneut versuchen',
+    emptyTitle: 'Alles erledigt',
+    emptyDescription: 'Neue Erwähnungen erscheinen hier.',
+    showOlder: 'Ältere anzeigen',
+  }
+
+  it('takes every word from labels', async () => {
+    const user = userEvent.setup()
+    const onRetry = vi.fn()
+    const { rerender } = render(<NotificationCenter notifications={items} now={now} label="Mitteilungen" labels={german} onMarkAllRead={() => {}} onShowOlder={() => {}} />)
+    await user.click(screen.getByRole('button', { name: 'Mitteilungen, 2 ungelesen' }))
+    expect(screen.getAllByRole('link')[0]).toHaveTextContent(/^Ungelesen:/)
+    expect(screen.getByRole('button', { name: 'Alle als gelesen markieren' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Ältere anzeigen' })).toBeInTheDocument()
+    rerender(<NotificationCenter notifications={[]} loading labels={german} />)
+    expect(screen.getByRole('status')).toHaveTextContent('Benachrichtigungen werden geladen')
+    rerender(<NotificationCenter notifications={[]} error onRetry={onRetry} labels={german} />)
+    expect(screen.getByRole('status')).toHaveTextContent('Benachrichtigungen konnten nicht geladen werden.')
+    await user.click(screen.getByRole('button', { name: 'Erneut versuchen' }))
+    expect(onRetry).toHaveBeenCalledOnce()
+    rerender(<NotificationCenter notifications={[]} labels={german} />)
+    expect(screen.getByText('Alles erledigt')).toBeInTheDocument()
+    expect(screen.getByText('Neue Erwähnungen erscheinen hier.')).toBeInTheDocument()
+  })
+})

@@ -73,13 +73,22 @@ export function AvatarFallback({ className, children, ...props }: ComponentProps
   )
 }
 
+export interface AvatarGroupLabels {
+  more?: (count: number) => string
+}
+
+/**
+ * Rules:
+ * - Words come in `labels` (more: the name of the "+N" overflow badge).
+ */
 export function AvatarGroup({
   className,
   max = 3,
   size,
   children,
+  labels,
   ...props
-}: ComponentProps<'div'> & VariantProps<typeof avatarVariants> & { max?: number }) {
+}: ComponentProps<'div'> & VariantProps<typeof avatarVariants> & { max?: number; labels?: AvatarGroupLabels }) {
   const items = Children.toArray(children)
   const shown = Math.max(0, max)
   const extra = items.length - shown
@@ -89,7 +98,7 @@ export function AvatarGroup({
       {extra > 0 && (
         <span className={cn(avatarVariants({ size }), 'inline-grid place-items-center bg-surface-3 text-fg')}>
           <span aria-hidden="true">+{extra}</span>
-          <span className="sr-only">{extra} more</span>
+          <span className="sr-only">{labels?.more?.(extra) ?? `${extra} more`}</span>
         </span>
       )}
     </div>

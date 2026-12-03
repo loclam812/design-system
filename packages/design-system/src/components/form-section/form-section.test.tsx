@@ -45,3 +45,10 @@ describe('ActionBar', () => {
     expect(screen.getByRole('button', { name: 'Save' })).toBeInTheDocument()
   })
 })
+
+describe('ActionBar labels', () => {
+  it('names the group from German labels', () => {
+    render(<ActionBar labels={{ formActions: 'Formularaktionen' }}><button>Speichern</button></ActionBar>)
+    expect(screen.getByRole('group', { name: 'Formularaktionen' })).toBeInTheDocument()
+  })
+})

@@ -218,3 +218,10 @@ describe('TableExpandCell and TableDetailRow', () => {
     expect(chevron).toHaveClass('rotate-90')
   })
 })
+
+describe('TableToolbar labels', () => {
+  it('writes the selected count from a German label', () => {
+    render(<TableToolbar selectedCount={2} bulkActions={<button>Abbrechen</button>} labels={{ selected: (count) => `${count} ausgewählt` }} />)
+    expect(screen.getAllByText('2 ausgewählt')).toHaveLength(2)
+  })
+})

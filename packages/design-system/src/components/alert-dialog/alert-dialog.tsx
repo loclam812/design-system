@@ -12,12 +12,12 @@ export const AlertDialog = AlertDialogPrimitive.Root
 export const AlertDialogTrigger = AlertDialogPrimitive.Trigger
 
 export interface AlertDialogContentProps
-  extends ComponentProps<typeof AlertDialogPrimitive.Content>, Pick<DialogContentProps, 'size' | 'showClose'> {}
+  extends ComponentProps<typeof AlertDialogPrimitive.Content>, Pick<DialogContentProps, 'size' | 'showClose' | 'labels'> {}
 
 /**
  * Rules:
  * - Needs an answer: the scrim does nothing, Esc cancels. X, Esc and the scrim never send a request.
- * - The X is off by default. Turn it on (`showClose`) when both buttons act (Discard / Save): the X is then the only way out that sends nothing.
+ * - The X is off by default; its name comes in `labels` (close). Turn it on (`showClose`) when both buttons act (Discard / Save): the X is then the only way out that sends nothing.
  *   Leave it off when the secondary button only closes ("Keep subscription" already closes).
  *   When both buttons act, make both AlertDialogAction (Discard as `variant="outline"`) and mark the safe one with `autoFocus`.
  * - Primary action on the right. Below 480px the buttons stack full width with the primary on top.
@@ -27,7 +27,7 @@ export interface AlertDialogContentProps
  * - One button only acknowledges. If the user need not stop, use a toast instead.
  * - When the action sends a request, keep the dialog open until it ends: control `open`, call `event.preventDefault()` in the action's `onClick` (it closes the dialog otherwise), set `loading` on it and `disabled` on Cancel, and ignore `onOpenChange` while it runs. Close on success; on failure stay open and show the error.
  */
-export function AlertDialogContent({ className, size, showClose = false, children, onOpenAutoFocus, ...props }: AlertDialogContentProps) {
+export function AlertDialogContent({ className, size, showClose = false, labels, children, onOpenAutoFocus, ...props }: AlertDialogContentProps) {
   return (
     <AlertDialogPrimitive.Portal container={usePortalContainer()}>
       <AlertDialogPrimitive.Overlay data-slot="alert-dialog-overlay" className={dialogScrimClasses} />
@@ -46,7 +46,7 @@ export function AlertDialogContent({ className, size, showClose = false, childre
       >
         {showClose && (
           <AlertDialogPrimitive.Cancel asChild>
-            <CloseIconButton className="absolute right-3 top-3" />
+            <CloseIconButton labels={labels} className="absolute right-3 top-3" />
           </AlertDialogPrimitive.Cancel>
         )}
         {children}

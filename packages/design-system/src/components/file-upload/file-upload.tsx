@@ -9,6 +9,13 @@ export interface RejectedFile {
   reason: string
 }
 
+export interface FileUploadLabels {
+  browse?: string
+  onlyOneFile?: string
+  typeNotAllowed?: string
+  largerThan?: (size: string) => string
+}
+
 export interface FileUploadProps extends Omit<ComponentProps<'input'>, 'type' | 'onChange'> {
   /** Drop zone headline; the input is named "<label> browse". */
   label: string
@@ -23,6 +30,7 @@ export interface FileUploadProps extends Omit<ComponentProps<'input'>, 'type' | 
   /** Shows the danger border. `aria-invalid` on the input (for example from Field) does the same. */
   invalid?: boolean
   onFiles: (accepted: File[], rejected: RejectedFile[]) => void
+  labels?: FileUploadLabels
 }
 
 function formatSize(bytes: number) {
@@ -49,9 +57,10 @@ function matchesAccept(file: File, accept: string) {
  * - Each file shows its own state: uploading with progress, done, or failed with the reason. A failed file never blocks the others.
  * - Uploading files can be cancelled; finished files can be removed.
  * - Pass `multiple={false}` for a single file; extra dropped files are rejected with "Only one file".
+ * - Words come in `labels` (browse, onlyOneFile, typeNotAllowed, largerThan); `FileItem` takes its own `labels`.
  * - Presentational: the product owns the upload and feeds `FileItem` the state.
  */
-export function FileUpload({ label, accept, maxSize, hint, multiple = true, invalid, onFiles, className, id, disabled, 'aria-describedby': describedBy, ...props }: FileUploadProps) {
+export function FileUpload({ label, accept, maxSize, hint, multiple = true, invalid, onFiles, labels, className, id, disabled, 'aria-describedby': describedBy, ...props }: FileUploadProps) {
   const generatedId = useId()
   const inputId = id ?? generatedId
   const hintId = useId()
@@ -62,9 +71,9 @@ export function FileUpload({ label, accept, maxSize, hint, multiple = true, inva
     const accepted: File[] = []
     const rejected: RejectedFile[] = []
     for (const [index, file] of files.entries()) {
-      if (!multiple && index > 0) rejected.push({ file, reason: 'Only one file' })
-      else if (accept && !matchesAccept(file, accept)) rejected.push({ file, reason: 'Type not allowed' })
-      else if (maxSize !== undefined && file.size > maxSize) rejected.push({ file, reason: `Larger than ${formatSize(maxSize)}` })
+      if (!multiple && index > 0) rejected.push({ file, reason: labels?.onlyOneFile ?? 'Only one file' })
+      else if (accept && !matchesAccept(file, accept)) rejected.push({ file, reason: labels?.typeNotAllowed ?? 'Type not allowed' })
+      else if (maxSize !== undefined && file.size > maxSize) rejected.push({ file, reason: labels?.largerThan?.(formatSize(maxSize)) ?? `Larger than ${formatSize(maxSize)}` })
       else accepted.push(file)
     }
     onFiles(accepted, rejected)
@@ -106,7 +115,7 @@ export function FileUpload({ label, accept, maxSize, hint, multiple = true, inva
     >
       <Upload className="size-6 text-fg-muted" aria-hidden />
       <span id={titleId} className="text-body">
-        <b className="font-medium">{label}</b> <span className="font-medium text-primary underline">browse</span>
+        <b className="font-medium">{label}</b> <span className="font-medium text-primary underline">{labels?.browse ?? 'browse'}</span>
       </span>
       {hint && <small id={hintId} className="text-caption text-fg-muted">{hint}</small>}
       <input
@@ -130,6 +139,12 @@ export function FileList({ className, ...props }: ComponentProps<'ul'>) {
   return <ul data-slot="file-list" className={cn('m-0 grid w-full list-none gap-2 p-0', className)} {...props} />
 }
 
+export interface FileItemLabels {
+  uploading?: (name: string) => string
+  cancelUpload?: (name: string) => string
+  remove?: (name: string) => string
+}
+
 export interface FileItemProps extends Omit<ComponentProps<'li'>, 'children'> {
   name: string
   state: 'uploading' | 'done' | 'error'
@@ -141,15 +156,20 @@ export interface FileItemProps extends Omit<ComponentProps<'li'>, 'children'> {
   error?: string
   onCancel?: () => void
   onRemove?: () => void
+  labels?: FileItemLabels
 }
 
-export function FileItem({ name, state, progress = 0, meta, error, onCancel, onRemove, className, ...props }: FileItemProps) {
+/**
+ * Rules:
+ * - Words come in `labels` (uploading, cancelUpload, remove).
+ */
+export function FileItem({ name, state, progress = 0, meta, error, onCancel, onRemove, labels, className, ...props }: FileItemProps) {
   const Icon = state === 'done' ? CheckCircle2 : state === 'error' ? TriangleAlert : FileText
   const iconColor = state === 'done' ? 'text-success' : state === 'error' ? 'text-danger' : 'text-fg-muted'
   const action =
     state === 'uploading'
-      ? onCancel && { label: `Cancel upload of ${name}`, onClick: onCancel }
-      : onRemove && { label: `Remove ${name}`, onClick: onRemove }
+      ? onCancel && { label: labels?.cancelUpload?.(name) ?? `Cancel upload of ${name}`, onClick: onCancel }
+      : onRemove && { label: labels?.remove?.(name) ?? `Remove ${name}`, onClick: onRemove }
   return (
     <li
       data-slot="file-item"
@@ -167,7 +187,7 @@ export function FileItem({ name, state, progress = 0, meta, error, onCancel, onR
           <span className="truncate font-medium">{name}</span>
           {meta && <span className="whitespace-nowrap text-caption tabular-nums text-fg-muted">{meta}</span>}
         </div>
-        {state === 'uploading' && <Progress aria-label={`Uploading ${name}`} value={progress} />}
+        {state === 'uploading' && <Progress aria-label={labels?.uploading?.(name) ?? `Uploading ${name}`} value={progress} />}
         {state === 'error' && error && <span className="text-caption text-danger-soft-fg">{error}</span>}
       </div>
       {action && (

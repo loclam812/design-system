@@ -1,6 +1,6 @@
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { type Comment, CommentThread } from './comment-thread.js'
+import { type Comment, CommentThread, type CommentThreadLabels } from './comment-thread.js'
 
 const now = new Date(2026, 11, 2, 16, 0)
 const lena = { name: 'Lena Hahn' }
@@ -143,5 +143,83 @@ describe('CommentThread', () => {
     setup()
     expect(document.querySelector('[data-slot=comment-thread]')).toHaveClass('@container')
     expect(document.querySelector('[data-slot=comment-replies]')).toHaveClass('@max-[480px]:ml-3')
+  })
+
+  describe('labels', () => {
+    const german: CommentThreadLabels = {
+      you: 'Du', sending: 'Wird gesendet…', notSent: 'Nicht gesendet', edited: '(bearbeitet)', deleted: 'Kommentar gelöscht',
+      edit: 'Bearbeiten', delete: 'Löschen', save: 'Speichern', send: 'Senden', reply: 'Antworten', sendReply: 'Antwort senden',
+      cancel: 'Abbrechen', retry: 'Erneut versuchen', commentActions: 'Aktionen für deinen Kommentar', editComment: 'Kommentar bearbeiten',
+      writeComment: 'Kommentar schreiben', replyTo: (name) => `Antwort an ${name}`, showMoreReplies: (count) => `${count} weitere Antworten zeigen`,
+      ctrl: 'Strg', sendHint: (shortcut) => `${shortcut} Enter zum Senden`, loading: 'Kommentare werden geladen', error: 'Kommentare konnten nicht geladen werden.',
+      emptyTitle: 'Noch keine Kommentare', emptyDescription: 'Starte die Diskussion.', showEarlier: 'Frühere Kommentare zeigen',
+      discardTitle: 'Antwort verwerfen?', discardBody: 'Dein Text geht verloren.', keepWriting: 'Weiterschreiben', discard: 'Verwerfen',
+      deleteTitle: 'Kommentar löschen?', deleteBody: 'Er wird für alle entfernt.',
+    }
+
+    it('names the composer, the empty state and the load states in the given words', () => {
+      const { rerender } = setup({ comments: [], labels: german })
+      expect(screen.getByRole('textbox', { name: 'Kommentar schreiben' })).toBeInTheDocument()
+      expect(screen.getByText('Noch keine Kommentare')).toBeInTheDocument()
+      expect(screen.getByText('Starte die Diskussion.')).toBeInTheDocument()
+      expect(screen.getByRole('button', { name: 'Senden' })).toBeInTheDocument()
+      expect(screen.getByText('Strg Enter zum Senden')).toBeInTheDocument()
+      rerender(<CommentThread comments={[]} onSend={vi.fn()} loading labels={german} />)
+      expect(screen.getByRole('status')).toHaveTextContent('Kommentare werden geladen')
+      rerender(<CommentThread comments={[]} onSend={vi.fn()} error onReload={vi.fn()} labels={german} />)
+      expect(screen.getByRole('status')).toHaveTextContent('Kommentare konnten nicht geladen werden.')
+      expect(screen.getByRole('button', { name: 'Erneut versuchen' })).toBeInTheDocument()
+    })
+
+    it('names comment actions, replies and both dialogs in the given words', async () => {
+      const { user } = setup({ labels: german, onShowEarlier: vi.fn(), comments: [{ ...thread[0]!, replies: replies(4) }, thread[1]!] })
+      expect(screen.getByRole('button', { name: 'Frühere Kommentare zeigen' })).toBeInTheDocument()
+      expect(screen.getByRole('button', { name: '2 weitere Antworten zeigen' })).toBeInTheDocument()
+      expect(screen.getAllByText('Du')).toHaveLength(1)
+      await user.click(screen.getByRole('button', { name: 'Aktionen für deinen Kommentar' }))
+      await user.click(screen.getByRole('menuitem', { name: 'Löschen' }))
+      expect(screen.getByRole('alertdialog', { name: 'Kommentar löschen?' })).toBeInTheDocument()
+      expect(screen.getByText('Er wird für alle entfernt.')).toBeInTheDocument()
+      await user.click(screen.getByRole('button', { name: 'Abbrechen' }))
+      await user.click(screen.getAllByRole('button', { name: 'Antworten' })[0]!)
+      await user.type(screen.getByRole('textbox', { name: 'Antwort an Lena Hahn' }), 'Hallo')
+      expect(screen.getByRole('button', { name: 'Antwort senden' })).toBeInTheDocument()
+      await user.click(screen.getAllByRole('button', { name: 'Abbrechen' })[0]!)
+      expect(screen.getByRole('alertdialog', { name: 'Antwort verwerfen?' })).toBeInTheDocument()
+      expect(screen.getByRole('button', { name: 'Weiterschreiben' })).toBeInTheDocument()
+      expect(screen.getByRole('button', { name: 'Verwerfen' })).toBeInTheDocument()
+    })
+
+    it('names the edit field and its Save button in the given words', async () => {
+      const { user } = setup({ labels: german })
+      await user.click(screen.getByRole('button', { name: 'Aktionen für deinen Kommentar' }))
+      await user.click(screen.getByRole('menuitem', { name: 'Bearbeiten' }))
+      expect(screen.getByRole('textbox', { name: 'Kommentar bearbeiten' })).toBeInTheDocument()
+      expect(screen.getByRole('button', { name: 'Speichern' })).toBeInTheDocument()
+    })
+
+    it('falls back to the English word when a label is explicitly undefined', () => {
+      setup({ comments: [], labels: { sendHint: undefined, ctrl: undefined, loading: undefined, send: undefined } })
+      expect(screen.getByText('Ctrl Enter to send')).toBeInTheDocument()
+      expect(screen.getByRole('button', { name: 'Send' })).toBeInTheDocument()
+    })
+
+    it('names the sending, failed, deleted and edited states in the given words', () => {
+      setup({
+        labels: german,
+        comments: [
+          { id: 's1', author: me, mine: true, at: now, body: 'A', status: 'sending' },
+          { id: 's2', author: me, mine: true, at: now, body: 'B', status: 'failed' },
+          { id: 'd1', author: lena, at: now, body: 'C', deleted: true, replies: replies(1) },
+          { id: 'e1', author: lena, at: now, body: 'D', edited: true },
+        ],
+      })
+      expect(screen.getByText('Wird gesendet…')).toBeInTheDocument()
+      expect(screen.getByText('Nicht gesendet')).toBeInTheDocument()
+      expect(screen.getByText('Kommentar gelöscht')).toBeInTheDocument()
+      expect(screen.getByText(/bearbeitet/)).toBeInTheDocument()
+      expect(screen.getByRole('button', { name: 'Erneut versuchen' })).toBeInTheDocument()
+      expect(screen.getByRole('button', { name: 'Löschen' })).toBeInTheDocument()
+    })
   })
 })

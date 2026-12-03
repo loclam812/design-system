@@ -1,6 +1,7 @@
 import { Check } from 'lucide-react'
 import { type ComponentProps, useEffect, useRef, useState } from 'react'
 import { cn } from '../../lib/cn.js'
+import { mergeLabels } from '../../lib/merge-labels.js'
 import { focusRing } from '../../lib/focus.js'
 import { Progress } from '../progress/progress.js'
 
@@ -55,7 +56,7 @@ export function Stepper({ steps, current, onStepSelect, variant = 'list', labels
   const total = steps.length
   const index = Math.min(Math.max(current, 0), total - 1)
   const name = steps[index]
-  const words = { ...defaultLabels, ...labels }
+  const words = mergeLabels(defaultLabels, labels)
   const stepText = words.step(index + 1, total)
   const [announcement, setAnnouncement] = useState('')
   const announced = useRef(index)

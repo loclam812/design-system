@@ -161,4 +161,41 @@ describe('CommandPaletteTrigger', () => {
     expect(screen.getByRole('button', { name: 'Search' })).toHaveTextContent('Ctrl K')
     platform.mockRestore()
   })
+
+  it('names the control key from controlKey', () => {
+    const platform = vi.spyOn(navigator, 'platform', 'get').mockReturnValue('Win32')
+    render(<CommandPaletteTrigger controlKey="Strg" />)
+    expect(screen.getByRole('button', { name: 'Search' })).toHaveTextContent('Strg K')
+    platform.mockRestore()
+  })
+})
+
+describe('CommandPalette labels', () => {
+  it('shows the empty hint and the cancel button from German labels', async () => {
+    const user = userEvent.setup()
+    render(
+      <CommandPalette open onOpenChange={() => {}} labels={{ tryAnother: 'Versuchen Sie ein anderes Wort.', cancel: 'Abbrechen' }}>
+        <CommandGroup heading="Pages"><CommandItem value="orders">Orders</CommandItem></CommandGroup>
+      </CommandPalette>,
+    )
+    await user.type(screen.getByRole('combobox'), 'zz')
+    expect(screen.getByText('Versuchen Sie ein anderes Wort.')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Abbrechen' })).toBeInTheDocument()
+  })
+
+  it('names the retry button of an error row from German labels', () => {
+    render(<CommandError onRetry={() => {}} labels={{ retry: 'Erneut versuchen' }}>Fehler</CommandError>)
+    expect(screen.getByRole('button', { name: 'Erneut versuchen' })).toBeInTheDocument()
+  })
+
+  it('writes the empty headline from a German label', async () => {
+    const user = userEvent.setup()
+    render(
+      <CommandPalette open onOpenChange={() => {}} labels={{ noResults: (query) => `Keine Ergebnisse für "${query}"` }}>
+        <CommandGroup heading="Pages"><CommandItem value="orders">Orders</CommandItem></CommandGroup>
+      </CommandPalette>,
+    )
+    await user.type(screen.getByRole('combobox'), 'zz')
+    expect(screen.getByText('Keine Ergebnisse für "zz"')).toBeInTheDocument()
+  })
 })

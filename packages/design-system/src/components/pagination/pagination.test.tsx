@@ -104,3 +104,25 @@ describe('Pagination', () => {
     expect(screen.getByRole('button', { name: 'Page 1' })).toHaveFocus()
   })
 })
+
+describe('Pagination labels', () => {
+  it('names the controls from German labels', () => {
+    render(
+      <Pagination
+        page={2}
+        pageCount={12}
+        onPageChange={() => {}}
+        labels={{ navigation: 'Seitennavigation', previousPage: 'Vorherige Seite', nextPage: 'Nächste Seite', page: (n) => `Seite ${n}` }}
+      />,
+    )
+    expect(screen.getByRole('navigation', { name: 'Seitennavigation' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Vorherige Seite' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Nächste Seite' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Seite 2' })).toHaveAttribute('aria-current', 'page')
+  })
+
+  it('writes the count from a German label', () => {
+    render(<Pagination page={2} pageCount={12} onPageChange={() => {}} showCount labels={{ count: (page, total) => `Seite ${page} von ${total}` }} />)
+    expect(screen.getByText('Seite 2 von 12')).toBeInTheDocument()
+  })
+})

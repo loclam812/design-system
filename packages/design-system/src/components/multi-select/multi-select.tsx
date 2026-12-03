@@ -14,6 +14,18 @@ export interface MultiSelectOption {
   group?: string
 }
 
+export interface MultiSelectLabels {
+  remove?: (label: string) => string
+  noResults?: (query: string) => string
+  /** Announced after a picked option's name; holds the separator, as in ", selected". */
+  selectedOption?: string
+  selected?: (count: number) => string
+  more?: (count: number) => string
+  upTo?: (max: number) => string
+  add?: (typed: string) => string
+  clear?: string
+}
+
 export interface MultiSelectProps extends Omit<ComponentProps<'button'>, 'value' | 'defaultValue' | 'onChange' | 'name'> {
   options: MultiSelectOption[]
   value?: string[]
@@ -30,6 +42,7 @@ export interface MultiSelectProps extends Omit<ComponentProps<'button'>, 'value'
   creatable?: boolean
   /** Options are loading: the trigger keeps focus but neither opens nor changes. */
   loading?: boolean
+  labels?: MultiSelectLabels
 }
 
 const chipsShown = 3
@@ -48,6 +61,7 @@ const rowClasses = cn(listRowClasses, 'data-[selected=true]:bg-surface-2 data-[d
  * - The list stays open while people pick; the search clears after each pick and picked options stay in place, checked. The footer shows the count and Clear.
  * - `max` disables the other options once it is reached and says so in the footer.
  * - Free text only with `creatable` (tags): an "Add "…"" row appears when nothing matches exactly. Without it, values come only from `options`.
+ * - Words come in `labels` (remove, noResults, selectedOption, selected, more, upTo, add, clear).
  * - Wrap it in FieldControl like any field; errors show under it (form validation rule).
  */
 export function MultiSelect({
@@ -61,6 +75,7 @@ export function MultiSelect({
   max,
   creatable = false,
   loading,
+  labels,
   disabled,
   className,
   onKeyDown,
@@ -123,7 +138,7 @@ export function MultiSelect({
                 {!disabled && !loading && (
                   <span
                     aria-hidden="true"
-                    title={`Remove ${labelOf(item)}`}
+                    title={labels?.remove?.(labelOf(item)) ?? `Remove ${labelOf(item)}`}
                     onPointerDown={(event) => event.preventDefault()}
                     onClick={(event) => {
                       event.preventDefault()
@@ -137,7 +152,7 @@ export function MultiSelect({
                 )}
               </span>
             ))}
-            {picked.length > chipsShown && <span className="text-small text-fg-muted">+{picked.length - chipsShown} more</span>}
+            {picked.length > chipsShown && <span className="text-small text-fg-muted">{labels?.more?.(picked.length - chipsShown) ?? `+${picked.length - chipsShown} more`}</span>}
           </span>
           {loading ? <Spinner className="text-fg-muted" /> : <ChevronDown className="size-3 shrink-0 text-fg-muted" aria-hidden />}
         </button>
@@ -151,11 +166,11 @@ export function MultiSelect({
             className={cn('mb-1 h-control-sm w-full rounded-sm border border-border-strong bg-surface px-2 text-body placeholder:text-fg-muted', focusRing)}
           />
           <Command.List aria-multiselectable="true" className="max-h-60 overflow-y-auto">
-            <Command.Empty className="px-2 py-3 text-center text-small text-fg-muted">No results for "{typed}"</Command.Empty>
+            <Command.Empty className="px-2 py-3 text-center text-small text-fg-muted">{labels?.noResults?.(typed) ?? `No results for "${typed}"`}</Command.Empty>
             {canAdd && (
               <Command.Item value={`create:${typed}`} forceMount onSelect={() => toggle(typed)} disabled={full} className={rowClasses}>
                 <Plus className="size-4 text-fg-muted" aria-hidden />
-                Add "{typed}"
+                {labels?.add?.(typed) ?? `Add "${typed}"`}
               </Command.Item>
             )}
             {groups.map((group) => (
@@ -184,7 +199,7 @@ export function MultiSelect({
                           {isPicked && <Check className="size-3" />}
                         </span>
                         {option.label}
-                        {isPicked && <span className="sr-only">, selected</span>}
+                        {isPicked && <span className="sr-only">{labels?.selectedOption ?? ', selected'}</span>}
                       </Command.Item>
                     )
                   })}
@@ -193,10 +208,10 @@ export function MultiSelect({
           </Command.List>
           {(picked.length > 0 || max !== undefined) && (
             <div className="mt-1 flex items-center justify-between gap-2 border-t border-border px-2 pt-1.5 text-small text-fg-muted">
-              <span>{full ? `Up to ${max}` : `${picked.length} selected`}</span>
+              <span>{full ? (labels?.upTo?.(max) ?? `Up to ${max}`) : (labels?.selected?.(picked.length) ?? `${picked.length} selected`)}</span>
               {picked.length > 0 && (
                 <button type="button" onClick={() => change([])} className={cn('rounded-sm px-1 font-medium text-primary hover:underline', focusRing)}>
-                  Clear
+                  {labels?.clear ?? 'Clear'}
                 </button>
               )}
             </div>

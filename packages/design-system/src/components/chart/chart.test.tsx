@@ -124,3 +124,69 @@ describe('LineChart', () => {
     expect(screen.getByText('No data for this period')).toBeInTheDocument()
   })
 })
+
+describe('Chart labels', () => {
+  const german = {
+    loading: 'Diagramm wird geladen',
+    error: 'Das Diagramm konnte nicht geladen werden.',
+    retry: 'Erneut versuchen',
+    emptyTitle: 'Keine Daten für diesen Zeitraum',
+    emptyDescription: 'Werte erscheinen hier, sobald es welche gibt.',
+    chart: 'Diagramm',
+    table: 'Tabelle',
+    legend: 'Legende',
+    noData: 'Keine Daten',
+  }
+  const data = [{ label: 'A', value: 1 }]
+  const series = [
+    { name: 'Dieses Jahr', values: [1, null] },
+    { name: 'Letztes Jahr', values: [2, 3] },
+  ]
+
+  it('takes the words of the states, the view switch, the legend and the tooltip from chartLabels', async () => {
+    const user = userEvent.setup()
+    const onRetry = vi.fn()
+    const { rerender } = render(<BarChart title="Umsatz" data={data} chartLabels={german} loading />)
+    expect(screen.getByRole('status')).toHaveTextContent('Diagramm wird geladen')
+    rerender(<BarChart title="Umsatz" data={data} chartLabels={german} error onRetry={onRetry} />)
+    expect(screen.getByRole('status')).toHaveTextContent('Das Diagramm konnte nicht geladen werden.')
+    await user.click(screen.getByRole('button', { name: 'Erneut versuchen' }))
+    expect(onRetry).toHaveBeenCalledOnce()
+    rerender(<BarChart title="Umsatz" data={[]} chartLabels={german} />)
+    expect(screen.getByText('Keine Daten für diesen Zeitraum')).toBeInTheDocument()
+    expect(screen.getByText('Werte erscheinen hier, sobald es welche gibt.')).toBeInTheDocument()
+    rerender(<BarChart title="Umsatz" data={data} chartLabels={german} />)
+    await user.click(screen.getByRole('radio', { name: 'Tabelle' }))
+    expect(screen.getByRole('radio', { name: 'Diagramm' })).toBeInTheDocument()
+    rerender(<LineChart title="Umsatz" labels={['1', '2']} series={series} chartLabels={german} />)
+    expect(screen.getByRole('list', { name: 'Legende' })).toBeInTheDocument()
+    await user.tab()
+    await user.tab()
+    await user.keyboard('{Home}{ArrowRight}')
+    expect(screen.getByRole('tooltip')).toHaveTextContent('Dieses JahrKeine Daten')
+  })
+
+  const labels = {
+    view: (title: string) => `Ansicht ${title}`,
+    sparklineSummary: (label: string, from: string, to: string, high: string, low: string) => `${label}: von ${from} bis ${to}, Hoch ${high}, Tief ${low}`,
+    barSummary: (title: string, highest: string, lowest: string) => `${title}: Höchster ${highest}, Niedrigster ${lowest}`,
+    lineSummary: (title: string, names: string[], from: string, to: string, latest: { name: string; value: string | null }[]) =>
+      `${title}: ${names.join(' und ')}, ${from} bis ${to}. Zuletzt: ${latest.map((point) => `${point.name} ${point.value ?? 'keine Daten'}`).join('; ')}.`,
+  }
+
+  it('writes the sparkline summary from a German label', () => {
+    render(<Sparkline label="Umsatz" values={[10, 5, 40, 30]} chartLabels={labels} />)
+    expect(screen.getByRole('img', { name: 'Umsatz: von 10 bis 30, Hoch 40, Tief 5' })).toBeInTheDocument()
+  })
+
+  it('names the view switch and the bar summary from German labels', () => {
+    render(<BarChart title="Umsatz" data={[{ label: 'A', value: 1 }, { label: 'B', value: 3 }]} chartLabels={labels} />)
+    expect(screen.getByRole('radiogroup', { name: 'Ansicht Umsatz' })).toBeInTheDocument()
+    expect(screen.getByRole('group', { name: 'Umsatz: Höchster B 3, Niedrigster A 1' })).toBeInTheDocument()
+  })
+
+  it('writes the line summary from a German label', () => {
+    render(<LineChart title="Umsatz" labels={['Nov 1', 'Nov 2']} series={[{ name: 'Dieses Jahr', values: [1, 2] }, { name: 'Letztes Jahr', values: [3, null] }]} chartLabels={labels} />)
+    expect(screen.getByRole('group', { name: 'Umsatz: Dieses Jahr und Letztes Jahr, Nov 1 bis Nov 2. Zuletzt: Dieses Jahr 2; Letztes Jahr 3.' })).toBeInTheDocument()
+  })
+})

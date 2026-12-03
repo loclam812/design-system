@@ -273,6 +273,7 @@ Pick several values from a searchable list; the picks show as removable chips.
 - The list stays open while people pick; the search clears after each pick and picked options stay in place, checked. The footer shows the count and Clear.
 - `max` disables the other options once it is reached and says so in the footer.
 - Free text only with `creatable` (tags): an "Add "…"" row appears when nothing matches exactly. Without it, values come only from `options`.
+- Words come in `labels` (remove, noResults, selectedOption, selected, more, upTo, add, clear).
 - Wrap it in FieldControl like any field; errors show under it (form validation rule).
 
 ### DatePicker
@@ -333,7 +334,9 @@ A drop zone with per-file progress rows for uploads.
 - Each file shows its own state: uploading with progress, done, or failed with the reason. A failed file never blocks the others.
 - Uploading files can be cancelled; finished files can be removed.
 - Pass `multiple={false}` for a single file; extra dropped files are rejected with "Only one file".
+- Words come in `labels` (browse, onlyOneFile, typeNotAllowed, largerThan); `FileItem` takes its own `labels`.
 - Presentational: the product owns the upload and feeds `FileItem` the state.
+- **FileItem**: Words come in `labels` (uploading, cancelUpload, remove).
 
 ### Stepper
 
@@ -385,6 +388,7 @@ A modal window for forms and details. Esc, X and the scrim only close it.
 - Bold only the facts that decide the click: who, when, and what can't be undone. The rest stays muted.
 - Long content scrolls inside DialogBody; the header and footer stay visible.
 - For a decision that needs an answer (destructive or irreversible), use AlertDialog.
+- Words come in `labels` (close).
 - When Save sends a request, keep the dialog open until it ends: control `open`, set `loading` on Save and `disabled` on Cancel and the fields, and ignore `onOpenChange` while it runs. Close on success; on failure stay open and show the error.
 
 ### CommandPalette
@@ -400,6 +404,8 @@ Jump to a page, open a record or run an action by typing, from anywhere with ⌘
 - Choosing an item closes the palette, then runs it. An action that needs a confirm or more input opens the product's AlertDialog or Dialog after the palette closes; there are no nested pages.
 - Below 640px the palette fills the width at the top of the screen, with Cancel.
 - A `shortcut` on an item is a hint only; the product binds the key itself.
+- Words come in `labels` (tryAnother, cancel, noResults).
+- **CommandError**: Words come in `labels` (retry).
 
 ### AlertDialog
 
@@ -408,7 +414,7 @@ A modal that needs an answer: destructive or irreversible decisions.
 `dist/components/alert-dialog/alert-dialog.d.ts`
 
 - Needs an answer: the scrim does nothing, Esc cancels. X, Esc and the scrim never send a request.
-- The X is off by default. Turn it on (`showClose`) when both buttons act (Discard / Save): the X is then the only way out that sends nothing. Leave it off when the secondary button only closes ("Keep subscription" already closes). When both buttons act, make both AlertDialogAction (Discard as `variant="outline"`) and mark the safe one with `autoFocus`.
+- The X is off by default; its name comes in `labels` (close). Turn it on (`showClose`) when both buttons act (Discard / Save): the X is then the only way out that sends nothing. Leave it off when the secondary button only closes ("Keep subscription" already closes). When both buttons act, make both AlertDialogAction (Discard as `variant="outline"`) and mark the safe one with `autoFocus`.
 - Primary action on the right. Below 480px the buttons stack full width with the primary on top.
 - Default focus is Cancel (Radix default), or the AlertDialogAction marked `autoFocus`. Never on a destructive button: an accidental Enter must never destroy data. In a save dialog the focus belongs on Save, not Discard.
 - Bold only the facts that decide the click, with AlertDialogFacts inside AlertDialogDescription: who, when, and what can't be undone.
@@ -423,7 +429,7 @@ A side panel for a record or a filter set, without leaving the page.
 
 - For the details or edit form of one item from a list. The list stays visible on wide screens.
 - Opens from the right, 400px wide (640px for long forms), full width below 480px.
-- Always has an X (in SheetHeader). Primary action on the right in the footer.
+- Always has an X (in SheetHeader), named from SheetHeader's `labels` (close). Primary action on the right in the footer.
 - Closing with unsaved changes asks first, using the "Save changes?" AlertDialog.
 - One level only. A sheet never opens another sheet.
 
@@ -496,6 +502,7 @@ Shows where a page sits in the hierarchy and links back up.
 - Shows where the page sits in the hierarchy. The last item is the current page and is not a link.
 - Hidden on top-level pages.
 - `className` styles the inner list; other props go to the nav.
+- Words come in `labels` (breadcrumb).
 
 ### Pagination
 
@@ -507,6 +514,7 @@ Moves through long lists page by page, collapsing distant pages.
 - The last page shows the total; "10 11 12" would only take space.
 - "…" always hides 2 or more pages; a single hidden page is shown as its number.
 - Expects 1 <= page <= pageCount.
+- Words come in `labels` (navigation, previousPage, nextPage, page, count).
 - Focus stays on the clicked control after re-render; if that control becomes disabled, focus moves to the current page.
 
 ### NotificationCenter
@@ -521,6 +529,7 @@ A bell in the app bar with the unread count, opening a panel of notifications th
 - Each item is one sentence with the person first in `<strong>`, and links to its record. No menu per item.
 - Newest first under day headings, with times like Timeline. Pass about 20, then `onShowOlder`.
 - Loading, error and "You're all caught up" are built in. New notifications update the counter; this piece shows no toast.
+- Words come in `labels` (bell, unread, markAllRead, loading, error, retry, emptyTitle, emptyDescription, showOlder).
 
 ### DescriptionList
 
@@ -534,6 +543,7 @@ Label and value pairs for detail pages, and the key figures of a dashboard with 
 - `layout="inline"` (default) puts the label left and the value right. `layout="stacked"` puts a small label above a large value, for key figures such as totals or readings; add `unit`, which follows the value in small text, joined to it so the two stay on one line wherever the figure fits.
 - Key figures on a dashboard are stacked items in one Card, 2 to 6 of them; `columns={4}` when wide.
 - `change` holds the amount and the period only ("3 from last week", never "3 more"); `trend` draws the arrow and is read as "up" or "down". `tone` says whether the change is good or bad: it picks the colour, never the direction, and is read as "better" or "worse". Leave `tone` out when the change is neither.
+- Words come in `labels` on DescriptionItem (up, down, better, worse), each holding its own punctuation and spacing.
 - `action` is one link to the list behind the figure, such as `<Link href="/queue">Open the queue</Link>`.
 - `chart` holds a Sparkline under the value: the figure's shape over time, never a second number.
 
@@ -547,12 +557,15 @@ Sparkline, BarChart and LineChart: the shape of a figure, a comparison and a tre
 - **LineChart**: One series uses the brand colour and needs no legend. Two to four take the chart palette in order, with a legend and, from 480px wide, a label at each line's end; colour follows the series, never its rank.
 - **LineChart**: Missing values are `null`: the line breaks there instead of dropping to zero.
 - **LineChart**: Hover or ← → reads every series at a point; Chart | Table shows the data as a table. Loading, error with `onRetry`, and empty are built in.
+- **LineChart**: Words come in `chartLabels` (loading, error, retry, emptyTitle, emptyDescription, chart, table, legend, noData, view, lineSummary).
 - **BarChart**: Use it to compare up to about 12 categories or buckets; fold the rest into "Other". Part of a whole is a bar too, never a pie.
 - **BarChart**: Bars start at zero; each row ends with its value. Sort by value unless the order means something (days, steps).
 - **BarChart**: One series, in the brand colour. Hover or ← → reads a bar; Chart | Table shows the data as a table.
 - **BarChart**: Loading, error with `onRetry`, and empty are built in.
+- **BarChart**: Words come in `chartLabels` (loading, error, retry, emptyTitle, emptyDescription, chart, table, view, barSummary).
 - **Sparkline**: Put it under a key figure (DescriptionItem `chart`); the figure and its change text carry the numbers, the sparkline only the shape.
 - **Sparkline**: One series, in the brand colour. `label` names the figure for screen readers.
+- **Sparkline**: Words come in `chartLabels` (sparklineSummary).
 
 ### Table
 
@@ -560,17 +573,7 @@ Dense rows with sorting, selection and a bulk-action toolbar.
 
 `dist/components/table/table.d.ts`
 
-- Presentation only. Sorting, filtering and data loading stay in each product; the table shows the sort direction and the selection.
-- Selecting rows swaps the toolbar for bulk actions in the same slot (TableToolbar), so the table never moves.
-- The header stays visible while the body scrolls (`stickyHeader` with `maxHeight`).
-- Row actions sit in the last column behind a ⋯ menu.
-- Amounts, counts and other numbers: `numeric` on the TableHead and on its TableCells, so the column and its header align right.
-- Filters above the table: a FilterBar in ListLayout's `toolbar`; it folds its filters into "Filters (n)" below 480px.
-- The wrapper scrolls, so it is a focusable region that needs an accessible name (`aria-label` or `aria-labelledby`).
-- While the data loads, TableLoading fills the body with skeleton rows, so the headers stay.
-- No results after a search or filter: a TableEmpty row holding an EmptyState, so the headers stay. Nothing yet (first use): an EmptyState in place of the table.
-- Row selection is the first column: TableSelectHead and TableSelectCell. The product keeps the selection; filtering to zero rows clears it.
-- A row that holds more (an order's line items) opens a TableDetailRow under it with a TableExpandCell; the detail spans every column. Child rows in the same columns (a tree table) are not supported.
+- Words come in `labels` (selected: the count shown while rows are selected).
 
 ### FilterBar
 
@@ -585,6 +588,7 @@ Narrows a list: a search, filters that show their value and a ×, and Clear all;
 - Keep the values in the URL (search params) so a reload or a shared link shows the same list; the bar is controlled.
 - The count stays in ListLayout's `summary`; pass `results` for the Sheet's "Show n results". No match: a TableEmpty with Clear filters.
 - A filter whose options come from a server takes `loading`, and `error` with `onRetry`.
+- Words come in `labels` (filters, clearAll, close, showResults); each filter takes its own `labels` (remove, search, loading, error, retry, noResults, selected, selectedOption, clear).
 
 ### Timeline
 
@@ -598,6 +602,7 @@ What happened to one record, who did it and when: newest first, grouped by day.
 - Notes show three lines, then Show more.
 - Pass about 20 events, then `onShowOlder` appends the next page; set `showingOlder` while it loads and `olderError` when it fails. Focus moves to the first older event once it loads.
 - Loading, error and empty are built in (`loading`, `error` with `onRetry`, no events); do not wrap it in another EmptyState.
+- Words come in `labels` (loading, error, retry, emptyTitle, emptyDescription, showOlder, olderError, showMore, showLess).
 
 ### CommentThread
 
@@ -610,6 +615,7 @@ A conversation about one record: oldest first, one level of replies, edit and de
 - One level of replies, two shown, then "Show n more replies".
 - Times are absolute, like Timeline ("Today 14:05"); never "2 min ago".
 - Plain text with line breaks; no mentions yet.
+- Words come in `labels` (you, sending, retry, loading, emptyTitle, showEarlier, …).
 - Only my comments get Edit and Delete. An edit marks the comment "(edited)"; a deleted comment with replies stays as "Comment deleted", without one it is removed.
 - Show a sent comment at once with `status: 'sending'`; on failure set `status: 'failed'`, which offers Retry and Delete. Never drop what people typed.
 - ⌘/Ctrl + Enter sends, Enter adds a line. Loading, error and empty are built in; do not wrap it in another EmptyState.
@@ -678,8 +684,7 @@ A person as initials or an image, in sizes, tones and stacked groups.
 
 `dist/components/avatar/avatar.d.ts`
 
-- Avatars show 2 initials.
-- A group shows at most 3, then a count.
+- Words come in `labels` (more: the name of the "+N" overflow badge).
 
 ### Alert
 
@@ -765,10 +770,13 @@ The application frame: side navigation, app bar and a responsive drawer.
 - Page padding 24px, 16px below 640px. Below 640px the sidebar becomes a drawer behind the menu button.
 - Tables use the full width; forms and reading content cap at about 720px.
 - Error pages keep the AppShell around them, so navigation still works.
+- Words come in `labels` (navigation: the drawer's title, close: its X).
+- **SideNav**: Words come in `labels` (main).
 - **SideNavItem**: One item per main section, with an icon. The item of the current section is `active`.
 - **SideNavItem**: Pass `asChild` with the router's link so navigation stays client-side.
 - **AppBar**: 56px high. Slots: menu button (automatic below 640px), search, right actions.
 - **AppBar**: The menu button opens the AppShell drawer and only appears below 640px.
+- **AppBar**: Words come in `labels` (openNavigation).
 
 ### Page
 
@@ -783,6 +791,7 @@ Page padding and a header with breadcrumb, meta, secondary and primary actions.
 - **PageHeader**: Breadcrumb only on pages below the top level.
 - **PageHeader**: One h1 per page: use `headingLevel={2}` when the header sits inside a region that already has the page h1.
 - **PageHeader**: 24px from the header to the content, on every page.
+- **PageHeader**: Words come in `labels` (moreActions).
 
 ### Page layouts
 
@@ -846,6 +855,7 @@ Groups related fields with a title, and pins save actions in an ActionBar.
 - **ActionBar**: Save state on the left, Cancel and the primary action on the right; a multi-step flow puts Cancel in `leading`, before the save state. In FormLayout it sits under the scrolling sections; on its own it sticks to the bottom of the scrolling area.
 - **ActionBar**: The primary button stays enabled. Clicking it shows the errors, as on the form validation page.
 - **ActionBar**: Leaving with unsaved changes asks first, using the "Save changes?" AlertDialog.
+- **ActionBar**: Words come in `labels` (formActions).
 
 ### StatePage
 

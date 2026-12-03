@@ -48,3 +48,16 @@ describe('AvatarGroup', () => {
     expect(screen.queryByText(/^\+/)).toBeNull()
   })
 })
+
+describe('AvatarGroup labels', () => {
+  it('announces the hidden count from a German label', () => {
+    render(
+      <AvatarGroup max={1} labels={{ more: (count) => `${count} weitere` }}>
+        <Avatar><AvatarFallback>AM</AvatarFallback></Avatar>
+        <Avatar><AvatarFallback>BK</AvatarFallback></Avatar>
+        <Avatar><AvatarFallback>CL</AvatarFallback></Avatar>
+      </AvatarGroup>,
+    )
+    expect(screen.getByText('2 weitere')).toBeInTheDocument()
+  })
+})

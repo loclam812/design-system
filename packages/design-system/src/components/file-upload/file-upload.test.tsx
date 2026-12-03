@@ -100,3 +100,49 @@ describe('FileItem', () => {
     expect(screen.getByText('Server unavailable')).toBeInTheDocument()
   })
 })
+
+describe('FileItem labels', () => {
+  const labels = {
+    uploading: (name: string) => `${name} wird hochgeladen`,
+    cancelUpload: (name: string) => `Hochladen von ${name} abbrechen`,
+    remove: (name: string) => `${name} entfernen`,
+  }
+
+  it('names the progress bar and the cancel button from German labels', () => {
+    render(<FileList><FileItem name="scan.pdf" state="uploading" progress={40} onCancel={() => {}} labels={labels} /></FileList>)
+    expect(screen.getByRole('progressbar', { name: 'scan.pdf wird hochgeladen' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Hochladen von scan.pdf abbrechen' })).toBeInTheDocument()
+  })
+
+  it('names the remove button from German labels', () => {
+    render(<FileList><FileItem name="scan.pdf" state="done" onRemove={() => {}} labels={labels} /></FileList>)
+    expect(screen.getByRole('button', { name: 'scan.pdf entfernen' })).toBeInTheDocument()
+  })
+})
+
+describe('FileUpload labels', () => {
+  const german = { browse: 'durchsuchen', onlyOneFile: 'Nur eine Datei', typeNotAllowed: 'Typ nicht erlaubt', largerThan: (size: string) => `Größer als ${size}` }
+
+  it('names the browse prompt from a German label', () => {
+    render(<FileUpload label="Scans hochladen" onFiles={() => {}} labels={german} />)
+    expect(screen.getByLabelText('Scans hochladen durchsuchen')).toBeInTheDocument()
+  })
+
+  it('gives the reject reasons in German', async () => {
+    const onFiles = vi.fn()
+    render(<FileUpload label="Upload scans" accept="application/pdf" maxSize={100} multiple={false} onFiles={onFiles} labels={german} />)
+    const input = screen.getByLabelText('Upload scans durchsuchen')
+    const pdf = file('a.pdf', 'application/pdf')
+    const exe = file('b.exe', 'application/x-msdownload')
+    const big = new File([new Uint8Array(200)], 'c.pdf', { type: 'application/pdf' })
+    fireEvent.drop(input.closest('label')!, { dataTransfer: { files: [pdf, exe, big] } })
+    expect(onFiles).toHaveBeenCalledWith(
+      [pdf],
+      [{ file: exe, reason: 'Nur eine Datei' }, { file: big, reason: 'Nur eine Datei' }],
+    )
+    fireEvent.drop(input.closest('label')!, { dataTransfer: { files: [exe] } })
+    expect(onFiles).toHaveBeenLastCalledWith([], [{ file: exe, reason: 'Typ nicht erlaubt' }])
+    fireEvent.drop(input.closest('label')!, { dataTransfer: { files: [big] } })
+    expect(onFiles).toHaveBeenLastCalledWith([], [{ file: big, reason: 'Größer als 100 B' }])
+  })
+})

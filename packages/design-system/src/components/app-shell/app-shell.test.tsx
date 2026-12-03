@@ -100,3 +100,21 @@ describe('AppShell', () => {
     expect(shell).not.toHaveClass('h-dvh')
   })
 })
+
+describe('AppShell labels', () => {
+  it('names the side nav, the menu button and the drawer from German labels', async () => {
+    render(
+      <AppShell
+        labels={{ navigation: 'Navigationsmenü', close: 'Schließen' }}
+        nav={<SideNav labels={{ main: 'Hauptnavigation' }}><SideNavItem href="#today">Heute</SideNavItem></SideNav>}
+        appBar={<AppBar labels={{ openNavigation: 'Navigation öffnen' }} />}
+      >
+        <p>Inhalt</p>
+      </AppShell>,
+    )
+    expect(screen.getByRole('navigation', { name: 'Hauptnavigation' })).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Navigation öffnen', hidden: true }))
+    expect(await screen.findByRole('dialog', { name: 'Navigationsmenü' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Schließen' })).toBeInTheDocument()
+  })
+})

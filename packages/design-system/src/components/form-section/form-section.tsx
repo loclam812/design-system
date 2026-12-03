@@ -41,11 +41,16 @@ export function FormSection({ title, description, headingLevel = 2, className, c
   )
 }
 
+export interface ActionBarLabels {
+  formActions?: string
+}
+
 export interface ActionBarProps extends ComponentProps<'div'> {
   /** Save state on the left, for example "Unsaved changes". */
   status?: ReactNode
   /** One action before the save state, such as Cancel in a multi-step flow. */
   leading?: ReactNode
+  labels?: ActionBarLabels
 }
 
 /**
@@ -53,13 +58,14 @@ export interface ActionBarProps extends ComponentProps<'div'> {
  * - Save state on the left, Cancel and the primary action on the right; a multi-step flow puts Cancel in `leading`, before the save state. In FormLayout it sits under the scrolling sections; on its own it sticks to the bottom of the scrolling area.
  * - The primary button stays enabled. Clicking it shows the errors, as on the form validation page.
  * - Leaving with unsaved changes asks first, using the "Save changes?" AlertDialog.
+ * - Words come in `labels` (formActions).
  */
-export function ActionBar({ status, leading, className, children, ...props }: ActionBarProps) {
+export function ActionBar({ status, leading, labels, className, children, ...props }: ActionBarProps) {
   return (
     <div
       data-slot="action-bar"
       role="group"
-      aria-label="Form actions"
+      aria-label={labels?.formActions ?? 'Form actions'}
       className={cn('sticky bottom-0 z-[2] flex items-center gap-2 border-t border-border bg-surface px-6 py-3 @max-[640px]:px-4', className)}
       {...props}
     >

@@ -63,6 +63,11 @@ describe('Stepper', () => {
     expect(screen.getByRole('button', { name: 'Angaben, erledigt' })).toBeInTheDocument()
   })
 
+  it('falls back to the English words when a label is explicitly undefined', () => {
+    render(<Stepper steps={['Details', 'Insurance']} current={1} labels={{ nav: undefined, step: undefined, done: undefined }} onStepSelect={() => {}} />)
+    expect(screen.getByRole('button', { name: 'Details, done' })).toBeInTheDocument()
+  })
+
   it('names only the current step below 760px and lets long names wrap', () => {
     render(<Stepper steps={steps} current={1} />)
     const labels = document.querySelectorAll('[data-slot=stepper-label]')

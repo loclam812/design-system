@@ -3,6 +3,7 @@ import { Check, ChevronDown, SlidersHorizontal, X } from 'lucide-react'
 import { type ComponentProps, createContext, type ReactNode, useCallback, useContext, useEffect, useId, useMemo, useRef, useState } from 'react'
 import type { DateRange } from 'react-day-picker'
 import { cn } from '../../lib/cn.js'
+import { mergeLabels } from '../../lib/merge-labels.js'
 import { focusRing } from '../../lib/focus.js'
 import { Button } from '../button/button.js'
 import { Checkbox } from '../checkbox/checkbox.js'
@@ -19,6 +20,58 @@ export interface FilterOption {
   value: string
   label: string
 }
+
+export interface FilterBarLabels {
+  /** The fold-away button and the Sheet title; `count` is the number of filters on; the Sheet title always passes 0. */
+  filters?: (count: number) => string
+  clearAll?: string
+  /** The name of the Sheet's X. */
+  close?: string
+  /** The Sheet's confirm button; `results` is the `results` prop, when set. */
+  showResults?: (results?: number) => string
+}
+
+export interface FilterLabels {
+  remove?: (label: string) => string
+  search?: (label: string) => string
+  loading?: string
+  error?: string
+  retry?: string
+  noResults?: (query: string) => string
+  selected?: (count: number) => string
+  selectedOption?: string
+  clear?: string
+  /** The × of a picked option's chip in the sheet: "Remove Bavaria". */
+  removeOption?: (label: string) => string
+  /** Chips folded after the first ones in the sheet: "+2 more". */
+  more?: (count: number) => string
+}
+
+const defaultBarLabels = {
+  filters: (count: number) => (count > 0 ? `Filters (${count})` : 'Filters'),
+  clearAll: 'Clear all',
+  close: 'Close',
+  showResults: (results?: number) => {
+    if (results === undefined) return 'Show results'
+    return `Show ${results} ${results === 1 ? 'result' : 'results'}`
+  },
+}
+
+const defaultFilterLabels = {
+  remove: (label: string) => `Remove ${label} filter`,
+  search: (label: string) => `Search ${label}`,
+  loading: 'Loading options',
+  error: 'Could not load the options.',
+  retry: 'Retry',
+  noResults: (query: string) => `No results for "${query}"`,
+  selected: (count: number) => `${count} selected`,
+  selectedOption: ', selected',
+  clear: 'Clear',
+  removeOption: (label: string) => `Remove ${label}`,
+  more: (count: number) => `+${count} more`,
+}
+
+const filterWords = (labels?: FilterLabels) => mergeLabels(defaultFilterLabels, labels)
 
 const searchFrom = 8
 
@@ -53,6 +106,7 @@ export interface FilterBarProps extends Omit<ComponentProps<'div'>, 'children'> 
   onClearAll: () => void
   /** The number of results, for "Show n results" in the narrow-screen Sheet. */
   results?: number
+  labels?: FilterBarLabels
 }
 
 /**
@@ -67,6 +121,7 @@ export interface FilterBarProps extends Omit<ComponentProps<'div'>, 'children'> 
  * - Keep the values in the URL (search params) so a reload or a shared link shows the same list; the bar is controlled.
  * - The count stays in ListLayout's `summary`; pass `results` for the Sheet's "Show n results". No match: a TableEmpty with Clear filters.
  * - A filter whose options come from a server takes `loading`, and `error` with `onRetry`.
+ * - Words come in `labels` (filters, clearAll, close, showResults); each filter takes its own `labels` (remove, search, loading, error, retry, noResults, selected, selectedOption, clear).
  */
 export function FilterBar({
   children,
@@ -76,9 +131,11 @@ export function FilterBar({
   searchPlaceholder,
   onClearAll,
   results,
+  labels,
   className,
   ...props
 }: FilterBarProps) {
+  const words = mergeLabels(defaultBarLabels, labels)
   const [active, setActive] = useState<Record<string, boolean>>({})
   const [clearKey, setClearKey] = useState(0)
   const rootRef = useRef<HTMLDivElement>(null)
@@ -121,23 +178,23 @@ export function FilterBar({
         <SheetTrigger asChild>
           <Button variant="outline" className="hidden @max-[480px]:inline-flex">
             <SlidersHorizontal aria-hidden />
-            {count > 0 ? `Filters (${count})` : 'Filters'}
+            {words.filters(count)}
           </Button>
         </SheetTrigger>
         <SheetContent aria-describedby={undefined}>
-          <SheetHeader><SheetTitle>Filters</SheetTitle></SheetHeader>
+          <SheetHeader labels={{ close: words.close }}><SheetTitle>{words.filters(0)}</SheetTitle></SheetHeader>
           <SheetBody className="grid content-start gap-6">
             <FilterBarContext.Provider value={sheet}>{children}</FilterBarContext.Provider>
           </SheetBody>
           <SheetFooter className="justify-between">
-            <Button variant="ghost" onClick={clearAll}>Clear all</Button>
+            <Button variant="ghost" onClick={clearAll}>{words.clearAll}</Button>
             <SheetClose asChild>
-              <Button>{results === undefined ? 'Show results' : `Show ${results} ${results === 1 ? 'result' : 'results'}`}</Button>
+              <Button>{words.showResults(results)}</Button>
             </SheetClose>
           </SheetFooter>
         </SheetContent>
       </Sheet>
-      {anyOn && <Button variant="ghost" onClick={clearAll}>Clear all</Button>}
+      {anyOn && <Button variant="ghost" onClick={clearAll}>{words.clearAll}</Button>}
     </div>
   )
 }
@@ -148,11 +205,12 @@ interface FilterTriggerProps {
   open: boolean
   onOpenChange: (open: boolean) => void
   onRemove: () => void
+  removeLabel: string
   children: ReactNode
   contentClassName?: string
 }
 
-function FilterTrigger({ label, summary, open, onOpenChange, onRemove, children, contentClassName }: FilterTriggerProps) {
+function FilterTrigger({ label, summary, open, onOpenChange, onRemove, removeLabel, children, contentClassName }: FilterTriggerProps) {
   const triggerRef = useRef<HTMLButtonElement>(null)
   const on = summary !== ''
   return (
@@ -180,7 +238,7 @@ function FilterTrigger({ label, summary, open, onOpenChange, onRemove, children,
         {on && (
           <button
             type="button"
-            aria-label={`Remove ${label} filter`}
+            aria-label={removeLabel}
             onClick={() => {
               onRemove()
               triggerRef.current?.focus()
@@ -196,12 +254,12 @@ function FilterTrigger({ label, summary, open, onOpenChange, onRemove, children,
   )
 }
 
-function OptionsStatus({ loading, error, onRetry }: { loading?: boolean; error?: boolean; onRetry?: () => void }) {
-  if (loading) return <p role="status" className="px-2 py-3 text-small text-fg-muted">Loading options</p>
+function OptionsStatus({ loading, error, onRetry, words }: { loading?: boolean; error?: boolean; onRetry?: () => void; words: typeof defaultFilterLabels }) {
+  if (loading) return <p role="status" className="px-2 py-3 text-small text-fg-muted">{words.loading}</p>
   return (
     <div role="status" className="flex flex-wrap items-center gap-2 px-2 py-2 text-small text-fg-muted">
-      Could not load the options.
-      {error && onRetry && <Button variant="outline" size="sm" onClick={onRetry}>Retry</Button>}
+      {words.error}
+      {error && onRetry && <Button variant="outline" size="sm" onClick={onRetry}>{words.retry}</Button>}
     </div>
   )
 }
@@ -218,23 +276,24 @@ interface OptionListProps {
   multiple: boolean
   onToggle: (value: string) => void
   onClear: () => void
+  words: typeof defaultFilterLabels
 }
 
-function OptionList({ label, options, picked, multiple, onToggle, onClear }: OptionListProps) {
+function OptionList({ label, options, picked, multiple, onToggle, onClear, words }: OptionListProps) {
   const [query, setQuery] = useState('')
   const searchable = options.length >= searchFrom
   return (
-    <Command label={`Search ${label}`} filter={scoreLabel}>
+    <Command label={words.search(label)} filter={scoreLabel}>
       {searchable && (
         <Command.Input
           value={query}
           onValueChange={setQuery}
-          placeholder={`Search ${label}`}
+          placeholder={words.search(label)}
           className={cn('mb-1 h-control-sm w-full rounded-sm border border-border-strong bg-surface px-2 text-body placeholder:text-fg-muted', focusRing)}
         />
       )}
       <Command.List aria-multiselectable={multiple || undefined} className="max-h-60 overflow-y-auto">
-        <Command.Empty className="px-2 py-3 text-center text-small text-fg-muted">No results for "{query.trim()}"</Command.Empty>
+        <Command.Empty className="px-2 py-3 text-center text-small text-fg-muted">{words.noResults(query.trim())}</Command.Empty>
         {options.map((option) => {
           const isPicked = picked.includes(option.value)
           return (
@@ -247,15 +306,15 @@ function OptionList({ label, options, picked, multiple, onToggle, onClear }: Opt
                 <Check aria-hidden className={cn('size-4 shrink-0 text-primary', !isPicked && 'invisible')} />
               )}
               {option.label}
-              {isPicked && <span className="sr-only">, selected</span>}
+              {isPicked && <span className="sr-only">{words.selectedOption}</span>}
             </Command.Item>
           )
         })}
       </Command.List>
       {multiple && picked.length > 0 && (
         <div className="mt-1 flex items-center justify-between gap-2 border-t border-border px-2 pt-1.5 text-small text-fg-muted">
-          <span>{picked.length} selected</span>
-          <button type="button" onClick={onClear} className={cn('rounded-sm px-1 font-medium text-primary hover:underline', focusRing)}>Clear</button>
+          <span>{words.selected(picked.length)}</span>
+          <button type="button" onClick={onClear} className={cn('rounded-sm px-1 font-medium text-primary hover:underline', focusRing)}>{words.clear}</button>
         </div>
       )}
     </Command>
@@ -280,6 +339,7 @@ interface OptionsFilterProps {
   /** The options failed to load; pass `onRetry` to offer Retry. */
   error?: boolean
   onRetry?: () => void
+  labels?: FilterLabels
 }
 
 export interface FilterSelectProps extends OptionsFilterProps {
@@ -291,11 +351,12 @@ export interface FilterSelectProps extends OptionsFilterProps {
 }
 
 /** A filter that keeps one of its options. */
-export function FilterSelect({ label, options, value, onValueChange, loading, error, onRetry, allLabel = 'All' }: FilterSelectProps) {
+export function FilterSelect({ label, options, value, onValueChange, loading, error, onRetry, labels, allLabel = 'All' }: FilterSelectProps) {
+  const words = filterWords(labels)
   const [open, setOpen] = useState(false)
   const inSheet = useFilter(value !== undefined)
   const summary = options.find((option) => option.value === value)?.label ?? value ?? ''
-  const status = (loading || error) && <OptionsStatus loading={loading} error={error} onRetry={onRetry} />
+  const status = (loading || error) && <OptionsStatus loading={loading} error={error} onRetry={onRetry} words={words} />
 
   if (inSheet) {
     return (
@@ -316,7 +377,7 @@ export function FilterSelect({ label, options, value, onValueChange, loading, er
   }
 
   return (
-    <FilterTrigger label={label} summary={summary} open={open} onOpenChange={setOpen} onRemove={() => onValueChange(undefined)} contentClassName="w-64 p-1">
+    <FilterTrigger label={label} summary={summary} open={open} onOpenChange={setOpen} onRemove={() => onValueChange(undefined)} removeLabel={words.remove(label)} contentClassName="w-64 p-1">
       {status || (
         <OptionList
           label={label}
@@ -328,6 +389,7 @@ export function FilterSelect({ label, options, value, onValueChange, loading, er
             setOpen(false)
           }}
           onClear={() => onValueChange(undefined)}
+          words={words}
         />
       )}
     </FilterTrigger>
@@ -341,13 +403,14 @@ export interface FilterMultiSelectProps extends OptionsFilterProps {
 }
 
 /** A filter that keeps any of its options; its list stays open while people pick. */
-export function FilterMultiSelect({ label, options, value, onValueChange, loading, error, onRetry }: FilterMultiSelectProps) {
+export function FilterMultiSelect({ label, options, value, onValueChange, loading, error, onRetry, labels }: FilterMultiSelectProps) {
+  const words = filterWords(labels)
   const [open, setOpen] = useState(false)
   const inSheet = useFilter(value.length > 0)
   const labelOf = (item: string) => options.find((option) => option.value === item)?.label ?? item
   const summary = value.length === 0 ? '' : `${labelOf(value[0]!)}${value.length > 1 ? ` +${value.length - 1}` : ''}`
   const toggle = (item: string) => onValueChange(value.includes(item) ? value.filter((current) => current !== item) : [...value, item])
-  const status = (loading || error) && <OptionsStatus loading={loading} error={error} onRetry={onRetry} />
+  const status = (loading || error) && <OptionsStatus loading={loading} error={error} onRetry={onRetry} words={words} />
 
   if (inSheet) {
     return (
@@ -355,7 +418,7 @@ export function FilterMultiSelect({ label, options, value, onValueChange, loadin
         {(labelId) =>
           status ||
           (options.length >= searchFrom ? (
-            <MultiSelect aria-labelledby={labelId} options={options} value={value} onValueChange={onValueChange} searchLabel={`Search ${label}`} />
+            <MultiSelect aria-labelledby={labelId} options={options} value={value} onValueChange={onValueChange} searchLabel={words.search(label)} labels={{ noResults: words.noResults, selected: words.selected, selectedOption: words.selectedOption, clear: words.clear, remove: words.removeOption, more: words.more }} />
           ) : (
             <div className="grid gap-2">
               {options.map((option) => (
@@ -369,8 +432,8 @@ export function FilterMultiSelect({ label, options, value, onValueChange, loadin
   }
 
   return (
-    <FilterTrigger label={label} summary={summary} open={open} onOpenChange={setOpen} onRemove={() => onValueChange([])} contentClassName="w-64 p-1">
-      {status || <OptionList label={label} options={options} picked={value} multiple onToggle={toggle} onClear={() => onValueChange([])} />}
+    <FilterTrigger label={label} summary={summary} open={open} onOpenChange={setOpen} onRemove={() => onValueChange([])} removeLabel={words.remove(label)} contentClassName="w-64 p-1">
+      {status || <OptionList label={label} options={options} picked={value} multiple onToggle={toggle} onClear={() => onValueChange([])} words={words} />}
     </FilterTrigger>
   )
 }
@@ -383,10 +446,12 @@ export interface FilterDateRangeProps {
   presets?: DateRangePreset[]
   /** BCP 47 tag for the range in words. */
   locale?: string
+  labels?: Pick<FilterLabels, 'remove'>
 }
 
 /** A filter that keeps a date range, with presets beside the calendar. */
-export function FilterDateRange({ label, value, onValueChange, presets, locale }: FilterDateRangeProps) {
+export function FilterDateRange({ label, value, onValueChange, presets, locale, labels }: FilterDateRangeProps) {
+  const words = filterWords(labels)
   const [open, setOpen] = useState(false)
   const inSheet = useFilter(Boolean(value?.from))
 
@@ -399,7 +464,7 @@ export function FilterDateRange({ label, value, onValueChange, presets, locale }
   }
 
   return (
-    <FilterTrigger label={label} summary={formatRange(value, locale)} open={open} onOpenChange={setOpen} onRemove={() => onValueChange(undefined)} contentClassName="w-fit p-2">
+    <FilterTrigger label={label} summary={formatRange(value, locale)} open={open} onOpenChange={setOpen} onRemove={() => onValueChange(undefined)} removeLabel={words.remove(label)} contentClassName="w-fit p-2">
       <DateRangePanel
         current={value}
         presets={presets}

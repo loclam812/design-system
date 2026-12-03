@@ -19,7 +19,7 @@ export const overlayEntries: CatalogEntry[] = [
     group: 'Overlay',
     summary: 'Jump to a page, open a record or run an action by typing, from anywhere with ⌘K or Ctrl+K.',
     exports: ['CommandPalette', 'CommandPaletteTrigger', 'CommandGroup', 'CommandItem', 'CommandLoading', 'CommandError'],
-    ruleKeys: ['CommandPalette'],
+    ruleKeys: ['CommandPalette', 'CommandError'],
     Thumbnail: T.CommandPaletteThumb,
     demos: demosOf('command-palette', [['admin', 'Pages, recent items, actions and remote customers'], ['remote-error', 'A remote search that fails, with Retry']]),
   },

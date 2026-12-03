@@ -22,6 +22,18 @@ export interface TimelineEvent {
   note?: ReactNode
 }
 
+export interface TimelineLabels {
+  loading?: string
+  error?: string
+  retry?: string
+  emptyTitle?: string
+  emptyDescription?: string
+  showOlder?: string
+  olderError?: string
+  showMore?: string
+  showLess?: string
+}
+
 export interface TimelineProps extends Omit<ComponentProps<'div'>, 'children'> {
   events: TimelineEvent[]
   loading?: boolean
@@ -35,13 +47,14 @@ export interface TimelineProps extends Omit<ComponentProps<'div'>, 'children'> {
   locale?: string
   /** The moment "Today" is measured from. Defaults to the current time. */
   now?: Date
+  labels?: TimelineLabels
 }
 
 const markers = { change: ArrowRightLeft, status: CircleDot, note: StickyNote, system: Cog }
 
 const dayKey = (date: Date) => `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`
 
-function Note({ children }: { children: ReactNode }) {
+function Note({ children, labels }: { children: ReactNode; labels?: TimelineLabels }) {
   const ref = useRef<HTMLDivElement>(null)
   const [overflows, setOverflows] = useState(false)
   const [open, setOpen] = useState(false)
@@ -54,7 +67,7 @@ function Note({ children }: { children: ReactNode }) {
       <div ref={ref} data-slot="timeline-note" className={cn('text-small text-fg-muted', !open && 'line-clamp-3')}>{children}</div>
       {(overflows || open) && (
         <button type="button" onClick={() => setOpen(!open)} className={cn('rounded-sm text-small font-medium text-primary hover:underline', focusRing)}>
-          {open ? 'Show less' : 'Show more'}
+          {open ? (labels?.showLess ?? 'Show less') : (labels?.showMore ?? 'Show more')}
         </button>
       )}
     </div>
@@ -72,8 +85,9 @@ function Note({ children }: { children: ReactNode }) {
  * - Notes show three lines, then Show more.
  * - Pass about 20 events, then `onShowOlder` appends the next page; set `showingOlder` while it loads and `olderError` when it fails. Focus moves to the first older event once it loads.
  * - Loading, error and empty are built in (`loading`, `error` with `onRetry`, no events); do not wrap it in another EmptyState.
+ * - Words come in `labels` (loading, error, retry, emptyTitle, emptyDescription, showOlder, olderError, showMore, showLess).
  */
-export function Timeline({ events, loading, error, onRetry, onShowOlder, showingOlder, olderError, locale, now = new Date(), className, 'aria-label': label, ...props }: TimelineProps) {
+export function Timeline({ events, loading, error, onRetry, onShowOlder, showingOlder, olderError, locale, now = new Date(), labels, className, 'aria-label': label, ...props }: TimelineProps) {
   const time = timeOfDay(locale)
   const rootRef = useRef<HTMLDivElement>(null)
   const loadedBefore = useRef<Set<string> | null>(null)
@@ -98,7 +112,7 @@ export function Timeline({ events, loading, error, onRetry, onShowOlder, showing
   if (loading) {
     return (
       <div data-slot="timeline" className={cn('grid gap-4', className)} {...props}>
-        <span role="status" className="sr-only">Loading activity</span>
+        <span role="status" className="sr-only">{labels?.loading ?? 'Loading activity'}</span>
         {[0, 1, 2].map((row) => <div key={row} className="grid gap-1.5"><Skeleton className="w-2/3" /><Skeleton className="w-1/3" /></div>)}
       </div>
     )
@@ -107,14 +121,14 @@ export function Timeline({ events, loading, error, onRetry, onShowOlder, showing
   if (error) {
     return (
       <div data-slot="timeline" role="status" className={cn('flex flex-wrap items-center gap-3 text-small text-fg-muted', className)} {...props}>
-        Could not load the activity.
-        {onRetry && <Button variant="outline" size="sm" onClick={onRetry}>Retry</Button>}
+        {labels?.error ?? 'Could not load the activity.'}
+        {onRetry && <Button variant="outline" size="sm" onClick={onRetry}>{labels?.retry ?? 'Retry'}</Button>}
       </div>
     )
   }
 
   if (events.length === 0) {
-    return <EmptyState data-slot="timeline" className={className} title="No activity yet" description="Changes, notes and status updates appear here." />
+    return <EmptyState data-slot="timeline" className={className} title={labels?.emptyTitle ?? 'No activity yet'} description={labels?.emptyDescription ?? 'Changes, notes and status updates appear here.'} />
   }
 
   const groups = sorted.reduce<{ key: string; label: string; items: TimelineEvent[] }[]>((all, event) => {
@@ -152,7 +166,7 @@ export function Timeline({ events, loading, error, onRetry, onShowOlder, showing
                           </p>
                         )}
                         {event.badge && <div className="mt-1">{event.badge}</div>}
-                        {event.note && <Note>{event.note}</Note>}
+                        {event.note && <Note labels={labels}>{event.note}</Note>}
                       </div>
                       <time dateTime={event.at.toISOString()} className="shrink-0 text-small tabular-nums text-fg-muted">{time.format(event.at)}</time>
                     </article>
@@ -166,11 +180,11 @@ export function Timeline({ events, loading, error, onRetry, onShowOlder, showing
       {onShowOlder && (
         olderError ? (
           <div role="status" className="flex flex-wrap items-center gap-3 text-small text-fg-muted">
-            Could not load older activity.
-            <Button variant="outline" size="sm" onClick={showOlder}>Retry</Button>
+            {labels?.olderError ?? 'Could not load older activity.'}
+            <Button variant="outline" size="sm" onClick={showOlder}>{labels?.retry ?? 'Retry'}</Button>
           </div>
         ) : (
-          <Button variant="outline" size="sm" className="justify-self-start" loading={showingOlder} onClick={showOlder}>Show older</Button>
+          <Button variant="outline" size="sm" className="justify-self-start" loading={showingOlder} onClick={showOlder}>{labels?.showOlder ?? 'Show older'}</Button>
         )
       )}
     </div>

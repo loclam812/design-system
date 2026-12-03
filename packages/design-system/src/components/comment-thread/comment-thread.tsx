@@ -1,6 +1,7 @@
 import { MoreHorizontal } from 'lucide-react'
 import { type ComponentProps, type KeyboardEvent, type RefObject, useRef, useState } from 'react'
 import { cn } from '../../lib/cn.js'
+import { mergeLabels } from '../../lib/merge-labels.js'
 import { dayLabel, timeOfDay } from '../../lib/time-labels.js'
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter,
@@ -35,6 +36,76 @@ export interface Comment {
   replies?: Comment[]
 }
 
+export interface CommentThreadLabels {
+  you?: string
+  sending?: string
+  notSent?: string
+  /** Shown after the time of an edited comment; holds its parentheses. */
+  edited?: string
+  deleted?: string
+  edit?: string
+  delete?: string
+  save?: string
+  send?: string
+  reply?: string
+  sendReply?: string
+  cancel?: string
+  retry?: string
+  commentActions?: string
+  editComment?: string
+  writeComment?: string
+  replyTo?: (name: string) => string
+  showMoreReplies?: (count: number) => string
+  /** The name of the Ctrl key, passed to `sendHint` off a Mac. */
+  ctrl?: string
+  sendHint?: (shortcut: string) => string
+  loading?: string
+  error?: string
+  emptyTitle?: string
+  emptyDescription?: string
+  showEarlier?: string
+  discardTitle?: string
+  discardBody?: string
+  keepWriting?: string
+  discard?: string
+  deleteTitle?: string
+  deleteBody?: string
+}
+
+const defaultLabels = {
+  you: 'You',
+  sending: 'Sending…',
+  notSent: 'Not sent',
+  edited: '(edited)',
+  deleted: 'Comment deleted',
+  edit: 'Edit',
+  delete: 'Delete',
+  save: 'Save',
+  send: 'Send',
+  reply: 'Reply',
+  sendReply: 'Send reply',
+  cancel: 'Cancel',
+  retry: 'Retry',
+  commentActions: 'Actions for your comment',
+  editComment: 'Edit comment',
+  writeComment: 'Write a comment',
+  replyTo: (name: string) => `Reply to ${name}`,
+  showMoreReplies: (count: number) => `Show ${count} more ${count === 1 ? 'reply' : 'replies'}`,
+  ctrl: 'Ctrl',
+  sendHint: (shortcut: string) => `${shortcut} Enter to send`,
+  loading: 'Loading comments',
+  error: 'Could not load the comments.',
+  emptyTitle: 'No comments yet',
+  emptyDescription: 'Start the discussion.',
+  showEarlier: 'Show earlier comments',
+  discardTitle: 'Discard reply?',
+  discardBody: 'What you typed will be lost.',
+  keepWriting: 'Keep writing',
+  discard: 'Discard',
+  deleteTitle: 'Delete comment?',
+  deleteBody: 'It is removed for everyone. This cannot be undone.',
+} satisfies Required<CommentThreadLabels>
+
 export interface CommentThreadProps extends Omit<ComponentProps<'div'>, 'children'> {
   comments: Comment[]
   /** A new comment, or a reply when `parentId` is set; add it with `status: 'sending'` until the server confirms. */
@@ -54,6 +125,7 @@ export interface CommentThreadProps extends Omit<ComponentProps<'div'>, 'childre
   locale?: string
   /** The moment "Today" is measured from. Defaults to the current time. */
   now?: Date
+  labels?: CommentThreadLabels
 }
 
 const repliesShown = 2
@@ -67,10 +139,11 @@ interface ComposerProps {
   autoFocus?: boolean
   inputRef?: RefObject<HTMLTextAreaElement | null>
   initial?: string
-  cancelLabel?: string
+  cancelLabel: string
+  sendHint: string
 }
 
-function Composer({ label, submitLabel, onSubmit, onCancel, autoFocus, inputRef, initial = '', cancelLabel = 'Cancel' }: ComposerProps) {
+function Composer({ label, submitLabel, onSubmit, onCancel, autoFocus, inputRef, initial = '', cancelLabel, sendHint }: ComposerProps) {
   const [text, setText] = useState(initial)
   const ownRef = useRef<HTMLTextAreaElement>(null)
   const ref = inputRef ?? ownRef
@@ -106,7 +179,7 @@ function Composer({ label, submitLabel, onSubmit, onCancel, autoFocus, inputRef,
         className="field-sizing-content max-h-60 min-h-18"
       />
       <div className="flex flex-wrap items-center justify-end gap-2">
-        <span className="mr-auto text-caption text-fg-muted">{isMac() ? '⌘' : 'Ctrl'} Enter to send</span>
+        <span className="mr-auto text-caption text-fg-muted">{sendHint}</span>
         {onCancel && <Button variant="outline" size="sm" onClick={() => onCancel(text.trim() !== '')}>{cancelLabel}</Button>}
         <Button size="sm" disabled={!ready} onClick={submit}>{submitLabel}</Button>
       </div>
@@ -124,6 +197,7 @@ function Composer({ label, submitLabel, onSubmit, onCancel, autoFocus, inputRef,
  * - One level of replies, two shown, then "Show n more replies".
  * - Times are absolute, like Timeline ("Today 14:05"); never "2 min ago".
  * - Plain text with line breaks; no mentions yet.
+ * - Words come in `labels` (you, sending, retry, loading, emptyTitle, showEarlier, …).
  * - Only my comments get Edit and Delete. An edit marks the comment "(edited)"; a deleted comment with replies stays as "Comment deleted", without one it is removed.
  * - Show a sent comment at once with `status: 'sending'`; on failure set `status: 'failed'`, which offers Retry and Delete. Never drop what people typed.
  * - ⌘/Ctrl + Enter sends, Enter adds a line. Loading, error and empty are built in; do not wrap it in another EmptyState.
@@ -141,6 +215,7 @@ export function CommentThread({
   showingEarlier,
   locale,
   now = new Date(),
+  labels,
   className,
   'aria-label': label,
   ...props
@@ -155,6 +230,8 @@ export function CommentThread({
   const replyRef = useRef<HTMLTextAreaElement>(null)
   const menuChosen = useRef(false)
   const time = timeOfDay(locale)
+  const words = mergeLabels(defaultLabels, labels)
+  const sendHint = words.sendHint(isMac() ? '⌘' : words.ctrl)
 
   const focusIn = (selector: string) => rootRef.current?.querySelector<HTMLElement>(selector)?.focus()
 
@@ -168,7 +245,7 @@ export function CommentThread({
   if (loading) {
     return (
       <div data-slot="comment-thread" className={cn('grid gap-4', className)} {...props}>
-        <span role="status" className="sr-only">Loading comments</span>
+        <span role="status" className="sr-only">{words.loading}</span>
         {[0, 1, 2].map((row) => (
           <div key={row} className="flex gap-2">
             <Skeleton className="size-7 shrink-0 rounded-full" />
@@ -182,14 +259,14 @@ export function CommentThread({
   if (error) {
     return (
       <div data-slot="comment-thread" role="status" className={cn('flex flex-wrap items-center gap-3 text-small text-fg-muted', className)} {...props}>
-        Could not load the comments.
-        {onReload && <Button variant="outline" size="sm" onClick={onReload}>Retry</Button>}
+        {words.error}
+        {onReload && <Button variant="outline" size="sm" onClick={onReload}>{words.retry}</Button>}
       </div>
     )
   }
 
   function renderComment(comment: Comment, isReply: boolean) {
-    const name = comment.mine ? 'You' : comment.author.name
+    const name = comment.mine ? words.you : comment.author.name
     const settled = comment.status === undefined && !comment.deleted
     const replies = comment.replies ?? []
     const open = expanded.includes(comment.id)
@@ -199,7 +276,7 @@ export function CommentThread({
         <article data-slot="comment" className="grid gap-1">
           <div className="flex min-h-7 items-center gap-2">
             {comment.deleted ? (
-              <span className="text-small italic text-fg-muted">Comment deleted</span>
+              <span className="text-small italic text-fg-muted">{words.deleted}</span>
             ) : (
               <>
                 <Avatar size="sm" aria-hidden="true">
@@ -208,15 +285,15 @@ export function CommentThread({
                 </Avatar>
                 <span data-slot="comment-author" className="truncate text-body font-semibold">{name}</span>
                 <span className="shrink-0 text-small text-fg-muted">
-                  {comment.status === 'sending' ? 'Sending…' : comment.status === 'failed' ? <span className="text-danger">Not sent</span> : (
+                  {comment.status === 'sending' ? words.sending : comment.status === 'failed' ? <span className="text-danger">{words.notSent}</span> : (
                     <time dateTime={comment.at.toISOString()}>{`${dayLabel(comment.at, now, locale)} ${time.format(comment.at)}`}</time>
                   )}
-                  {comment.edited && <span> (edited)</span>}
+                  {comment.edited && <span> {words.edited}</span>}
                 </span>
                 {comment.mine && settled && (onEdit || onDelete) && (
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
-                      <Button variant="ghost" size="sm" iconOnly aria-label="Actions for your comment" data-comment-menu={comment.id} className="ml-auto text-fg-muted">
+                      <Button variant="ghost" size="sm" iconOnly aria-label={words.commentActions} data-comment-menu={comment.id} className="ml-auto text-fg-muted">
                         <MoreHorizontal />
                       </Button>
                     </DropdownMenuTrigger>
@@ -227,9 +304,9 @@ export function CommentThread({
                         menuChosen.current = false
                       }}
                     >
-                      {onEdit && <DropdownMenuItem onSelect={() => { menuChosen.current = true; setEditingId(comment.id) }}>Edit</DropdownMenuItem>}
+                      {onEdit && <DropdownMenuItem onSelect={() => { menuChosen.current = true; setEditingId(comment.id) }}>{words.edit}</DropdownMenuItem>}
                       {onEdit && onDelete && <DropdownMenuSeparator />}
-                      {onDelete && <DropdownMenuItem variant="danger" onSelect={() => { menuChosen.current = true; setDeletingId(comment.id) }}>Delete</DropdownMenuItem>}
+                      {onDelete && <DropdownMenuItem variant="danger" onSelect={() => { menuChosen.current = true; setDeletingId(comment.id) }}>{words.delete}</DropdownMenuItem>}
                     </DropdownMenuContent>
                   </DropdownMenu>
                 )}
@@ -241,8 +318,10 @@ export function CommentThread({
               {editingId === comment.id ? (
                 <div className="w-full">
                   <Composer
-                    label="Edit comment"
-                    submitLabel="Save"
+                    label={words.editComment}
+                    submitLabel={words.save}
+                    cancelLabel={words.cancel}
+                    sendHint={sendHint}
                     autoFocus
                     initial={comment.body}
                     onSubmit={(body) => {
@@ -261,12 +340,12 @@ export function CommentThread({
               )}
               {comment.status === 'failed' && (
                 <div className="flex gap-2">
-                  {onRetry && <Button variant="outline" size="sm" onClick={() => onRetry(comment.id)}>Retry</Button>}
-                  {onDelete && <Button variant="ghost" size="sm" onClick={() => setDeletingId(comment.id)}>Delete</Button>}
+                  {onRetry && <Button variant="outline" size="sm" onClick={() => onRetry(comment.id)}>{words.retry}</Button>}
+                  {onDelete && <Button variant="ghost" size="sm" onClick={() => setDeletingId(comment.id)}>{words.delete}</Button>}
                 </div>
               )}
               {!isReply && settled && editingId !== comment.id && (
-                <Button variant="link" data-reply-to={comment.id} onClick={() => setReplyingTo(comment.id)} className="text-small">Reply</Button>
+                <Button variant="link" data-reply-to={comment.id} onClick={() => setReplyingTo(comment.id)} className="text-small">{words.reply}</Button>
               )}
             </div>
           )}
@@ -276,15 +355,17 @@ export function CommentThread({
               {replies.length > shown.length && (
                 <li>
                   <Button variant="link" onClick={() => setExpanded([...expanded, comment.id])} className="text-small">
-                    {`Show ${replies.length - shown.length} more ${replies.length - shown.length === 1 ? 'reply' : 'replies'}`}
+                    {words.showMoreReplies(replies.length - shown.length)}
                   </Button>
                 </li>
               )}
               {replyingTo === comment.id && (
                 <li>
                   <Composer
-                    label={`Reply to ${comment.author.name}`}
-                    submitLabel="Send reply"
+                    label={words.replyTo(comment.author.name)}
+                    submitLabel={words.sendReply}
+                    cancelLabel={words.cancel}
+                    sendHint={sendHint}
                     autoFocus
                     inputRef={replyRef}
                     onSubmit={(body) => {
@@ -305,24 +386,24 @@ export function CommentThread({
   return (
     <div ref={rootRef} data-slot="comment-thread" className={cn('@container grid w-full gap-4', className)} {...props}>
       {onShowEarlier && comments.length > 0 && (
-        <Button variant="outline" size="sm" className="justify-self-start" loading={showingEarlier} onClick={onShowEarlier}>Show earlier comments</Button>
+        <Button variant="outline" size="sm" className="justify-self-start" loading={showingEarlier} onClick={onShowEarlier}>{words.showEarlier}</Button>
       )}
       {comments.length === 0 ? (
-        <EmptyState title="No comments yet" description="Start the discussion." />
+        <EmptyState title={words.emptyTitle} description={words.emptyDescription} />
       ) : (
         <ol aria-label={label} className="grid list-none gap-5 p-0">{comments.map((comment) => renderComment(comment, false))}</ol>
       )}
-      <Composer label="Write a comment" submitLabel="Send" inputRef={composerRef} onSubmit={(body) => onSend(body)} />
+      <Composer label={words.writeComment} submitLabel={words.send} cancelLabel={words.cancel} sendHint={sendHint} inputRef={composerRef} onSubmit={(body) => onSend(body)} />
 
       <AlertDialog open={discarding} onOpenChange={setDiscarding}>
         <AlertDialogContent onCloseAutoFocus={(event) => { event.preventDefault(); replyRef.current?.focus() }}>
           <AlertDialogHeader>
-            <AlertDialogTitle>Discard reply?</AlertDialogTitle>
-            <AlertDialogDescription>What you typed will be lost.</AlertDialogDescription>
+            <AlertDialogTitle>{words.discardTitle}</AlertDialogTitle>
+            <AlertDialogDescription>{words.discardBody}</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Keep writing</AlertDialogCancel>
-            <AlertDialogAction variant="danger" onClick={closeReply}>Discard</AlertDialogAction>
+            <AlertDialogCancel>{words.keepWriting}</AlertDialogCancel>
+            <AlertDialogAction variant="danger" onClick={closeReply}>{words.discard}</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
@@ -330,12 +411,12 @@ export function CommentThread({
       <AlertDialog open={deletingId !== undefined} onOpenChange={(next) => !next && setDeletingId(undefined)}>
         <AlertDialogContent onCloseAutoFocus={(event) => { event.preventDefault(); composerRef.current?.focus() }}>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete comment?</AlertDialogTitle>
-            <AlertDialogDescription>It is removed for everyone. This cannot be undone.</AlertDialogDescription>
+            <AlertDialogTitle>{words.deleteTitle}</AlertDialogTitle>
+            <AlertDialogDescription>{words.deleteBody}</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction variant="danger" onClick={() => deletingId && onDelete?.(deletingId)}>Delete</AlertDialogAction>
+            <AlertDialogCancel>{words.cancel}</AlertDialogCancel>
+            <AlertDialogAction variant="danger" onClick={() => deletingId && onDelete?.(deletingId)}>{words.delete}</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

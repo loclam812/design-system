@@ -4,13 +4,15 @@ export { PortalContainer } from './lib/portal-container.js'
 
 export { Button, ButtonGroup, buttonVariants, type ButtonNativeProps, type ButtonProps } from './components/button/button.js'
 export { Calendar, type CalendarOptions, type CalendarProps } from './components/calendar/calendar.js'
-export { BarChart, type BarChartProps, LineChart, type LineChartProps, type LineSeries, Sparkline, type SparklineProps } from './components/chart/chart.js'
+export { BarChart, type BarChartProps, LineChart, type LineChartProps, type LineSeries, Sparkline, type SparklineProps, type ChartLabels } from './components/chart/chart.js'
 export { Checkbox, type CheckboxProps } from './components/checkbox/checkbox.js'
 export { Combobox, type ComboboxOption, type ComboboxProps } from './components/combobox/combobox.js'
-export { type Comment, type CommentAuthor, CommentThread, type CommentThreadProps } from './components/comment-thread/comment-thread.js'
+export { type Comment, type CommentAuthor, CommentThread, type CommentThreadProps, type CommentThreadLabels } from './components/comment-thread/comment-thread.js'
 export {
   CommandError, CommandGroup, CommandItem, CommandLoading, CommandPalette, CommandPaletteTrigger,
   type CommandGroupProps, type CommandItemProps, type CommandPaletteProps, type CommandPaletteTriggerProps,
+  type CommandPaletteLabels,
+  type CommandErrorLabels,
 } from './components/command-palette/command-palette.js'
 export {
   FilterBar,
@@ -22,15 +24,17 @@ export {
   type FilterOption,
   FilterSelect,
   type FilterSelectProps,
+  type FilterBarLabels,
+  type FilterLabels,
 } from './components/filter-bar/filter-bar.js'
 export { Link, type LinkProps } from './components/link/link.js'
 export { List, ListItem, type ListItemProps, type ListProps } from './components/list/list.js'
-export { MultiSelect, type MultiSelectOption, type MultiSelectProps } from './components/multi-select/multi-select.js'
+export { MultiSelect, type MultiSelectOption, type MultiSelectProps, type MultiSelectLabels } from './components/multi-select/multi-select.js'
 export { DatePicker, toLocalDateString, type DatePickerProps } from './components/date-picker/date-picker.js'
 export { DateRangePicker, type DateRangePickerProps, type DateRangePreset } from './components/date-range-picker/date-range-picker.js'
 export { Field, FieldControl, FieldGroup, FieldLabel, FieldMessage, type FieldGroupProps, type FieldProps } from './components/field/field.js'
 export { SettingRow, type SettingRowProps } from './components/setting-row/setting-row.js'
-export { FileItem, FileList, FileUpload, type FileItemProps, type FileUploadProps, type RejectedFile } from './components/file-upload/file-upload.js'
+export { FileItem, FileList, FileUpload, type FileItemProps, type FileUploadProps, type RejectedFile, type FileItemLabels, type FileUploadLabels } from './components/file-upload/file-upload.js'
 export { Input, Textarea, controlFocusClasses, type InputProps, type TextareaProps } from './components/input/input.js'
 export { InputGroup, InputGroupAddon, InputGroupClear, InputGroupIcon, InputGroupPasswordToggle, type InputGroupClearProps, type InputGroupPasswordToggleProps } from './components/input-group/input-group.js'
 export { Label, type LabelProps } from './components/label/label.js'
@@ -78,9 +82,9 @@ export {
   AlertDialogTrigger,
   type AlertDialogContentProps,
 } from './components/alert-dialog/alert-dialog.js'
-export { Avatar, AvatarFallback, AvatarGroup, AvatarImage, type AvatarProps } from './components/avatar/avatar.js'
+export { Avatar, AvatarFallback, AvatarGroup, AvatarImage, type AvatarProps, type AvatarGroupLabels } from './components/avatar/avatar.js'
 export { Badge, badgeVariants, type BadgeProps } from './components/badge/badge.js'
-export { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbPage } from './components/breadcrumb/breadcrumb.js'
+export { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbPage, type BreadcrumbLabels, type BreadcrumbProps } from './components/breadcrumb/breadcrumb.js'
 export { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, type CardTitleProps } from './components/card/card.js'
 export {
   Dialog,
@@ -93,6 +97,7 @@ export {
   DialogTitle,
   DialogTrigger,
   type DialogContentProps,
+  type DialogLabels,
 } from './components/dialog/dialog.js'
 export {
   DropdownMenu,
@@ -108,7 +113,7 @@ export {
   DropdownMenuTrigger,
 } from './components/dropdown-menu/dropdown-menu.js'
 export { EmptyState, type EmptyStateProps } from './components/empty-state/empty-state.js'
-export { Pagination, paginationSlots, type PaginationProps, type PaginationSlot } from './components/pagination/pagination.js'
+export { Pagination, paginationSlots, type PaginationProps, type PaginationSlot, type PaginationLabels } from './components/pagination/pagination.js'
 export { ScrollArea, type ScrollAreaProps } from './components/scroll-area/scroll-area.js'
 export { Separator } from './components/separator/separator.js'
 export {
@@ -149,9 +154,10 @@ export {
   type TableSelectCellProps,
   type TableSelectHeadProps,
   type TableToolbarProps,
+  type TableToolbarLabels,
 } from './components/table/table.js'
 export { Tabs, TabsContent, TabsList, TabsTrigger } from './components/tabs/tabs.js'
-export { type TimelineEvent, Timeline, type TimelineProps } from './components/timeline/timeline.js'
+export { type TimelineEvent, Timeline, type TimelineProps, type TimelineLabels } from './components/timeline/timeline.js'
 export { TreeView, type TreeViewItem, type TreeViewLabels, type TreeViewProps } from './components/tree-view/tree-view.js'
 export { Tag, TagGroup, type TagGroupLabels, type TagGroupProps, type TagProps } from './components/tag/tag.js'
 export { Toaster, toast } from './components/toast/toast.js'
@@ -166,9 +172,13 @@ export {
   type AppBarProps,
   type AppShellProps,
   type SideNavItemProps,
+  type AppShellLabels,
+  type SideNavLabels,
+  type SideNavProps,
+  type AppBarLabels,
 } from './components/app-shell/app-shell.js'
-export { ActionBar, FormSection, type ActionBarProps, type FormSectionProps } from './components/form-section/form-section.js'
-export { Page, PageHeader, PageHeaderMeta, type PageHeaderProps, type SecondaryAction } from './components/page/page.js'
+export { ActionBar, FormSection, type ActionBarProps, type FormSectionProps, type ActionBarLabels } from './components/form-section/form-section.js'
+export { Page, PageHeader, PageHeaderMeta, type PageHeaderProps, type SecondaryAction, type PageHeaderLabels } from './components/page/page.js'
 export {
   DashboardLayout, DetailLayout, FormLayout, ListLayout, PageColumns, SettingsLayout,
   type DashboardLayoutProps, type DetailLayoutProps, type FormLayoutProps, type ListLayoutProps, type PageColumnsProps,
@@ -176,8 +186,8 @@ export {
 } from './components/page-layout/page-layout.js'
 export { SplitLayout, SplitList, SplitListItem, type SplitLayoutProps, type SplitListItemProps } from './components/split-layout/split-layout.js'
 export { StatePage, type StatePageProps } from './components/state-page/state-page.js'
-export { NotificationCenter, type NotificationCenterProps, type NotificationItem } from './components/notification-center/notification-center.js'
+export { NotificationCenter, type NotificationCenterProps, type NotificationItem, type NotificationCenterLabels } from './components/notification-center/notification-center.js'
 export { NumberInput, type NumberInputProps } from './components/number-input/number-input.js'
 export { OtpInput, type OtpInputProps } from './components/otp-input/otp-input.js'
 export { AuthHeader, AuthLayout, type AuthHeaderProps, type AuthLayoutProps } from './components/auth-layout/auth-layout.js'
-export { DescriptionItem, DescriptionList, type DescriptionItemProps, type DescriptionListProps } from './components/description-list/description-list.js'
+export { DescriptionItem, DescriptionList, type DescriptionItemLabels, type DescriptionItemProps, type DescriptionListProps } from './components/description-list/description-list.js'

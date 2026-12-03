@@ -225,16 +225,27 @@ export function TableSelectCell({ label, className, ...props }: TableSelectCellP
   )
 }
 
+export interface TableToolbarLabels {
+  selected?: (count: number) => string
+}
+
 export interface TableToolbarProps extends Omit<ComponentProps<'div'>, 'children'> {
   /** Default content, for example a row count and a filter button. */
   children?: ReactNode
   selectedCount?: number
   /** Shown in place of `children` while `selectedCount > 0`. When a bulk action clears the selection its button unmounts: the caller moves focus (for example to the select-all checkbox). */
   bulkActions?: ReactNode
+  /** Replaces the fixed word: `selected`. */
+  labels?: TableToolbarLabels
 }
 
-export function TableToolbar({ className, children, selectedCount = 0, bulkActions, ...props }: TableToolbarProps) {
+/**
+ * Rules:
+ * - Words come in `labels` (selected: the count shown while rows are selected).
+ */
+export function TableToolbar({ className, children, selectedCount = 0, bulkActions, labels, ...props }: TableToolbarProps) {
   const bulk = selectedCount > 0
+  const selectedText = labels?.selected?.(selectedCount) ?? `${selectedCount} selected`
   return (
     <div
       data-slot="table-toolbar"
@@ -245,10 +256,10 @@ export function TableToolbar({ className, children, selectedCount = 0, bulkActio
       )}
       {...props}
     >
-      <span className="sr-only" aria-live="polite">{bulk ? `${selectedCount} selected` : ''}</span>
+      <span className="sr-only" aria-live="polite">{bulk ? selectedText : ''}</span>
       {bulk ? (
         <>
-          <span aria-hidden className="mr-auto">{selectedCount} selected</span>
+          <span aria-hidden className="mr-auto">{selectedText}</span>
           {bulkActions}
         </>
       ) : children}

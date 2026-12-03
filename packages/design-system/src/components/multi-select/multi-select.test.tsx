@@ -121,3 +121,42 @@ describe('MultiSelect', () => {
     expect(screen.getByRole('combobox', { name: /Regions/ })).toBeDisabled()
   })
 })
+
+describe('MultiSelect labels', () => {
+  it('names Add and Clear from German labels', async () => {
+    const user = userEvent.setup()
+    render(<MultiSelect aria-label="Tags" options={[]} defaultValue={['eins']} creatable labels={{ add: (typed) => `„${typed}“ hinzufügen`, clear: 'Leeren' }} />)
+    await user.click(screen.getByRole('combobox', { name: /Tags/ }))
+    await user.type(screen.getByRole('combobox', { name: 'Search' }), 'zwei')
+    expect(screen.getByRole('option', { name: /„zwei“ hinzufügen/ })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Leeren' })).toBeInTheDocument()
+  })
+
+  it('names the chip remove button from German labels', () => {
+    render(<Regions initial={['by']} labels={{ remove: (name) => `${name} entfernen` }} />)
+    expect(screen.getByTitle('Bavaria entfernen')).toBeInTheDocument()
+  })
+
+  it('writes the overflow chip from a German label', () => {
+    render(<Regions initial={['by', 'be', 'sn', 'st', 'he']} labels={{ more: (count) => `+${count} weitere` }} />)
+    expect(screen.getByText('+2 weitere')).toBeInTheDocument()
+  })
+
+  it('writes the status words from German labels', async () => {
+    const user = userEvent.setup()
+    render(
+      <Regions
+        initial={['by']}
+        max={2}
+        labels={{ noResults: (query) => `Keine Treffer für "${query}"`, selectedOption: ', ausgewählt', selected: (count) => `${count} ausgewählt`, upTo: (max) => `Höchstens ${max}` }}
+      />,
+    )
+    await user.click(screen.getByRole('combobox', { name: /Regions/ }))
+    expect(screen.getByText('1 ausgewählt')).toBeInTheDocument()
+    expect(screen.getByRole('option', { name: /Bavaria/ })).toHaveTextContent(', ausgewählt')
+    await user.click(screen.getByRole('option', { name: /Hesse/ }))
+    expect(screen.getByText('Höchstens 2')).toBeInTheDocument()
+    await user.type(screen.getByPlaceholderText('Search'), 'zz')
+    expect(screen.getByText('Keine Treffer für "zz"')).toBeInTheDocument()
+  })
+})

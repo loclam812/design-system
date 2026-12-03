@@ -41,3 +41,10 @@ describe('Breadcrumb', () => {
     expect(screen.getAllByRole('listitem')[1]).toHaveClass('not-first:before:text-border-strong')
   })
 })
+
+describe('Breadcrumb labels', () => {
+  it('names the nav from German labels', () => {
+    render(<Breadcrumb labels={{ breadcrumb: 'Brotkrümelnavigation' }}><BreadcrumbItem><BreadcrumbPage>Anna</BreadcrumbPage></BreadcrumbItem></Breadcrumb>)
+    expect(screen.getByRole('navigation', { name: 'Brotkrümelnavigation' })).toBeInTheDocument()
+  })
+})

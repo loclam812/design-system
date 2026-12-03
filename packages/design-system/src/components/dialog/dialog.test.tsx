@@ -89,3 +89,18 @@ describe('Dialog', () => {
     expect(screen.getByText('Content')).toHaveClass('-m-2', 'p-2')
   })
 })
+
+describe('Dialog labels', () => {
+  it('names the close button from German labels', async () => {
+    render(
+      <Dialog>
+        <DialogTrigger>Open</DialogTrigger>
+        <DialogContent labels={{ close: 'Schließen' }}>
+          <DialogTitle>Besuch</DialogTitle>
+        </DialogContent>
+      </Dialog>,
+    )
+    await userEvent.click(screen.getByRole('button', { name: 'Open' }))
+    expect(screen.getByRole('button', { name: 'Schließen' })).toBeInTheDocument()
+  })
+})

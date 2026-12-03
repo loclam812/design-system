@@ -36,6 +36,10 @@ dimensions it varies on, and options for the cases that are not obvious, confirm
 runs this from the project skill `.claude/skills/design-graph/SKILL.md`; the map is saved next to the component as
 `design-graph.md`.
 
+To find what the library lacks (components, states, tokens), run a gap review against reference design systems
+rather than a code review: `.claude/skills/gap-review/SKILL.md`. Any LLM can follow it; Claude Code picks it up on
+"review the codebase" or "what is missing".
+
 ## Showcase build
 
 The build writes a route-specific `<title>`, description and `og:` tags into `dist/<route>/index.html` for every known

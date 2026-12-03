@@ -7,7 +7,7 @@ import { CloseIconButton } from '../dialog/dialog.js'
 const alertVariants = cva('flex w-full gap-3 rounded-md border border-transparent px-3.5 py-3 text-body', {
   variants: {
     variant: {
-      info: 'bg-primary-soft text-primary-soft-fg',
+      info: 'bg-info-soft text-info-soft-fg',
       success: 'bg-success-soft text-success-soft-fg',
       warning: 'bg-warning-soft text-warning-soft-fg',
       danger: 'bg-danger-soft text-danger-soft-fg',

@@ -8,9 +8,9 @@ export const avatarVariants = cva(
   {
     variants: {
       size: {
-        sm: 'size-7 text-[11px]',
-        md: 'size-9 text-[13px]',
-        lg: 'size-12 text-[16px]',
+        sm: 'size-7 text-micro',
+        md: 'size-9 text-small',
+        lg: 'size-12 text-body-lg',
       },
     },
     defaultVariants: { size: 'md' },

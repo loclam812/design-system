@@ -13,7 +13,7 @@ export const SelectGroup = SelectPrimitive.Group
 export const SelectValue = SelectPrimitive.Value
 
 export const listRowClasses = 'flex h-[calc(var(--spacing-control-sm)+2px)] cursor-pointer select-none items-center gap-2 rounded-sm px-2 text-body outline-none'
-export const listGroupHeadingClasses = 'px-2 pb-0.5 pt-1.5 text-[11px] uppercase tracking-[.06em] text-fg-muted'
+export const listGroupHeadingClasses = 'px-2 pb-0.5 pt-1.5 text-micro uppercase tracking-[.06em] text-fg-muted'
 
 export const selectTriggerClasses = [
   'flex h-control w-full items-center justify-between gap-2 rounded-md border border-border-strong bg-surface px-3 text-left text-body text-fg',

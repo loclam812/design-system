@@ -9,6 +9,7 @@ export const badgeVariants = cva(
       variant: {
         neutral: 'bg-surface-3 text-fg',
         primary: 'bg-primary-soft text-primary-soft-fg',
+        info: 'bg-info-soft text-info-soft-fg',
         success: 'bg-success-soft text-success-soft-fg',
         warning: 'bg-warning-soft text-warning-soft-fg',
         danger: 'bg-danger-soft text-danger-soft-fg',

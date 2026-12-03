@@ -19,12 +19,18 @@ finding comes from.
 
 Read the live docs of at least four of these, and record the page and the date read:
 
-- Material 3 (`m3.material.io`)
-- Carbon (`carbondesignsystem.com`)
-- Polaris (`polaris.shopify.com`)
-- Fluent 2 (`fluent2.microsoft.design`)
-- React Spectrum (`react-spectrum.adobe.com`)
-- Atlassian (`atlassian.design`)
+- Material 3 (`m3.material.io`): pages render with JavaScript, so a plain fetch returns only the title. Take the
+  component list from `m3.material.io/sitemap.xml` and read pages in a browser.
+- Carbon (`carbondesignsystem.com/components/overview/components/`)
+- Polaris (`shopify.dev/docs/api/app-home/latest/web-components`): `polaris.shopify.com` now redirects to
+  `shopify.dev/docs/api/polaris`, which has no component index.
+- Fluent 2 (`fluent2.microsoft.design/components/web/react`)
+- React Spectrum (`react-spectrum.adobe.com/llms.txt` lists every component as `<Name>.md`; `/components` returns
+  404)
+- Atlassian (`atlassian.design/components`)
+
+These addresses were checked on 2026-12-03; when one fails, note it in the issue's limits and try the system's
+sitemap.
 
 Without web access, stop and say so. A gap review from memory invents durations and states.
 
@@ -63,7 +69,8 @@ Each issue has these sections, in this order:
 - **Findings.** The matrix rows behind the criteria, each with its source page.
 - **Limits of the review.** What was not read or not checked.
 
-Attach the full matrix as a Markdown file and link it from the issue.
+Attach the full matrix as a Markdown file and link it from the issue. The `gh` CLI cannot attach files: post the
+matrix as a comment on the first issue and link that comment from the others.
 
 ## Closing an issue
 

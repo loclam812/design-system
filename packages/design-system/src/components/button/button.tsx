@@ -31,7 +31,7 @@ export const buttonVariants = cva(
       size: {
         sm: 'h-control-sm px-2.5 text-small',
         md: 'h-control px-3.5 text-body',
-        lg: 'h-control-lg px-4.5 text-[15px]',
+        lg: 'h-control-lg px-4.5 text-body-lg',
       },
       iconOnly: { true: 'px-0', false: '' },
     },

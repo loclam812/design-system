@@ -27,7 +27,7 @@ export interface CardTitleProps extends ComponentProps<'h3'> {
 
 export function CardTitle({ headingLevel = 3, className, ...props }: CardTitleProps) {
   const Heading = `h${headingLevel}` as const
-  return <Heading data-slot="card-title" className={cn('text-[15px] font-semibold leading-snug', className)} {...props} />
+  return <Heading data-slot="card-title" className={cn('text-body-lg font-semibold leading-snug', className)} {...props} />
 }
 
 export function CardDescription({ className, ...props }: ComponentProps<'p'>) {

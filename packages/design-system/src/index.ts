@@ -38,6 +38,7 @@ export { FileItem, FileList, FileUpload, type FileItemProps, type FileUploadProp
 export { Input, Textarea, controlFocusClasses, type InputProps, type TextareaProps } from './components/input/input.js'
 export { InputGroup, InputGroupAddon, InputGroupClear, InputGroupIcon, InputGroupPasswordToggle, type InputGroupClearProps, type InputGroupPasswordToggleProps } from './components/input-group/input-group.js'
 export { Label, type LabelProps } from './components/label/label.js'
+export { ContextualHelp, type ContextualHelpLabels, type ContextualHelpProps } from './components/contextual-help/contextual-help.js'
 export { Popover, PopoverAnchor, PopoverContent, PopoverTrigger } from './components/popover/popover.js'
 export { Progress } from './components/progress/progress.js'
 export { Stepper, type StepperLabels, type StepperProps } from './components/stepper/stepper.js'

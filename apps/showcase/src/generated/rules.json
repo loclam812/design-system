@@ -138,6 +138,14 @@
     "Show a sent comment at once with `status: 'sending'`; on failure set `status: 'failed'`, which offers Retry and Delete. Never drop what people typed.",
     "⌘/Ctrl + Enter sends, Enter adds a line. Loading, error and empty are built in; do not wrap it in another EmptyState."
   ],
+  "ContextualHelp": [
+    "Use it for an explanation people need now and then: what a value means, how it is counted, where to change it. One line everyone needs is the Field's help text; a label for an icon-only control is a Tooltip.",
+    "Put it in FieldLabel's or SettingRow's `contextualHelp`, so it sits after the label, outside the `<label>`: the field keeps its own name and a label click still focuses the field.",
+    "It opens on click, Enter or Space, never on hover. Focus moves into the panel; Escape returns it to the button; Tab out of the panel closes it.",
+    "The panel holds a `title`, one to three sentences and at most one Link; no controls, images or lists. It is at most 280px wide and stays 16px inside the viewport.",
+    "It stays enabled when its field is disabled, so it can say why. Opening one closes any other.",
+    "Words come in `labels` (trigger)."
+  ],
   "DatePicker": [
     "The week starts on Monday.",
     "Typing a date is not supported in v1; pick from the calendar.",

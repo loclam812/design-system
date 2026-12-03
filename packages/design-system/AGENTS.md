@@ -450,6 +450,19 @@ A short label for an icon-only control, shown on hover and focus.
 - Tooltip: a short label for an icon-only control. Shows on hover and on keyboard focus. Never holds buttons or links.
 - Wrap the app (or the area) once in TooltipProvider; the open delay is 300ms.
 
+### ContextualHelp
+
+A ? after a field label or setting title that opens a short explanation, with at most one link.
+
+`dist/components/contextual-help/contextual-help.d.ts`
+
+- Use it for an explanation people need now and then: what a value means, how it is counted, where to change it. One line everyone needs is the Field's help text; a label for an icon-only control is a Tooltip.
+- Put it in FieldLabel's or SettingRow's `contextualHelp`, so it sits after the label, outside the `<label>`: the field keeps its own name and a label click still focuses the field.
+- It opens on click, Enter or Space, never on hover. Focus moves into the panel; Escape returns it to the button; Tab out of the panel closes it.
+- The panel holds a `title`, one to three sentences and at most one Link; no controls, images or lists. It is at most 280px wide and stays 16px inside the viewport.
+- It stays enabled when its field is disabled, so it can say why. Opening one closes any other.
+- Words come in `labels` (trigger).
+
 ### DropdownMenu
 
 A menu of actions or view options opened from a button.

@@ -1,4 +1,5 @@
 import {
+  ContextualHelp,
   FieldControl,
   FormSection,
   PageHeader,
@@ -72,7 +73,15 @@ function Scheduling() {
           </ToggleGroup>
         </FieldControl>
       </SettingRow>
-      <SettingRow title="Online booking" description="Let patients book from the clinic website.">
+      <SettingRow
+        title="Online booking"
+        description="Let patients book from the clinic website."
+        contextualHelp={
+          <ContextualHelp label="Online booking" title="Online booking">
+            Patients see your free slots and book one; reception gets each booking in the schedule.
+          </ContextualHelp>
+        }
+      >
         <FieldControl><Switch defaultChecked onCheckedChange={saved} /></FieldControl>
       </SettingRow>
     </>

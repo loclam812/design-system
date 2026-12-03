@@ -9,6 +9,8 @@ export interface SettingRowProps extends Omit<FieldProps, 'title' | 'help' | 'er
   description?: ReactNode
   /** The change is saving: a spinner shows and the control keeps focus but takes no input until it ends. */
   loading?: boolean
+  /** A ContextualHelp after the title, outside its label. */
+  contextualHelp?: ReactNode
 }
 
 /**
@@ -23,7 +25,7 @@ export interface SettingRowProps extends Omit<FieldProps, 'title' | 'help' | 'er
  * - When the row is too narrow, the control wraps under the text.
  * - Set `loading` while a change saves; on failure put the control back and show `toast.error`.
  */
-export function SettingRow({ title, description, loading, className, children, ...props }: SettingRowProps) {
+export function SettingRow({ title, description, loading, contextualHelp, className, children, ...props }: SettingRowProps) {
   const { onClickCapture, onPointerDownCapture, onKeyDownCapture } = blockWhile(loading)
   return (
     <Field
@@ -37,7 +39,7 @@ export function SettingRow({ title, description, loading, className, children, .
       {...props}
     >
       <div className="flex min-w-0 flex-1 basis-56 flex-col gap-0.5">
-        <FieldLabel>{title}</FieldLabel>
+        <FieldLabel contextualHelp={contextualHelp}>{title}</FieldLabel>
         {description ? <FieldMessage /> : null}
       </div>
       <div className="flex items-center gap-2" onClickCapture={onClickCapture} onPointerDownCapture={onPointerDownCapture} onKeyDownCapture={onKeyDownCapture}>

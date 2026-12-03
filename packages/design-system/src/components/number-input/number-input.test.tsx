@@ -92,6 +92,12 @@ describe('NumberInput', () => {
     expect(box()).toHaveValue('49')
   })
 
+  it('names its − and + from labels', () => {
+    render(<Controlled initial={2} stepper labels={{ decrease: 'Verringern', increase: 'Erhöhen' }} />)
+    expect(screen.getByRole('button', { name: 'Verringern' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Erhöhen' })).toBeInTheDocument()
+  })
+
   it('commits on blur and on Enter, for settings that apply on change', async () => {
     const user = userEvent.setup()
     const onValueCommit = vi.fn()

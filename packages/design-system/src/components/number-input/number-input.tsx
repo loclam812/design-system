@@ -24,6 +24,8 @@ export interface NumberInputProps extends Omit<ComponentProps<'input'>, 'value' 
   unit?: string
   /** Shows − and + buttons, for counts with a small range. */
   stepper?: boolean
+  /** Names of the − and + buttons. */
+  labels?: { decrease?: string; increase?: string }
 }
 
 function separators(locale?: string) {
@@ -52,6 +54,7 @@ const decimalsOf = (step: number) => String(step).split('.')[1]?.length ?? 0
  * - The unit or currency code goes in `unit`, after the number, and in the label ("Price (EUR)").
  * - In a setting that applies on change, save in `onValueCommit` (blur, Enter, + or −) when the value is valid; otherwise put the last saved value back and say why with `toast.error`, as SettingsLayout rules.
  * - Wrap it in FieldControl like any field; `name` submits the plain number.
+ * - The words of − and + come in `labels` (decrease, increase).
  */
 export function NumberInput({
   value,
@@ -65,6 +68,7 @@ export function NumberInput({
   locale,
   unit,
   stepper = false,
+  labels,
   name,
   disabled,
   readOnly,
@@ -153,11 +157,11 @@ export function NumberInput({
     <>
       {stepper ? (
         <div data-slot="number-input" className="flex items-center gap-1.5">
-          <Button variant="outline" iconOnly className="shrink-0" aria-label="Decrease" tabIndex={-1} disabled={locked || (valid && min !== undefined && current <= min)} onClick={() => stepBy(-1, true)}>
+          <Button variant="outline" iconOnly className="shrink-0" aria-label={labels?.decrease ?? 'Decrease'} tabIndex={-1} disabled={locked || (valid && min !== undefined && current <= min)} onClick={() => stepBy(-1, true)}>
             <Minus />
           </Button>
           {field}
-          <Button variant="outline" iconOnly className="shrink-0" aria-label="Increase" tabIndex={-1} disabled={locked || (valid && max !== undefined && current >= max)} onClick={() => stepBy(1, true)}>
+          <Button variant="outline" iconOnly className="shrink-0" aria-label={labels?.increase ?? 'Increase'} tabIndex={-1} disabled={locked || (valid && max !== undefined && current >= max)} onClick={() => stepBy(1, true)}>
             <Plus />
           </Button>
         </div>

@@ -156,6 +156,7 @@ An exact number in the person's own format: raw while typing, formatted on blur,
 - The unit or currency code goes in `unit`, after the number, and in the label ("Price (EUR)").
 - In a setting that applies on change, save in `onValueCommit` (blur, Enter, + or −) when the value is valid; otherwise put the last saved value back and say why with `toast.error`, as SettingsLayout rules.
 - Wrap it in FieldControl like any field; `name` submits the plain number.
+- The words of − and + come in `labels` (decrease, increase).
 
 ### OtpInput
 

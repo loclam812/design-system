@@ -94,14 +94,16 @@ export function Field({ className, error, warning, success, validating, validati
   )
 }
 
-/** Visible label bound to the control. */
-export function FieldLabel({ className, ...props }: ComponentProps<typeof Label>) {
+/** Visible label bound to the control. `contextualHelp` (a ContextualHelp) sits after it, outside the `<label>`. */
+export function FieldLabel({ className, contextualHelp, ...props }: ComponentProps<typeof Label> & { contextualHelp?: ReactNode }) {
   const { controlId, labelId, required, setHasLabel } = useField()
   useLayoutEffect(() => {
     setHasLabel(true)
     return () => setHasLabel(false)
   }, [setHasLabel])
-  return <Label data-slot="field-label" id={labelId} htmlFor={controlId} required={required} className={className} {...props} />
+  const label = <Label data-slot="field-label" id={labelId} htmlFor={controlId} required={required} className={className} {...props} />
+  if (!contextualHelp) return label
+  return <div className="flex items-center gap-1">{label}{contextualHelp}</div>
 }
 
 /**

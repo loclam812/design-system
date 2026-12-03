@@ -1,5 +1,5 @@
 import { Button, Card, CardDescription, CardFooter, CardHeader, CardTitle, CommandPaletteTrigger, Separator } from 'design-system'
-import { CircleCheck, LayoutDashboard, Pencil, Plus, Search, Trash2, Users, X } from 'lucide-react'
+import { CircleCheck, CircleHelp, LayoutDashboard, Pencil, Plus, Search, Trash2, Users, X } from 'lucide-react'
 
 // Overlays render through portals, so thumbnails draw them statically from library parts.
 function Scrim({ children, className = '' }: { children: React.ReactNode; className?: string }) {
@@ -120,3 +120,15 @@ export function CommandPaletteThumb() {
   )
 }
 
+
+export function ContextualHelpThumb() {
+  return (
+    <div className="grid w-52 gap-2">
+      <span className="flex items-center gap-1 text-small font-medium text-fg">Price (EUR) <CircleHelp aria-hidden className="size-4 text-fg-muted" /></span>
+      <Card className="gap-1 rounded-md p-3 shadow-md">
+        <span className="text-small font-semibold text-fg">Price</span>
+        <span className="text-caption text-fg-muted">What customers pay, VAT included.</span>
+      </Card>
+    </div>
+  )
+}

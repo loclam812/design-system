@@ -12,7 +12,7 @@ Use when people create or edit one record and save it in one step.
 ```tsx
 import {
   Button, Field, FieldControl, FieldLabel, FieldMessage, FormLayout, FormSection, Input, PageHeader,
-  MultiSelect, NumberInput, RadioGroup, RadioGroupItem, Textarea,
+  MultiSelect, NumberInput, RadioGroup, RadioGroupItem, Textarea, ContextualHelp, Link,
 } from 'design-system'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 
@@ -96,7 +96,15 @@ export default function FormPage() {
       </FormSection>
       <FormSection title="Pricing" description="What the product costs and how many are in stock.">
         <Field required error={errors.price} help="Including VAT.">
-          <FieldLabel>Price (EUR)</FieldLabel>
+          <FieldLabel
+            contextualHelp={
+              <ContextualHelp label="Price (EUR)" title="Price">
+                Shown in the shop as entered. Discounts come off at checkout. <Link href="#tax">Tax settings</Link>
+              </ContextualHelp>
+            }
+          >
+            Price (EUR)
+          </FieldLabel>
           <FieldControl>
             <NumberInput decimals={2} min={0} unit="EUR" placeholder="49.90" value={price} onValueChange={(next) => {
               setPrice(next)

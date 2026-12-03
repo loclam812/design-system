@@ -64,6 +64,16 @@ export const overlayEntries: CatalogEntry[] = [
     demos: demosOf('tooltip', [['icon-button', 'Icon buttons']]),
   },
   {
+    slug: 'contextual-help',
+    name: 'ContextualHelp',
+    group: 'Overlay',
+    summary: 'A ? after a field label or setting title that opens a short explanation, with at most one link.',
+    exports: ['ContextualHelp'],
+    ruleKeys: ['ContextualHelp'],
+    Thumbnail: T.ContextualHelpThumb,
+    demos: demosOf('contextual-help', [['field', 'Beside field labels, one disabled', { frame: true }], ['setting', 'Beside a setting title', { frame: true }]]),
+  },
+  {
     slug: 'dropdown-menu',
     name: 'DropdownMenu',
     group: 'Overlay',

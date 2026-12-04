@@ -64,7 +64,7 @@ export function CodeBlock({ code, lang }: { code: string; lang: CodeLang }) {
   }
 
   return (
-    <div className="code-block relative rounded-lg border border-border bg-surface-2 pr-12">
+    <div dir="ltr" className="code-block relative rounded-lg border border-border bg-surface-2 pr-12">
       {html ? (
         <div
           tabIndex={0}

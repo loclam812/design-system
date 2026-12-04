@@ -34,7 +34,7 @@ export function LayoutPage() {
         <h2 id="layout-rules" className="font-display text-[16px] font-semibold">
           Rules
         </h2>
-        <ul className="grid gap-2 pl-5 text-[15px] leading-7 text-fg [&>li]:list-disc">
+        <ul className="grid gap-2 ps-5 text-[15px] leading-7 text-fg [&>li]:list-disc">
           {layout.rules.map((rule) => (
             <li key={rule}><InlineCode text={rule} /></li>
           ))}

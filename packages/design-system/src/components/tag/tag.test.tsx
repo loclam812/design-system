@@ -155,6 +155,29 @@ describe('TagGroup', () => {
     offset.mockRestore()
   })
 
+  it('hides a tag that selecting pushed into the clipped row', async () => {
+    const user = userEvent.setup()
+    const tops: Record<string, number> = { a: 0, b: 0, c: 0 }
+    const offset = vi.spyOn(HTMLElement.prototype, 'offsetTop', 'get').mockImplementation(function (this: HTMLElement) {
+      return tops[this.dataset.tagId ?? ''] ?? 0
+    })
+    try {
+      render(
+        <TagGroup aria-label="Tags" maxRows={1} selectionMode="multiple">
+          {['a', 'b', 'c', 'd'].map((id) => <Tag key={id} id={id}>{id.toUpperCase()}</Tag>)}
+        </TagGroup>,
+      )
+      tops.d = 30
+      expect(document.querySelector('[data-tag-id=d]')).not.toHaveAttribute('aria-hidden')
+      await user.click(document.querySelector('[data-tag-id=a]')!)
+      tops.c = 30
+      await user.click(document.querySelector('[data-tag-id=b]')!)
+      expect(document.querySelector('[data-tag-id=c]')).toHaveAttribute('aria-hidden', 'true')
+    } finally {
+      offset.mockRestore()
+    }
+  })
+
   it('shows skeleton tags while loading, and fades in only tags added after the first render', () => {
     const { rerender } = render(<TagGroup aria-label="Tags" loading>{null}</TagGroup>)
     expect(screen.getByRole('status')).toHaveTextContent('Loading tags')

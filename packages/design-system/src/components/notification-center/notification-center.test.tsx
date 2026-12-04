@@ -1,5 +1,6 @@
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { useState } from 'react'
 import { NotificationCenter, type NotificationItem } from './notification-center.js'
 
 const now = new Date(2026, 11, 2, 16, 0)
@@ -94,6 +95,46 @@ describe('NotificationCenter', () => {
     expect(onShowOlder).toHaveBeenCalledOnce()
     rerender(<NotificationCenter notifications={items} now={now} onShowOlder={onShowOlder} showingOlder />)
     expect(screen.getByRole('button', { name: /Show older/ })).toHaveAttribute('aria-busy', 'true')
+  })
+})
+
+describe('NotificationCenter focus and count', () => {
+  it('moves focus to the first older notification when Show older leaves', async () => {
+    const user = userEvent.setup()
+    const older: NotificationItem = { id: 'old', at: new Date(2026, 10, 20, 9, 0), href: '#old', title: 'An older update' }
+    function Paged() {
+      const [shown, setShown] = useState(items)
+      const done = shown.length > items.length
+      return <NotificationCenter notifications={shown} now={now} onShowOlder={done ? undefined : () => setShown([...items, older])} />
+    }
+    render(<Paged />)
+    await user.click(bell())
+    await user.click(screen.getByRole('button', { name: 'Show older' }))
+    expect(screen.queryByRole('button', { name: 'Show older' })).toBeNull()
+    expect(screen.getByRole('link', { name: /An older update/ })).toHaveFocus()
+  })
+
+  it('does not pull focus to a live notification after Show older brought nothing', async () => {
+    const user = userEvent.setup()
+    const live: NotificationItem = { id: 'live', at: new Date(2026, 10, 28, 12, 0), href: '#live', title: 'A live update' }
+    const onShowOlder = vi.fn()
+    const { rerender } = render(<NotificationCenter notifications={items} now={now} onShowOlder={onShowOlder} />)
+    await user.click(bell())
+    await user.click(screen.getByRole('button', { name: 'Show older' }))
+    rerender(<NotificationCenter notifications={items} now={now} onShowOlder={onShowOlder} showingOlder />)
+    rerender(<NotificationCenter notifications={items} now={now} onShowOlder={onShowOlder} />)
+    rerender(<NotificationCenter notifications={[live, ...items]} now={now} onShowOlder={onShowOlder} />)
+    expect(screen.getByRole('link', { name: /A live update/ })).not.toHaveFocus()
+  })
+
+  it('names the exact total when the product passes unreadCount', () => {
+    const { rerender } = render(<NotificationCenter notifications={unread(20)} unreadCount={35} now={now} />)
+    expect(bell()).toHaveAccessibleName('Notifications, 35 unread')
+    expect(bell()).toHaveTextContent('9+')
+    rerender(<NotificationCenter notifications={items.map((item) => ({ ...item, unread: false }))} unreadCount={3} now={now} />)
+    expect(bell()).toHaveAccessibleName('Notifications, 3 unread')
+    rerender(<NotificationCenter notifications={unread(4)} now={now} />)
+    expect(bell()).toHaveAccessibleName('Notifications, 4 unread')
   })
 })
 

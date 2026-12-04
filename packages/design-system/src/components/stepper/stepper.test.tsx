@@ -89,4 +89,16 @@ describe('Stepper', () => {
     expect(error).not.toHaveBeenCalled()
     error.mockRestore()
   })
+
+  it('keeps the compact step text readable, because the list is hidden in that layout', () => {
+    render(<Stepper steps={steps} current={1} variant="compact" />)
+    const compact = document.querySelector('[data-slot=stepper-compact]')
+    expect(compact).not.toHaveAttribute('aria-hidden')
+    expect(compact).toHaveTextContent('Insurance')
+  })
+
+  it('names the compact progress bar from the step label', () => {
+    render(<Stepper steps={['One', 'Two', 'Three']} current={1} variant="compact" labels={{ step: (current, total) => `Schritt ${current} von ${total}` }} />)
+    expect(screen.getByRole('progressbar', { hidden: true })).toHaveAccessibleName('Schritt 2 von 3')
+  })
 })

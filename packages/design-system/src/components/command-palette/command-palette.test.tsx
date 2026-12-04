@@ -125,6 +125,52 @@ describe('CommandPalette', () => {
     expect(screen.queryByText('No results for "zz"')).toBeNull()
   })
 
+  it('does not say "No results" beside remote items the product fetched', async () => {
+    const user = userEvent.setup()
+    render(<Palette initialOpen />)
+    await user.type(screen.getByRole('combobox'), 'ana')
+    expect(screen.getByText('Ana Weber')).toBeInTheDocument()
+    expect(screen.queryByText('No results for "ana"')).toBeNull()
+  })
+
+  it('tells the product the query is empty when the palette closes', async () => {
+    const user = userEvent.setup()
+    const onQueryChange = vi.fn()
+    function Controlled() {
+      const [open, setOpen] = useState(true)
+      return (
+        <CommandPalette open={open} onOpenChange={setOpen} onQueryChange={onQueryChange}>
+          <CommandGroup heading="Pages"><CommandItem value="orders">Orders</CommandItem></CommandGroup>
+        </CommandPalette>
+      )
+    }
+    render(<Controlled />)
+    await user.type(screen.getByRole('combobox'), 'jon')
+    onQueryChange.mockClear()
+    await user.keyboard('{Escape}')
+    expect(onQueryChange).toHaveBeenLastCalledWith('')
+  })
+
+  it('clears the query too when the shortcut closes it', async () => {
+    const user = userEvent.setup()
+    const onQueryChange = vi.fn()
+    const platform = vi.spyOn(navigator, 'platform', 'get').mockReturnValue('Win32')
+    function Controlled() {
+      const [open, setOpen] = useState(true)
+      return (
+        <CommandPalette open={open} onOpenChange={setOpen} onQueryChange={onQueryChange}>
+          <CommandGroup heading="Pages"><CommandItem value="orders">Orders</CommandItem></CommandGroup>
+        </CommandPalette>
+      )
+    }
+    render(<Controlled />)
+    await user.type(screen.getByRole('combobox'), 'jon')
+    onQueryChange.mockClear()
+    fireEvent.keyDown(document, { key: 'k', ctrlKey: true })
+    expect(onQueryChange).toHaveBeenLastCalledWith('')
+    platform.mockRestore()
+  })
+
   it('shows a polite loading row and an error row with Retry in a remote group', async () => {
     const user = userEvent.setup()
     const onRetry = vi.fn()

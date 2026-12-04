@@ -98,7 +98,7 @@ function ComponentDetail({ entry, prev, next }: { entry: CatalogEntry; prev?: Ca
       {ruleList.length > 0 && (
         <section aria-labelledby="usage-rules" className="grid gap-3">
           <h2 id="usage-rules" className="font-display text-[16px] font-semibold">Usage rules</h2>
-          <ul className="grid gap-2 pl-5 text-[15px] leading-7 text-fg [&>li]:list-disc">
+          <ul className="grid gap-2 ps-5 text-[15px] leading-7 text-fg [&>li]:list-disc">
             {ruleList.map((rule, i) => <li key={i}><InlineCode text={rule} /></li>)}
           </ul>
         </section>

@@ -1,16 +1,17 @@
 import { classTokens, utilityOf } from '../class-names.mjs'
 
 const LAYOUT = [
-  'm', 'mx', 'my', 'mt', 'mr', 'mb', 'ml', 'ms', 'me',
+  'm', 'mx', 'my', 'mt', 'mr', 'mb', 'ml', 'ms', 'me', 'mbs', 'mbe',
   'w', 'min-w', 'max-w', 'h', 'min-h', 'max-h', 'size',
   'flex', 'grow', 'shrink', 'basis', 'order', 'self', 'justify-self', 'place-self',
   'col-span', 'col-start', 'col-end', 'row-span', 'row-start', 'row-end',
   'hidden', 'block', 'inline', 'relative', 'absolute', 'sticky', 'fixed',
-  'inset', 'top', 'right', 'bottom', 'left', 'z',
+  'inset', 'top', 'bottom', 'start', 'end', 'z',
   'grid', 'gap', 'justify', 'items', 'content', 'place-items', 'place-content', '@container',
   'text-left', 'text-center', 'text-right', 'text-start', 'text-end',
 ]
-const matches = (utility, name) => utility === name || utility.startsWith(`${name}-`)
+const matches = (utility, name) =>
+  utility === name || utility.startsWith(`${name}-`) || (name === '@container' && utility.startsWith('@container/'))
 
 function isAllowed(utility, allow) {
   const plain = utility.replace(/^-/, '')

@@ -1,7 +1,7 @@
 import { Command, defaultFilter, useCommandState } from 'cmdk'
 import { Search } from 'lucide-react'
 import { Dialog as DialogPrimitive } from 'radix-ui'
-import { type ComponentProps, createContext, type ReactNode, useContext, useEffect, useState } from 'react'
+import { type ComponentProps, createContext, type ReactNode, useCallback, useContext, useEffect, useState } from 'react'
 import { cn } from '../../lib/cn.js'
 import { focusRing } from '../../lib/focus.js'
 import { dialogMotion } from '../../lib/motion.js'
@@ -11,7 +11,7 @@ import { dialogScrimClasses } from '../dialog/dialog.js'
 import { selectTriggerClasses, listRowClasses } from '../select/select.js'
 import { Spinner } from '../spinner/spinner.js'
 
-const PaletteContext = createContext<{ close: () => void }>({ close: () => {} })
+const PaletteContext = createContext<{ close: () => void; countRemote: (change: number) => void }>({ close: () => {}, countRemote: () => {} })
 const RemoteContext = createContext(false)
 
 const matchReadable = (_value: string, search: string, keywords: string[] = []) =>
@@ -68,21 +68,23 @@ function Empty({ tryAnother, noResults }: { tryAnother?: string; noResults?: (qu
  */
 export function CommandPalette({ open, onOpenChange, onQueryChange, loading = false, shortcut = true, placeholder = 'Search pages, records and actions', label = 'Command palette', labels, children }: CommandPaletteProps) {
   const [search, setSearch] = useState('')
+  const [remoteItems, setRemoteItems] = useState(0)
   const container = usePortalContainer()
+  const countRemote = useCallback((change: number) => setRemoteItems((count) => count + change), [])
 
   useEffect(() => {
     if (!shortcut) return
     function toggle(event: KeyboardEvent) {
       if (event.defaultPrevented || event.key.toLowerCase() !== 'k' || !(isMac() ? event.metaKey : event.ctrlKey)) return
       event.preventDefault()
-      onOpenChange(!open)
+      changeOpen(!open)
     }
     document.addEventListener('keydown', toggle)
     return () => document.removeEventListener('keydown', toggle)
-  }, [open, onOpenChange, shortcut])
+  })
 
   function changeOpen(next: boolean) {
-    if (!next) setSearch('')
+    if (!next && search) changeSearch('')
     onOpenChange(next)
   }
 
@@ -105,7 +107,7 @@ export function CommandPalette({ open, onOpenChange, onQueryChange, loading = fa
           )}
         >
           <DialogPrimitive.Title className="sr-only">{label}</DialogPrimitive.Title>
-          <PaletteContext value={{ close: () => changeOpen(false) }}>
+          <PaletteContext value={{ close: () => changeOpen(false), countRemote }}>
             <Command label={placeholder} filter={matchReadable} className="flex min-h-0 flex-1 flex-col">
               <div className="flex items-center gap-2 border-b border-border px-4">
                 <Search className="size-4 shrink-0 text-fg-muted" aria-hidden />
@@ -120,7 +122,7 @@ export function CommandPalette({ open, onOpenChange, onQueryChange, loading = fa
                 </DialogPrimitive.Close>
               </div>
               <Command.List className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-1.5">
-                {!loading && <Empty tryAnother={labels?.tryAnother} noResults={labels?.noResults} />}
+                {!loading && remoteItems === 0 && <Empty tryAnother={labels?.tryAnother} noResults={labels?.noResults} />}
                 {children}
               </Command.List>
             </Command>
@@ -167,8 +169,13 @@ export interface CommandItemProps extends Omit<ComponentProps<typeof Command.Ite
 }
 
 export function CommandItem({ value, icon, meta, shortcut, onSelect, keywords, className, children, ...props }: CommandItemProps) {
-  const { close } = useContext(PaletteContext)
+  const { close, countRemote } = useContext(PaletteContext)
   const remote = useContext(RemoteContext)
+  useEffect(() => {
+    if (!remote) return
+    countRemote(1)
+    return () => countRemote(-1)
+  }, [remote, countRemote])
   return (
     <Command.Item
       value={value}

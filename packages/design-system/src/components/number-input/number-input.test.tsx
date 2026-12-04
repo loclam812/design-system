@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
 import { Field, FieldControl, FieldLabel, FieldMessage } from '../field/field.js'
-import { NumberInput, type NumberInputProps } from './number-input.js'
+import { NumberInput, type NumberInputProps, parseNumber } from './number-input.js'
 
 function Controlled({ initial = null, onValue, ...props }: Partial<NumberInputProps> & { initial?: number | null; onValue?: (value: number | null) => void }) {
   const [value, setValue] = useState<number | null>(initial)
@@ -131,5 +131,50 @@ describe('NumberInput', () => {
   it('asks for the numeric keypad for whole numbers', () => {
     render(<Controlled decimals={0} />)
     expect(box()).toHaveAttribute('inputmode', 'numeric')
+  })
+
+  it('shows an empty field on focus after the form resets the value to null', async () => {
+    const user = userEvent.setup()
+    const { rerender } = render(<NumberInput aria-label="Amount" value={null} onValueChange={() => {}} />)
+    await user.type(box(), '12')
+    await user.tab()
+    rerender(<NumberInput aria-label="Amount" value={null} onValueChange={() => {}} />)
+    await user.click(box())
+    expect(box()).toHaveValue('')
+  })
+
+  it('keeps the fraction when stepping a value that has decimals and no decimals prop', async () => {
+    const user = userEvent.setup()
+    const onValue = vi.fn()
+    render(<Controlled initial={2.5} onValue={onValue} />)
+    await user.click(box())
+    await user.keyboard('{ArrowUp}')
+    expect(onValue).toHaveBeenLastCalledWith(3.5)
+  })
+
+  it('reads a typographic minus sign as negative', () => {
+    expect(parseNumber('\u221255', 'sv-SE')).toBe(-55)
+  })
+
+  it('does not take a dot typed as the decimal point for a thousands separator', () => {
+    expect(parseNumber('12.50', 'de-DE')).toBeNaN()
+    expect(parseNumber('1.2.3', 'de-DE')).toBeNaN()
+    expect(parseNumber('1.234,5', 'de-DE')).toBe(1234.5)
+    expect(parseNumber('1.234.567', 'de-DE')).toBe(1234567)
+  })
+
+  it('reads each locale grouping, and rejects separators in the wrong place', () => {
+    expect(parseNumber('12,34,567.5', 'en-IN')).toBe(1234567.5)
+    expect(parseNumber('1,00,000', 'en-IN')).toBe(100000)
+    expect(parseNumber('1,234,567', 'en-IN')).toBe(1234567)
+    expect(parseNumber('12,3,4', 'en-IN')).toBeNaN()
+    expect(parseNumber('1,234.5', 'en-US')).toBe(1234.5)
+    expect(parseNumber('1,5', 'en-US')).toBeNaN()
+    expect(parseNumber('12,34,567', 'en-US')).toBeNaN()
+    expect(parseNumber('12.50', 'de-DE')).toBeNaN()
+    expect(parseNumber('1.234,5', 'de-DE')).toBe(1234.5)
+    expect(parseNumber('1\u202f234,5', 'fr-FR')).toBe(1234.5)
+    expect(parseNumber('1 234,5', 'fr-FR')).toBe(1234.5)
+    expect(parseNumber('12,50', 'fr-FR')).toBe(12.5)
   })
 })

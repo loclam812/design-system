@@ -121,10 +121,9 @@ export function Stepper({ steps, current, onStepSelect, variant = 'list', labels
       )}
       <div
         data-slot="stepper-compact"
-        aria-hidden="true"
         className={cn('items-center gap-2 text-small text-fg-muted', variant === 'list' ? 'hidden @max-[480px]:flex' : 'flex')}
       >
-        <Progress value={current + 1} max={total} className="w-12 shrink-0" />
+        <Progress value={current + 1} max={total} aria-label={stepText} className="w-12 shrink-0" />
         <span className="min-w-0">{stepText} · {name}</span>
       </div>
       <span className="sr-only" aria-live="polite">{announcement}</span>

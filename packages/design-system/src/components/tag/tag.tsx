@@ -128,24 +128,27 @@ export function TagGroup({
     if (target) setFocusId(target)
   })
 
-  const tagKey = tags.map((tag) => tag.id).join('\u0000')
-  useLayoutEffect(() => {
+  const measure = () => {
     const root = rootRef.current
     if (!root) return
-    const measure = () => {
-      const elements = [...root.querySelectorAll<HTMLElement>('[data-slot=tag]')]
-      const tops = [...new Set(elements.map((element) => element.offsetTop))].sort((a, b) => a - b)
-      const limit = maxRows && !expanded && tops.length > maxRows ? tops[maxRows]! : undefined
-      const next = new Set(limit === undefined ? [] : elements.filter((element) => element.offsetTop >= limit).map((element) => element.dataset.tagId!))
-      setOverflow((current) => (sameSet(current, next) ? current : next))
-      setMaxHeight(limit === undefined ? undefined : limit - 6)
-    }
-    measure()
-    if (typeof ResizeObserver === 'undefined') return
+    const elements = [...root.querySelectorAll<HTMLElement>('[data-slot=tag]')]
+    const tops = [...new Set(elements.map((element) => element.offsetTop))].sort((a, b) => a - b)
+    const limit = maxRows && !expanded && tops.length > maxRows ? tops[maxRows]! : undefined
+    const next = new Set(limit === undefined ? [] : elements.filter((element) => element.offsetTop >= limit).map((element) => element.dataset.tagId!))
+    setOverflow((current) => (sameSet(current, next) ? current : next))
+    setMaxHeight(limit === undefined ? undefined : limit - 6)
+  }
+
+  // Selecting or relabelling a tag can wrap it into the clipped row without resizing the root, so measure after every render.
+  useLayoutEffect(measure)
+
+  useLayoutEffect(() => {
+    const root = rootRef.current
+    if (!root || typeof ResizeObserver === 'undefined') return
     const observer = new ResizeObserver(measure)
     observer.observe(root)
     return () => observer.disconnect()
-  }, [maxRows, expanded, tagKey])
+  }, [maxRows, expanded])
 
   function change(next: string[]) {
     setUncontrolled(next)

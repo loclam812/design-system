@@ -31,7 +31,7 @@ export function ExamplePage() {
       <div className="grid gap-8 md:grid-cols-2">
         <section aria-labelledby="try-this" className="grid content-start gap-3">
           <h2 id="try-this" className="font-display text-[16px] font-semibold">Try this</h2>
-          <ul className="grid gap-2 pl-5 text-[15px] leading-7 [&>li]:list-disc">
+          <ul className="grid gap-2 ps-5 text-[15px] leading-7 [&>li]:list-disc">
             {example.tryThis.map((step) => <li key={step}>{step}</li>)}
           </ul>
         </section>

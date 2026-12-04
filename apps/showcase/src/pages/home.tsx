@@ -61,7 +61,7 @@ function Story() {
       </div>
       <ol className="grid max-w-3xl list-none gap-0 p-0">
         {steps.map((step, index) => (
-          <li key={step.where} className="scroll-reveal grid grid-cols-[2rem_minmax(0,1fr)] gap-4 border-l border-border pb-6 pl-4 last:pb-0" style={stagger(index)}>
+          <li key={step.where} className="scroll-reveal grid grid-cols-[2rem_minmax(0,1fr)] gap-4 border-s border-border pb-6 ps-4 last:pb-0" style={stagger(index)}>
             <span className="flex size-8 items-center justify-center rounded-full border border-border bg-surface font-mono text-small tabular-nums">{index + 1}</span>
             <div className="grid gap-1">
               <p className="font-mono text-caption text-fg-muted">{step.where}</p>

@@ -143,6 +143,10 @@ export interface FileItemLabels {
   uploading?: (name: string) => string
   cancelUpload?: (name: string) => string
   remove?: (name: string) => string
+  /** Read by screen readers after the name of a finished file. */
+  done?: string
+  /** Read by screen readers after the name of a failed file. */
+  failed?: string
 }
 
 export interface FileItemProps extends Omit<ComponentProps<'li'>, 'children'> {
@@ -161,7 +165,7 @@ export interface FileItemProps extends Omit<ComponentProps<'li'>, 'children'> {
 
 /**
  * Rules:
- * - Words come in `labels` (uploading, cancelUpload, remove).
+ * - Words come in `labels` (uploading, cancelUpload, remove, done, failed). A finished or failed file also says so in text for screen readers.
  */
 export function FileItem({ name, state, progress = 0, meta, error, onCancel, onRemove, labels, className, ...props }: FileItemProps) {
   const Icon = state === 'done' ? CheckCircle2 : state === 'error' ? TriangleAlert : FileText
@@ -185,6 +189,7 @@ export function FileItem({ name, state, progress = 0, meta, error, onCancel, onR
       <div className="grid min-w-0 flex-1 gap-1.5">
         <div className="flex justify-between gap-2 text-body">
           <span className="truncate font-medium">{name}</span>
+          {state !== 'uploading' && <span className="sr-only">{' '}{state === 'done' ? (labels?.done ?? 'Done') : (labels?.failed ?? 'Failed')}</span>}
           {meta && <span className="whitespace-nowrap text-caption tabular-nums text-fg-muted">{meta}</span>}
         </div>
         {state === 'uploading' && <Progress aria-label={labels?.uploading?.(name) ?? `Uploading ${name}`} value={progress} />}

@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react'
+import { act, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
 import { Timeline, type TimelineEvent } from './timeline.js'
@@ -49,6 +49,35 @@ describe('Timeline', () => {
     expect(screen.getByRole('button', { name: 'Show less' })).toBeInTheDocument()
     scroll.mockRestore()
     client.mockRestore()
+  })
+
+  it('measures a note again when its container resizes', () => {
+    const callbacks: (() => void)[] = []
+    const Original = globalThis.ResizeObserver
+    globalThis.ResizeObserver = class {
+      constructor(callback: () => void) { callbacks.push(callback) }
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    } as unknown as typeof ResizeObserver
+    const scroll = vi.spyOn(HTMLElement.prototype, 'scrollHeight', 'get').mockReturnValue(60)
+    const client = vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(60)
+    render(<Timeline aria-label="Activity" events={events} now={now} locale="en-GB" />)
+    expect(screen.queryByRole('button', { name: 'Show more' })).toBeNull()
+    scroll.mockReturnValue(120)
+    act(() => callbacks.forEach((callback) => callback()))
+    expect(screen.getByRole('button', { name: 'Show more' })).toBeInTheDocument()
+    scroll.mockRestore()
+    client.mockRestore()
+    globalThis.ResizeObserver = Original
+  })
+
+  it('keeps focus in place when loading older events fails', async () => {
+    const user = userEvent.setup()
+    const { rerender } = render(<Timeline aria-label="Activity" events={events} now={now} onShowOlder={() => {}} />)
+    await user.click(screen.getByRole('button', { name: 'Show older' }))
+    rerender(<Timeline aria-label="Activity" events={events} now={now} onShowOlder={() => {}} olderError />)
+    expect(screen.getByRole('button', { name: 'Retry' })).toHaveFocus()
   })
 
   it('says when nothing has happened yet', () => {

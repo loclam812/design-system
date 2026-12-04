@@ -90,6 +90,15 @@ describe('DateRangePicker', () => {
     expect(trigger()).toHaveTextContent('Nov 20, 2026 – choose an end date')
   })
 
+  it('starts a new range when the one-day range is clicked', async () => {
+    const day = new Date(2026, 10, 20)
+    const onValueChange = vi.fn()
+    render(<DateRangePicker aria-label="Range" value={{ from: day, to: day }} onValueChange={onValueChange} calendarProps={{ defaultMonth: day }} />)
+    await userEvent.click(trigger())
+    await userEvent.click(screen.getByRole('button', { name: /November 20th, 2026/ }))
+    expect(onValueChange).toHaveBeenLastCalledWith({ from: day })
+  })
+
   it('marks the middle day of the range', async () => {
     render(<DateRangePicker aria-label="Range" value={{ from: new Date(2026, 10, 10), to: new Date(2026, 10, 12) }} />)
     await userEvent.click(trigger())

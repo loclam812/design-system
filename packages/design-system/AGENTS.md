@@ -263,6 +263,7 @@ A searchable select for long or grouped lists.
 `dist/components/combobox/combobox.d.ts`
 
 - Use when the list is long (more than about 10) or needs search. It holds one value; for several, use MultiSelect.
+- Controlled: once `value` has held a string, `undefined` means no pick and shows the placeholder.
 - Group headers for categories; ↑ ↓ and Enter work without a mouse.
 
 ### MultiSelect
@@ -340,7 +341,7 @@ A drop zone with per-file progress rows for uploads.
 - Pass `multiple={false}` for a single file; extra dropped files are rejected with "Only one file".
 - Words come in `labels` (browse, onlyOneFile, typeNotAllowed, largerThan); `FileItem` takes its own `labels`.
 - Presentational: the product owns the upload and feeds `FileItem` the state.
-- **FileItem**: Words come in `labels` (uploading, cancelUpload, remove).
+- **FileItem**: Words come in `labels` (uploading, cancelUpload, remove, done, failed). A finished or failed file also says so in text for screen readers.
 
 ### Stepper
 
@@ -542,7 +543,7 @@ A bell in the app bar with the unread count, opening a panel of notifications th
 `dist/components/notification-center/notification-center.d.ts`
 
 - Put it in AppBar `actions`, before the user menu. One per app.
-- The counter shows up to 9, then "9+"; the bell's name carries the exact number ("Notifications, 12 unread").
+- The counter shows up to 9, then "9+"; the bell's name carries the exact number ("Notifications, 12 unread"). Only a page of notifications is loaded, so pass `unreadCount` with the server's exact total; without it the bell counts the unread items passed in.
 - Opening the panel marks nothing; opening an item marks it read (in `onOpen`); Mark all as read clears the rest.
 - Each item is one sentence with the person first in `<strong>`, and links to its record. No menu per item.
 - Newest first under day headings, with times like Timeline. Pass about 20, then `onShowOlder`.

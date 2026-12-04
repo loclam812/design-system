@@ -1,4 +1,4 @@
-import { type KeyboardEvent, type ReactNode, useId, useLayoutEffect, useRef, useState } from 'react'
+import { type KeyboardEvent, type ReactNode, useId, useLayoutEffect, useState } from 'react'
 import { cn } from '../../lib/cn.js'
 import { focusRing } from '../../lib/focus.js'
 import { Button } from '../button/button.js'
@@ -52,10 +52,9 @@ interface ChartStateProps {
 }
 
 function useWidth() {
-  const ref = useRef<HTMLDivElement>(null)
+  const [element, ref] = useState<HTMLDivElement | null>(null)
   const [width, setWidth] = useState(0)
   useLayoutEffect(() => {
-    const element = ref.current
     if (!element) return
     // A hidden or unlaid-out container reports 0; draw at a sensible width until it has one.
     const measure = () => setWidth(element.clientWidth || 600)
@@ -64,7 +63,7 @@ function useWidth() {
     const observer = new ResizeObserver(measure)
     observer.observe(element)
     return () => observer.disconnect()
-  }, [])
+  }, [element])
   return [ref, width] as const
 }
 
@@ -205,6 +204,7 @@ export interface BarChartProps extends ChartStateProps {
 export function BarChart({ title, data, formatValue, locale, labelHeading = 'Label', valueHeading = 'Value', className, chartLabels, ...state }: BarChartProps) {
   const format = formatValue ?? defaultFormat(locale)
   const { active, setActive, onKeyDown, onFocus, onBlur } = useActivePoint(data.length)
+  const liveId = useId()
   const values = data.map((item) => item.value)
   const low = Math.min(0, ...values)
   const high = Math.max(0, ...values)
@@ -228,6 +228,7 @@ export function BarChart({ title, data, formatValue, locale, labelHeading = 'Lab
           chartLabels?.barSummary?.(title, `${highest.label} ${format(highest.value)}`, `${lowest.label} ${format(lowest.value)}`) ??
           `${title}: highest ${highest.label} ${format(highest.value)}, lowest ${lowest.label} ${format(lowest.value)}`
         }
+        aria-describedby={liveId}
         onKeyDown={onKeyDown}
         onFocus={onFocus}
         onBlur={onBlur}
@@ -264,6 +265,9 @@ export function BarChart({ title, data, formatValue, locale, labelHeading = 'Lab
             </div>
           )
         })}
+        <span id={liveId} aria-live="polite" className="sr-only">
+          {active !== undefined && data[active] && `${data[active].label} ${format(data[active].value)}`}
+        </span>
       </div>
     </ChartFrame>
   )
@@ -381,7 +385,7 @@ export function LineChart({ title, labels, series, formatValue, locale, labelHea
           className={cn('relative rounded-md', focusRing)}
         >
           {width > 0 && (
-            <svg aria-hidden="true" width={width} height={height} className="block overflow-visible">
+            <svg aria-hidden="true" width={width} height={height} className="block overflow-visible [direction:ltr]">
               {ticks.map((tick) => (
                 <g key={tick}>
                   <line x1={plot.left} x2={plot.right} y1={y(tick)} y2={y(tick)} className={tick === 0 && ticks[0]! < 0 ? 'stroke-border-strong' : 'stroke-border'} />
@@ -399,6 +403,13 @@ export function LineChart({ title, labels, series, formatValue, locale, labelHea
               {lines.map((line, index) => (
                 <path key={line.name} data-slot="line-series" d={path(line.values)} className={cn('fill-none stroke-2 [stroke-linecap:round] [stroke-linejoin:round]', several ? strokes[index] : 'stroke-primary')} />
               ))}
+              {lines.map((line, index) =>
+                line.values.map((value, point) =>
+                  value === null || line.values[point - 1] != null || line.values[point + 1] != null ? null : (
+                    <circle key={`${line.name}-${point}`} data-slot="line-dot" cx={x(point)} cy={y(value)} r={3} className={cn('stroke-none', several ? fills[index] : 'fill-primary')} />
+                  ),
+                ),
+              )}
               {directLabels &&
                 latest.map((point, index) =>
                   point.value === null ? null : (

@@ -1,4 +1,12 @@
-import { classTokens } from '../class-names.mjs'
+import { classTokens, utilityOf } from '../class-names.mjs'
+import { motionVariables } from '../tokens.mjs'
+
+const MOTION_REFERENCE = /^(duration|ease)-\((--(?:duration|ease)-[a-z0-9-]+)\)$/
+
+function isMotionToken(token, variables) {
+  const match = MOTION_REFERENCE.exec(utilityOf(token))
+  return Boolean(match) && match[2].startsWith(`--${match[1]}-`) && variables.has(match[2])
+}
 
 export default {
   meta: {
@@ -10,10 +18,11 @@ export default {
     },
   },
   create(context) {
+    const motion = motionVariables()
     return {
       JSXAttribute(node) {
         for (const { token, node: at } of classTokens(node)) {
-          if (token.includes('[') || token.includes('-(')) context.report({ node: at, messageId: 'arbitrary', data: { token } })
+          if ((token.includes('[') || token.includes('-(')) && !isMotionToken(token, motion)) context.report({ node: at, messageId: 'arbitrary', data: { token } })
         }
       },
     }

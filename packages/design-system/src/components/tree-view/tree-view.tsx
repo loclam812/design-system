@@ -1,5 +1,5 @@
 import { Check, ChevronRight, Minus } from 'lucide-react'
-import { type ComponentProps, type KeyboardEvent, type ReactNode, useLayoutEffect, useRef, useState } from 'react'
+import { type ComponentProps, type KeyboardEvent, type ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { cn } from '../../lib/cn.js'
 import { inlineKey, useDirection } from '../../lib/direction.js'
 import { focusRingInset } from '../../lib/focus.js'
@@ -63,6 +63,9 @@ function flatten(items: TreeViewItem[], open: Set<string>, level = 1, parent?: s
     return [row, { kind, id: `${item.id}\u0000${kind}`, owner: item.id, level: level + 1 }]
   })
 }
+
+const loadedParents = (items: TreeViewItem[]): string[] =>
+  items.flatMap((item) => (item.children?.length ? [item.id, ...loadedParents(item.children)] : []))
 
 function checkState(item: TreeViewItem, picked: Set<string>): boolean | 'mixed' {
   if (!item.children?.length) return picked.has(item.id)
@@ -170,11 +173,40 @@ export function TreeView({
     changeSelected(next)
   }
 
+  const loadedKey = loadedParents(items).join('\u0000')
+  const knownParents = useRef(new Set(loadedParents(items)))
+  useEffect(() => {
+    const now = loadedParents(items)
+    const arrived = now.filter((id) => !knownParents.current.has(id))
+    knownParents.current = new Set(now)
+    if (!multiple || arrived.length === 0) return
+    const next = new Set(picked)
+    const stack = [...items]
+    for (let item = stack.pop(); item; item = stack.pop()) {
+      if (arrived.includes(item.id) && picked.has(item.id)) {
+        for (const each of descendants(item)) if (!each.disabled) next.add(each.id)
+      }
+      stack.push(...(item.children ?? []))
+    }
+    normalize(items, next)
+    if (next.size !== picked.size || [...next].some((id) => !picked.has(id))) changeSelected(next)
+  }, [loadedKey])
+
+  function retry(owner: string) {
+    focusRow(owner)
+    onLoadChildren?.(owner)
+  }
+
   function act(item: TreeViewItem) {
     if (item.disabled) return
     if (multiple) return check(item)
     if (selectionMode === 'single') changeSelected(new Set([item.id]))
     onAction?.(item.id)
+  }
+
+  function pick(item: TreeViewItem) {
+    if (selectionMode === 'single' && !item.disabled) changeSelected(new Set([item.id]))
+    else act(item)
   }
 
   function keyDown(event: KeyboardEvent<HTMLElement>) {
@@ -196,7 +228,7 @@ export function TreeView({
     if (row.kind !== 'item') {
       if (row.kind === 'error' && event.key === 'Enter') {
         event.preventDefault()
-        onLoadChildren?.(row.owner)
+        retry(row.owner)
       } else if (key === 'ArrowLeft') {
         event.preventDefault()
         focusRow(row.owner)
@@ -217,7 +249,8 @@ export function TreeView({
       else focusRow(row.parent)
     } else if (event.key === 'Enter' || (event.key === ' ' && selectionMode !== 'none')) {
       event.preventDefault()
-      if (event.key === ' ' || !multiple) act(item)
+      if (event.key === ' ') pick(item)
+      else if (!multiple) act(item)
       else onAction?.(item.id)
     }
   }
@@ -261,7 +294,7 @@ export function TreeView({
               {failed ? (
                 <>
                   <span>{labels?.error ?? 'Could not load.'}</span>
-                  <Button variant="link" size="sm" tabIndex={-1} onClick={() => onLoadChildren?.(row.owner)}>{labels?.retry ?? 'Retry'}</Button>
+                  <Button variant="link" size="sm" tabIndex={-1} onClick={() => retry(row.owner)}>{labels?.retry ?? 'Retry'}</Button>
                 </>
               ) : (
                 <>

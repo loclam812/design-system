@@ -139,11 +139,12 @@ interface ComposerProps {
   autoFocus?: boolean
   inputRef?: RefObject<HTMLTextAreaElement | null>
   initial?: string
+  onDraft?: (text: string) => void
   cancelLabel: string
   sendHint: string
 }
 
-function Composer({ label, submitLabel, onSubmit, onCancel, autoFocus, inputRef, initial = '', cancelLabel, sendHint }: ComposerProps) {
+function Composer({ label, submitLabel, onSubmit, onCancel, autoFocus, inputRef, initial = '', onDraft, cancelLabel, sendHint }: ComposerProps) {
   const [text, setText] = useState(initial)
   const ownRef = useRef<HTMLTextAreaElement>(null)
   const ref = inputRef ?? ownRef
@@ -153,7 +154,7 @@ function Composer({ label, submitLabel, onSubmit, onCancel, autoFocus, inputRef,
     if (!ready) return
     onSubmit(text.trim())
     setText('')
-    ref.current?.focus()
+    if (!onCancel) ref.current?.focus()
   }
 
   function keyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
@@ -174,7 +175,7 @@ function Composer({ label, submitLabel, onSubmit, onCancel, autoFocus, inputRef,
         placeholder={`${label}…`}
         autoFocus={autoFocus}
         value={text}
-        onChange={(event) => setText(event.target.value)}
+        onChange={(event) => { setText(event.target.value); onDraft?.(event.target.value) }}
         onKeyDown={keyDown}
         className="field-sizing-content max-h-60 min-h-18"
       />
@@ -229,6 +230,8 @@ export function CommentThread({
   const composerRef = useRef<HTMLTextAreaElement>(null)
   const replyRef = useRef<HTMLTextAreaElement>(null)
   const menuChosen = useRef(false)
+  const drafts = useRef<Record<string, string>>({})
+  const lastReplyTo = useRef<string | undefined>(undefined)
   const time = timeOfDay(locale)
   const words = mergeLabels(defaultLabels, labels)
   const sendHint = words.sendHint(isMac() ? '⌘' : words.ctrl)
@@ -236,7 +239,9 @@ export function CommentThread({
   const focusIn = (selector: string) => rootRef.current?.querySelector<HTMLElement>(selector)?.focus()
 
   function closeReply() {
-    const id = replyingTo
+    const id = replyingTo ?? lastReplyTo.current
+    lastReplyTo.current = id
+    delete drafts.current[`reply:${id}`]
     setReplyingTo(undefined)
     setDiscarding(false)
     focusIn(`[data-reply-to="${id}"]`)
@@ -323,13 +328,16 @@ export function CommentThread({
                     cancelLabel={words.cancel}
                     sendHint={sendHint}
                     autoFocus
-                    initial={comment.body}
+                    initial={drafts.current[`edit:${comment.id}`] ?? comment.body}
+                    onDraft={(text) => { drafts.current[`edit:${comment.id}`] = text }}
                     onSubmit={(body) => {
                       onEdit?.(comment.id, body)
+                      delete drafts.current[`edit:${comment.id}`]
                       setEditingId(undefined)
                       focusIn(`[data-comment-menu="${comment.id}"]`)
                     }}
                     onCancel={() => {
+                      delete drafts.current[`edit:${comment.id}`]
                       setEditingId(undefined)
                       focusIn(`[data-comment-menu="${comment.id}"]`)
                     }}
@@ -368,6 +376,8 @@ export function CommentThread({
                     sendHint={sendHint}
                     autoFocus
                     inputRef={replyRef}
+                    initial={drafts.current[`reply:${comment.id}`]}
+                    onDraft={(text) => { drafts.current[`reply:${comment.id}`] = text }}
                     onSubmit={(body) => {
                       onSend(body, comment.id)
                       closeReply()
@@ -396,7 +406,11 @@ export function CommentThread({
       <Composer label={words.writeComment} submitLabel={words.send} cancelLabel={words.cancel} sendHint={sendHint} inputRef={composerRef} onSubmit={(body) => onSend(body)} />
 
       <AlertDialog open={discarding} onOpenChange={setDiscarding}>
-        <AlertDialogContent onCloseAutoFocus={(event) => { event.preventDefault(); replyRef.current?.focus() }}>
+        <AlertDialogContent onCloseAutoFocus={(event) => {
+          event.preventDefault()
+          if (replyRef.current) replyRef.current.focus()
+          else focusIn(`[data-reply-to="${lastReplyTo.current}"]`)
+        }}>
           <AlertDialogHeader>
             <AlertDialogTitle>{words.discardTitle}</AlertDialogTitle>
             <AlertDialogDescription>{words.discardBody}</AlertDialogDescription>

@@ -60,7 +60,13 @@ function Note({ children, labels }: { children: ReactNode; labels?: TimelineLabe
   const [open, setOpen] = useState(false)
   useLayoutEffect(() => {
     const element = ref.current
-    if (element && !open) setOverflows(element.scrollHeight > element.clientHeight + 1)
+    if (!element || open) return
+    const measure = () => setOverflows(element.scrollHeight > element.clientHeight + 1)
+    measure()
+    if (typeof ResizeObserver === 'undefined') return
+    const observer = new ResizeObserver(measure)
+    observer.observe(element)
+    return () => observer.disconnect()
   }, [children, open])
   return (
     <div className="mt-1.5 grid justify-items-start gap-1 rounded-md bg-surface-2 px-3 py-2">
@@ -178,14 +184,12 @@ export function Timeline({ events, loading, error, onRetry, onShowOlder, showing
         ))}
       </ol>
       {onShowOlder && (
-        olderError ? (
-          <div role="status" className="flex flex-wrap items-center gap-3 text-small text-fg-muted">
-            {labels?.olderError ?? 'Could not load older activity.'}
-            <Button variant="outline" size="sm" onClick={showOlder}>{labels?.retry ?? 'Retry'}</Button>
-          </div>
-        ) : (
-          <Button variant="outline" size="sm" className="justify-self-start" loading={showingOlder} onClick={showOlder}>{labels?.showOlder ?? 'Show older'}</Button>
-        )
+        <div className="flex flex-wrap items-center gap-3 justify-self-start text-small text-fg-muted">
+          {olderError && <span role="status">{labels?.olderError ?? 'Could not load older activity.'}</span>}
+          <Button variant="outline" size="sm" loading={showingOlder} onClick={showOlder}>
+            {olderError ? (labels?.retry ?? 'Retry') : (labels?.showOlder ?? 'Show older')}
+          </Button>
+        </div>
       )}
     </div>
   )

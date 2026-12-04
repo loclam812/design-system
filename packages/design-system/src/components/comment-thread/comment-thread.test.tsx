@@ -81,6 +81,51 @@ describe('CommentThread', () => {
     expect(onSend).toHaveBeenCalledWith('On it', 'c1')
   })
 
+  it('returns focus to the Reply link after Send reply, and after Discard', async () => {
+    const { user } = setup()
+    const reply = screen.getAllByRole('button', { name: 'Reply' })[0]!
+    await user.click(reply)
+    await user.type(screen.getByRole('textbox', { name: 'Reply to Lena Hahn' }), 'On it')
+    await user.click(screen.getByRole('button', { name: 'Send reply' }))
+    expect(reply).toHaveFocus()
+    await user.click(reply)
+    await user.type(screen.getByRole('textbox', { name: 'Reply to Lena Hahn' }), 'Again')
+    await user.keyboard('{Control>}{Enter}{/Control}')
+    expect(reply).toHaveFocus()
+    await user.click(reply)
+    await user.type(screen.getByRole('textbox', { name: 'Reply to Lena Hahn' }), 'Never mind')
+    await user.keyboard('{Escape}')
+    await user.click(screen.getByRole('button', { name: 'Discard' }))
+    expect(reply).toHaveFocus()
+  })
+
+  it('returns focus to the actions button after Save edit', async () => {
+    const { user } = setup()
+    const actions = screen.getByRole('button', { name: 'Actions for your comment' })
+    await user.click(actions)
+    await user.click(await screen.findByRole('menuitem', { name: 'Edit' }))
+    await user.type(screen.getByRole('textbox', { name: 'Edit comment' }), '!')
+    await user.click(screen.getByRole('button', { name: 'Save' }))
+    expect(actions).toHaveFocus()
+  })
+
+  it('keeps what was typed when another reply or edit is opened', async () => {
+    const { user } = setup({ comments: [{ ...thread[0]!, replies: undefined }, { ...thread[0]!, id: 'c3', author: jonas, replies: undefined }, thread[1]!] })
+    const links = screen.getAllByRole('button', { name: 'Reply' })
+    await user.click(links[0]!)
+    await user.type(screen.getByRole('textbox', { name: 'Reply to Lena Hahn' }), 'Draft A')
+    await user.click(links[1]!)
+    await user.click(links[0]!)
+    expect(screen.getByRole('textbox', { name: 'Reply to Lena Hahn' })).toHaveValue('Draft A')
+    await user.click(screen.getByRole('button', { name: 'Actions for your comment' }))
+    await user.click(await screen.findByRole('menuitem', { name: 'Edit' }))
+    await user.type(screen.getByRole('textbox', { name: 'Edit comment' }), ' more')
+    await user.click(links[1]!)
+    await user.click(screen.getByRole('button', { name: 'Actions for your comment' }))
+    await user.click(await screen.findByRole('menuitem', { name: 'Edit' }))
+    expect(screen.getByRole('textbox', { name: 'Edit comment' })).toHaveValue('Thanks, I will wait for it. more')
+  })
+
   it('shows two replies, then "Show n more replies"', async () => {
     const { user } = setup({ comments: [{ ...thread[0]!, replies: replies(4) }] })
     expect(screen.queryByText('Reply 3')).toBeNull()

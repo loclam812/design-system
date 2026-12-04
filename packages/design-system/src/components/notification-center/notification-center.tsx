@@ -1,5 +1,5 @@
 import { Bell } from 'lucide-react'
-import { type MouseEvent, type ReactNode, useId, useRef, useState } from 'react'
+import { type MouseEvent, type ReactNode, useEffect, useId, useRef, useState } from 'react'
 import { cn } from '../../lib/cn.js'
 import { focusRingInset } from '../../lib/focus.js'
 import { dayLabel, timeOfDay } from '../../lib/time-labels.js'
@@ -42,6 +42,8 @@ export interface NotificationCenterProps {
   /** Loads the next page of older notifications; the button shows while it is set. */
   onShowOlder?: () => void
   showingOlder?: boolean
+  /** The exact number of unread notifications on the server; the bell shows it. Defaults to counting the unread items passed in. */
+  unreadCount?: number
   /** BCP 47 tag for day headings and times. Defaults to the runtime locale. */
   locale?: string
   /** The moment "Today" is measured from. Defaults to the current time. */
@@ -58,7 +60,7 @@ const dayKey = (date: Date) => `${date.getFullYear()}-${date.getMonth()}-${date.
  *
  * Rules:
  * - Put it in AppBar `actions`, before the user menu. One per app.
- * - The counter shows up to 9, then "9+"; the bell's name carries the exact number ("Notifications, 12 unread").
+ * - The counter shows up to 9, then "9+"; the bell's name carries the exact number ("Notifications, 12 unread"). Only a page of notifications is loaded, so pass `unreadCount` with the server's exact total; without it the bell counts the unread items passed in.
  * - Opening the panel marks nothing; opening an item marks it read (in `onOpen`); Mark all as read clears the rest.
  * - Each item is one sentence with the person first in `<strong>`, and links to its record. No menu per item.
  * - Newest first under day headings, with times like Timeline. Pass about 20, then `onShowOlder`.
@@ -74,6 +76,7 @@ export function NotificationCenter({
   onRetry,
   onShowOlder,
   showingOlder,
+  unreadCount: unreadTotal,
   locale,
   now = new Date(),
   label = 'Notifications',
@@ -82,7 +85,8 @@ export function NotificationCenter({
   const [open, setOpen] = useState(false)
   const headingId = useId()
   const headingRef = useRef<HTMLHeadingElement>(null)
-  const unreadCount = notifications.filter((item) => item.unread).length
+  const contentRef = useRef<HTMLDivElement>(null)
+  const unreadCount = unreadTotal ?? notifications.filter((item) => item.unread).length
   const time = timeOfDay(locale)
   const sorted = [...notifications].sort((a, b) => b.at.getTime() - a.at.getTime())
   const groups = sorted.reduce<{ key: string; label: string; items: NotificationItem[] }[]>((all, item) => {
@@ -92,6 +96,28 @@ export function NotificationCenter({
     else all.push({ key, label: dayLabel(item.at, now, locale), items: [item] })
     return all
   }, [])
+
+  const loadedBefore = useRef<Set<string> | null>(null)
+
+  // The Show older button may leave once the last page loads, so focus moves to the first item it brought in.
+  useEffect(() => {
+    const seen = loadedBefore.current
+    const index = seen ? sorted.findIndex((item) => !seen.has(item.id)) : -1
+    if (index === -1) return
+    loadedBefore.current = null
+    contentRef.current?.querySelectorAll<HTMLElement>('[data-slot=notification-item]')[index]?.focus()
+  })
+
+  const wasShowingOlder = useRef(false)
+  useEffect(() => {
+    if (wasShowingOlder.current && !showingOlder) loadedBefore.current = null
+    wasShowingOlder.current = !!showingOlder
+  }, [showingOlder])
+
+  function showOlder() {
+    loadedBefore.current = new Set(notifications.map((item) => item.id))
+    onShowOlder?.()
+  }
 
   let body: ReactNode
   if (loading) {
@@ -144,7 +170,7 @@ export function NotificationCenter({
             </li>
           ))}
         </ol>
-        {onShowOlder && <Button variant="outline" size="sm" className="mx-2 my-1 justify-self-start" loading={showingOlder} onClick={onShowOlder}>{labels?.showOlder ?? 'Show older'}</Button>}
+        {onShowOlder && <Button variant="outline" size="sm" className="mx-2 my-1 justify-self-start" loading={showingOlder} onClick={showOlder}>{labels?.showOlder ?? 'Show older'}</Button>}
       </>
     )
   }
@@ -162,6 +188,7 @@ export function NotificationCenter({
         </Button>
       </PopoverTrigger>
       <PopoverContent
+        ref={contentRef}
         align="end"
         collisionPadding={8}
         aria-labelledby={headingId}

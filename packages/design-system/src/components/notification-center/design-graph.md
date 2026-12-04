@@ -189,3 +189,4 @@ Confirmed by the owner on 2026-12-02: every recommendation and assumption below,
 9. New notifications update the counter and the bell's name; this piece shows no toast. Assumed.
 10. Demos: the bell in the clinic app bar and in the AppShell demo; notifications point to tickets, orders and
     patients. Assumed.
+11. Owner decision of 2026-12-04: an optional `unreadCount` carries the exact total when the list holds only a page; the bell's name and the "9+" counter use it, and without it they count the unread items passed in.

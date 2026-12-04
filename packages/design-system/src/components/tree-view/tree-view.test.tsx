@@ -257,6 +257,52 @@ describe('TreeView', () => {
     expect(item('Scan 2019')).toHaveClass('animate-float-in')
   })
 
+  it('keeps focus on the parent when Retry runs from the keyboard', async () => {
+    const user = userEvent.setup()
+    function Lazy() {
+      const [error, setError] = useState(true)
+      return <TreeView aria-label="Folders" items={[{ id: 'archive', label: 'Archive', hasChildren: true, error }]} defaultExpanded={['archive']} onLoadChildren={() => setError(false)} />
+    }
+    render(<Lazy />)
+    screen.getByRole('treeitem', { name: /Could not load/ }).focus()
+    await user.keyboard('{Enter}')
+    expect(screen.getByRole('treeitem', { name: /Loading/ })).toBeInTheDocument()
+    expect(item('Archive')).toHaveFocus()
+  })
+
+  it('does not run onAction on Space in single mode', async () => {
+    const user = userEvent.setup()
+    const onAction = vi.fn()
+    const onSelectedChange = vi.fn()
+    render(<TreeView aria-label="Folders" items={documents} selectionMode="single" onAction={onAction} onSelectedChange={onSelectedChange} />)
+    await user.tab()
+    await user.keyboard('{ArrowDown} ')
+    expect(onSelectedChange).toHaveBeenLastCalledWith(['images'])
+    expect(onAction).not.toHaveBeenCalled()
+  })
+
+  it('checks the children that arrive under a parent that was checked before they loaded', async () => {
+    const user = userEvent.setup()
+    function Lazy() {
+      const [loaded, setLoaded] = useState(false)
+      const items: TreeViewItem[] = [
+        { id: 'archive', label: 'Archive', hasChildren: true, children: loaded ? [{ id: 'a1', label: 'Scan 2019' }, { id: 'a2', label: 'Scan 2020' }] : undefined },
+      ]
+      return (
+        <>
+          <TreeView aria-label="Folders" items={items} selectionMode="multiple" defaultExpanded={['archive']} />
+          <button type="button" onClick={() => setLoaded(true)}>Arrive</button>
+        </>
+      )
+    }
+    render(<Lazy />)
+    await user.click(item('Archive'))
+    await user.click(screen.getByRole('button', { name: 'Arrive' }))
+    expect(item('Archive')).toHaveAttribute('aria-checked', 'true')
+    expect(item('Scan 2019')).toHaveAttribute('aria-checked', 'true')
+    expect(item('Scan 2020')).toHaveAttribute('aria-checked', 'true')
+  })
+
   it('keeps focus on the parent when its chevron closes it with focus inside', async () => {
     const user = userEvent.setup()
     render(<TreeView aria-label="Folders" items={documents} defaultExpanded={['docs']} />)

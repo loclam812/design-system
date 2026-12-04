@@ -95,6 +95,20 @@ describe('FileItem', () => {
     expect(onRemove).toHaveBeenCalled()
   })
 
+  it('says in text whether a file finished or failed', () => {
+    render(
+      <FileList>
+        <FileItem name="a.pdf" state="done" />
+        <FileItem name="b.pdf" state="error" />
+        <FileItem name="c.pdf" state="uploading" />
+      </FileList>,
+    )
+    const [done, failed, uploading] = screen.getAllByRole('listitem')
+    expect(done).toHaveTextContent('a.pdf Done')
+    expect(failed).toHaveTextContent('b.pdf Failed')
+    expect(uploading).not.toHaveTextContent(/Done|Failed/)
+  })
+
   it('shows the reason when the upload failed', () => {
     render(<FileList><FileItem name="scan.pdf" state="error" error="Server unavailable" /></FileList>)
     expect(screen.getByText('Server unavailable')).toBeInTheDocument()
@@ -106,7 +120,16 @@ describe('FileItem labels', () => {
     uploading: (name: string) => `${name} wird hochgeladen`,
     cancelUpload: (name: string) => `Hochladen von ${name} abbrechen`,
     remove: (name: string) => `${name} entfernen`,
+    done: 'Fertig',
+    failed: 'Fehlgeschlagen',
   }
+
+  it('says the finished and failed states in the given words', () => {
+    render(<FileList><FileItem name="a.pdf" state="done" labels={labels} /><FileItem name="b.pdf" state="error" labels={labels} /></FileList>)
+    const [done, failed] = screen.getAllByRole('listitem')
+    expect(done).toHaveTextContent('a.pdf Fertig')
+    expect(failed).toHaveTextContent('b.pdf Fehlgeschlagen')
+  })
 
   it('names the progress bar and the cancel button from German labels', () => {
     render(<FileList><FileItem name="scan.pdf" state="uploading" progress={40} onCancel={() => {}} labels={labels} /></FileList>)

@@ -10,11 +10,11 @@ export interface Neighbor {
 function NeighborLink({ neighbor, direction }: { neighbor?: Neighbor; direction: 'prev' | 'next' }) {
   if (!neighbor) return null
   return (
-    <Button asChild variant="outline" className={direction === 'next' ? 'ml-auto' : undefined}>
+    <Button asChild variant="outline" className={direction === 'next' ? 'ms-auto' : undefined}>
       <Link to={neighbor.to} rel={direction}>
-        {direction === 'prev' && <ArrowLeft />}
+        {direction === 'prev' && <ArrowLeft className="rtl:rotate-180" />}
         {neighbor.label}
-        {direction === 'next' && <ArrowRight />}
+        {direction === 'next' && <ArrowRight className="rtl:rotate-180" />}
       </Link>
     </Button>
   )

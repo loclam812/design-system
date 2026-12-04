@@ -115,6 +115,7 @@
   ],
   "Combobox": [
     "Use when the list is long (more than about 10) or needs search. It holds one value; for several, use MultiSelect.",
+    "Controlled: once `value` has held a string, `undefined` means no pick and shows the placeholder.",
     "Group headers for categories; ↑ ↓ and Enter work without a mouse."
   ],
   "CommandPalette": [
@@ -215,7 +216,7 @@
     "Presentational: the product owns the upload and feeds `FileItem` the state."
   ],
   "FileItem": [
-    "Words come in `labels` (uploading, cancelUpload, remove)."
+    "Words come in `labels` (uploading, cancelUpload, remove, done, failed). A finished or failed file also says so in text for screen readers."
   ],
   "FilterBar": [
     "Put it alone in ListLayout's `toolbar`, or above a SplitLayout list. For a search with no filters, use a SearchField.",
@@ -283,7 +284,7 @@
   ],
   "NotificationCenter": [
     "Put it in AppBar `actions`, before the user menu. One per app.",
-    "The counter shows up to 9, then \"9+\"; the bell's name carries the exact number (\"Notifications, 12 unread\").",
+    "The counter shows up to 9, then \"9+\"; the bell's name carries the exact number (\"Notifications, 12 unread\"). Only a page of notifications is loaded, so pass `unreadCount` with the server's exact total; without it the bell counts the unread items passed in.",
     "Opening the panel marks nothing; opening an item marks it read (in `onOpen`); Mark all as read clears the rest.",
     "Each item is one sentence with the person first in `<strong>`, and links to its record. No menu per item.",
     "Newest first under day headings, with times like Timeline. Pass about 20, then `onShowOlder`.",

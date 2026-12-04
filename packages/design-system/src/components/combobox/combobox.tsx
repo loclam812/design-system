@@ -1,6 +1,6 @@
 import { Command, defaultFilter } from 'cmdk'
 import { Check, ChevronDown } from 'lucide-react'
-import { type ComponentProps, useState } from 'react'
+import { type ComponentProps, useRef, useState } from 'react'
 import { blockWhile } from '../../lib/block-while.js'
 import { cn } from '../../lib/cn.js'
 import { Spinner } from '../spinner/spinner.js'
@@ -38,6 +38,7 @@ const itemClasses = [listRowClasses, 'data-[selected=true]:bg-surface-2']
 /**
  * Rules:
  * - Use when the list is long (more than about 10) or needs search. It holds one value; for several, use MultiSelect.
+ * - Controlled: once `value` has held a string, `undefined` means no pick and shows the placeholder.
  * - Group headers for categories; ↑ ↓ and Enter work without a mouse.
  */
 export function Combobox({
@@ -57,7 +58,9 @@ export function Combobox({
 }: ComboboxProps) {
   const [open, setOpen] = useState(false)
   const [uncontrolled, setUncontrolled] = useState(defaultValue)
-  const current = value ?? uncontrolled
+  const wasControlled = useRef(false)
+  if (value !== undefined) wasControlled.current = true
+  const current = value ?? (wasControlled.current ? undefined : uncontrolled)
   const selected = options.find((option) => option.value === current)
   const groups = [...new Set(options.map((option) => option.group))]
 

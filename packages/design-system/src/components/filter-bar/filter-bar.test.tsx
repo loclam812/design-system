@@ -76,7 +76,9 @@ describe('FilterBar', () => {
     await user.click(trigger(/^Category/))
     await user.click(screen.getByRole('option', { name: 'Shoes' }))
     await user.click(screen.getByRole('option', { name: 'Bags' }))
-    expect(screen.getByRole('listbox')).toHaveAttribute('aria-multiselectable', 'true')
+    expect(screen.getByRole('listbox')).not.toHaveAttribute('aria-multiselectable')
+    expect(screen.getByRole('option', { name: /^Shoes/ })).toHaveAttribute('aria-checked', 'true')
+    expect(screen.getByRole('option', { name: /^Bags/ })).toHaveAttribute('aria-checked', 'true')
     expect(screen.getByText('2 selected')).toBeInTheDocument()
     await user.keyboard('{Escape}')
     expect(trigger(/^Category/)).toHaveTextContent('Category: Shoes +1')
@@ -108,6 +110,41 @@ describe('FilterBar', () => {
     await user.click(screen.getByRole('button', { name: 'Clear all' }))
     expect(trigger(/^Status/)).toHaveTextContent(/^Status$/)
     expect(screen.getByRole('searchbox', { name: 'Search orders' })).toHaveFocus()
+  })
+
+  it('clears a multi-select filter with Enter on Clear and keeps focus in the list', async () => {
+    const user = userEvent.setup()
+    render(<Orders />)
+    await user.click(trigger(/^Owner/))
+    await user.click(screen.getByRole('option', { name: 'Ana' }))
+    await user.click(screen.getByRole('option', { name: 'Ben' }))
+    const clear = screen.getByRole('button', { name: 'Clear' })
+    clear.focus()
+    await user.keyboard('{Enter}')
+    expect(screen.queryByRole('button', { name: 'Clear' })).toBeNull()
+    expect(screen.getByRole('option', { name: 'Ana' })).toHaveAttribute('aria-checked', 'false')
+    expect(screen.getByRole('option', { name: 'Ben' })).toHaveAttribute('aria-checked', 'false')
+    expect(screen.getByRole('combobox')).toHaveFocus()
+  })
+
+  it('keeps focus in a short list without a search after Clear', async () => {
+    const user = userEvent.setup()
+    function Short() {
+      const [value, setValue] = useState<string[]>(['ana'])
+      return (
+        <FilterBar onClearAll={() => {}}>
+          <FilterMultiSelect label="Team" options={owners.slice(0, 3)} value={value} onValueChange={setValue} />
+        </FilterBar>
+      )
+    }
+    render(<Short />)
+    await user.click(trigger(/^Team/))
+    const clear = screen.getByRole('button', { name: 'Clear' })
+    clear.focus()
+    await user.keyboard('{Enter}')
+    expect(screen.queryByRole('button', { name: 'Clear' })).toBeNull()
+    expect(document.activeElement).not.toBe(document.body)
+    expect(screen.getByRole('option', { name: 'Ana' }).closest('[cmdk-root]')).toContainElement(document.activeElement as HTMLElement)
   })
 
   it('waits 300ms after typing stops before searching', () => {

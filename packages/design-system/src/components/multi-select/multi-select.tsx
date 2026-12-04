@@ -1,6 +1,6 @@
 import { Command, defaultFilter } from 'cmdk'
 import { Check, ChevronDown, Plus, X } from 'lucide-react'
-import { type ComponentProps, type KeyboardEvent, useState } from 'react'
+import { type ComponentProps, type KeyboardEvent, useRef, useState } from 'react'
 import { cn } from '../../lib/cn.js'
 import { blockWhile } from '../../lib/block-while.js'
 import { focusRing } from '../../lib/focus.js'
@@ -84,6 +84,7 @@ export function MultiSelect({
   const [open, setOpen] = useState(false)
   const [search, setSearch] = useState('')
   const [uncontrolled, setUncontrolled] = useState(defaultValue)
+  const searchRef = useRef<HTMLInputElement>(null)
   const picked = value ?? uncontrolled
   const labelOf = (item: string) => options.find((option) => option.value === item)?.label ?? item
   const full = max !== undefined && picked.length >= max
@@ -160,12 +161,13 @@ export function MultiSelect({
       <PopoverContent className="w-(--radix-popover-trigger-width) min-w-56 p-1">
         <Command label={searchLabel} filter={scoreLabel}>
           <Command.Input
+            ref={searchRef}
             value={search}
             onValueChange={setSearch}
             placeholder={searchLabel}
             className={cn('mb-1 h-control-sm w-full rounded-sm border border-border-strong bg-surface px-2 text-body placeholder:text-fg-muted', focusRing)}
           />
-          <Command.List aria-multiselectable="true" className="max-h-60 overflow-y-auto">
+          <Command.List className="max-h-60 overflow-y-auto">
             <Command.Empty className="px-2 py-3 text-center text-small text-fg-muted">{labels?.noResults?.(typed) ?? `No results for "${typed}"`}</Command.Empty>
             {canAdd && (
               <Command.Item value={`create:${typed}`} forceMount onSelect={() => toggle(typed)} disabled={full} className={rowClasses}>
@@ -186,6 +188,7 @@ export function MultiSelect({
                         keywords={[option.label]}
                         disabled={full && !isPicked}
                         data-picked={isPicked || undefined}
+                        aria-checked={isPicked}
                         onSelect={() => toggle(option.value)}
                         className={rowClasses}
                       >
@@ -210,7 +213,10 @@ export function MultiSelect({
             <div className="mt-1 flex items-center justify-between gap-2 border-t border-border px-2 pt-1.5 text-small text-fg-muted">
               <span>{full ? (labels?.upTo?.(max) ?? `Up to ${max}`) : (labels?.selected?.(picked.length) ?? `${picked.length} selected`)}</span>
               {picked.length > 0 && (
-                <button type="button" onClick={() => change([])} className={cn('rounded-sm px-1 font-medium text-primary hover:underline', focusRing)}>
+                <button type="button" onKeyDown={(event) => event.stopPropagation()} onClick={() => {
+                    searchRef.current?.focus()
+                    change([])
+                  }} className={cn('rounded-sm px-1 font-medium text-primary hover:underline', focusRing)}>
                   {labels?.clear ?? 'Clear'}
                 </button>
               )}

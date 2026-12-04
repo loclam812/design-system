@@ -282,22 +282,25 @@ interface OptionListProps {
 function OptionList({ label, options, picked, multiple, onToggle, onClear, words }: OptionListProps) {
   const [query, setQuery] = useState('')
   const searchable = options.length >= searchFrom
+  const searchRef = useRef<HTMLInputElement>(null)
+  const rootRef = useRef<HTMLDivElement>(null)
   return (
-    <Command label={words.search(label)} filter={scoreLabel}>
+    <Command ref={rootRef} label={words.search(label)} filter={scoreLabel}>
       {searchable && (
         <Command.Input
+          ref={searchRef}
           value={query}
           onValueChange={setQuery}
           placeholder={words.search(label)}
           className={cn('mb-1 h-control-sm w-full rounded-sm border border-border-strong bg-surface px-2 text-body placeholder:text-fg-muted', focusRing)}
         />
       )}
-      <Command.List aria-multiselectable={multiple || undefined} className="max-h-60 overflow-y-auto">
+      <Command.List className="max-h-60 overflow-y-auto">
         <Command.Empty className="px-2 py-3 text-center text-small text-fg-muted">{words.noResults(query.trim())}</Command.Empty>
         {options.map((option) => {
           const isPicked = picked.includes(option.value)
           return (
-            <Command.Item key={option.value} value={option.value} keywords={[option.label]} data-picked={isPicked || undefined} onSelect={() => onToggle(option.value)} className={rowClasses}>
+            <Command.Item key={option.value} value={option.value} keywords={[option.label]} data-picked={isPicked || undefined} aria-checked={isPicked} onSelect={() => onToggle(option.value)} className={rowClasses}>
               {multiple ? (
                 <span aria-hidden="true" className={cn('grid size-4 shrink-0 place-items-center rounded-[min(4px,var(--radius-sm))] border border-border-strong', isPicked && 'border-primary bg-primary text-primary-fg')}>
                   {isPicked && <Check className="size-3" />}
@@ -314,7 +317,19 @@ function OptionList({ label, options, picked, multiple, onToggle, onClear, words
       {multiple && picked.length > 0 && (
         <div className="mt-1 flex items-center justify-between gap-2 border-t border-border px-2 pt-1.5 text-small text-fg-muted">
           <span>{words.selected(picked.length)}</span>
-          <button type="button" onClick={onClear} className={cn('rounded-sm px-1 font-medium text-primary hover:underline', focusRing)}>{words.clear}</button>
+          <button
+            type="button"
+            onKeyDown={(event) => event.stopPropagation()}
+            onClick={() => {
+              // A short list has no search; the list itself takes the arrow keys.
+              const target = searchRef.current ?? rootRef.current
+              target?.focus()
+              onClear()
+            }}
+            className={cn('rounded-sm px-1 font-medium text-primary hover:underline', focusRing)}
+          >
+            {words.clear}
+          </button>
         </div>
       )}
     </Command>

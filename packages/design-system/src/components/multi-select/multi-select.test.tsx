@@ -37,12 +37,42 @@ describe('MultiSelect', () => {
     expect(screen.getByRole('combobox', { name: 'Search' })).toHaveValue('')
     await user.click(screen.getByRole('option', { name: /^Berlin/ }))
     expect(screen.getByRole('option', { name: 'Berlin, selected' })).toHaveAttribute('data-picked', 'true')
-    expect(screen.getByRole('listbox')).toHaveAttribute('aria-multiselectable', 'true')
     expect(screen.getByText('2 selected')).toBeInTheDocument()
     await user.keyboard('{Escape}')
     const trigger = screen.getByRole('combobox', { name: /Regions/ })
     expect(within(trigger).getByText('Saxony')).toBeInTheDocument()
     expect(within(trigger).getByText('Berlin')).toBeInTheDocument()
+  })
+
+  it('reports picked options through aria-checked, because cmdk uses aria-selected for the highlight', async () => {
+    const user = userEvent.setup()
+    render(<Regions initial={['be']} />)
+    await user.click(screen.getByRole('combobox', { name: /Regions/ }))
+    expect(screen.getByRole('listbox')).not.toHaveAttribute('aria-multiselectable')
+    expect(screen.getByRole('option', { name: 'Berlin, selected' })).toHaveAttribute('aria-checked', 'true')
+    expect(screen.getByRole('option', { name: 'Bavaria' })).toHaveAttribute('aria-checked', 'false')
+  })
+
+  it('moves focus to the search field when Clear removes itself', async () => {
+    const user = userEvent.setup()
+    render(<Regions initial={['by', 'be']} />)
+    await user.click(screen.getByRole('combobox', { name: /Regions/ }))
+    const clear = screen.getByRole('button', { name: 'Clear' })
+    clear.focus()
+    await user.keyboard(' ')
+    expect(screen.queryByRole('button', { name: 'Clear' })).toBeNull()
+    expect(screen.getByRole('combobox', { name: 'Search' })).toHaveFocus()
+  })
+
+  it('clears with Enter on Clear instead of toggling the highlighted option', async () => {
+    const user = userEvent.setup()
+    render(<Regions initial={['by', 'be']} />)
+    await user.click(screen.getByRole('combobox', { name: /Regions/ }))
+    screen.getByRole('button', { name: 'Clear' }).focus()
+    await user.keyboard('{Enter}')
+    expect(screen.queryByRole('button', { name: 'Clear' })).toBeNull()
+    expect(screen.queryByTitle('Remove Berlin')).toBeNull()
+    expect(screen.queryByTitle('Remove Bavaria')).toBeNull()
   })
 
   it('removes a chip with its × without opening the list, and the last one with Backspace', async () => {

@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { useState } from 'react'
 import { Combobox } from './combobox.js'
 
 const openRingWhenNothingInsideIsFocused = '[:where(body:not(:has([data-slot=popover-content]_:focus-visible)))_&]:data-[state=open]:ring-2'
@@ -72,6 +73,25 @@ describe('Combobox', () => {
     await userEvent.keyboard('{ArrowDown}{Enter}')
     expect(onValueChange).toHaveBeenCalledWith('nguyen')
     expect(trigger).toHaveFocus()
+  })
+
+  it('shows the placeholder when a parent resets its value to undefined after a pick', async () => {
+    const user = userEvent.setup()
+    function Parent() {
+      const [value, setValue] = useState<string>()
+      return (
+        <>
+          <Combobox aria-label="Doctor" placeholder="Choose" options={options} value={value} onValueChange={setValue} />
+          <button type="button" onClick={() => setValue(undefined)}>Reset</button>
+        </>
+      )
+    }
+    render(<Parent />)
+    await user.click(screen.getByRole('combobox', { name: 'Doctor' }))
+    await user.click(screen.getAllByRole('option')[0]!)
+    expect(screen.getByRole('combobox', { name: 'Doctor' })).not.toHaveTextContent('Choose')
+    await user.click(screen.getByRole('button', { name: 'Reset' }))
+    expect(screen.getByRole('combobox', { name: 'Doctor' })).toHaveTextContent('Choose')
   })
 
   it('works uncontrolled with defaultValue and shows the picked label', async () => {

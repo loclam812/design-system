@@ -29,13 +29,29 @@ export interface NumberInputProps extends Omit<ComponentProps<'input'>, 'value' 
 }
 
 function separators(locale?: string) {
-  const parts = new Intl.NumberFormat(locale).formatToParts(10000.5)
-  return { group: parts.find((part) => part.type === 'group')?.value ?? ',', decimal: parts.find((part) => part.type === 'decimal')?.value ?? '.' }
+  const parts = new Intl.NumberFormat(locale).formatToParts(123456789012.5)
+  const sizes = parts.filter((part) => part.type === 'integer').map((part) => part.value.length)
+  const last = sizes.at(-1) ?? 3
+  return {
+    group: parts.find((part) => part.type === 'group')?.value ?? ',',
+    decimal: parts.find((part) => part.type === 'decimal')?.value ?? '.',
+    last,
+    inner: sizes.at(-2) ?? last,
+  }
 }
 
 export function parseNumber(text: string, locale?: string): number | null {
-  const { group, decimal } = separators(locale)
-  const plain = text.trim().replaceAll(group, '').replace(/[\s  ]/g, '').replace(decimal, '.')
+  const { group, decimal, last, inner } = separators(locale)
+  const signed = text.trim().replace('−', '-')
+  if (!/^\s*$/.test(group) && signed.includes(group)) {
+    const escaped = group.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+    const grouped = new RegExp(`^-?\\d{1,${Math.max(inner, last)}}(${escaped}\\d{${inner}})*${escaped}\\d{${last}}$`)
+    // Thousands grouping is accepted too: people in en-IN write both 12,34,567 and 1,234,567.
+    const thousands = new RegExp(`^-?\\d{1,3}(${escaped}\\d{3})+$`)
+    const whole = signed.split(decimal)[0]!
+    if (!grouped.test(whole) && !thousands.test(whole)) return Number.NaN
+  }
+  const plain = signed.replaceAll(group, '').replace(/[\s  ]/g, '').replace(decimal, '.')
   if (plain === '') return null
   return /^-?(\d+\.?\d*|\.\d+)$/.test(plain) ? Number(plain) : Number.NaN
 }
@@ -83,7 +99,6 @@ export function NumberInput({
   const [focused, setFocused] = useState(false)
   const current = value !== undefined ? value : uncontrolled
   const valid = current !== null && !Number.isNaN(current)
-  const precision = Math.max(decimals ?? 0, decimalsOf(step))
   const format = (number: number, grouping: boolean) =>
     new Intl.NumberFormat(locale, { useGrouping: grouping, minimumFractionDigits: decimals, maximumFractionDigits: decimals ?? 20 }).format(number)
   const shown = focused || (current !== null && Number.isNaN(current)) ? text : valid ? format(current, true) : ''
@@ -96,6 +111,7 @@ export function NumberInput({
 
   function stepBy(count: number, commit: boolean) {
     const start = valid ? current : (min ?? 0)
+    const precision = Math.max(decimals ?? decimalsOf(start), decimalsOf(step))
     const raw = Number((start + count * step).toFixed(precision))
     const next = Math.min(max ?? Infinity, Math.max(min ?? -Infinity, raw))
     change(next, format(next, false))
@@ -130,6 +146,7 @@ export function NumberInput({
       onFocus={(event) => {
         setFocused(true)
         if (valid) setText(format(current, false))
+        else if (current === null) setText('')
         onFocus?.(event)
       }}
       onBlur={(event) => {

@@ -88,7 +88,10 @@ export function DateRangePanel({
         mode="range"
         resetOnSelect
         selected={current}
-        onSelect={(range) => onPick(range, Boolean(range?.from && range.to))}
+        onSelect={(range, triggerDate) => {
+          const next = range ?? { from: triggerDate }
+          onPick(next, Boolean(next.to))
+        }}
       />
     </div>
   )

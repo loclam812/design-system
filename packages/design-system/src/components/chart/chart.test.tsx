@@ -87,6 +87,16 @@ describe('LineChart', () => {
     expect([...document.querySelectorAll('[data-slot=line-label]')].map((label) => label.textContent)).toEqual(['This year', 'Last year'])
   })
 
+  it('draws a dot for a value with no neighbour, so it does not vanish from the plot', () => {
+    render(<LineChart title="Revenue" labels={['A', 'B', 'C', 'D', 'E']} series={[{ name: 'Sales', values: [3, null, 5, null, 7] }]} />)
+    expect(document.querySelectorAll('[data-slot=line-dot]')).toHaveLength(3)
+  })
+
+  it('draws no dot where a line already runs through the value', () => {
+    render(<LineChart title="Revenue" labels={['A', 'B', 'C']} series={[{ name: 'Sales', values: [3, 4, 5] }]} />)
+    expect(document.querySelectorAll('[data-slot=line-dot]')).toHaveLength(0)
+  })
+
   it('thins the x-axis labels and never crowds the last one', () => {
     const days = Array.from({ length: 14 }, (_, index) => `D${index + 1}`)
     render(<LineChart title="Visits" labels={days} series={[{ name: 'Visits', values: days.map((_, index) => index) }]} />)
@@ -202,5 +212,66 @@ describe('Chart labels', () => {
   it('writes the line summary from a German label', () => {
     render(<LineChart title="Umsatz" labels={['Nov 1', 'Nov 2']} series={[{ name: 'Dieses Jahr', values: [1, 2] }, { name: 'Letztes Jahr', values: [3, null] }]} chartLabels={labels} />)
     expect(screen.getByRole('group', { name: 'Umsatz: Dieses Jahr und Letztes Jahr, Nov 1 bis Nov 2. Zuletzt: Dieses Jahr 2; Letztes Jahr 3.' })).toBeInTheDocument()
+  })
+})
+
+describe('LineChart drawing', () => {
+  const series = [{ name: 'Visits', values: [1, 2, 3] }]
+  const labels = ['Mon', 'Tue', 'Wed']
+  const observed: Element[] = []
+  const OriginalObserver = globalThis.ResizeObserver
+
+  beforeEach(() => {
+    observed.length = 0
+    globalThis.ResizeObserver = class {
+      observe(element: Element) {
+        observed.push(element)
+      }
+      unobserve() {}
+      disconnect() {}
+    }
+  })
+  afterEach(() => {
+    globalThis.ResizeObserver = OriginalObserver
+  })
+
+  it('draws the plot once data arrives after loading', () => {
+    const { rerender } = render(<LineChart title="Visits" labels={labels} series={series} loading />)
+    rerender(<LineChart title="Visits" labels={labels} series={series} />)
+    expect(document.querySelector('[data-slot=line-series]')).toBeInTheDocument()
+  })
+
+  it('watches the container that is on screen after Table and back to Chart', async () => {
+    const user = userEvent.setup()
+    render(<LineChart title="Visits" labels={labels} series={series} />)
+    await user.click(screen.getByRole('radio', { name: 'Table' }))
+    await user.click(screen.getByRole('radio', { name: 'Chart' }))
+    const plot = screen.getByRole('group', { name: /Visits/ })
+    expect(observed.filter((element) => element.isConnected && element.getAttribute('role') === 'group')).toEqual([plot])
+  })
+
+  it('keeps the plot text left to right on a right-to-left page', () => {
+    render(
+      <DirectionProvider dir="rtl">
+        <div dir="rtl">
+          <LineChart title="Visits" labels={labels} series={series} />
+        </div>
+      </DirectionProvider>,
+    )
+    expect(document.querySelector('svg')).toHaveClass('[direction:ltr]')
+  })
+})
+
+describe('BarChart live readout', () => {
+  it('announces the bar that the arrow keys reach', async () => {
+    const user = userEvent.setup()
+    render(<BarChart title="Orders" data={[{ label: 'Pending', value: 48 }, { label: 'Shipped', value: 41 }]} />)
+    const group = screen.getByRole('group', { name: /Orders/ })
+    await user.tab()
+    await user.tab()
+    await user.keyboard('{Home}')
+    const live = group.querySelector('[aria-live=polite]')
+    expect(live).toHaveTextContent('Pending 48')
+    expect(group.getAttribute('aria-describedby')).toBe(live?.id)
   })
 })

@@ -234,3 +234,24 @@ describe('List in right-to-left', () => {
     expect(row).toHaveFocus()
   })
 })
+
+describe('List pointer focus', () => {
+  it('returns to the clicked item after Tab away and Shift+Tab back', async () => {
+    const user = userEvent.setup()
+    render(
+      <>
+        <List aria-label="To review">
+          <ListItem id="returns" title="Returns" href="#returns" />
+          <ListItem id="reviews" title="Reviews to answer" href="#reviews" />
+          <ListItem id="refunds" title="Refunds" href="#refunds" />
+        </List>
+        <button type="button">After</button>
+      </>,
+    )
+    await user.click(screen.getByRole('link', { name: 'Refunds' }))
+    await user.tab()
+    expect(screen.getByRole('button', { name: 'After' })).toHaveFocus()
+    await user.tab({ shift: true })
+    expect(screen.getByRole('link', { name: 'Refunds' })).toHaveFocus()
+  })
+})

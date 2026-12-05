@@ -1,4 +1,4 @@
-import { act, render, screen, within } from '@testing-library/react'
+import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
 import { Tag, TagGroup, type TagGroupProps } from './tag.js'
@@ -205,5 +205,87 @@ describe('TagGroup in right-to-left', () => {
     expect(screen.getByRole('option', { name: 'Pro' })).toHaveFocus()
     await user.keyboard('{ArrowRight}')
     expect(screen.getByRole('option', { name: 'Basic' })).toHaveFocus()
+  })
+})
+
+describe('TagGroup review fixes', () => {
+  it('keeps focus on a remaining tag when two tags are deleted in quick succession', async () => {
+    const user = userEvent.setup()
+    render(<Removable initial={['Wholesale', 'Newsletter', 'Net 30']} />)
+    await user.tab()
+    await user.keyboard('{End}{Delete}{Delete}')
+    await waitFor(() => expect(screen.getAllByRole('listitem')).toHaveLength(1))
+    expect(screen.getByRole('listitem', { name: /Wholesale/ })).toHaveFocus()
+  })
+
+  it('puts id, aria-label and data attributes on the group in its empty state too', () => {
+    render(<TagGroup aria-label="Segments" id="segments" data-testid="tags" className="mt-2">{[]}</TagGroup>)
+    const group = screen.getByRole('group', { name: 'Segments' })
+    expect(group).toHaveAttribute('id', 'segments')
+    expect(group).toHaveAttribute('data-testid', 'tags')
+    expect(group).toHaveClass('mt-2')
+    expect(group).toHaveTextContent('No tags')
+  })
+
+  describe('truncation', () => {
+    const observers: { callback: ResizeObserverCallback; elements: Element[]; disconnected: boolean }[] = []
+    const OriginalObserver = globalThis.ResizeObserver
+    let wide = false
+
+    beforeEach(() => {
+      wide = false
+      observers.length = 0
+      globalThis.ResizeObserver = class {
+        entry: (typeof observers)[number]
+        constructor(callback: ResizeObserverCallback) {
+          this.entry = { callback, elements: [], disconnected: false }
+          observers.push(this.entry)
+        }
+        observe(element: Element) {
+          this.entry.elements.push(element)
+        }
+        unobserve() {}
+        disconnect() {
+          this.entry.disconnected = true
+        }
+      }
+      vi.spyOn(HTMLElement.prototype, 'scrollWidth', 'get').mockImplementation(() => (wide ? 300 : 0))
+    })
+    afterEach(() => {
+      globalThis.ResizeObserver = OriginalObserver
+      vi.restoreAllMocks()
+    })
+
+    it('shows the full label in a tooltip once a resize makes it truncate, without losing focus', async () => {
+      const user = userEvent.setup()
+      render(<Removable initial={['A very long label']} />)
+      await user.tab()
+      const tag = screen.getByRole('listitem', { name: /A very long label/ })
+      expect(tag).toHaveFocus()
+      wide = true
+      act(() => observers.filter((observer) => observer.elements.length > 0).forEach((observer) => observer.callback([], {} as ResizeObserver)))
+      expect(screen.getByRole('listitem', { name: /A very long label/ })).toBe(tag)
+      expect(tag).toHaveFocus()
+      await user.hover(tag)
+      expect(await screen.findByRole('tooltip')).toHaveTextContent('A very long label')
+    })
+
+    it('observes its label and stops observing on unmount', () => {
+      const { unmount } = render(<Removable initial={['A very long label']} />)
+      const mine = observers.filter((observer) => observer.elements.some((element) => element.tagName === 'SPAN' && element.textContent === 'A very long label'))
+      expect(mine).toHaveLength(1)
+      unmount()
+      expect(mine[0]?.disconnected).toBe(true)
+    })
+
+    it('leaves no dangling description on a tag that does not truncate', async () => {
+      const user = userEvent.setup()
+      render(<Removable initial={['Short']} />)
+      await user.tab()
+      const tag = screen.getByRole('listitem', { name: /Short/ })
+      expect(tag).toHaveFocus()
+      expect(tag).not.toHaveAttribute('aria-describedby')
+      expect(screen.queryByRole('tooltip')).toBeNull()
+    })
   })
 })

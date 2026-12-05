@@ -11,7 +11,7 @@ const LAYOUT = [
   'text-left', 'text-center', 'text-right', 'text-start', 'text-end',
 ]
 const matches = (utility, name) =>
-  utility === name || utility.startsWith(`${name}-`) || (name === '@container' && utility.startsWith('@container/'))
+  !/^inset-(?:ring|shadow)(?:-|$)/.test(utility) && (utility === name || utility.startsWith(`${name}-`) || (name === '@container' && utility.startsWith('@container/')))
 
 function isAllowed(utility, allow) {
   const plain = utility.replace(/^-/, '')

@@ -18,7 +18,7 @@ export function buildRoutes({ catalog, examples, layouts }) {
     ...catalog.map((entry) => ({ path: `/components/${entry.slug}`, title: titleOf(entry.name), description: entry.summary })),
     { path: '/examples', title: titleOf('Examples'), description: 'Complete screens built only from library components, with their source one tab away.' },
     ...examples.map((example) => ({ path: `/examples/${example.slug}`, title: titleOf(example.title), description: example.summary })),
-    { path: '/layouts', title: titleOf('Layouts'), description: 'Page layouts by intent: list, detail, form, settings, states and sign-in, built only from library pieces.' },
+    { path: '/layouts', title: titleOf('Layouts'), description: 'Page layouts by intent: dashboard, list, detail, split view, form, multi-step flow, settings, states and sign-in, built only from library pieces.' },
     ...layouts.map((layout) => ({ path: `/layouts/${layout.slug}`, title: titleOf(layout.title), description: layout.summary })),
     { path: '/foundations', title: titleOf('Foundations'), description: 'Colour, type, spacing, radius, shadow and motion tokens, shown live in the current theme.' },
     { path: '/get-started', title: titleOf('Get started'), description: 'Install the package, import the theme and render your first component.' },

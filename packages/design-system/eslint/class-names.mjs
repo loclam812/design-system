@@ -1,4 +1,6 @@
-const CLASS_HELPERS = new Set(['cn', 'clsx', 'cva'])
+const CLASS_HELPERS = new Set(['cn', 'clsx', 'cva', 'twMerge', 'twJoin'])
+
+const CLASS_ATTRIBUTE = /^(?:className|\w+ClassName)$/
 
 function split(text, node, { dropFirst = false, dropLast = false } = {}) {
   const parts = text.split(/(\s+)/)
@@ -12,10 +14,13 @@ function split(text, node, { dropFirst = false, dropLast = false } = {}) {
   return tokens
 }
 
-function fromTemplate(node) {
-  return node.quasis.flatMap((quasi, index) =>
-    split(quasi.value.cooked ?? '', node, { dropFirst: index > 0, dropLast: index < node.quasis.length - 1 }),
-  )
+function fromTemplate(node, helper) {
+  return [
+    ...node.quasis.flatMap((quasi, index) =>
+      split(quasi.value.cooked ?? '', node, { dropFirst: index > 0, dropLast: index < node.quasis.length - 1 }),
+    ),
+    ...node.expressions.flatMap((expression) => fromValue(expression, helper)),
+  ]
 }
 
 function fromValue(node, helper) {
@@ -24,7 +29,14 @@ function fromValue(node, helper) {
     case 'Literal':
       return typeof node.value === 'string' ? split(node.value, node) : []
     case 'TemplateLiteral':
-      return fromTemplate(node)
+      return fromTemplate(node, helper)
+    case 'TaggedTemplateExpression':
+      return fromTemplate(node.quasi, helper)
+    case 'TSAsExpression':
+    case 'TSSatisfiesExpression':
+    case 'TSNonNullExpression':
+    case 'TSTypeAssertion':
+      return fromValue(node.expression, helper)
     case 'ArrayExpression':
       return node.elements.flatMap((element) => fromValue(element, helper))
     case 'ObjectExpression':
@@ -47,16 +59,14 @@ function fromValue(node, helper) {
 }
 
 function fromCall(node) {
-  const name = node.callee.type === 'Identifier' ? node.callee.name : undefined
+  const { callee } = node
+  const name = callee.type === 'Identifier' ? callee.name : callee.type === 'MemberExpression' ? callee.property.name : undefined
   return CLASS_HELPERS.has(name) ? node.arguments.flatMap((argument) => fromValue(argument, name)) : []
 }
 
 export function classTokens(attribute) {
-  if (attribute.type !== 'JSXAttribute' || attribute.name.name !== 'className' || !attribute.value) return []
-  const value = attribute.value.type === 'JSXExpressionContainer' ? attribute.value.expression : attribute.value
-  return ['Literal', 'TemplateLiteral', 'ConditionalExpression', 'LogicalExpression', 'CallExpression'].includes(value.type)
-    ? fromValue(value)
-    : []
+  if (attribute.type !== 'JSXAttribute' || !CLASS_ATTRIBUTE.test(attribute.name.name) || !attribute.value) return []
+  return fromValue(attribute.value.type === 'JSXExpressionContainer' ? attribute.value.expression : attribute.value)
 }
 
 function parts(token) {

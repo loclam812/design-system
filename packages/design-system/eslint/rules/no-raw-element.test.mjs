@@ -11,12 +11,15 @@ const invalid = (code, component) => ({
 })
 
 ruleTester.run('no-raw-element', rule, {
-  valid: ['<input type="hidden" name="a" />', '<Button />', '<div />'],
+  valid: ['<input type="hidden" name="a" />', '<input type={\'hidden\'} />', '<Button />', '<div />'],
   invalid: [
     invalid('<button />', 'Button'),
     invalid('<input />', 'Input'),
     invalid('<input type="checkbox" />', 'Checkbox'),
     invalid('<input type="radio" />', 'RadioGroup'),
+    invalid('<input type={"checkbox"} />', 'Checkbox'),
+    invalid('<input type={`radio`} />', 'RadioGroup'),
+    invalid('<input type="range" />', 'Slider'),
     invalid('<select />', 'Select'),
     invalid('<textarea />', 'Textarea'),
     invalid('<table />', 'Table'),

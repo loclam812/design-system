@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { buildRoutes, renderHead } from './prerender-heads.mjs'
 
@@ -22,6 +23,14 @@ describe('buildRoutes', () => {
       ['/foundations', 'Foundations · Design System'],
       ['/get-started', 'Get started · Design System'],
     ])
+  })
+})
+
+describe('buildRoutes descriptions', () => {
+  it('uses the layouts page intro for the /layouts description', () => {
+    const page = readFileSync('src/pages/layouts-index.tsx', 'utf8')
+    const intro = /<PageHeading title="Layouts">(.+)<\/PageHeading>/.exec(page)?.[1]
+    expect(buildRoutes(data).find((route) => route.path === '/layouts')?.description).toBe(intro)
   })
 })
 

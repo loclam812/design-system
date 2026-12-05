@@ -74,7 +74,7 @@ Triggers an action. One primary per view; the rest secondary, outline or ghost.
 - Only the primary button carries the gradient; one per view.
 - Danger only for actions that destroy data.
 - Icon-only buttons need an accessible label and a tooltip.
-- Loading keeps the button width and disables it, so it cannot be clicked twice.
+- Loading keeps the button width and focus and ignores clicks, pointer presses and Enter, Space or ArrowDown (`aria-disabled`, not `disabled`), so it cannot be activated twice or open a menu it triggers.
 - Defaults to `type="button"`; pass `type="submit"` for the form's submit button.
 - A link (asChild) is never disabled or loading; render a Button without asChild for those states.
 - `variant="link"` is a text action inside a sentence or beside a field label ("Forgot password?"). To go to another page, use Link. It takes the sentence's size; `size` and `iconOnly` do not change it. Its hit area is 24px high.
@@ -171,6 +171,7 @@ A one-time code as separate digit boxes, with paste and keyboard navigation.
 - Label the group ("Confirmation code") with a Field label or aria-label; each box is named "Digit n of N".
 - Never submit automatically without a visible confirmation (a button or a progress state); `loading` is that state while the code is checked.
 - Inside DirectionProvider in right-to-left, ← and → swap so → still moves toward the last box.
+- `id` lands on the first box, so a Field label's `htmlFor` focuses it; the group itself takes no `id`.
 - Show a wrong or expired code as a Field error and focus the first box by focusing the group (`ref.current?.focus()`).
 
 ### InputGroup
@@ -609,7 +610,7 @@ Narrows a list: a search, filters that show their value and a ×, and Clear all;
 - Keep the values in the URL (search params) so a reload or a shared link shows the same list; the bar is controlled.
 - The count stays in ListLayout's `summary`; pass `results` for the Sheet's "Show n results". No match: a TableEmpty with Clear filters.
 - A filter whose options come from a server takes `loading`, and `error` with `onRetry`.
-- Words come in `labels` (filters, clearAll, close, showResults); each filter takes its own `labels` (remove, search, loading, error, retry, noResults, selected, selectedOption, clear).
+- Words come in `labels` (filters, clearAll, close, showResults); each filter takes its own `labels` (remove, search, loading, error, retry, noResults, selected, selectedOption, clear, chooseEndDate).
 
 ### Timeline
 

@@ -1,10 +1,20 @@
+import { Button } from 'design-system'
 import type { RouteObject } from 'react-router'
 import { SiteLayout } from './shell/site-layout'
 
 function LoadingFallback() {
   return (
-    <div role="status" className="py-24 text-center text-sm text-muted-foreground">
+    <div role="status" className="py-24 text-center text-small text-fg-muted">
       Loading…
+    </div>
+  )
+}
+
+function LoadError() {
+  return (
+    <div role="alert" className="grid justify-items-center gap-4 py-24 text-center">
+      <p className="text-body text-fg-muted">This page could not load. Check your connection and try again.</p>
+      <Button onClick={() => location.reload()}>Reload</Button>
     </div>
   )
 }
@@ -15,6 +25,7 @@ export const routes: RouteObject[] = [
     children: [
       {
         HydrateFallback: LoadingFallback,
+        errorElement: <LoadError />,
         children: [
           { path: '/', lazy: async () => ({ Component: (await import('./pages/home')).HomePage }) },
           { path: '/components', lazy: async () => ({ Component: (await import('./pages/components-index')).ComponentsIndexPage }) },

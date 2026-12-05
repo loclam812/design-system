@@ -31,6 +31,9 @@ Each component lives in `packages/design-system/src/components/<name>/` with its
 the component's JSDoc `Rules:` block; the showcase reads them at build time. How to add a component page or an
 example screen: `apps/showcase/README.md`.
 
+Every showcase demo also runs through axe (`apps/showcase/src/a11y.test.tsx`), so a demo of a new component or state
+is checked for accessibility violations. Contrast is left to the theme's contrast tests, since jsdom has no layout.
+
 A new component, layout or screen starts with a design graph before any code: its states, transitions, the
 dimensions it varies on, and options for the cases that are not obvious, confirmed by the repo owner. Claude Code
 runs this from the project skill `.claude/skills/design-graph/SKILL.md`; the map is saved next to the component as

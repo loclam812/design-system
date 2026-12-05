@@ -35,6 +35,24 @@ describe('NumberInput', () => {
     expect(box()).toHaveValue('1234,50')
   })
 
+  it('commits once when a stepper button is clicked while the field has focus', async () => {
+    const user = userEvent.setup()
+    const onValueCommit = vi.fn()
+    render(<Controlled initial={3} stepper onValueCommit={onValueCommit} />)
+    await user.click(box())
+    await user.click(screen.getByRole('button', { name: 'Increase' }))
+    expect(onValueCommit.mock.calls).toEqual([[4]])
+    expect(box()).toHaveFocus()
+  })
+
+  it('steps by a step written in exponent form', async () => {
+    const user = userEvent.setup()
+    const onValue = vi.fn()
+    render(<Controlled initial={0} step={1e-7} onValue={onValue} />)
+    await user.type(box(), '{ArrowUp}')
+    expect(onValue).toHaveBeenLastCalledWith(1e-7)
+  })
+
   it('keeps text that is not a number, and reports it as NaN', async () => {
     const user = userEvent.setup()
     const onValue = vi.fn()

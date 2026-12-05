@@ -18,6 +18,12 @@ describe('Avatar', () => {
     expect(screen.getByText('AM')).toHaveAttribute('aria-hidden', 'true')
     expect(screen.getByText('Anna Maria Meyer')).toHaveClass('sr-only')
   })
+
+  it('keeps a decomposed accent and an emoji whole in the initials', () => {
+    render(<><Avatar><AvatarFallback>{'Anh'.replace('A', 'A\u0301')}</AvatarFallback></Avatar><Avatar><AvatarFallback>{'\u{1F600}\u{1F600}\u{1F600}'}</AvatarFallback></Avatar></>)
+    expect(screen.getByText('\u00C1n')).toHaveAttribute('aria-hidden', 'true')
+    expect(screen.getByText('\u{1F600}\u{1F600}')).toHaveAttribute('aria-hidden', 'true')
+  })
 })
 
 describe('AvatarGroup', () => {

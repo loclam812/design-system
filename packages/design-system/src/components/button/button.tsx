@@ -10,20 +10,20 @@ export const buttonVariants = cva(
     'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md border border-transparent font-medium leading-none',
     'transition-[color,background-color,border-color,--tw-gradient-from,--tw-gradient-to,translate]',
     focusRing,
-    'cursor-pointer disabled:not-aria-busy:cursor-not-allowed aria-busy:cursor-progress disabled:opacity-50 aria-busy:opacity-85 not-disabled:active:translate-y-px',
+    'cursor-pointer disabled:not-aria-busy:cursor-not-allowed aria-busy:cursor-progress disabled:opacity-50 aria-busy:opacity-85 not-disabled:not-aria-busy:active:translate-y-px',
     '[&_svg]:size-4 [&_svg]:shrink-0',
   ],
   {
     variants: {
       variant: {
-        primary: 'bg-linear-to-b from-primary-hi to-primary-hover text-primary-fg shadow-primary disabled:shadow-none not-disabled:hover:from-primary not-disabled:hover:to-primary-press',
-        secondary: 'border-border bg-surface-2 text-fg not-disabled:hover:bg-surface-3',
-        outline: 'border-border-strong bg-surface text-fg not-disabled:hover:bg-surface-2 not-disabled:active:bg-surface-3',
-        ghost: 'bg-transparent text-fg not-disabled:hover:bg-surface-2 not-disabled:active:bg-surface-3',
-        danger: 'bg-danger text-danger-fg not-disabled:hover:bg-danger-hover focus-visible:ring-danger-ring focus-visible:shadow-none',
+        primary: 'bg-linear-to-b from-primary-hi to-primary-hover text-primary-fg shadow-primary disabled:shadow-none aria-busy:shadow-none not-disabled:not-aria-busy:hover:from-primary not-disabled:not-aria-busy:hover:to-primary-press',
+        secondary: 'border-border bg-surface-2 text-fg not-disabled:not-aria-busy:hover:bg-surface-3',
+        outline: 'border-border-strong bg-surface text-fg not-disabled:not-aria-busy:hover:bg-surface-2 not-disabled:not-aria-busy:active:bg-surface-3',
+        ghost: 'bg-transparent text-fg not-disabled:not-aria-busy:hover:bg-surface-2 not-disabled:not-aria-busy:active:bg-surface-3',
+        danger: 'bg-danger text-danger-fg not-disabled:not-aria-busy:hover:bg-danger-hover focus-visible:ring-danger-ring focus-visible:shadow-none',
         link: [
           'relative inline whitespace-normal rounded-sm border-0 text-primary underline-offset-4',
-          'not-disabled:hover:text-primary-hover not-disabled:hover:underline disabled:text-fg-muted disabled:opacity-100',
+          'not-disabled:not-aria-busy:hover:text-primary-hover not-disabled:not-aria-busy:hover:underline disabled:text-fg-muted aria-busy:text-fg-muted disabled:opacity-100',
           "before:absolute before:inset-x-0 before:top-1/2 before:h-6 before:-translate-y-1/2 before:content-['']",
           'has-[>svg]:inline-flex has-[>svg]:items-center has-[>svg]:gap-1',
         ],
@@ -40,7 +40,7 @@ export const buttonVariants = cva(
       { iconOnly: true, size: 'md', className: 'w-control' },
       { iconOnly: true, size: 'lg', className: 'w-control-lg' },
       // A text link takes the size of the sentence it sits in, whatever size or iconOnly says.
-      { variant: 'link', className: 'h-auto w-auto p-0 text-[length:inherit] leading-[inherit] not-disabled:active:translate-y-0' },
+      { variant: 'link', className: 'h-auto w-auto p-0 text-[length:inherit] leading-[inherit] not-disabled:not-aria-busy:active:translate-y-0' },
     ],
     defaultVariants: { variant: 'primary', size: 'md', iconOnly: false },
   },
@@ -52,7 +52,7 @@ export type ButtonProps =
   | (ButtonBaseProps & {
       /** Render the single child element (for example a link) with button styles. */
       asChild?: false
-      /** Disables the button and shows a spinner; the width stays the same. */
+      /** Shows a spinner over the label and ignores clicks; focus stays and the width stays the same. */
       loading?: boolean
     })
   | (Omit<ButtonBaseProps, 'disabled'> & {
@@ -71,15 +71,16 @@ export type ButtonNativeProps = Extract<ButtonProps, { asChild?: false }>
  * - Only the primary button carries the gradient; one per view.
  * - Danger only for actions that destroy data.
  * - Icon-only buttons need an accessible label and a tooltip.
- * - Loading keeps the button width and disables it, so it cannot be clicked twice.
+ * - Loading keeps the button width and focus and ignores clicks, pointer presses and Enter, Space or ArrowDown (`aria-disabled`, not `disabled`), so it cannot be activated twice or open a menu it triggers.
  * - Defaults to `type="button"`; pass `type="submit"` for the form's submit button.
  * - A link (asChild) is never disabled or loading; render a Button without asChild for those states.
  * - `variant="link"` is a text action inside a sentence or beside a field label ("Forgot password?"). To go to another page, use Link. It takes the
  *   sentence's size; `size` and `iconOnly` do not change it. Its hit area is 24px high.
  * - The link variant never shows a spinner: `loading` only disables it. Confirm the action with a toast.
  */
-export function Button({ className, variant, size, iconOnly, asChild = false, loading = false, disabled, type, children, ...props }: ButtonProps) {
-  const classes = cn(buttonVariants({ variant, size, iconOnly }), className)
+export function Button({ className, variant, size, iconOnly, asChild = false, loading = false, disabled, type, children, onClick, onPointerDown, onKeyDown, ...props }: ButtonProps) {
+  const showSpinner = loading && variant !== 'link'
+  const classes = cn(buttonVariants({ variant, size, iconOnly }), showSpinner && 'relative', className)
   if (asChild) {
     return <Slot.Root data-slot="button" className={classes} {...props}>{children}</Slot.Root>
   }
@@ -88,12 +89,30 @@ export function Button({ className, variant, size, iconOnly, asChild = false, lo
       data-slot="button"
       type={type ?? 'button'}
       className={classes}
-      disabled={disabled || loading}
+      disabled={disabled}
+      aria-disabled={loading && !disabled ? true : undefined}
       aria-busy={loading || undefined}
+      onClick={(event) => {
+        if (loading) event.preventDefault()
+        else onClick?.(event)
+      }}
+      onPointerDown={(event) => {
+        if (!loading) onPointerDown?.(event)
+      }}
+      onKeyDown={(event) => {
+        if (loading && [' ', 'Enter', 'ArrowDown'].includes(event.key)) event.preventDefault()
+        else onKeyDown?.(event)
+      }}
       {...props}
     >
-      {loading && variant !== 'link' && <Spinner />}
-      {children}
+      {showSpinner ? (
+        <>
+          <Spinner className="peer absolute inset-0 m-auto" />
+          <span className="inline-flex items-center justify-center gap-2 peer-data-shown:opacity-0">{children}</span>
+        </>
+      ) : (
+        children
+      )}
     </button>
   )
 }

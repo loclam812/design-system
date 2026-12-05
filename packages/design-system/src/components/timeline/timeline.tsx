@@ -1,5 +1,5 @@
 import { ArrowRightLeft, CircleDot, Cog, StickyNote } from 'lucide-react'
-import { type ComponentProps, type ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { type ComponentProps, type ReactNode, useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { cn } from '../../lib/cn.js'
 import { focusRing } from '../../lib/focus.js'
 import { dayLabel, timeOfDay } from '../../lib/time-labels.js'
@@ -58,6 +58,7 @@ function Note({ children, labels }: { children: ReactNode; labels?: TimelineLabe
   const ref = useRef<HTMLDivElement>(null)
   const [overflows, setOverflows] = useState(false)
   const [open, setOpen] = useState(false)
+  const noteId = useId()
   useLayoutEffect(() => {
     const element = ref.current
     if (!element || open) return
@@ -70,9 +71,9 @@ function Note({ children, labels }: { children: ReactNode; labels?: TimelineLabe
   }, [children, open])
   return (
     <div className="mt-1.5 grid justify-items-start gap-1 rounded-md bg-surface-2 px-3 py-2">
-      <div ref={ref} data-slot="timeline-note" className={cn('text-small text-fg-muted', !open && 'line-clamp-3')}>{children}</div>
+      <div ref={ref} id={noteId} data-slot="timeline-note" className={cn('text-small text-fg-muted', !open && 'line-clamp-3')}>{children}</div>
       {(overflows || open) && (
-        <button type="button" onClick={() => setOpen(!open)} className={cn('rounded-sm text-small font-medium text-primary hover:underline', focusRing)}>
+        <button type="button" aria-expanded={open} aria-controls={noteId} onClick={() => setOpen(!open)} className={cn('rounded-sm text-small font-medium text-primary hover:underline', focusRing)}>
           {open ? (labels?.showLess ?? 'Show less') : (labels?.showMore ?? 'Show more')}
         </button>
       )}
@@ -97,13 +98,20 @@ export function Timeline({ events, loading, error, onRetry, onShowOlder, showing
   const time = timeOfDay(locale)
   const rootRef = useRef<HTMLDivElement>(null)
   const loadedBefore = useRef<Set<string> | null>(null)
+  const wasLoadingOlder = useRef(false)
   const sorted = [...events].sort((a, b) => b.at.getTime() - a.at.getTime())
 
   // The Show older button may leave once the last page loads, so focus moves to the first event it brought in.
   useEffect(() => {
     const seen = loadedBefore.current
-    const index = seen ? sorted.findIndex((event) => !seen.has(event.id)) : -1
-    if (index === -1) return
+    const firstOlder = seen ? sorted.findLastIndex((event) => seen.has(event.id)) + 1 : 0
+    const index = seen ? sorted.findIndex((event, position) => position >= firstOlder && !seen.has(event.id)) : -1
+    const loadEnded = wasLoadingOlder.current && !showingOlder
+    wasLoadingOlder.current = !!showingOlder
+    if (index === -1) {
+      if (loadEnded) loadedBefore.current = null
+      return
+    }
     loadedBefore.current = null
     const target = rootRef.current?.querySelectorAll<HTMLElement>('[data-slot=timeline-event]')[index]
     target?.setAttribute('tabindex', '-1')
@@ -134,7 +142,7 @@ export function Timeline({ events, loading, error, onRetry, onShowOlder, showing
   }
 
   if (events.length === 0) {
-    return <EmptyState data-slot="timeline" className={className} title={labels?.emptyTitle ?? 'No activity yet'} description={labels?.emptyDescription ?? 'Changes, notes and status updates appear here.'} />
+    return <EmptyState data-slot="timeline" className={className} {...props} title={labels?.emptyTitle ?? 'No activity yet'} description={labels?.emptyDescription ?? 'Changes, notes and status updates appear here.'} />
   }
 
   const groups = sorted.reduce<{ key: string; label: string; items: TimelineEvent[] }[]>((all, event) => {

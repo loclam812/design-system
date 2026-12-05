@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
 import { CommandError, CommandGroup, CommandItem, CommandLoading, CommandPalette, CommandPaletteTrigger } from './command-palette.js'
@@ -33,6 +33,27 @@ function Palette({ onRun = (_target: string) => {}, loading = false, failed = fa
 }
 
 describe('CommandPalette', () => {
+  it('closes with Ctrl+K from inside the search field off a Mac', async () => {
+    const platform = vi.spyOn(navigator, 'platform', 'get').mockReturnValue('Win32')
+    render(<Palette initialOpen />)
+    const search = await screen.findByRole('combobox', { name: 'Search pages, records and actions' })
+    fireEvent.keyDown(search, { key: 'k', ctrlKey: true })
+    expect(screen.queryByRole('dialog')).toBeNull()
+    platform.mockRestore()
+  })
+
+  it('keeps Ctrl+N and Ctrl+P moving the highlight, off a Mac', async () => {
+    const platform = vi.spyOn(navigator, 'platform', 'get').mockReturnValue('Win32')
+    render(<Palette initialOpen />)
+    const search = await screen.findByRole('combobox', { name: 'Search pages, records and actions' })
+    await waitFor(() => expect(screen.getByRole('option', { name: 'Customers' })).toHaveAttribute('aria-selected', 'true'))
+    fireEvent.keyDown(search, { key: 'n', ctrlKey: true })
+    await waitFor(() => expect(screen.getByRole('option', { name: 'Orders' })).toHaveAttribute('aria-selected', 'true'))
+    fireEvent.keyDown(search, { key: 'p', ctrlKey: true })
+    await waitFor(() => expect(screen.getByRole('option', { name: 'Customers' })).toHaveAttribute('aria-selected', 'true'))
+    platform.mockRestore()
+  })
+
   it('opens with Ctrl+K, with focus in the search field, and closes with Escape', async () => {
     const user = userEvent.setup()
     const platform = vi.spyOn(navigator, 'platform', 'get').mockReturnValue('Win32')

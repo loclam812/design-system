@@ -44,6 +44,21 @@ describe('SearchField', () => {
     }
   })
 
+  it('ignores Escape and Enter while an IME composes', () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+    try {
+      const onSearch = vi.fn()
+      render(<Search onSearch={onSearch} />)
+      fireEvent.change(box(), { target: { value: 'an' } })
+      fireEvent.keyDown(box(), { key: 'Escape', isComposing: true })
+      expect(box()).toHaveValue('an')
+      fireEvent.keyDown(box(), { key: 'Enter', isComposing: true })
+      expect(onSearch).not.toHaveBeenCalled()
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
   it('clears with its button at once and keeps focus in the field', async () => {
     const user = userEvent.setup()
     const onSearch = vi.fn()

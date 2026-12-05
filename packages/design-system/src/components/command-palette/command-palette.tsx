@@ -1,7 +1,7 @@
 import { Command, defaultFilter, useCommandState } from 'cmdk'
 import { Search } from 'lucide-react'
 import { Dialog as DialogPrimitive } from 'radix-ui'
-import { type ComponentProps, createContext, type ReactNode, useCallback, useContext, useEffect, useState } from 'react'
+import { type ComponentProps, createContext, type KeyboardEvent as ReactKeyboardEvent, type ReactNode, useCallback, useContext, useEffect, useState } from 'react'
 import { cn } from '../../lib/cn.js'
 import { focusRing } from '../../lib/focus.js'
 import { dialogMotion } from '../../lib/motion.js'
@@ -88,6 +88,12 @@ export function CommandPalette({ open, onOpenChange, onQueryChange, loading = fa
     onOpenChange(next)
   }
 
+  function closeOnControlK(event: ReactKeyboardEvent<HTMLElement>) {
+    if (!shortcut || isMac() || !event.ctrlKey || event.key.toLowerCase() !== 'k') return
+    event.preventDefault()
+    changeOpen(false)
+  }
+
   function changeSearch(next: string) {
     setSearch(next)
     onQueryChange?.(next)
@@ -108,7 +114,7 @@ export function CommandPalette({ open, onOpenChange, onQueryChange, loading = fa
         >
           <DialogPrimitive.Title className="sr-only">{label}</DialogPrimitive.Title>
           <PaletteContext value={{ close: () => changeOpen(false), countRemote }}>
-            <Command label={placeholder} filter={matchReadable} className="flex min-h-0 flex-1 flex-col">
+            <Command label={placeholder} filter={matchReadable} onKeyDown={closeOnControlK} className="flex min-h-0 flex-1 flex-col">
               <div className="flex items-center gap-2 border-b border-border px-4">
                 <Search className="size-4 shrink-0 text-fg-muted" aria-hidden />
                 <Command.Input

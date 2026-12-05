@@ -34,6 +34,7 @@ const sanitize = (value: string, length: number) => value.replace(/\D/g, '').sli
  * - Label the group ("Confirmation code") with a Field label or aria-label; each box is named "Digit n of N".
  * - Never submit automatically without a visible confirmation (a button or a progress state); `loading` is that state while the code is checked.
  * - Inside DirectionProvider in right-to-left, ← and → swap so → still moves toward the last box.
+ * - `id` lands on the first box, so a Field label's `htmlFor` focuses it; the group itself takes no `id`.
  * - Show a wrong or expired code as a Field error and focus the first box by focusing the group (`ref.current?.focus()`).
  */
 export function OtpInput({
@@ -51,6 +52,7 @@ export function OtpInput({
   'aria-required': ariaRequired,
   'aria-describedby': describedBy,
   className,
+  id,
   ...props
 }: OtpInputProps) {
   const [inner, setInner] = useState(defaultValue)
@@ -118,7 +120,6 @@ export function OtpInput({
       data-slot="otp-input"
       role="group"
       tabIndex={-1}
-      aria-invalid={ariaInvalid}
       aria-describedby={describedBy}
       aria-busy={loading || undefined}
       className={cn('flex items-center gap-2 outline-none', className)}
@@ -133,6 +134,7 @@ export function OtpInput({
           ref={(node) => {
             boxes.current[index] = node
           }}
+          id={index === 0 ? id : undefined}
           aria-label={getDigitLabel(index, length)}
           aria-invalid={ariaInvalid}
           aria-required={ariaRequired}

@@ -77,9 +77,9 @@ export interface DescriptionItemProps extends Omit<ComponentProps<'div'>, 'child
   trend?: 'up' | 'down'
   /** Whether `change` is good or bad news; it alone picks the colour. */
   tone?: keyof typeof toneClasses
-  /** One link to the list behind the figure. */
   /** A Sparkline under the value and its change: the shape of the figure over time. */
   chart?: ReactNode
+  /** One link to the list behind the figure. */
   action?: ReactNode
   labels?: DescriptionItemLabels
   children?: ReactNode

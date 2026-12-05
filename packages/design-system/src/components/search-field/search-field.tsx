@@ -59,7 +59,7 @@ export function SearchField({ value, defaultValue = '', onSearch, searching, lab
   useEffect(() => {
     if (text === '') return
     const claim = (event: globalThis.KeyboardEvent) => {
-      if (event.key !== 'Escape' || event.target !== inputRef.current) return
+      if (event.key !== 'Escape' || event.isComposing || event.target !== inputRef.current) return
       event.preventDefault()
       event.stopImmediatePropagation()
       setText('')
@@ -71,7 +71,7 @@ export function SearchField({ value, defaultValue = '', onSearch, searching, lab
 
   function keyDown(event: KeyboardEvent<HTMLInputElement>) {
     onKeyDown?.(event)
-    if (!event.defaultPrevented && event.key === 'Enter') search(text, 0)
+    if (!event.defaultPrevented && !event.nativeEvent.isComposing && event.key === 'Enter') search(text, 0)
   }
 
   return (

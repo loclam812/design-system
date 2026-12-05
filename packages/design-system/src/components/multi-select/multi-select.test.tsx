@@ -129,6 +129,18 @@ describe('MultiSelect', () => {
     expect(onValueChange).toHaveBeenLastCalledWith(['summer'])
   })
 
+  it('does not offer Add for a tag that differs only in case or equals an option value', async () => {
+    const user = userEvent.setup()
+    render(<MultiSelect aria-label="Tags" options={[{ value: 'eng', label: 'Engineering' }]} defaultValue={['Summer']} creatable />)
+    await user.click(screen.getByRole('combobox', { name: /Tags/ }))
+    const search = screen.getByRole('combobox', { name: 'Search' })
+    await user.type(search, 'summer')
+    expect(screen.queryByRole('option', { name: /Add/ })).toBeNull()
+    await user.clear(search)
+    await user.type(search, 'eng')
+    expect(screen.queryByRole('option', { name: /Add/ })).toBeNull()
+  })
+
   it('submits each pick under its name and takes its label, error and required state from Field', () => {
     const { container } = render(
       <form>

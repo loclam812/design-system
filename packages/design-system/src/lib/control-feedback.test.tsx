@@ -87,8 +87,8 @@ describe('control feedback', () => {
         <AppShell appBar={<div />} nav={<SideNav><SideNavItem href="#today">Today</SideNavItem></SideNav>}>Content</AppShell>
       </>,
     )
-    expect(screen.getByRole('button', { name: 'Previous' })).toHaveClass('not-disabled:active:bg-surface-3')
-    expect(screen.getByRole('button', { name: 'Cancel' })).toHaveClass('not-disabled:active:bg-surface-3')
+    expect(screen.getByRole('button', { name: 'Previous' })).toHaveClass('not-disabled:not-aria-busy:active:bg-surface-3')
+    expect(screen.getByRole('button', { name: 'Cancel' })).toHaveClass('not-disabled:not-aria-busy:active:bg-surface-3')
     expect(screen.getByRole('tab', { name: 'Overview' })).toHaveClass('enabled:active:bg-surface-2')
     expect(screen.getAllByRole('link', { name: 'Today' })[0]).toHaveClass('active:bg-surface-3', 'transition-colors')
   })

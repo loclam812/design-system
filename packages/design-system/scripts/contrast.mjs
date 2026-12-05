@@ -2,7 +2,7 @@
 // Resolves var()/calc() for each tenant's brand inputs and converts oklch -> sRGB (clipped to gamut;
 // browsers gamut-map, which can differ slightly for vivid colors).
 // CLI: node scripts/contrast.mjs src/styles/theme.css
-import { readFileSync } from 'node:fs'
+import { readFileSync, realpathSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 
 const block = (css, re) => {
@@ -102,7 +102,7 @@ export function auditTheme(css) {
   return rows
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
+if (process.argv[1] && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url))) {
   const rows = auditTheme(readFileSync(process.argv[2], 'utf8'))
   const fails = rows.filter((r) => !r.pass)
   console.log(`checked ${rows.length} pairs, ${fails.length} below the minimum`)

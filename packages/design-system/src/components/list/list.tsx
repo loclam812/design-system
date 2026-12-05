@@ -240,7 +240,10 @@ export function List({
         ref={rootRef}
         data-slot="list"
         onFocus={(event) => {
-          lastItem.current = (event.target as HTMLElement).closest<HTMLElement>('[data-item-id]')?.dataset.itemId ?? lastItem.current
+          const target = event.target as HTMLElement
+          const id = target.closest<HTMLElement>('[data-item-id]')?.dataset.itemId
+          lastItem.current = id ?? lastItem.current
+          if (id && target.matches('[data-slot=list-row][tabindex]')) setFocusId(id)
         }}
         className={cn('@container grid w-full gap-2', className)}
         {...props}

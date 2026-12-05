@@ -1,9 +1,11 @@
 const REPLACEMENTS = { button: 'Button', select: 'Select', textarea: 'Textarea', table: 'Table' }
-const INPUT_REPLACEMENTS = { checkbox: 'Checkbox', radio: 'RadioGroup' }
+const INPUT_REPLACEMENTS = { checkbox: 'Checkbox', radio: 'RadioGroup', range: 'Slider' }
 
 function inputType(node) {
   const type = node.attributes.find((attribute) => attribute.type === 'JSXAttribute' && attribute.name.name === 'type')
-  return type?.value?.type === 'Literal' ? type.value.value : undefined
+  const value = type?.value?.type === 'JSXExpressionContainer' ? type.value.expression : type?.value
+  if (value?.type === 'TemplateLiteral' && value.expressions.length === 0) return value.quasis[0].value.cooked
+  return value?.type === 'Literal' ? value.value : undefined
 }
 
 export default {

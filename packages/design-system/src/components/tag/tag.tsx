@@ -115,7 +115,7 @@ export function TagGroup({
     if (!loading) setReady(true)
   }, [loading])
 
-  const enabled = tags.filter((tag) => !tag.disabled && !disabled && !overflow.has(tag.id)).map((tag) => tag.id)
+  const enabled = tags.filter((tag) => !tag.disabled && !disabled && !overflow.has(tag.id) && !leaving.has(tag.id)).map((tag) => tag.id)
   const tabStop = focusId && enabled.includes(focusId) ? focusId : (selectable && enabled.find((id) => picked.includes(id))) || enabled[0]
 
   useEffect(() => {
@@ -239,34 +239,39 @@ export function TagGroup({
 
   return (
     <TagContext value={context}>
-      <div className={cn('grid justify-items-start gap-1.5', className)}>
-        {tags.length === 0 ? (
-          <p ref={emptyRef} tabIndex={-1} className="text-small text-fg-muted outline-none">{labels?.empty ?? 'No tags'}</p>
-        ) : (
-          <div
-            ref={rootRef}
-            data-slot="tag-group"
-            role={selectable ? 'listbox' : 'list'}
-            aria-multiselectable={selectionMode === 'multiple' || undefined}
-            aria-orientation={selectable ? 'horizontal' : undefined}
-            onKeyDown={keyDown}
-            className="relative flex flex-wrap gap-1.5 overflow-hidden"
-            style={maxHeight === undefined ? undefined : { maxHeight }}
-            {...props}
-          >
-            {children}
-          </div>
-        )}
-        {maxRows !== undefined && (overflow.size > 0 || expanded) && (
-          <button
-            type="button"
-            onClick={() => setExpanded(!expanded)}
-            className={cn('rounded-sm text-small font-medium text-primary hover:underline', focusRing)}
-          >
-            {expanded ? (labels?.showLess ?? 'Show less') : (labels?.showAll ?? ((count: number) => `Show all (${count})`))(tags.length)}
-          </button>
-        )}
-      </div>
+      <TooltipProvider>
+        <div
+          className={cn('grid justify-items-start gap-1.5', className)}
+          {...(tags.length === 0 && { ...props, role: props['aria-label'] || props['aria-labelledby'] ? 'group' : undefined })}
+        >
+          {tags.length === 0 ? (
+            <p ref={emptyRef} tabIndex={-1} className="text-small text-fg-muted outline-none">{labels?.empty ?? 'No tags'}</p>
+          ) : (
+            <div
+              ref={rootRef}
+              data-slot="tag-group"
+              role={selectable ? 'listbox' : 'list'}
+              aria-multiselectable={selectionMode === 'multiple' || undefined}
+              aria-orientation={selectable ? 'horizontal' : undefined}
+              onKeyDown={keyDown}
+              className="relative flex flex-wrap gap-1.5 overflow-hidden"
+              style={maxHeight === undefined ? undefined : { maxHeight }}
+              {...props}
+            >
+              {children}
+            </div>
+          )}
+          {maxRows !== undefined && (overflow.size > 0 || expanded) && (
+            <button
+              type="button"
+              onClick={() => setExpanded(!expanded)}
+              className={cn('rounded-sm text-small font-medium text-primary hover:underline', focusRing)}
+            >
+              {expanded ? (labels?.showLess ?? 'Show less') : (labels?.showAll ?? ((count: number) => `Show all (${count})`))(tags.length)}
+            </button>
+          )}
+        </div>
+      </TooltipProvider>
     </TagContext>
   )
 }
@@ -285,7 +290,13 @@ export function Tag({ id, children, disabled, className }: TagProps) {
 
   useLayoutEffect(() => {
     const label = labelRef.current
-    if (label) setTruncated(label.scrollWidth > label.clientWidth + 1)
+    if (!label) return
+    const measure = () => setTruncated(label.scrollWidth > label.clientWidth + 1)
+    measure()
+    if (typeof ResizeObserver === 'undefined') return
+    const observer = new ResizeObserver(measure)
+    observer.observe(label)
+    return () => observer.disconnect()
   }, [children])
 
   const tag = (
@@ -332,13 +343,10 @@ export function Tag({ id, children, disabled, className }: TagProps) {
     </div>
   )
 
-  if (!truncated) return tag
   return (
-    <TooltipProvider>
-      <Tooltip>
-        <TooltipTrigger asChild>{tag}</TooltipTrigger>
-        <TooltipContent>{children}</TooltipContent>
-      </Tooltip>
-    </TooltipProvider>
+    <Tooltip open={truncated ? undefined : false}>
+      <TooltipTrigger asChild>{tag}</TooltipTrigger>
+      <TooltipContent>{children}</TooltipContent>
+    </Tooltip>
   )
 }

@@ -1,4 +1,5 @@
 import { render, screen, within } from '@testing-library/react'
+import { renderToString } from 'react-dom/server'
 import userEvent from '@testing-library/user-event'
 import { type Comment, CommentThread, type CommentThreadLabels } from './comment-thread.js'
 
@@ -266,5 +267,27 @@ describe('CommentThread', () => {
       expect(screen.getByRole('button', { name: 'Erneut versuchen' })).toBeInTheDocument()
       expect(screen.getByRole('button', { name: 'Löschen' })).toBeInTheDocument()
     })
+  })
+
+  it('returns focus to Reply after Cancel when the comment id has quotes and backslashes', async () => {
+    const { user } = setup({ comments: [{ id: 'a"b\\c', author: lena, at: now, body: 'Odd id' }] })
+    await user.click(screen.getByRole('button', { name: 'Reply' }))
+    await user.click(screen.getByRole('button', { name: 'Cancel' }))
+    expect(screen.getByRole('button', { name: 'Reply' })).toHaveFocus()
+  })
+
+  it('renders the same send hint on the server as on a Mac client before it mounts', () => {
+    const platform = vi.spyOn(navigator, 'platform', 'get').mockReturnValue('MacIntel')
+    const html = renderToString(<CommentThread aria-label="Discussion" comments={[]} now={now} onSend={() => {}} onEdit={() => {}} onDelete={() => {}} />)
+    platform.mockRestore()
+    expect(html).toContain('Ctrl Enter to send')
+    expect(html).not.toContain('⌘')
+  })
+
+  it('shows the Mac shortcut once mounted on a Mac', () => {
+    const platform = vi.spyOn(navigator, 'platform', 'get').mockReturnValue('MacIntel')
+    setup({ comments: [] })
+    platform.mockRestore()
+    expect(screen.getByText('⌘ Enter to send')).toBeInTheDocument()
   })
 })

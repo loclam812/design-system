@@ -43,6 +43,8 @@ export interface FilterLabels {
   clear?: string
   /** The × of a picked option's chip in the sheet: "Remove Bavaria". */
   removeOption?: (label: string) => string
+  /** A range with a start and no end, in the trigger and the sheet: "choose an end date". */
+  chooseEndDate?: string
   /** Chips folded after the first ones in the sheet: "+2 more". */
   more?: (count: number) => string
 }
@@ -69,6 +71,7 @@ const defaultFilterLabels = {
   clear: 'Clear',
   removeOption: (label: string) => `Remove ${label}`,
   more: (count: number) => `+${count} more`,
+  chooseEndDate: 'choose an end date',
 }
 
 const filterWords = (labels?: FilterLabels) => mergeLabels(defaultFilterLabels, labels)
@@ -121,7 +124,7 @@ export interface FilterBarProps extends Omit<ComponentProps<'div'>, 'children'> 
  * - Keep the values in the URL (search params) so a reload or a shared link shows the same list; the bar is controlled.
  * - The count stays in ListLayout's `summary`; pass `results` for the Sheet's "Show n results". No match: a TableEmpty with Clear filters.
  * - A filter whose options come from a server takes `loading`, and `error` with `onRetry`.
- * - Words come in `labels` (filters, clearAll, close, showResults); each filter takes its own `labels` (remove, search, loading, error, retry, noResults, selected, selectedOption, clear).
+ * - Words come in `labels` (filters, clearAll, close, showResults); each filter takes its own `labels` (remove, search, loading, error, retry, noResults, selected, selectedOption, clear, chooseEndDate).
  */
 export function FilterBar({
   children,
@@ -140,6 +143,7 @@ export function FilterBar({
   const [clearKey, setClearKey] = useState(0)
   const rootRef = useRef<HTMLDivElement>(null)
   const searchRef = useRef<HTMLInputElement>(null)
+  const foldRef = useRef<HTMLButtonElement>(null)
   const report = useCallback((id: string, on: boolean) => setActive((all) => (Boolean(all[id]) === on ? all : { ...all, [id]: on })), [])
   const bar = useMemo(() => ({ inSheet: false, report }), [report])
   const sheet = useMemo(() => ({ inSheet: true, report }), [report])
@@ -149,8 +153,11 @@ export function FilterBar({
   // Clear all remounts the search (dropping a search that was still waiting), then focuses it.
   useEffect(() => {
     if (clearKey === 0) return
-    const target = searchRef.current ?? rootRef.current?.querySelector<HTMLElement>('[data-slot=filter-trigger]')
-    target?.focus()
+    const targets = [searchRef.current, rootRef.current?.querySelector<HTMLElement>('[data-slot=filter-trigger]'), foldRef.current]
+    for (const target of targets) {
+      target?.focus()
+      if (target && document.activeElement === target) return
+    }
   }, [clearKey])
 
   function clearAll() {
@@ -176,7 +183,7 @@ export function FilterBar({
       </FilterBarContext.Provider>
       <Sheet>
         <SheetTrigger asChild>
-          <Button variant="outline" className="hidden @max-[480px]:inline-flex">
+          <Button ref={foldRef} variant="outline" className="hidden @max-[480px]:inline-flex">
             <SlidersHorizontal aria-hidden />
             {words.filters(count)}
           </Button>
@@ -461,7 +468,7 @@ export interface FilterDateRangeProps {
   presets?: DateRangePreset[]
   /** BCP 47 tag for the range in words. */
   locale?: string
-  labels?: Pick<FilterLabels, 'remove'>
+  labels?: Pick<FilterLabels, 'remove' | 'chooseEndDate'>
 }
 
 /** A filter that keeps a date range, with presets beside the calendar. */
@@ -473,13 +480,13 @@ export function FilterDateRange({ label, value, onValueChange, presets, locale, 
   if (inSheet) {
     return (
       <SheetGroup label={label}>
-        {(labelId) => <DateRangePicker aria-labelledby={labelId} value={value ?? null} onValueChange={onValueChange} presets={presets} locale={locale} />}
+        {(labelId) => <DateRangePicker aria-labelledby={labelId} value={value ?? null} onValueChange={onValueChange} presets={presets} locale={locale} labels={{ chooseEndDate: words.chooseEndDate }} />}
       </SheetGroup>
     )
   }
 
   return (
-    <FilterTrigger label={label} summary={formatRange(value, locale)} open={open} onOpenChange={setOpen} onRemove={() => onValueChange(undefined)} removeLabel={words.remove(label)} contentClassName="w-fit p-2">
+    <FilterTrigger label={label} summary={formatRange(value, locale, words.chooseEndDate)} open={open} onOpenChange={setOpen} onRemove={() => onValueChange(undefined)} removeLabel={words.remove(label)} contentClassName="w-fit p-2">
       <DateRangePanel
         current={value}
         presets={presets}

@@ -50,8 +50,9 @@ export function AvatarImage({ className, ...props }: ComponentProps<typeof Avata
 }
 
 function initials(text: string) {
+  const graphemes = (word: string) => Array.from(new Intl.Segmenter().segment(word.normalize('NFC')), ({ segment }) => segment)
   const words = text.trim().split(/\s+/)
-  return words.length > 1 ? words[0]!.charAt(0) + words[words.length - 1]!.charAt(0) : text.trim().slice(0, 2)
+  return words.length > 1 ? graphemes(words[0]!)[0]! + graphemes(words[words.length - 1]!)[0]! : graphemes(text.trim()).slice(0, 2).join('')
 }
 
 export function AvatarFallback({ className, children, ...props }: ComponentProps<typeof AvatarPrimitive.Fallback>) {

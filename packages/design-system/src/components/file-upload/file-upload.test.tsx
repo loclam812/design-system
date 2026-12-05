@@ -37,6 +37,13 @@ describe('FileUpload drop, wildcards and multiple', () => {
     expect(onFiles).toHaveBeenCalledWith([pdf], [{ file: png, reason: 'Type not allowed' }])
   })
 
+  it('ignores a drop that carries no files, such as selected text', () => {
+    const onFiles = vi.fn()
+    render(<FileUpload label="Upload scans" onFiles={onFiles} />)
+    drop(screen.getByText('Upload scans').closest('label')!, [])
+    expect(onFiles).not.toHaveBeenCalled()
+  })
+
   it('matches MIME wildcards and mixed-case extensions', () => {
     const onFiles = vi.fn()
     render(<FileUpload label="Upload scans" accept="image/*,.PDF" onFiles={onFiles} />)

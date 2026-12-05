@@ -258,70 +258,72 @@ export function TreeView({
   if (items.length === 0) return <div data-slot="tree-view-empty" className={className}>{empty}</div>
 
   return (
-    <div
-      ref={rootRef}
-      role="tree"
-      data-slot="tree-view"
-      aria-multiselectable={multiple || undefined}
-      onKeyDown={keyDown}
-      onFocus={(event) => {
-        const id = (event.target as HTMLElement).dataset.rowId
-        if (id) setFocusId(id)
-      }}
-      className={cn('@container grid w-full', className)}
-      {...props}
-    >
-      {rows.map((row) => {
-        const id = rowId(row)
-        const entering = visible.entering.has(id) && 'animate-float-in'
-        const indent = { paddingInlineStart: `calc(var(--tree-indent) * ${row.level - 1} + var(--spacing) * 2)` }
-        if (row.kind !== 'item') {
-          const failed = row.kind === 'error'
+    <TooltipProvider>
+      <div
+        ref={rootRef}
+        role="tree"
+        data-slot="tree-view"
+        aria-multiselectable={multiple || undefined}
+        onKeyDown={keyDown}
+        onFocus={(event) => {
+          const id = (event.target as HTMLElement).dataset.rowId
+          if (id) setFocusId(id)
+        }}
+        className={cn('@container grid w-full', className)}
+        {...props}
+      >
+        {rows.map((row) => {
+          const id = rowId(row)
+          const entering = visible.entering.has(id) && 'animate-float-in'
+          const indent = { paddingInlineStart: `calc(var(--tree-indent) * ${row.level - 1} + var(--spacing) * 2)` }
+          if (row.kind !== 'item') {
+            const failed = row.kind === 'error'
+            return (
+              <div
+                key={id}
+                role="treeitem"
+                data-row-id={id}
+                data-slot={failed ? 'tree-error' : 'tree-loading'}
+                aria-level={row.level}
+                aria-selected={selectionMode === 'single' ? false : undefined}
+                aria-disabled={failed ? undefined : true}
+                tabIndex={failed ? (tabStop === id ? 0 : -1) : undefined}
+                style={indent}
+                className={cn('flex min-h-9 items-center gap-2 pe-2 text-small text-fg-muted', indentClass, failed && focusRingInset, entering)}
+              >
+                <span aria-hidden="true" className="size-4 shrink-0" />
+                {failed ? (
+                  <>
+                    <span>{labels?.error ?? 'Could not load.'}</span>
+                    <Button variant="link" size="sm" tabIndex={-1} onClick={() => retry(row.owner)}>{labels?.retry ?? 'Retry'}</Button>
+                  </>
+                ) : (
+                  <>
+                    <Spinner delay={0} className="size-4" />
+                    <span>{labels?.loading ?? 'Loading…'}</span>
+                  </>
+                )}
+              </div>
+            )
+          }
           return (
-            <div
+            <TreeRow
               key={id}
-              role="treeitem"
-              data-row-id={id}
-              data-slot={failed ? 'tree-error' : 'tree-loading'}
-              aria-level={row.level}
-              aria-selected={selectionMode === 'single' ? false : undefined}
-              aria-disabled={failed ? undefined : true}
-              tabIndex={failed ? (tabStop === id ? 0 : -1) : undefined}
+              row={row}
+              open={open.has(id)}
+              state={multiple ? checkState(row.item, picked) : picked.has(id)}
+              selectionMode={selectionMode}
+              tabIndex={row.item.disabled ? undefined : tabStop === id ? 0 : -1}
+              labels={labels}
+              className={cn(entering)}
               style={indent}
-              className={cn('flex min-h-9 items-center gap-2 pe-2 text-small text-fg-muted', indentClass, failed && focusRingInset, entering)}
-            >
-              <span aria-hidden="true" className="size-4 shrink-0" />
-              {failed ? (
-                <>
-                  <span>{labels?.error ?? 'Could not load.'}</span>
-                  <Button variant="link" size="sm" tabIndex={-1} onClick={() => retry(row.owner)}>{labels?.retry ?? 'Retry'}</Button>
-                </>
-              ) : (
-                <>
-                  <Spinner delay={0} className="size-4" />
-                  <span>{labels?.loading ?? 'Loading…'}</span>
-                </>
-              )}
-            </div>
+              onToggle={() => !row.item.disabled && setOpen(row.item, !open.has(id))}
+              onClick={() => act(row.item)}
+            />
           )
-        }
-        return (
-          <TreeRow
-            key={id}
-            row={row}
-            open={open.has(id)}
-            state={multiple ? checkState(row.item, picked) : picked.has(id)}
-            selectionMode={selectionMode}
-            tabIndex={row.item.disabled ? undefined : tabStop === id ? 0 : -1}
-            labels={labels}
-            className={cn(entering)}
-            style={indent}
-            onToggle={() => setOpen(row.item, !open.has(id))}
-            onClick={() => act(row.item)}
-          />
-        )
-      })}
-    </div>
+        })}
+      </div>
+    </TooltipProvider>
   )
 }
 
@@ -347,7 +349,13 @@ function TreeRow({ row, open, state, selectionMode, tabIndex, labels, className,
 
   useLayoutEffect(() => {
     const label = labelRef.current
-    if (label) setTruncated(label.scrollWidth > label.clientWidth + 1)
+    if (!label) return
+    const measure = () => setTruncated(label.scrollWidth > label.clientWidth + 1)
+    measure()
+    if (typeof ResizeObserver === 'undefined') return
+    const observer = new ResizeObserver(measure)
+    observer.observe(label)
+    return () => observer.disconnect()
   }, [item.label])
 
   const element = (
@@ -379,12 +387,12 @@ function TreeRow({ row, open, state, selectionMode, tabIndex, labels, className,
         <span
           data-slot="tree-chevron"
           aria-hidden="true"
-          title={open ? (labels?.collapse ?? 'Collapse') : (labels?.expand ?? 'Expand')}
+          title={item.disabled ? undefined : open ? (labels?.collapse ?? 'Collapse') : (labels?.expand ?? 'Expand')}
           onClick={(event) => {
             event.stopPropagation()
             onToggle()
           }}
-          className="grid size-4 shrink-0 place-items-center rounded-sm text-fg-muted hover:text-fg"
+          className={cn('grid size-4 shrink-0 place-items-center rounded-sm text-fg-muted', !item.disabled && 'hover:text-fg')}
         >
           <ChevronRight className={cn('size-4 transition-transform duration-(--duration-150) ease-(--ease-standard)', open ? 'rotate-90' : 'rtl:rotate-180')} />
         </span>
@@ -409,13 +417,10 @@ function TreeRow({ row, open, state, selectionMode, tabIndex, labels, className,
     </div>
   )
 
-  if (!truncated) return element
   return (
-    <TooltipProvider>
-      <Tooltip>
-        <TooltipTrigger asChild>{element}</TooltipTrigger>
-        <TooltipContent>{item.label}</TooltipContent>
-      </Tooltip>
-    </TooltipProvider>
+    <Tooltip open={truncated ? undefined : false}>
+      <TooltipTrigger asChild>{element}</TooltipTrigger>
+      <TooltipContent>{item.label}</TooltipContent>
+    </Tooltip>
   )
 }

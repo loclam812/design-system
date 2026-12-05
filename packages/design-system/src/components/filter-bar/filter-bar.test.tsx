@@ -112,6 +112,51 @@ describe('FilterBar', () => {
     expect(screen.getByRole('searchbox', { name: 'Search orders' })).toHaveFocus()
   })
 
+  it('focuses "Filters (n)" after Clear all when the bar has no search and the filters are folded away', async () => {
+    const user = userEvent.setup()
+    const focus = HTMLElement.prototype.focus
+    vi.spyOn(HTMLElement.prototype, 'focus').mockImplementation(function (this: HTMLElement, options) {
+      if (this.closest('[data-slot=filter-bar-filters]')) return
+      focus.call(this, options)
+    })
+    function Bar() {
+      const [status, setStatus] = useState<string | undefined>('shipped')
+      return (
+        <FilterBar onClearAll={() => setStatus(undefined)}>
+          <FilterSelect label="Status" options={statuses} value={status} onValueChange={setStatus} />
+        </FilterBar>
+      )
+    }
+    render(<Bar />)
+    await user.click(screen.getByRole('button', { name: 'Clear all' }))
+    expect(screen.getByRole('button', { name: 'Filters' })).toHaveFocus()
+    vi.restoreAllMocks()
+  })
+
+  it('names the end-date prompt of a date filter from labels', () => {
+    const from = new Date(2026, 10, 14)
+    render(
+      <FilterBar onClearAll={() => {}}>
+        <FilterDateRange label="Datum" locale="en-US" value={{ from, to: undefined }} onValueChange={() => {}} labels={{ chooseEndDate: 'Enddatum wählen' }} />
+      </FilterBar>,
+    )
+    expect(screen.getByRole('button', { name: /Enddatum wählen/ })).toBeInTheDocument()
+    expect(screen.queryByText(/choose an end date/)).toBeNull()
+  })
+
+  it('names the end-date prompt inside the sheet from labels', async () => {
+    const user = userEvent.setup()
+    render(
+      <FilterBar onClearAll={() => {}}>
+        <FilterDateRange label="Datum" locale="en-US" value={{ from: new Date(2026, 10, 14), to: undefined }} onValueChange={() => {}} labels={{ chooseEndDate: 'Enddatum wählen' }} />
+      </FilterBar>,
+    )
+    await user.click(screen.getByRole('button', { name: 'Filters (1)' }))
+    const sheet = screen.getByRole('dialog', { name: 'Filters' })
+    expect(within(sheet).getByRole('combobox', { name: 'Datum' })).toHaveTextContent('Enddatum wählen')
+    expect(within(sheet).queryByText(/choose an end date/)).toBeNull()
+  })
+
   it('clears a multi-select filter with Enter on Clear and keeps focus in the list', async () => {
     const user = userEvent.setup()
     render(<Orders />)

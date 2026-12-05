@@ -56,7 +56,10 @@ export function parseNumber(text: string, locale?: string): number | null {
   return /^-?(\d+\.?\d*|\.\d+)$/.test(plain) ? Number(plain) : Number.NaN
 }
 
-const decimalsOf = (step: number) => String(step).split('.')[1]?.length ?? 0
+const decimalsOf = (number: number) => {
+  const [mantissa = '', exponent = '0'] = String(number).split('e')
+  return Math.max(0, (mantissa.split('.')[1]?.length ?? 0) - Number(exponent))
+}
 
 /**
  * An exact number in the person's own format: raw while typing, formatted on blur, stepped with the arrow keys.
@@ -174,11 +177,11 @@ export function NumberInput({
     <>
       {stepper ? (
         <div data-slot="number-input" className="flex items-center gap-1.5">
-          <Button variant="outline" iconOnly className="shrink-0" aria-label={labels?.decrease ?? 'Decrease'} tabIndex={-1} disabled={locked || (valid && min !== undefined && current <= min)} onClick={() => stepBy(-1, true)}>
+          <Button variant="outline" iconOnly className="shrink-0" aria-label={labels?.decrease ?? 'Decrease'} tabIndex={-1} onMouseDown={(event) => event.preventDefault()} disabled={locked || (valid && min !== undefined && current <= min)} onClick={() => stepBy(-1, true)}>
             <Minus />
           </Button>
           {field}
-          <Button variant="outline" iconOnly className="shrink-0" aria-label={labels?.increase ?? 'Increase'} tabIndex={-1} disabled={locked || (valid && max !== undefined && current >= max)} onClick={() => stepBy(1, true)}>
+          <Button variant="outline" iconOnly className="shrink-0" aria-label={labels?.increase ?? 'Increase'} tabIndex={-1} onMouseDown={(event) => event.preventDefault()} disabled={locked || (valid && max !== undefined && current >= max)} onClick={() => stepBy(1, true)}>
             <Plus />
           </Button>
         </div>

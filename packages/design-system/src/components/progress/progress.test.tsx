@@ -13,6 +13,13 @@ describe('Progress', () => {
     expect(container.querySelector('[data-slot=progress] > div')).toHaveStyle({ width: '25%' })
   })
 
+  it.each([[120, '100'], [-5, '0']])('clamps %s so the bar and its value agree', (value, now) => {
+    render(<Progress aria-label="Import" value={value} />)
+    const bar = screen.getByRole('progressbar', { name: 'Import' })
+    expect(bar).toHaveAttribute('aria-valuenow', now)
+    expect(bar).toHaveAttribute('data-state', now === '100' ? 'complete' : 'loading')
+  })
+
   it('shows an indeterminate bar in motion when the value is null', () => {
     render(<Progress aria-label="Importing" value={null} />)
     const bar = screen.getByRole('progressbar', { name: 'Importing' })

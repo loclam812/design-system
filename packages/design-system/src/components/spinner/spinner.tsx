@@ -21,6 +21,7 @@ export function Spinner({ className, delay = 300, ...props }: SpinnerProps) {
     <span
       data-slot="spinner"
       aria-hidden="true"
+      data-shown={shown || undefined}
       className={cn(
         'inline-block size-3.5 shrink-0 animate-spin rounded-full border-2 border-current border-e-transparent',
         !shown && 'invisible',

@@ -68,7 +68,13 @@ function useWidth() {
 }
 
 function useActivePoint(count: number) {
-  const [active, setActive] = useState<number>()
+  const [raw, setRaw] = useState<number>()
+  const [byKey, setByKey] = useState(false)
+  const active = raw === undefined || count === 0 ? undefined : Math.min(raw, count - 1)
+  const setActive = (index: number | undefined) => {
+    setByKey(false)
+    setRaw(index)
+  }
   function onKeyDown(event: KeyboardEvent) {
     const moves: Record<string, number | undefined> = {
       ArrowRight: Math.min(count - 1, (active ?? -1) + 1),
@@ -81,10 +87,11 @@ function useActivePoint(count: number) {
     if (event.key === 'Escape') setActive(undefined)
     else if (event.key in moves) {
       event.preventDefault()
-      setActive(moves[event.key])
+      setByKey(true)
+      setRaw(moves[event.key])
     }
   }
-  return { active, setActive, onKeyDown, onFocus: () => setActive((current) => current ?? count - 1), onBlur: () => setActive(undefined) }
+  return { active, announce: byKey, setActive, onKeyDown, onFocus: () => setRaw((current) => current ?? count - 1), onBlur: () => setActive(undefined) }
 }
 
 function ChartFrame({
@@ -203,8 +210,9 @@ export interface BarChartProps extends ChartStateProps {
  */
 export function BarChart({ title, data, formatValue, locale, labelHeading = 'Label', valueHeading = 'Value', className, chartLabels, ...state }: BarChartProps) {
   const format = formatValue ?? defaultFormat(locale)
-  const { active, setActive, onKeyDown, onFocus, onBlur } = useActivePoint(data.length)
+  const { active, announce, setActive, onKeyDown, onFocus, onBlur } = useActivePoint(data.length)
   const liveId = useId()
+  const descId = useId()
   const values = data.map((item) => item.value)
   const low = Math.min(0, ...values)
   const high = Math.max(0, ...values)
@@ -215,7 +223,7 @@ export function BarChart({ title, data, formatValue, locale, labelHeading = 'Lab
   const table = (
     <Table aria-label={title}>
       <TableHeader><TableRow><TableHead>{labelHeading}</TableHead><TableHead numeric>{valueHeading}</TableHead></TableRow></TableHeader>
-      <TableBody>{data.map((item) => <TableRow key={item.label}><TableCell>{item.label}</TableCell><TableCell numeric>{format(item.value)}</TableCell></TableRow>)}</TableBody>
+      <TableBody>{data.map((item, index) => <TableRow key={index}><TableCell>{item.label}</TableCell><TableCell numeric>{format(item.value)}</TableCell></TableRow>)}</TableBody>
     </Table>
   )
 
@@ -228,7 +236,7 @@ export function BarChart({ title, data, formatValue, locale, labelHeading = 'Lab
           chartLabels?.barSummary?.(title, `${highest.label} ${format(highest.value)}`, `${lowest.label} ${format(lowest.value)}`) ??
           `${title}: highest ${highest.label} ${format(highest.value)}, lowest ${lowest.label} ${format(lowest.value)}`
         }
-        aria-describedby={liveId}
+        aria-describedby={descId}
         onKeyDown={onKeyDown}
         onFocus={onFocus}
         onBlur={onBlur}
@@ -240,7 +248,7 @@ export function BarChart({ title, data, formatValue, locale, labelHeading = 'Lab
           const width = Math.abs(x(item.value) - x(0))
           return (
             <div
-              key={item.label}
+              key={index}
               data-slot="bar-row"
               onPointerEnter={() => setActive(index)}
               className={cn('grid h-8 grid-cols-[minmax(4rem,30%)_minmax(0,1fr)_auto] items-center gap-3 rounded-sm px-1', active === index && 'bg-surface-2')}
@@ -265,8 +273,9 @@ export function BarChart({ title, data, formatValue, locale, labelHeading = 'Lab
             </div>
           )
         })}
+        <span id={descId} hidden>{active !== undefined && data[active] && `${data[active].label} ${format(data[active].value)}`}</span>
         <span id={liveId} aria-live="polite" className="sr-only">
-          {active !== undefined && data[active] && `${data[active].label} ${format(data[active].value)}`}
+          {announce && active !== undefined && data[active] && `${data[active].label} ${format(data[active].value)}`}
         </span>
       </div>
     </ChartFrame>
@@ -303,8 +312,9 @@ export interface LineChartProps extends ChartStateProps {
 export function LineChart({ title, labels, series, formatValue, locale, labelHeading = 'Label', className, chartLabels, ...state }: LineChartProps) {
   const format = formatValue ?? defaultFormat(locale)
   const [ref, width] = useWidth()
-  const { active, setActive, onKeyDown, onFocus, onBlur } = useActivePoint(labels.length)
+  const { active, announce, setActive, onKeyDown, onFocus, onBlur } = useActivePoint(labels.length)
   const liveId = useId()
+  const descId = useId()
   const lines = series.slice(0, 4)
   const several = lines.length > 1
   const all = lines.flatMap((line) => line.values.filter((value): value is number => value !== null))
@@ -342,7 +352,7 @@ export function LineChart({ title, labels, series, formatValue, locale, labelHea
       </TableHeader>
       <TableBody>
         {labels.map((label, index) => (
-          <TableRow key={label}>
+          <TableRow key={index}>
             <TableCell>{label}</TableCell>
             {lines.map((line) => <TableCell key={line.name} numeric>{line.values[index] === null ? '–' : format(line.values[index]!)}</TableCell>)}
           </TableRow>
@@ -372,7 +382,7 @@ export function LineChart({ title, labels, series, formatValue, locale, labelHea
           role="group"
           tabIndex={0}
           aria-label={summary}
-          aria-describedby={liveId}
+          aria-describedby={descId}
           onKeyDown={onKeyDown}
           onFocus={onFocus}
           onBlur={onBlur}
@@ -394,7 +404,7 @@ export function LineChart({ title, labels, series, formatValue, locale, labelHea
               ))}
               {labels.map((label, index) =>
                 shownLabels[index] ? (
-                  <text key={label} data-slot="x-label" x={x(index)} y={height - 6} textAnchor={index === 0 ? 'start' : index === labels.length - 1 ? 'end' : 'middle'} className="fill-fg-muted text-caption">
+                  <text key={index} data-slot="x-label" x={x(index)} y={height - 6} textAnchor={index === 0 ? 'start' : index === labels.length - 1 ? 'end' : 'middle'} className="fill-fg-muted text-caption">
                     {label}
                   </text>
                 ) : null,
@@ -427,7 +437,8 @@ export function LineChart({ title, labels, series, formatValue, locale, labelHea
             </svg>
           )}
           {active !== undefined && <ChartTooltip x={x(active)} y={plot.top}>{readout}</ChartTooltip>}
-          <span id={liveId} aria-live="polite" className="sr-only">{readout}</span>
+          <span id={descId} hidden>{readout}</span>
+          <span id={liveId} aria-live="polite" className="sr-only">{announce && readout}</span>
         </div>
         {several && (
           <ul aria-label={chartLabels?.legend ?? 'Legend'} className="flex list-none flex-wrap gap-x-4 gap-y-1 p-0 text-small text-fg-muted">

@@ -2,6 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
 import { OtpInput } from './otp-input.js'
+import { Field, FieldControl, FieldLabel } from '../field/field.js'
 import { DirectionProvider } from '../../lib/direction.js'
 
 describe('OtpInput', () => {
@@ -159,6 +160,18 @@ describe('OtpInput', () => {
       expect(box).toBeInvalid()
       expect(box).toBeDisabled()
     }
+  })
+
+  it('keeps aria-invalid off the group, where ARIA does not allow it', () => {
+    render(<OtpInput aria-label="Code" length={2} aria-invalid />)
+    expect(screen.getByRole('group', { name: 'Code' })).not.toHaveAttribute('aria-invalid')
+  })
+
+  it('focuses the first box when its Field label is clicked', async () => {
+    const user = userEvent.setup()
+    render(<Field><FieldLabel>Confirmation code</FieldLabel><FieldControl><OtpInput length={3} /></FieldControl></Field>)
+    await user.click(screen.getByText('Confirmation code'))
+    expect(screen.getByLabelText('Digit 1 of 3')).toHaveFocus()
   })
 
   it('uses a custom digit label', () => {

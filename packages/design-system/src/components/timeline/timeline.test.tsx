@@ -125,6 +125,66 @@ describe('Timeline', () => {
     expect(document.activeElement).toHaveAttribute('data-slot', 'timeline-event')
   })
 
+  it('does not take focus for a new event after an empty older page', async () => {
+    const user = userEvent.setup()
+    const latest = events.slice(1)
+    function Paged({ extra = [] as TimelineEvent[], older = false }) {
+      return <><button type="button">Elsewhere</button><Timeline aria-label="Activity" events={[...latest, ...extra]} now={now} showingOlder={older} onShowOlder={() => {}} /></>
+    }
+    const { rerender } = render(<Paged />)
+    await user.click(screen.getByRole('button', { name: 'Show older' }))
+    rerender(<Paged older />)
+    rerender(<Paged />)
+    screen.getByRole('button', { name: 'Elsewhere' }).focus()
+    rerender(<Paged extra={[{ id: 'e9', kind: 'system', at: new Date(2026, 11, 1, 14, 59), title: 'New event' }]} />)
+    expect(screen.getByRole('button', { name: 'Elsewhere' })).toHaveFocus()
+  })
+
+  it('does not take focus for an older event that arrives after an empty older page', async () => {
+    const user = userEvent.setup()
+    const latest = events.slice(1)
+    function Paged({ shown, older = false }: { shown: TimelineEvent[]; older?: boolean }) {
+      return <><button type="button">Elsewhere</button><Timeline aria-label="Activity" events={shown} now={now} showingOlder={older} onShowOlder={() => {}} /></>
+    }
+    const { rerender } = render(<Paged shown={latest} />)
+    await user.click(screen.getByRole('button', { name: 'Show older' }))
+    rerender(<Paged shown={latest} older />)
+    rerender(<Paged shown={latest} />)
+    screen.getByRole('button', { name: 'Elsewhere' }).focus()
+    rerender(<Paged shown={[...latest, events[0]!]} />)
+    expect(screen.getByRole('button', { name: 'Elsewhere' })).toHaveFocus()
+  })
+
+  it('does not pick a newer event that arrives during the fetch as the first older one', async () => {
+    const user = userEvent.setup()
+    const latest = events.slice(1)
+    const newer: TimelineEvent = { id: 'e9', kind: 'system', at: new Date(2026, 11, 1, 14, 59), title: 'New event' }
+    function Paged({ shown }: { shown: TimelineEvent[] }) {
+      return <Timeline aria-label="Activity" events={shown} now={now} onShowOlder={() => {}} />
+    }
+    const { rerender } = render(<Paged shown={latest} />)
+    await user.click(screen.getByRole('button', { name: 'Show older' }))
+    rerender(<Paged shown={[newer, ...latest, events[0]!]} />)
+    expect(document.activeElement).toHaveTextContent('Order ORD-1031 placed')
+  })
+
+  it('keeps the props of an empty timeline', () => {
+    render(<Timeline events={[]} data-testid="activity" id="activity" />)
+    expect(screen.getByTestId('activity')).toHaveAttribute('id', 'activity')
+  })
+
+  it('tells assistive tech whether a note is expanded', async () => {
+    const user = userEvent.setup()
+    vi.spyOn(HTMLElement.prototype, 'scrollHeight', 'get').mockReturnValue(120)
+    vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(60)
+    render(<Timeline aria-label="Activity" events={events} now={now} />)
+    const toggle = screen.getByRole('button', { name: 'Show more' })
+    expect(toggle).toHaveAttribute('aria-expanded', 'false')
+    await user.click(toggle)
+    expect(screen.getByRole('button', { name: 'Show less' })).toHaveAttribute('aria-expanded', 'true')
+    vi.restoreAllMocks()
+  })
+
   it('moves the time under the event below 480px', () => {
     render(<Timeline aria-label="Activity" events={events} now={now} />)
     expect(document.querySelector('[data-slot=timeline]')).toHaveClass('@container')

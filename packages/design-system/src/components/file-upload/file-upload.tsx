@@ -87,7 +87,8 @@ export function FileUpload({ label, accept, maxSize, hint, multiple = true, inva
   function onDrop(event: DragEvent<HTMLLabelElement>) {
     event.preventDefault()
     setDragOver(false)
-    if (!disabled) handle(Array.from(event.dataTransfer.files))
+    const files = Array.from(event.dataTransfer.files)
+    if (!disabled && files.length > 0) handle(files)
   }
 
   return (

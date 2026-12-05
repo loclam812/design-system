@@ -11,11 +11,12 @@ import { cn } from '../../lib/cn.js'
  */
 export function Progress({ className, value, max = 100, ...props }: ComponentProps<typeof ProgressPrimitive.Root>) {
   const unknown = value == null
-  const percent = Math.min(100, Math.max(0, ((value ?? 0) / max) * 100))
+  const clamped = unknown ? value : Math.min(max, Math.max(0, value))
+  const percent = Math.min(100, Math.max(0, ((clamped ?? 0) / max) * 100))
   return (
     <ProgressPrimitive.Root
       data-slot="progress"
-      value={value}
+      value={clamped}
       max={max}
       className={cn('h-1.5 overflow-hidden rounded-full bg-surface-3', className)}
       {...props}

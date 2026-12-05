@@ -90,7 +90,8 @@ export function MultiSelect({
   const full = max !== undefined && picked.length >= max
   const groups = [...new Set(options.map((option) => option.group))]
   const typed = search.trim()
-  const canAdd = creatable && typed !== '' && !picked.includes(typed) && !options.some((option) => option.label.toLowerCase() === typed.toLowerCase())
+  const sameAsTyped = (text: string) => text.toLowerCase() === typed.toLowerCase()
+  const canAdd = creatable && typed !== '' && !picked.some(sameAsTyped) && !options.some((option) => sameAsTyped(option.label) || sameAsTyped(option.value))
 
   function change(next: string[]) {
     setUncontrolled(next)

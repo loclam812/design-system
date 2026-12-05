@@ -1,5 +1,5 @@
 import { MoreHorizontal } from 'lucide-react'
-import { type ComponentProps, type KeyboardEvent, type RefObject, useRef, useState } from 'react'
+import { type ComponentProps, type KeyboardEvent, type RefObject, useRef, useState, useSyncExternalStore } from 'react'
 import { cn } from '../../lib/cn.js'
 import { mergeLabels } from '../../lib/merge-labels.js'
 import { dayLabel, timeOfDay } from '../../lib/time-labels.js'
@@ -129,7 +129,8 @@ export interface CommentThreadProps extends Omit<ComponentProps<'div'>, 'childre
 }
 
 const repliesShown = 2
-const isMac = () => typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform)
+const isMac = () => /Mac|iPhone|iPad/.test(navigator.platform)
+const subscribeNever = () => () => {}
 
 interface ComposerProps {
   label: string
@@ -234,7 +235,8 @@ export function CommentThread({
   const lastReplyTo = useRef<string | undefined>(undefined)
   const time = timeOfDay(locale)
   const words = mergeLabels(defaultLabels, labels)
-  const sendHint = words.sendHint(isMac() ? '⌘' : words.ctrl)
+  const mac = useSyncExternalStore(subscribeNever, isMac, () => false)
+  const sendHint = words.sendHint(mac ? '⌘' : words.ctrl)
 
   const focusIn = (selector: string) => rootRef.current?.querySelector<HTMLElement>(selector)?.focus()
 
@@ -244,7 +246,7 @@ export function CommentThread({
     delete drafts.current[`reply:${id}`]
     setReplyingTo(undefined)
     setDiscarding(false)
-    focusIn(`[data-reply-to="${id}"]`)
+    focusIn(`[data-reply-to="${CSS.escape(String(id))}"]`)
   }
 
   if (loading) {
@@ -334,12 +336,12 @@ export function CommentThread({
                       onEdit?.(comment.id, body)
                       delete drafts.current[`edit:${comment.id}`]
                       setEditingId(undefined)
-                      focusIn(`[data-comment-menu="${comment.id}"]`)
+                      focusIn(`[data-comment-menu="${CSS.escape(comment.id)}"]`)
                     }}
                     onCancel={() => {
                       delete drafts.current[`edit:${comment.id}`]
                       setEditingId(undefined)
-                      focusIn(`[data-comment-menu="${comment.id}"]`)
+                      focusIn(`[data-comment-menu="${CSS.escape(comment.id)}"]`)
                     }}
                   />
                 </div>
@@ -409,7 +411,7 @@ export function CommentThread({
         <AlertDialogContent onCloseAutoFocus={(event) => {
           event.preventDefault()
           if (replyRef.current) replyRef.current.focus()
-          else focusIn(`[data-reply-to="${lastReplyTo.current}"]`)
+          else focusIn(`[data-reply-to="${CSS.escape(String(lastReplyTo.current))}"]`)
         }}>
           <AlertDialogHeader>
             <AlertDialogTitle>{words.discardTitle}</AlertDialogTitle>

@@ -15,14 +15,16 @@ const allRules: Record<string, string[]> = rules
 
 function SourceBlock({ code }: { code: string | (() => Promise<string>) }) {
   const [source, setSource] = useState(typeof code === 'string' ? code : undefined)
+  const [failed, setFailed] = useState(false)
   useEffect(() => {
     if (typeof code === 'string') return setSource(code)
     let active = true
-    code().then((loaded) => active && setSource(loaded))
+    code().then((loaded) => active && setSource(loaded), () => active && setFailed(true))
     return () => {
       active = false
     }
   }, [code])
+  if (failed) return <p role="alert" className="rounded-lg border border-border bg-surface-2 p-4 text-small text-danger-soft-fg">Could not load the source.</p>
   return <CodeBlock code={source ?? ''} lang="tsx" />
 }
 

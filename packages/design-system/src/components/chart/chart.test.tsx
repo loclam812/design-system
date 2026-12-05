@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { DirectionProvider } from '../../lib/direction.js'
 import { BarChart, LineChart, Sparkline } from './chart.js'
@@ -272,6 +272,55 @@ describe('BarChart live readout', () => {
     await user.keyboard('{Home}')
     const live = group.querySelector('[aria-live=polite]')
     expect(live).toHaveTextContent('Pending 48')
-    expect(group.getAttribute('aria-describedby')).toBe(live?.id)
+    expect(group).toHaveAccessibleDescription('Pending 48')
+  })
+})
+
+describe('chart review fixes', () => {
+  const weeks = ['Mon', 'Tue', 'Mon', 'Tue']
+
+  it('keeps every row and x-label when labels repeat, without duplicate-key warnings', () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {})
+    render(<LineChart title="Visits" labels={weeks} series={[{ name: 'Visits', values: [1, 2, 3, 4] }]} />)
+    render(<BarChart title="Orders" data={weeks.map((label, value) => ({ label, value }))} />)
+    expect(document.querySelectorAll('[data-slot=bar-row]')).toHaveLength(4)
+    expect(error.mock.calls.filter((call) => String(call[0]).includes('same key'))).toEqual([])
+    error.mockRestore()
+  })
+
+  it('clamps the active point when the data shrinks under focus', async () => {
+    const user = userEvent.setup()
+    const { rerender } = render(<LineChart title="Visits" labels={['A', 'B', 'C', 'D']} series={[{ name: 'Visits', values: [1, 2, 3, 4] }]} />)
+    await user.tab()
+    await user.tab()
+    expect(screen.getByRole('tooltip')).toHaveTextContent('D')
+    rerender(<LineChart title="Visits" labels={['A', 'B']} series={[{ name: 'Visits', values: [1, 2] }]} />)
+    expect(screen.getByRole('tooltip')).toHaveTextContent('B')
+    expect(document.body).not.toHaveTextContent(/NaN|undefined/)
+    expect(document.querySelector('circle[cy=NaN]')).toBeNull()
+  })
+
+  it('announces only keyboard moves, not pointer moves or the focus itself', async () => {
+    const user = userEvent.setup()
+    render(<LineChart title="Visits" labels={['A', 'B', 'C']} series={[{ name: 'Visits', values: [1, 2, 3] }]} />)
+    const group = screen.getByRole('group', { name: /Visits/ })
+    const live = group.querySelector('[aria-live=polite]')!
+    fireEvent.pointerMove(group, { clientX: 0 })
+    expect(screen.getByRole('tooltip')).toBeInTheDocument()
+    expect(live).toBeEmptyDOMElement()
+    await user.tab()
+    await user.tab()
+    expect(live).toBeEmptyDOMElement()
+    expect(group).toHaveAccessibleDescription(/A.*Visits1/)
+    await user.keyboard('{ArrowRight}')
+    expect(live).toHaveTextContent('B')
+  })
+
+  it('does not announce a bar reached by the pointer', async () => {
+    const user = userEvent.setup()
+    render(<BarChart title="Orders" data={[{ label: 'Pending', value: 48 }, { label: 'Shipped', value: 41 }]} />)
+    await user.hover(document.querySelector('[data-slot=bar-row]')!)
+    expect(screen.getByRole('tooltip')).toHaveTextContent('Pending')
+    expect(screen.getByRole('group', { name: /Orders/ }).querySelector('[aria-live=polite]')).toBeEmptyDOMElement()
   })
 })

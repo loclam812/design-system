@@ -8,7 +8,7 @@ export function dayLabel(date: Date, now: Date, locale?: string) {
   }
   return new Intl.DateTimeFormat(locale, { weekday: 'short', day: 'numeric', month: 'short', year: date.getFullYear() === now.getFullYear() ? undefined : 'numeric' })
     .format(date)
-    .replace(',', '')
+    .replaceAll(',', '')
 }
 
 /** The time of day as the locale writes it: "09:41" on a 24-hour clock, "9:41 AM" on a 12-hour one. */

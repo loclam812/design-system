@@ -84,7 +84,7 @@ export function CodeBlock({ code, lang }: { code: string; lang: CodeLang }) {
       <div className="absolute right-2 top-[13px]">
         <Tooltip>
           <TooltipTrigger asChild>
-            <Button variant="ghost" size="sm" iconOnly aria-label="Copy code" onClick={copy}>
+            <Button variant="ghost" size="sm" iconOnly aria-label="Copy code" disabled={!code} onClick={copy}>
               {copyState === 'copied' ? <Check /> : <Copy />}
             </Button>
           </TooltipTrigger>

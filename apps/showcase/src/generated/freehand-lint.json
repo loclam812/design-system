@@ -6,14 +6,14 @@
     "no-direct-primitive",
     "no-restyle"
   ],
-  "total": 34,
+  "total": 37,
   "byRule": [
     {
-      "rule": "no-arbitrary-value",
-      "count": 16
+      "rule": "no-raw-color",
+      "count": 19
     },
     {
-      "rule": "no-raw-color",
+      "rule": "no-arbitrary-value",
       "count": 16
     },
     {
@@ -166,6 +166,21 @@
       "rule": "no-arbitrary-value",
       "line": 51,
       "message": "\"text-[14px]\" is an arbitrary value. Use a theme token or the Tailwind default scale (see the token line in AGENTS.md)."
+    },
+    {
+      "rule": "no-raw-color",
+      "line": 51,
+      "message": "\"bg-blue-50\" is not a theme colour. Use a colour token from the token line in AGENTS.md (for example bg-primary, text-fg-muted)."
+    },
+    {
+      "rule": "no-raw-color",
+      "line": 51,
+      "message": "\"text-blue-700\" is not a theme colour. Use a colour token from the token line in AGENTS.md (for example bg-primary, text-fg-muted)."
+    },
+    {
+      "rule": "no-raw-color",
+      "line": 51,
+      "message": "\"hover:bg-gray-100\" is not a theme colour. Use a colour token from the token line in AGENTS.md (for example bg-primary, text-fg-muted)."
     },
     {
       "rule": "no-raw-element",

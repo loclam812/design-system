@@ -368,3 +368,80 @@ describe('TreeView in right-to-left', () => {
     expect(item('2026').querySelector('[data-slot=tree-chevron] svg')).toHaveClass('rtl:rotate-180')
   })
 })
+
+describe('TreeView review fixes', () => {
+  it('does not open a disabled parent with its chevron, as the keyboard cannot', async () => {
+    const user = userEvent.setup()
+    render(<TreeView aria-label="Files" items={[{ id: 'locked', label: 'Locked', disabled: true, children: [{ id: 'inner', label: 'Inner' }] }]} />)
+    await user.click(item('Locked').querySelector('[data-slot=tree-chevron]')!)
+    expect(item('Locked')).toHaveAttribute('aria-expanded', 'false')
+    expect(screen.queryByRole('treeitem', { name: 'Inner' })).toBeNull()
+  })
+
+  describe('truncation', () => {
+    const observers: { callback: ResizeObserverCallback; elements: Element[]; disconnected: boolean }[] = []
+    const OriginalObserver = globalThis.ResizeObserver
+    let wide = false
+
+    beforeEach(() => {
+      wide = false
+      observers.length = 0
+      globalThis.ResizeObserver = class {
+        entry: (typeof observers)[number]
+        constructor(callback: ResizeObserverCallback) {
+          this.entry = { callback, elements: [], disconnected: false }
+          observers.push(this.entry)
+        }
+        observe(element: Element) {
+          this.entry.elements.push(element)
+        }
+        unobserve() {}
+        disconnect() {
+          this.entry.disconnected = true
+        }
+      }
+      vi.spyOn(HTMLElement.prototype, 'scrollWidth', 'get').mockImplementation(() => (wide ? 300 : 0))
+    })
+    afterEach(() => {
+      globalThis.ResizeObserver = OriginalObserver
+      vi.restoreAllMocks()
+    })
+
+    it('shows the full label in a tooltip once a resize makes it truncate, without losing focus', async () => {
+      const user = userEvent.setup()
+      render(<TreeView aria-label="Files" items={[{ id: 'long', label: 'A very long file name' }]} />)
+      await user.tab()
+      const row = item('A very long file name')
+      expect(row).toHaveFocus()
+      wide = true
+      act(() => observers.filter((observer) => observer.elements.length > 0).forEach((observer) => observer.callback([], {} as ResizeObserver)))
+      expect(item('A very long file name')).toBe(row)
+      expect(row).toHaveFocus()
+      await user.hover(row)
+      expect(await screen.findByRole('tooltip')).toHaveTextContent('A very long file name')
+    })
+
+    it('observes its label and stops observing on unmount', () => {
+      const { unmount } = render(<TreeView aria-label="Files" items={[{ id: 'long', label: 'A very long file name' }]} />)
+      const mine = observers.filter((observer) => observer.elements.some((element) => element.textContent === 'A very long file name'))
+      expect(mine).toHaveLength(1)
+      unmount()
+      expect(mine[0]?.disconnected).toBe(true)
+    })
+
+    it('leaves no dangling description on a row that does not truncate', async () => {
+      const user = userEvent.setup()
+      render(<TreeView aria-label="Files" items={[{ id: 'short', label: 'Short' }]} />)
+      await user.tab()
+      expect(item('Short')).toHaveFocus()
+      expect(item('Short')).not.toHaveAttribute('aria-describedby')
+      expect(screen.queryByRole('tooltip')).toBeNull()
+    })
+  })
+
+  it('gives the chevron of a disabled parent no title', () => {
+    render(<TreeView aria-label="Files" items={[{ id: 'locked', label: 'Locked', disabled: true, children: [{ id: 'inner', label: 'Inner' }] }, { id: 'open', label: 'Open', children: [{ id: 'x', label: 'X' }] }]} />)
+    expect(item('Locked').querySelector('[data-slot=tree-chevron]')).not.toHaveAttribute('title')
+    expect(item('Open').querySelector('[data-slot=tree-chevron]')).toHaveAttribute('title', 'Expand')
+  })
+})

@@ -1,5 +1,5 @@
 import { Badge, Button, SegmentedControl, SegmentedControlItem, Table, TableBody, TableCell, TableHead, TableHeader, TableRow, focusRing } from 'design-system'
-import { type ReactNode, useEffect, useRef, useState } from 'react'
+import { type ReactNode, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { contrastRows, contrastSummary } from '../contrast'
 import { tenants, useSiteTheme, type Tenant } from '../theme'
 import { PageHeading } from './page-heading'
@@ -38,6 +38,19 @@ function Section({ id, title, intro, children }: { id: string; title: string; in
       </div>
       {children}
     </section>
+  )
+}
+
+const DARK_QUERY = '(prefers-color-scheme: dark)'
+
+function useSystemDark() {
+  return useSyncExternalStore(
+    (notify) => {
+      const query = window.matchMedia?.(DARK_QUERY)
+      query?.addEventListener('change', notify)
+      return () => query?.removeEventListener('change', notify)
+    },
+    () => window.matchMedia?.(DARK_QUERY).matches ?? false,
   )
 }
 
@@ -80,6 +93,7 @@ function Swatch({ token, version, onCopied }: { token: string; version: string; 
 
 function ColourSection() {
   const { tenant, mode } = useSiteTheme()
+  const systemDark = useSystemDark()
   const [copied, setCopied] = useState<string>()
   const timer = useRef(0)
   useEffect(() => () => clearTimeout(timer.current), [])
@@ -102,7 +116,7 @@ function ColourSection() {
             <h3 className="text-small font-medium text-fg-muted">{group.title}</h3>
             <ul className="grid list-none grid-cols-2 gap-3 p-0">
               {group.tokens.map((token) => (
-                <Swatch key={token} token={token} version={`${tenant}-${mode}`} onCopied={announce} />
+                <Swatch key={token} token={token} version={`${tenant}-${mode}-${systemDark}`} onCopied={announce} />
               ))}
             </ul>
           </div>

@@ -36,6 +36,7 @@ export interface DatePickerProps extends Omit<ComponentProps<'button'>, 'value' 
  *   renders its own clear button that sets `value={null}` (the placeholder shows). `value={undefined}` means uncontrolled.
  * - Uncontrolled use: pass `defaultValue`. Pass `name` to submit the value with a form.
  * - For dates far from today (date of birth), pass `calendarProps={{ captionLayout: 'dropdown', startMonth, endMonth }}`.
+ * - Accessibility: The trigger is a `combobox` with `aria-haspopup="dialog"` and `aria-expanded`, named by its Field label and reading the chosen date; Enter opens the calendar, a dialog named by `placeholder`, with focus on the selected day, arrow keys move between days, and Esc or a pick closes it and returns focus to the trigger.
  */
 export function DatePicker(allProps: DatePickerProps) {
   const {
@@ -73,7 +74,7 @@ export function DatePicker(allProps: DatePickerProps) {
             <CalendarIcon className="size-4 shrink-0 text-fg-muted" aria-hidden />
           </button>
         </PopoverTrigger>
-        <PopoverContent className="w-auto p-0">
+        <PopoverContent aria-label={placeholder} className="w-auto p-0">
           <Calendar
             autoFocus
             defaultMonth={current}

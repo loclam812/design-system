@@ -29,6 +29,7 @@ const itemVariants = cva(
  * - For actions. Choosing a value is a Select.
  * - The destructive item comes last, after a separator, in red (`variant="danger"`). It opens a confirm dialog.
  * - Row actions: leave out an action that does not apply to the row, rather than disabling it, since keyboard users skip disabled items without knowing why. When no action applies, leave out the menu button.
+ * - Accessibility: Radix `menu` opened from its trigger button: Enter opens, arrow keys move, Enter selects, Esc closes and returns focus to the trigger; checkbox items are `menuitemcheckbox`. Name an icon-only trigger with `aria-label`.
  */
 export function DropdownMenuContent({ className, sideOffset = 6, align = 'start', ...props }: ComponentProps<typeof MenuPrimitive.Content>) {
   return (

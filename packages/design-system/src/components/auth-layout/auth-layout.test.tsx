@@ -33,6 +33,15 @@ describe('AuthLayout', () => {
     expect(screen.getByRole('complementary', { name: 'Praxis Mitte', hidden: true })).toHaveClass('@max-[760px]:hidden')
   })
 
+  it('puts the form column in the main landmark', () => {
+    render(
+      <AuthLayout brand="Praxis Mitte" headline="H" description="D">
+        <form aria-label="Sign in" />
+      </AuthLayout>,
+    )
+    expect(screen.getByRole('main')).toContainElement(screen.getByRole('form', { name: 'Sign in' }))
+  })
+
   it('omits the footer when not given', () => {
     render(<AuthLayout brand="Praxis Mitte" headline="H" description="D">x</AuthLayout>)
     expect(document.querySelector('[data-slot="auth-layout-footer"]')).toBeNull()

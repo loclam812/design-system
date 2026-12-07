@@ -17,6 +17,7 @@ export interface BreadcrumbProps extends ComponentProps<'nav'> {
  * - Hidden on top-level pages.
  * - `className` styles the inner list; other props go to the nav.
  * - Words come in `labels` (breadcrumb).
+ * - Accessibility: a `nav` landmark named "Breadcrumb" (`labels.breadcrumb`) around an ordered list; the last item is `aria-current="page"` and not a link; each link is a Tab stop followed with Enter; the `/` separators are CSS content, not DOM text.
  */
 export function Breadcrumb({ className, children, labels, ...props }: BreadcrumbProps) {
   return (

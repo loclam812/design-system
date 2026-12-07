@@ -8,7 +8,7 @@ export default function Overflowing() {
       <TabsList aria-label="Many tabs">
         {sections.map((value, i) => <TabsTrigger key={value} value={value}>Section {i + 1}</TabsTrigger>)}
       </TabsList>
-      {sections.map((value, i) => <TabsContent key={value} value={value} className="text-small text-fg-muted">Content of section {i + 1}.</TabsContent>)}
+      {sections.map((value, i) => <TabsContent key={value} value={value}><p className="text-small text-fg-muted">Content of section {i + 1}.</p></TabsContent>)}
     </Tabs>
   )
 }

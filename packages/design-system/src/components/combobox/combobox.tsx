@@ -40,6 +40,7 @@ const itemClasses = [listRowClasses, 'data-[selected=true]:bg-surface-2']
  * - Use when the list is long (more than about 10) or needs search. It holds one value; for several, use MultiSelect.
  * - Controlled: once `value` has held a string, `undefined` means no pick and shows the placeholder.
  * - Group headers for categories; ↑ ↓ and Enter work without a mouse.
+ * - Accessibility: The trigger is a button with `role="combobox"` and `aria-expanded`, named by `aria-label` or a Field label; Enter or Space opens a popover (a `dialog` named like the search input) with a search input named by `searchLabel` and a `listbox` of `option`s; focus goes to the search on open and back to the trigger on close; ↑ ↓ move the highlight, Enter picks and Escape closes; while `loading` the trigger keeps focus, is `aria-busy` and `aria-disabled` and does not open; icons are hidden from assistive tech. The empty text is announced politely: it appears inside a `role="status"` that is already mounted.
  */
 export function Combobox({
   options,
@@ -83,14 +84,13 @@ export function Combobox({
           {loading ? <Spinner className="text-fg-muted" /> : <ChevronDown className="size-3 shrink-0 text-fg-muted" aria-hidden />}
         </button>
       </PopoverTrigger>
-      <PopoverContent className="w-(--radix-popover-trigger-width) min-w-56">
+      <PopoverContent aria-label={searchLabel ?? searchPlaceholder} className="w-(--radix-popover-trigger-width) min-w-56">
         <Command label={searchLabel ?? searchPlaceholder} defaultValue={current} filter={scoreKeywords}>
           <Command.Input
             placeholder={searchPlaceholder}
             className={cn('mb-1 h-control-sm w-full rounded-sm border border-border-strong bg-surface px-2 text-body placeholder:text-fg-muted', focusRing)}
           />
           <Command.List className="max-h-60 overflow-y-auto">
-            <Command.Empty className="px-2 py-3 text-center text-small text-fg-muted">{emptyText}</Command.Empty>
             {groups.map((group) => (
               <Command.Group
                 key={group ?? ''}
@@ -118,6 +118,9 @@ export function Combobox({
               </Command.Group>
             ))}
           </Command.List>
+          <div role="status">
+            <Command.Empty className="px-2 py-3 text-center text-small text-fg-muted">{emptyText}</Command.Empty>
+          </div>
         </Command>
       </PopoverContent>
     </Popover>

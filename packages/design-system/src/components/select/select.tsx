@@ -32,6 +32,7 @@ export const selectTriggerClasses = [
  * Rules:
  * - Select for more than 5 options, RadioGroup for fewer.
  * - The open list marks the current value with a check. Unavailable options stay in the list, disabled, with the reason.
+ * - Accessibility: A Radix `combobox` trigger opening a `listbox` of `option`s: Enter, Space or ↓ opens it, arrow keys move, Enter picks; disabled options stay listed and cannot be picked. `aria-invalid` and `aria-required` reach the trigger, which a Field label names.
  *
  * Inside a Field, wrap the TRIGGER, not the root (the root renders no element, so FieldControl on it
  * wires nothing): `<Select><FieldControl><SelectTrigger>...</SelectTrigger></FieldControl><SelectContent/></Select>`.

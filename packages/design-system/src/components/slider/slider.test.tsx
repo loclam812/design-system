@@ -40,3 +40,18 @@ describe('Slider', () => {
     expect(screen.getByRole('slider', { name: 'Duration' })).toHaveClass('cursor-grab', 'active:cursor-grabbing')
   })
 })
+
+describe('Slider keys and value range', () => {
+  it('exposes the range and jumps to the ends with Home and End', async () => {
+    const onValueChange = vi.fn()
+    render(<Slider aria-label="Duration" defaultValue={[30]} min={10} max={90} step={5} onValueChange={onValueChange} />)
+    const thumb = screen.getByRole('slider', { name: 'Duration' })
+    expect(thumb).toHaveAttribute('aria-valuemin', '10')
+    expect(thumb).toHaveAttribute('aria-valuemax', '90')
+    thumb.focus()
+    await userEvent.keyboard('{End}')
+    expect(onValueChange).toHaveBeenLastCalledWith([90])
+    await userEvent.keyboard('{Home}')
+    expect(onValueChange).toHaveBeenLastCalledWith([10])
+  })
+})

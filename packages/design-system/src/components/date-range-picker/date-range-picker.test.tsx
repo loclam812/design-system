@@ -188,3 +188,18 @@ describe('DateRangePicker', () => {
     expect(container.querySelector('input[name="stayFrom"]')).toHaveValue('')
   })
 })
+
+describe('DateRangePicker focus', () => {
+  it('announces a popup, moves focus into the calendar on open and back to the trigger on Escape', async () => {
+    render(<Controlled />)
+    expect(trigger()).toHaveAttribute('aria-haspopup', 'dialog')
+    expect(trigger()).toHaveAttribute('aria-expanded', 'false')
+    await userEvent.click(trigger())
+    expect(trigger()).toHaveAttribute('aria-expanded', 'true')
+    expect(screen.getByRole('dialog')).toContainElement(document.activeElement as HTMLElement)
+    expect(screen.getByRole('grid')).toContainElement(document.activeElement as HTMLElement)
+    await userEvent.keyboard('{Escape}')
+    expect(screen.queryByRole('grid')).not.toBeInTheDocument()
+    expect(trigger()).toHaveFocus()
+  })
+})

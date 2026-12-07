@@ -7,6 +7,7 @@ import { focusRing, focusRingInset } from '../../lib/focus.js'
  * Rules:
  * - Switch between views of the same object. Never for the steps of a flow.
  * - ← → move between tabs; Tab moves into the panel.
+ * - Accessibility: Radix `tablist`, `tab` and `tabpanel`; the list is one Tab stop, ← → move between tabs (disabled ones are skipped) and Tab moves into the panel; the active tab has `aria-selected`.
  */
 export function Tabs({ className, ...props }: ComponentProps<typeof TabsPrimitive.Root>) {
   return <TabsPrimitive.Root data-slot="tabs" className={cn('w-full', className)} {...props} />

@@ -22,6 +22,13 @@ describe('DatePicker', () => {
     expect(screen.getByRole('combobox', { name: 'Date' })).toHaveTextContent('Nov 20, 2026')
   })
 
+  it('names its calendar dialog from the placeholder', async () => {
+    const user = userEvent.setup()
+    render(<DatePicker aria-label="Besuchsdatum" placeholder="Datum wählen" />)
+    await user.click(screen.getByRole('combobox', { name: 'Besuchsdatum' }))
+    expect(screen.getByRole('dialog', { name: 'Datum wählen' })).toBeInTheDocument()
+  })
+
   it('opens, reports the picked day and closes', async () => {
     const onValueChange = vi.fn()
     render(<DatePicker aria-label="Date" value={new Date(2026, 10, 3)} onValueChange={onValueChange} />)
@@ -145,5 +152,21 @@ describe('toLocalDateString', () => {
     await userEvent.click(screen.getByRole('button', { name: /November 20th, 2026/ }))
     expect(trigger).toHaveTextContent('Nov 20, 2026')
     expect(container.querySelector('input[name="visit"]')).toHaveValue('2026-11-20')
+  })
+})
+
+describe('DatePicker keyboard', () => {
+  it('opens with Enter, exposes the open state and returns focus to the trigger on Escape', async () => {
+    const user = userEvent.setup()
+    render(<DatePicker aria-label="Date" value={new Date(2026, 10, 3)} />)
+    const trigger = screen.getByRole('combobox', { name: 'Date' })
+    expect(trigger).toHaveAttribute('aria-haspopup', 'dialog')
+    expect(trigger).toHaveAttribute('aria-expanded', 'false')
+    await user.tab()
+    await user.keyboard('{Enter}')
+    expect(trigger).toHaveAttribute('aria-expanded', 'true')
+    await user.keyboard('{Escape}')
+    expect(trigger).toHaveFocus()
+    expect(trigger).toHaveAttribute('aria-expanded', 'false')
   })
 })

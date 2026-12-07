@@ -53,3 +53,30 @@ describe('SettingRow', () => {
     expect(container.querySelector('[data-slot=field-message]')).toBeNull()
   })
 })
+
+describe('SettingRow while saving', () => {
+  it('marks the control busy, keeps its focus and ignores input until the save ends', async () => {
+    const user = userEvent.setup()
+    const onCheckedChange = vi.fn()
+    const { rerender } = render(
+      <SettingRow title="Daily summary" loading>
+        <FieldControl><Switch onCheckedChange={onCheckedChange} /></FieldControl>
+      </SettingRow>,
+    )
+    const control = screen.getByRole('switch', { name: 'Daily summary' })
+    expect(control).toHaveAttribute('aria-busy', 'true')
+    control.focus()
+    await user.keyboard(' ')
+    await user.click(control)
+    expect(onCheckedChange).not.toHaveBeenCalled()
+    expect(control).toHaveFocus()
+    rerender(
+      <SettingRow title="Daily summary">
+        <FieldControl><Switch onCheckedChange={onCheckedChange} /></FieldControl>
+      </SettingRow>,
+    )
+    expect(control).not.toHaveAttribute('aria-busy')
+    await user.click(control)
+    expect(onCheckedChange).toHaveBeenCalledWith(true)
+  })
+})

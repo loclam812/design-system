@@ -37,3 +37,13 @@ describe('Progress', () => {
     )
   })
 })
+
+describe('Progress accessibility', () => {
+  it('exposes the range from 0 to max and names what is progressing', () => {
+    render(<Progress aria-label="Importing visits" value={3} max={12} />)
+    const bar = screen.getByRole('progressbar', { name: 'Importing visits' })
+    expect(bar).toHaveAttribute('aria-valuemin', '0')
+    expect(bar).toHaveAttribute('aria-valuemax', '12')
+    expect(bar).toHaveAttribute('aria-valuenow', '3')
+  })
+})

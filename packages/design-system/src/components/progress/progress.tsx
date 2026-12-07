@@ -8,6 +8,7 @@ import { cn } from '../../lib/cn.js'
  * Rules:
  * - Pass a value whenever the work can be measured (an upload, the steps of an import); `null` only while it cannot.
  * - Under reduced motion an unknown amount shows a still bar in the middle.
+ * - Accessibility: `role="progressbar"` with `aria-valuemin` 0, `aria-valuemax` and `aria-valuenow` (clamped to that range); `null` leaves `aria-valuenow` out, which reads as indeterminate; name it with `aria-label` or `aria-labelledby` (what is progressing); no keys and no focus, and changes are not announced, so the result goes to a Toast or a `role="status"` text.
  */
 export function Progress({ className, value, max = 100, ...props }: ComponentProps<typeof ProgressPrimitive.Root>) {
   const unknown = value == null

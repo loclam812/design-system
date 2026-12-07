@@ -27,6 +27,7 @@ export interface BadgeProps extends ComponentProps<'span'>, VariantProps<typeof 
 /**
  * Rules:
  * - Badge color follows status meaning: the same status has the same color in every product.
+ * - Accessibility: Static text with no role of its own, so the status is read from its words, never from colour alone; the dot is hidden from assistive tech.
  */
 export function Badge({ className, variant, dot = true, children, ...props }: BadgeProps) {
   return (

@@ -6,6 +6,8 @@ export interface EmptyStateProps extends Omit<ComponentProps<'div'>, 'title'> {
   title: ReactNode
   description?: ReactNode
   action?: ReactNode
+  /** The heading level under the page's own headings; 3 by default. */
+  headingLevel?: 2 | 3 | 4
 }
 
 /**
@@ -13,8 +15,10 @@ export interface EmptyStateProps extends Omit<ComponentProps<'div'>, 'title'> {
  * - Say what is empty and why, then offer the one action that fills it.
  * - First use: a primary action. No results: offer to clear the search or filters. No permission: say who can grant it, with no button.
  * - One icon, no illustration on data screens.
+ * - Accessibility: Static content with no role or live region: the title is an `h3` by default (`headingLevel` 2 to 4), so match it to the heading above; the icon is hidden from assistive tech; the action is the caller's button or link and the only Tab stop.
  */
-export function EmptyState({ className, icon, title, description, action, ...props }: EmptyStateProps) {
+export function EmptyState({ className, icon, title, description, action, headingLevel = 3, ...props }: EmptyStateProps) {
+  const Heading = `h${headingLevel}` as const
   return (
     <div
       data-slot="empty-state"
@@ -22,11 +26,11 @@ export function EmptyState({ className, icon, title, description, action, ...pro
       {...props}
     >
       {icon && (
-        <span data-slot="empty-state-icon" className="grid size-10 place-items-center rounded-full bg-surface-2 text-fg-muted [&_svg]:size-5">
+        <span data-slot="empty-state-icon" aria-hidden="true" className="grid size-10 place-items-center rounded-full bg-surface-2 text-fg-muted [&_svg]:size-5">
           {icon}
         </span>
       )}
-      <h3 className="text-body font-semibold">{title}</h3>
+      <Heading className="text-body font-semibold">{title}</Heading>
       {description && <p className="max-w-[36ch] text-small text-fg-muted">{description}</p>}
       {action && <div className="mt-1">{action}</div>}
     </div>

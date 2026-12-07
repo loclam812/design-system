@@ -266,3 +266,14 @@ describe('CommandPalette labels', () => {
     expect(screen.getByText('Keine Ergebnisse für "zz"')).toBeInTheDocument()
   })
 })
+
+describe('CommandPalette accessibility', () => {
+  it('is a dialog named by its label and tells the trigger its shortcut', async () => {
+    const user = userEvent.setup()
+    render(<Palette />)
+    const trigger = screen.getByRole('button', { name: 'Search' })
+    expect(trigger).toHaveAttribute('aria-keyshortcuts')
+    await user.click(trigger)
+    expect(await screen.findByRole('dialog', { name: 'Command palette' })).toBeInTheDocument()
+  })
+})

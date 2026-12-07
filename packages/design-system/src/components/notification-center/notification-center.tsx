@@ -66,6 +66,7 @@ const dayKey = (date: Date) => `${date.getFullYear()}-${date.getMonth()}-${date.
  * - Newest first under day headings, with times like Timeline. Pass about 20, then `onShowOlder`.
  * - Loading, error and "You're all caught up" are built in. New notifications update the counter; this piece shows no toast.
  * - Words come in `labels` (bell, unread, markAllRead, loading, error, retry, emptyTitle, emptyDescription, showOlder).
+ * - Accessibility: The bell is a button named "Notifications, N unread" with the exact count (the badge is hidden); the panel is a `dialog` labelled by its heading. Focus moves to the first notification on open and back to the bell on Esc; unread items start with hidden "Unread:" text; loading and error are `status` text.
  */
 export function NotificationCenter({
   notifications,

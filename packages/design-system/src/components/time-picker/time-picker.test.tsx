@@ -191,3 +191,19 @@ describe('TimePicker in right-to-left', () => {
     expect(screen.getByRole('option', { name: '09:00' })).toHaveFocus()
   })
 })
+
+describe('TimePicker focus', () => {
+  it('puts focus on the first free slot on open, names the list, and Escape returns focus to the trigger', async () => {
+    render(<TimePicker aria-label="Time" slots={['09:00', '09:15', '09:30']} disabledSlots={['09:00']} />)
+    const trigger = screen.getByRole('combobox', { name: 'Time' })
+    expect(trigger).toHaveAttribute('aria-expanded', 'false')
+    await userEvent.click(trigger)
+    expect(trigger).toHaveAttribute('aria-expanded', 'true')
+    expect(screen.getByRole('listbox', { name: 'Time slots' })).toBeInTheDocument()
+    expect(screen.getByRole('option', { name: '09:15' })).toHaveFocus()
+    expect(screen.getByRole('option', { name: '09:00 booked' })).toBeDisabled()
+    await userEvent.keyboard('{Escape}')
+    expect(screen.queryByRole('listbox')).not.toBeInTheDocument()
+    expect(trigger).toHaveFocus()
+  })
+})

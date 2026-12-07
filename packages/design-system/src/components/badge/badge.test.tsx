@@ -25,3 +25,12 @@ describe('Badge', () => {
     expect(screen.getByText('Status').querySelector('[data-slot="badge-dot"]')).toBeNull()
   })
 })
+
+describe('Badge accessibility', () => {
+  it('has no role of its own and hides the dot, so the status is read from its text', () => {
+    render(<Badge variant="danger">Overdue</Badge>)
+    const badge = screen.getByText('Overdue')
+    expect(badge).not.toHaveAttribute('role')
+    expect(badge.querySelector('[data-slot="badge-dot"]')).toHaveAttribute('aria-hidden', 'true')
+  })
+})

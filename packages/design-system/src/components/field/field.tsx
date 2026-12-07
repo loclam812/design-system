@@ -65,6 +65,7 @@ export interface FieldProps extends Omit<ComponentProps<'div'>, 'children'> {
  * - On submit with errors, focus moves to the first invalid field. Long forms (taller than one screen) also get an error summary at the top that links to each field.
  * - Disabled means it cannot change right now; the help text says why.
  * - Spacing: 6px label to control, 6px control to message when one shows, 16px between fields.
+ * - Accessibility: FieldLabel is a `<label for>` and FieldControl gives the control `id`, `aria-labelledby`, `aria-describedby` (the message), `aria-invalid` for an error only, `aria-required`, and `aria-busy` while validating or busy; the message slot is a polite live region, so an error, warning or success that appears is announced; the message icons are hidden.
  */
 export function Field({ className, error, warning, success, validating, validatingLabel = 'Checking…', busy, help, required, disabled, children, ...props }: FieldProps) {
   const id = useId()
@@ -147,6 +148,7 @@ export function FieldMessage({ className, ...props }: Omit<ComponentProps<'div'>
       id={messageId}
       data-state={tone ? 'open' : 'closed'}
       data-tone={tone}
+      aria-live="polite"
       className={cn(
         'grid transition-[grid-template-rows,opacity,margin] duration-(--duration-200) ease-(--ease-enter) motion-reduce:transition-none',
         tone ? 'grid-rows-[1fr] opacity-100' : '-mt-1.5 grid-rows-[0fr] opacity-0',

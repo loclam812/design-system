@@ -203,6 +203,7 @@ function Composer({ label, submitLabel, onSubmit, onCancel, autoFocus, inputRef,
  * - Only my comments get Edit and Delete. An edit marks the comment "(edited)"; a deleted comment with replies stays as "Comment deleted", without one it is removed.
  * - Show a sent comment at once with `status: 'sending'`; on failure set `status: 'failed'`, which offers Retry and Delete. Never drop what people typed.
  * - ⌘/Ctrl + Enter sends, Enter adds a line. Loading, error and empty are built in; do not wrap it in another EmptyState.
+ * - Accessibility: Comments are an `ol` named by `aria-label`, each an `article` with the author and a `time`, replies in a nested list, avatars hidden from assistive tech; the composer is a textarea named "Write a comment", "Reply to <name>" or the edit label (all from `labels`), where ⌘/Ctrl + Enter sends and Escape cancels a reply or edit; focus moves into the box when a reply or edit opens, back to the Reply link or actions button when it closes, and to the composer after a send or a confirmed or cancelled delete; delete and discard ask in an `alertdialog`; loading and error are `role="status"`. A failed send is announced politely: the sending text and the "Not sent" text share one `role="status"`; a sent comment is not announced.
  */
 export function CommentThread({
   comments,
@@ -292,7 +293,9 @@ export function CommentThread({
                 </Avatar>
                 <span data-slot="comment-author" className="truncate text-body font-semibold">{name}</span>
                 <span className="shrink-0 text-small text-fg-muted">
-                  {comment.status === 'sending' ? words.sending : comment.status === 'failed' ? <span className="text-danger">{words.notSent}</span> : (
+                  {comment.status ? (
+                    <span role="status" className={cn(comment.status === 'failed' && 'text-danger')}>{comment.status === 'sending' ? words.sending : words.notSent}</span>
+                  ) : (
                     <time dateTime={comment.at.toISOString()}>{`${dayLabel(comment.at, now, locale)} ${time.format(comment.at)}`}</time>
                   )}
                   {comment.edited && <span> {words.edited}</span>}

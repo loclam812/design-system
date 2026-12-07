@@ -257,6 +257,24 @@ describe('TreeView', () => {
     expect(item('Scan 2019')).toHaveClass('animate-float-in')
   })
 
+  it('announces a loading row in a polite status outside the tree, and empties it when the children arrive', () => {
+    const lazy = (children?: TreeViewItem[]) => (
+      <TreeView aria-label="Folders" items={[{ id: 'archive', label: 'Archive', hasChildren: true, children }]} defaultExpanded={['archive']} labels={{ loading: 'Loading archive' }} />
+    )
+    const { rerender } = render(lazy())
+    const status = screen.getByRole('status')
+    expect(status).toHaveTextContent('Loading archive')
+    expect(screen.getByRole('tree')).not.toContainElement(status)
+    rerender(lazy([{ id: 'a1', label: 'Scan 2019' }]))
+    expect(screen.getByRole('status')).toBe(status)
+    expect(status).toBeEmptyDOMElement()
+  })
+
+  it('requires an accessible name for the tree', () => {
+    // @ts-expect-error a tree without aria-label or aria-labelledby does not compile
+    render(<TreeView items={documents} />)
+  })
+
   it('keeps focus on the parent when Retry runs from the keyboard', async () => {
     const user = userEvent.setup()
     function Lazy() {
@@ -443,5 +461,15 @@ describe('TreeView review fixes', () => {
     render(<TreeView aria-label="Files" items={[{ id: 'locked', label: 'Locked', disabled: true, children: [{ id: 'inner', label: 'Inner' }] }, { id: 'open', label: 'Open', children: [{ id: 'x', label: 'X' }] }]} />)
     expect(item('Locked').querySelector('[data-slot=tree-chevron]')).not.toHaveAttribute('title')
     expect(item('Open').querySelector('[data-slot=tree-chevron]')).toHaveAttribute('title', 'Expand')
+  })
+})
+
+describe('TreeView name and state for assistive tech', () => {
+  it('is a tree named by aria-label, and a parent reports expanded and its level', () => {
+    render(<TreeView aria-label="Folders" items={documents} defaultExpanded={['docs']} />)
+    expect(screen.getByRole('tree', { name: 'Folders' })).toBeInTheDocument()
+    expect(item('Documents')).toHaveAttribute('aria-expanded', 'true')
+    expect(item('2025')).toHaveAttribute('aria-level', '2')
+    expect(item('Images')).not.toHaveAttribute('aria-expanded')
   })
 })

@@ -6,6 +6,7 @@ import { cn } from '../../lib/cn.js'
  * Rules:
  * - Use a separator only when spacing alone cannot split the groups.
  * - Decorative by default. Pass `decorative={false}` when it divides regions a screen reader should know about.
+ * - Accessibility: Decorative by default (`role="none"`, hidden from assistive tech); with `decorative={false}` it is `role="separator"`, with `aria-orientation` when vertical; no keys and no focus.
  */
 export function Separator({ className, orientation = 'horizontal', decorative = true, ...props }: ComponentProps<typeof SeparatorPrimitive.Root>) {
   return (

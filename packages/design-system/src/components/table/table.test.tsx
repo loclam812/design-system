@@ -248,3 +248,14 @@ describe('TableExpandCell in right-to-left', () => {
     expect(screen.getByRole('button', { name: 'Line items' }).querySelector('svg')).not.toHaveClass('rtl:rotate-180')
   })
 })
+
+describe('TableToolbar announcement', () => {
+  it('announces the selected count in a polite live region that stays mounted', () => {
+    const { rerender } = render(<TableToolbar selectedCount={0}>7 appointments</TableToolbar>)
+    const region = document.querySelector('[data-slot="table-toolbar"] [aria-live="polite"]')!
+    expect(region).toBeEmptyDOMElement()
+    rerender(<TableToolbar selectedCount={2}>7 appointments</TableToolbar>)
+    expect(document.querySelector('[data-slot="table-toolbar"] [aria-live="polite"]')).toBe(region)
+    expect(region).toHaveTextContent('2 selected')
+  })
+})

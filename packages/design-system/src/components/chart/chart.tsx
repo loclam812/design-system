@@ -163,6 +163,7 @@ export interface SparklineProps {
  * - Put it under a key figure (DescriptionItem `chart`); the figure and its change text carry the numbers, the sparkline only the shape.
  * - One series, in the brand colour. `label` names the figure for screen readers.
  * - Words come in `chartLabels` (sparklineSummary).
+ * - Accessibility: `role="img"` named by a spoken summary of the shape (`label`, first and last value, high and low); the numbers themselves live in the figure beside it.
  */
 export function Sparkline({ label, values, formatValue, locale, className, chartLabels }: SparklineProps) {
   if (values.length < 2) return null
@@ -207,6 +208,7 @@ export interface BarChartProps extends ChartStateProps {
  * - Loading, error with `onRetry`, and empty are built in.
  * - In right-to-left the plot stays left to right; ← → follow the plot, not the reading direction.
  * - Words come in `chartLabels` (loading, error, retry, emptyTitle, emptyDescription, chart, table, view, barSummary).
+ * - Accessibility: The plot is a focusable `group` named by the title and a summary; ← → ↑ ↓, Home and End step through the bars and Esc clears. The bar reached is read from a polite live region and as the group's description. Chart | Table shows the same data as a table; loading and error are `status` text.
  */
 export function BarChart({ title, data, formatValue, locale, labelHeading = 'Label', valueHeading = 'Value', className, chartLabels, ...state }: BarChartProps) {
   const format = formatValue ?? defaultFormat(locale)
@@ -308,6 +310,7 @@ export interface LineChartProps extends ChartStateProps {
  * - Hover or ← → reads every series at a point; Chart | Table shows the data as a table. Loading, error with `onRetry`, and empty are built in.
  * - In right-to-left the plot stays left to right; ← → follow the plot, not the reading direction.
  * - Words come in `chartLabels` (loading, error, retry, emptyTitle, emptyDescription, chart, table, legend, noData, view, lineSummary).
+ * - Accessibility: The plot is a focusable `group` named by a summary of the series; ← → ↑ ↓, Home and End step through the points and Esc clears, reading every series at the point in a polite live region. Chart | Table shows the same data as a table; the legend is a labelled list; loading and error are `status` text.
  */
 export function LineChart({ title, labels, series, formatValue, locale, labelHeading = 'Label', className, chartLabels, ...state }: LineChartProps) {
   const format = formatValue ?? defaultFormat(locale)

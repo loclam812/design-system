@@ -14,6 +14,7 @@ export function TooltipProvider({ delayDuration = 300, ...props }: ComponentProp
  * Rules:
  * - Tooltip: a short label for an icon-only control. Shows on hover and on keyboard focus. Never holds buttons or links.
  * - Wrap the app (or the area) once in TooltipProvider; the open delay is 300ms.
+ * - Accessibility: `role="tooltip"`, linked to its trigger by `aria-describedby` while open; it opens on keyboard focus as well as on hover, and Escape closes it; it holds no focusable content, so the trigger needs its own accessible name.
  */
 export function TooltipContent({ className, sideOffset = 6, ...props }: ComponentProps<typeof TooltipPrimitive.Content>) {
   return (

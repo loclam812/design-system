@@ -24,6 +24,7 @@ export const toast: typeof sonnerToast = Object.assign(keep(sonnerToast), {
  * - A toast with an `action` (Undo) stays until people act or close it.
  * - Bottom right, at most 3 stacked.
  * - Render one Toaster near the app root; call `toast.success('Saved')` from anywhere.
+ * - Accessibility: Sonner renders one `region` named "Notifications" that is a polite live region (`aria-live="polite"`), so each toast is announced without taking focus; Alt+T moves focus into it; a toast with an `action` has real buttons (the action and a close button named "Close toast") and stays until used; the status icons are hidden from assistive tech, and the words carry the meaning, not the colour.
  */
 export function Toaster({ toastOptions, ...props }: ToasterProps) {
   return (

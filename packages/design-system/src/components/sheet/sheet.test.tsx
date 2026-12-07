@@ -70,3 +70,15 @@ describe('Sheet', () => {
     expect(screen.getByRole('button', { name: 'Schließen' })).toBeInTheDocument()
   })
 })
+
+describe('Sheet focus', () => {
+  it('keeps Tab inside the open sheet', async () => {
+    const user = userEvent.setup()
+    render(<Example />)
+    await user.click(screen.getByRole('button', { name: 'Open' }))
+    for (let press = 0; press < 5; press++) {
+      await user.tab()
+      expect(screen.getByRole('dialog')).toContainElement(document.activeElement as HTMLElement)
+    }
+  })
+})

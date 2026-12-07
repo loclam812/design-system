@@ -104,6 +104,7 @@ export function DateRangePanel({
  * - The input shows the range in words, and asks for the end date while it is missing.
  * - Values are local calendar dates; never serialise them with `toISOString()` (use `toLocalDateString`).
  * - Closing the popover after only the start click leaves `{ from }` as the value; treat a missing `to` as incomplete.
+ * - Accessibility: the trigger is a `combobox` with `aria-haspopup="dialog"` and `aria-expanded`, named by `aria-label`, `aria-labelledby` or the Field label, and its text is the range in words; Enter or Space opens a popover with focus in the calendar, and Escape closes it and returns focus to the trigger; presets are buttons whose `aria-pressed` marks the matching range; the calendar icon is hidden.
  */
 export function DateRangePicker(allProps: DateRangePickerProps) {
   const {

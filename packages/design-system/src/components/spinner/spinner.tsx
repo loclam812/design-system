@@ -9,6 +9,9 @@ export interface SpinnerProps extends ComponentProps<'span'> {
 /**
  * Spinner for actions or content with an unknown layout. Use Skeleton when the layout is known.
  * It stays invisible for its first 300ms (`delay`), so a fast load never flashes it.
+ *
+ * Rules:
+ * - Accessibility: Decorative: `aria-hidden`, no role and no live region, so the caller announces the wait (`aria-busy` on the control, or a `role="status"` text).
  */
 export function Spinner({ className, delay = 300, ...props }: SpinnerProps) {
   const [shown, setShown] = useState(delay <= 0)

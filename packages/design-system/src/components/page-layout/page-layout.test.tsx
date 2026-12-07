@@ -191,3 +191,12 @@ describe('DashboardLayout', () => {
     expect(container.querySelector('[data-slot=dashboard-layout-stats]')).toBeNull()
   })
 })
+
+describe('FormLayout accessibility', () => {
+  it('is a form landmark only when the caller names it', () => {
+    const { rerender } = render(<FormLayout header={<PageHeader title="Edit" />} actions={null}>fields</FormLayout>)
+    expect(screen.queryByRole('form')).toBeNull()
+    rerender(<FormLayout aria-label="Edit patient" header={<PageHeader title="Edit" />} actions={null}>fields</FormLayout>)
+    expect(screen.getByRole('form', { name: 'Edit patient' })).toBeInTheDocument()
+  })
+})

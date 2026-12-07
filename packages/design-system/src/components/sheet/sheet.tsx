@@ -32,6 +32,7 @@ export interface SheetContentProps extends ComponentProps<typeof SheetPrimitive.
  * - Always has an X (in SheetHeader), named from SheetHeader's `labels` (close). Primary action on the right in the footer.
  * - Closing with unsaved changes asks first, using the "Save changes?" AlertDialog.
  * - One level only. A sheet never opens another sheet.
+ * - Accessibility: A modal `dialog` named by SheetTitle; focus is trapped inside and returns to the trigger on close; Esc, a scrim click and the X (named from `labels`) close it.
  */
 export function SheetContent({ className, side, size, ...props }: SheetContentProps) {
   return (

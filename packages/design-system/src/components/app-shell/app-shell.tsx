@@ -35,6 +35,7 @@ export interface AppShellProps extends Omit<ComponentProps<'div'>, 'children'> {
  * - Tables use the full width; forms and reading content cap at about 720px.
  * - Error pages keep the AppShell around them, so navigation still works.
  * - Words come in `labels` (navigation: the drawer's title, close: its X).
+ * - Accessibility: The sidebar is an `aside` around a SideNav (`nav` named by `labels.main`), the app bar is the `header` (banner) and the page is `main`; the current SideNavItem has `aria-current="page"`; below 640px the menu button (named by `labels.openNavigation`, `aria-expanded`) opens the sidebar as a modal drawer named by `labels.navigation` that traps focus, closes with Escape, its close button or a chosen link, and returns focus to the menu button; the menu icon is hidden from assistive tech.
  */
 export function AppShell({ nav, appBar, labels, children, className, ...props }: AppShellProps) {
   const [drawerOpen, setDrawerOpen] = useState(false)

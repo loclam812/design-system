@@ -59,6 +59,7 @@ function matchesAccept(file: File, accept: string) {
  * - Pass `multiple={false}` for a single file; extra dropped files are rejected with "Only one file".
  * - Words come in `labels` (browse, onlyOneFile, typeNotAllowed, largerThan); `FileItem` takes its own `labels`.
  * - Presentational: the product owns the upload and feeds `FileItem` the state.
+ * - Accessibility: a real, visually hidden `input[type=file]` inside the `<label>` that is the drop zone, so Tab focuses it and Enter or Space opens the picker (dropping is a pointer extra, the picker is the keyboard path); it is named by the headline, described by `hint` and `aria-describedby`, and marks `aria-invalid` from `invalid` or Field; the upload icon is hidden.
  */
 export function FileUpload({ label, accept, maxSize, hint, multiple = true, invalid, onFiles, labels, className, id, disabled, 'aria-describedby': describedBy, ...props }: FileUploadProps) {
   const generatedId = useId()
@@ -167,6 +168,7 @@ export interface FileItemProps extends Omit<ComponentProps<'li'>, 'children'> {
 /**
  * Rules:
  * - Words come in `labels` (uploading, cancelUpload, remove, done, failed). A finished or failed file also says so in text for screen readers.
+ * - Accessibility: an `li` whose cancel or remove button is named for its file ("Cancel upload of x", "Remove x"); an uploading file shows a progress bar named "Uploading x"; a finished or failed file says "Done" or "Failed" in screen-reader text, so state is never colour or icon alone; file and state icons are hidden.
  */
 export function FileItem({ name, state, progress = 0, meta, error, onCancel, onRemove, labels, className, ...props }: FileItemProps) {
   const Icon = state === 'done' ? CheckCircle2 : state === 'error' ? TriangleAlert : FileText

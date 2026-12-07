@@ -79,12 +79,15 @@ Triggers an action. One primary per view; the rest secondary, outline or ghost.
 - A link (asChild) is never disabled or loading; render a Button without asChild for those states.
 - `variant="link"` is a text action inside a sentence or beside a field label ("Forgot password?"). To go to another page, use Link. It takes the sentence's size; `size` and `iconOnly` do not change it. Its hit area is 24px high.
 - The link variant never shows a spinner: `loading` only disables it. Confirm the action with a toast.
+- Accessibility: A native `button`, so Tab reaches it and Enter or Space activates it; its text is its name, and an icon-only button needs an `aria-label`. While loading it stays focusable with `aria-busy` and `aria-disabled`, keeps its label as the name and hides the spinner from assistive tech.
 
 ### ButtonGroup
 
 Joins related buttons into one segmented bar, such as calendar navigation.
 
 `dist/components/button/button.d.ts`
+
+- Accessibility: a `group`; name it with `aria-label`. Each button keeps its own Tab stop and its own name.
 
 ### Field
 
@@ -100,6 +103,7 @@ Wires a label, control, help text and error message together, with the right ARI
 - On submit with errors, focus moves to the first invalid field. Long forms (taller than one screen) also get an error summary at the top that links to each field.
 - Disabled means it cannot change right now; the help text says why.
 - Spacing: 6px label to control, 6px control to message when one shows, 16px between fields.
+- Accessibility: FieldLabel is a `<label for>` and FieldControl gives the control `id`, `aria-labelledby`, `aria-describedby` (the message), `aria-invalid` for an error only, `aria-required`, and `aria-busy` while validating or busy; the message slot is a polite live region, so an error, warning or success that appears is announced; the message icons are hidden.
 
 ### SettingRow
 
@@ -113,6 +117,7 @@ One setting that applies on change: title and description on the left, its contr
 - Stack rows directly inside a FormSection; rows are divided by a line, and the last row has none.
 - When the row is too narrow, the control wraps under the text.
 - Set `loading` while a change saves; on failure put the control back and show `toast.error`.
+- Accessibility: built on Field: the title is the control's `<label>` (a click on it toggles a Switch) and the description is its `aria-describedby`; `loading` sets `aria-busy` on the control and blocks input while it keeps focus, with the spinner hidden from assistive tech; `contextualHelp` sits outside the label.
 
 ### Label
 
@@ -122,6 +127,7 @@ The always-visible caption above a control, with a required marker.
 
 - The label is always visible above the control. A placeholder is an example, never the label.
 - Required fields carry a red *.
+- Accessibility: a native `<label>` bound to its control, so it names the control and a click on it focuses the control; the required asterisk is hidden from assistive tech, so the control itself must carry `required` or `aria-required`.
 
 ### Input
 
@@ -131,6 +137,7 @@ Single-line text input and multi-line Textarea.
 
 - Disabled means it cannot change right now; the field's help text says why.
 - Every focusable part has the same focus: a 2px ring with a soft glow, drawn inside where an edge would clip the glow. It is the library's signature; do not override it per product. A custom focusable element takes `focusRing`.
+- Accessibility: A native `input` or `textarea`, so its role, keys and `disabled` or `readonly` states are the browser's; it needs a name from a Field label or `aria-label` (a placeholder is not a name); `aria-invalid` is passed through and turns the border red.
 
 ### SearchField
 
@@ -142,6 +149,7 @@ Narrows the list on the page by text: waits for typing to stop, searches at once
 - The search runs 300ms after typing stops and at once on Enter; a slow server sets `searching`, and the field never locks.
 - The clear button and Escape empty a filled field and keep focus there; Escape on an empty field passes on, so a dialog around it closes.
 - Name it with `aria-label` or a Field label ("Search orders"); a placeholder is only an example.
+- Accessibility: A native `type="search"` input (`role="searchbox"`), named by `aria-label` or a Field label; the clear button is named by `labels.clear` ("Clear search") and exists only while the field is filled; Enter searches at once, Escape empties a filled field and keeps focus in it, and on an empty field passes on to the dialog around it; IME composition is ignored; the search icon is hidden from assistive tech. `searching` swaps in a decorative Spinner and the result count is not announced, so the page announces both.
 
 ### NumberInput
 
@@ -158,6 +166,7 @@ An exact number in the person's own format: raw while typing, formatted on blur,
 - In a setting that applies on change, save in `onValueCommit` (blur, Enter, + or −) when the value is valid; otherwise put the last saved value back and say why with `toast.error`, as SettingsLayout rules.
 - Wrap it in FieldControl like any field; `name` submits the plain number.
 - The words of − and + come in `labels` (decrease, increase).
+- Accessibility: A text input with `role="spinbutton"`, named by a Field label or `aria-label`, exposing `aria-valuenow` (left out when empty or not a number), `aria-valuemin`, `aria-valuemax` and `aria-valuetext` (the shown text); ↑ ↓ step, Shift with them ten steps, Enter commits; the `stepper` buttons are named by `labels` (Decrease, Increase), skipped by Tab and never take focus from the field, and disable at the limits; the unit is read only if it is in the label.
 
 ### OtpInput
 
@@ -173,6 +182,7 @@ A one-time code as separate digit boxes, with paste and keyboard navigation.
 - Inside DirectionProvider in right-to-left, ← and → swap so → still moves toward the last box.
 - `id` lands on the first box, so a Field label's `htmlFor` focuses it; the group itself takes no `id`.
 - Show a wrong or expired code as a Field error and focus the first box by focusing the group (`ref.current?.focus()`).
+- Accessibility: A `group` (name it with a Field label or `aria-label`) of single-digit inputs, each named "Digit n of N"; ← → Home and End move between boxes, Backspace and Delete edit. `aria-invalid` and `aria-required` reach every box, not the group, and `aria-describedby` reaches the group and every box; while `loading` the group is `aria-busy` and the boxes keep focus.
 
 ### InputGroup
 
@@ -189,6 +199,7 @@ An input with a leading icon, a unit, a clear button, or a password toggle.
 - A character count shows when a limit exists; it replaces nothing and sits in the message slot.
 - The password toggle goes only on password fields, after the library Input (a raw input does not react). Never start with the password revealed.
 - The toggle keeps one label ("Show password"); its pressed state, not a changing name, says whether the password is visible.
+- Accessibility: The icon and unit addon are hidden from assistive tech, so the field's own label names it (with the unit); the clear button is named "Clear" and returns focus to the input; the password toggle keeps one name, exposes its state with `aria-pressed`, is disabled with its input and hides the password again on submit.
 
 ### Checkbox
 
@@ -199,6 +210,7 @@ A yes/no choice, with an indeterminate state for select-all lists.
 - For independent options; each one can be on or off. A list of up to about 7; from 8, or when search helps, use MultiSelect.
 - Indeterminate only on a parent "select all" when some children are checked.
 - Pass `label` so the whole label is clickable, not only the box. An optional muted `description` sits under the label, outside the `<label>`: clicking it does not toggle the box. With `label`, `className` styles the whole row (for example `col-span-full`); without it, the box. Without `label`, name the box with `aria-label` or wrap it in your own `<label>`.
+- Accessibility: role `checkbox`; Tab reaches it and Space toggles it; the indeterminate state is exposed as `aria-checked="mixed"`; `aria-invalid` marks an error. `label` names it and `description` is linked with `aria-describedby`.
 
 ### RadioGroup
 
@@ -209,6 +221,7 @@ Pick exactly one option from a short, always-visible list.
 - One choice from 2 to 5 options. More than 5: use Select.
 - A disabled option says why, for example "fully booked".
 - The group needs a name: inside Field it is labelled by the field label, otherwise pass `aria-label` or `aria-labelledby`.
+- Accessibility: `role="radiogroup"` named by `aria-label`, `aria-labelledby` or the Field label; each item is a `radio` named by its `label` (a real `<label>`, so a click on it selects) and described by `description`; the arrow keys move focus and select, skipping disabled items.
 - **RadioGroupItem**: Pass `label` so the whole label is clickable, not only the dot. An optional muted `description` sits under the label, outside the `<label>`: clicking it does not select the item. With `label`, `className` styles the whole row; without it, the dot. Without `label`, name the item with `aria-label`.
 
 ### Switch
@@ -221,6 +234,7 @@ Turns a setting on or off immediately.
 - If the change waits for Save, use a Checkbox instead.
 - While the change saves, set `loading`: the switch keeps focus but takes no input until it ends.
 - Mirrors in right-to-left when wrapped in DirectionProvider: the thumb travels toward the end of the line.
+- Accessibility: `role="switch"` with `aria-checked`, named by its label or `aria-label`; one Tab stop, and Space toggles it; `loading` sets `aria-busy` and `aria-disabled`, keeps focus, and ignores Space and clicks; the spinner is hidden from assistive tech; `disabled` takes it out of the Tab order.
 
 ### SegmentedControl
 
@@ -231,6 +245,7 @@ Switches between 2 to 5 views of the same content, with one always active.
 - SegmentedControl switches between 2 to 5 views of the same content (Day / Week / Month). It acts at once, with no Save.
 - More than 5 options, or a choice inside a form: use RadioGroup or Select.
 - It always has one active item: pass `value` or `defaultValue` (required by the type); clicking the active item does nothing.
+- Accessibility: a `radiogroup` of `radio` items, one always checked, named by the `aria-label` or `aria-labelledby` you pass; the group is one Tab stop, the arrow keys move focus between items, and Space or Enter selects the focused one at once; a disabled item is skipped; the sliding thumb is hidden from assistive tech.
 
 ### ToggleGroup
 
@@ -239,6 +254,7 @@ A row of toggles where any number can be on, such as opening days.
 `dist/components/segmented-control/segmented-control.d.ts`
 
 - ToggleGroup turns several options on or off (opening days). Each button is independent.
+- Accessibility: a `toolbar` (Radix renders `type="multiple"` as one) named by the `aria-label` you pass, of buttons each with `aria-pressed`; the group is one Tab stop, the arrow keys move focus between buttons, and Space or Enter toggles the focused one on its own.
 
 ### Select
 
@@ -248,6 +264,7 @@ Choose one option from a list that opens on demand.
 
 - Select for more than 5 options, RadioGroup for fewer.
 - The open list marks the current value with a check. Unavailable options stay in the list, disabled, with the reason.
+- Accessibility: A Radix `combobox` trigger opening a `listbox` of `option`s: Enter, Space or ↓ opens it, arrow keys move, Enter picks; disabled options stay listed and cannot be picked. `aria-invalid` and `aria-required` reach the trigger, which a Field label names.
 
 ### Slider
 
@@ -256,6 +273,7 @@ Pick a number or range by dragging, with keyboard steps.
 `dist/components/slider/slider.d.ts`
 
 - Slider only when an approximate value is fine, and the current value is always shown.
+- Accessibility: each thumb is a `slider` with `aria-valuenow`, `aria-valuemin` and `aria-valuemax`, named by `thumbLabels`, `aria-label`, `aria-labelledby` or the Field label, and is its own Tab stop; the arrow keys change the value by `step`, and Home and End jump to the ends; `id`, `aria-describedby`, `aria-invalid` and `aria-required` sit on the thumb.
 
 ### Combobox
 
@@ -266,6 +284,7 @@ A searchable select for long or grouped lists.
 - Use when the list is long (more than about 10) or needs search. It holds one value; for several, use MultiSelect.
 - Controlled: once `value` has held a string, `undefined` means no pick and shows the placeholder.
 - Group headers for categories; ↑ ↓ and Enter work without a mouse.
+- Accessibility: The trigger is a button with `role="combobox"` and `aria-expanded`, named by `aria-label` or a Field label; Enter or Space opens a popover (a `dialog` named like the search input) with a search input named by `searchLabel` and a `listbox` of `option`s; focus goes to the search on open and back to the trigger on close; ↑ ↓ move the highlight, Enter picks and Escape closes; while `loading` the trigger keeps focus, is `aria-busy` and `aria-disabled` and does not open; icons are hidden from assistive tech. The empty text is announced politely: it appears inside a `role="status"` that is already mounted.
 
 ### MultiSelect
 
@@ -280,6 +299,7 @@ Pick several values from a searchable list; the picks show as removable chips.
 - Free text only with `creatable` (tags): an "Add "…"" row appears when nothing matches exactly. Without it, values come only from `options`.
 - Words come in `labels` (remove, noResults, selectedOption, selected, more, upTo, add, clear).
 - Wrap it in FieldControl like any field; errors show under it (form validation rule).
+- Accessibility: The trigger is a button with `role="combobox"` and `aria-expanded`, named by `aria-label` or a Field label; the chip × is a pointer shortcut hidden from assistive tech, so keyboard users remove with Backspace on the closed trigger or by unpicking in the list; Enter or Space opens a popover (a `dialog` named like the search input) with a search input and a `listbox` whose options carry `aria-checked` and the hidden text "selected" (`labels.selectedOption`); ↑ ↓ move, Enter toggles and the list stays open, Escape closes; focus goes to the search on open, back to the trigger on close and to the search after Clear; while `loading` the trigger keeps focus, is `aria-busy` and `aria-disabled` and does not open. "No results" is announced politely: it appears inside a `role="status"` that is already mounted; the selected count is not announced.
 
 ### DatePicker
 
@@ -293,6 +313,7 @@ Pick a single date from a popover calendar.
 - Clicking the selected day keeps it; there is no clear action. A product that needs one controls the picker and renders its own clear button that sets `value={null}` (the placeholder shows). `value={undefined}` means uncontrolled.
 - Uncontrolled use: pass `defaultValue`. Pass `name` to submit the value with a form.
 - For dates far from today (date of birth), pass `calendarProps={{ captionLayout: 'dropdown', startMonth, endMonth }}`.
+- Accessibility: The trigger is a `combobox` with `aria-haspopup="dialog"` and `aria-expanded`, named by its Field label and reading the chosen date; Enter opens the calendar, a dialog named by `placeholder`, with focus on the selected day, arrow keys move between days, and Esc or a pick closes it and returns focus to the trigger.
 
 ### DateRangePicker
 
@@ -305,6 +326,7 @@ Pick a start and end date, with quick presets.
 - The input shows the range in words, and asks for the end date while it is missing.
 - Values are local calendar dates; never serialise them with `toISOString()` (use `toLocalDateString`).
 - Closing the popover after only the start click leaves `{ from }` as the value; treat a missing `to` as incomplete.
+- Accessibility: the trigger is a `combobox` with `aria-haspopup="dialog"` and `aria-expanded`, named by `aria-label`, `aria-labelledby` or the Field label, and its text is the range in words; Enter or Space opens a popover with focus in the calendar, and Escape closes it and returns focus to the trigger; presets are buttons whose `aria-pressed` marks the matching range; the calendar icon is hidden.
 
 ### TimePicker
 
@@ -316,6 +338,7 @@ Pick a time from a list of slots, some of which can be unavailable.
 - Slot length comes from what is being booked (15 minutes in the demo).
 - Times use 24-hour format, tabular figures.
 - Arrow keys move between free slots (left and right by one, up and down by a row; ← → swap in right-to-left inside DirectionProvider), Home and End jump to the first and last free slot.
+- Accessibility: the trigger is a `combobox` with `aria-haspopup="dialog"` and `aria-expanded`, named by `aria-label`, `aria-labelledby` or the Field label; opening puts focus on the selected slot, else the first free one; the slots are a `listbox` named "Time slots" (`labels.slots`) of `option` buttons with `aria-selected`, one Tab stop; the arrow keys, Home and End move between free slots; a booked slot is `disabled`, named "09:00 booked" (`labels.booked`) and struck through, so it is not colour alone; Escape closes and returns focus to the trigger; the clock icon is hidden.
 
 ### Calendar
 
@@ -328,6 +351,7 @@ The month grid behind the date pickers, for single dates or ranges.
 - Selected values are local calendar dates (midnight in the user's time zone). Never serialise them with `toISOString()`; use `toLocalDateString` from date-picker.
 - Inside DirectionProvider in right-to-left, the grid, the arrow keys and the month chevrons mirror.
 - Today has a dot under the number (light on a filled day, dark inside a range), the selected day a primary fill, and days outside the month are muted.
+- Accessibility: A `grid` named by its month and year, each day a button named by its full date; the grid is one Tab stop, arrow keys move by day and week, Home moves to the start of the week and PageUp or PageDown to another month (arrows mirror in right-to-left); the previous and next month buttons are named and their chevrons are hidden from assistive tech.
 
 ### FileUpload
 
@@ -342,7 +366,9 @@ A drop zone with per-file progress rows for uploads.
 - Pass `multiple={false}` for a single file; extra dropped files are rejected with "Only one file".
 - Words come in `labels` (browse, onlyOneFile, typeNotAllowed, largerThan); `FileItem` takes its own `labels`.
 - Presentational: the product owns the upload and feeds `FileItem` the state.
+- Accessibility: a real, visually hidden `input[type=file]` inside the `<label>` that is the drop zone, so Tab focuses it and Enter or Space opens the picker (dropping is a pointer extra, the picker is the keyboard path); it is named by the headline, described by `hint` and `aria-describedby`, and marks `aria-invalid` from `invalid` or Field; the upload icon is hidden.
 - **FileItem**: Words come in `labels` (uploading, cancelUpload, remove, done, failed). A finished or failed file also says so in text for screen readers.
+- **FileItem**: Accessibility: an `li` whose cancel or remove button is named for its file ("Cancel upload of x", "Remove x"); an uploading file shows a progress bar named "Uploading x"; a finished or failed file says "Done" or "Failed" in screen-reader text, so state is never colour or icon alone; file and state icons are hidden.
 
 ### Stepper
 
@@ -357,6 +383,7 @@ Where a person is in a flow of several screens: the full step list, or "Step n o
 - Only done steps can be chosen, through `onStepSelect`; values the person typed are kept when they go back.
 - A server error on the last step shows an Alert above its fields and keeps every value.
 - In another language, pass `labels` with its `nav`, `step` and `done` words (for example "Schritt 2 von 3"); never rebuild the text around it.
+- Accessibility: A `nav` named by `labels.nav` holding an ordered list; the current step has `aria-current="step"`, done steps are buttons named "<step>, done" only with `onStepSelect`, and upcoming steps are plain text. Markers and connectors are hidden; the compact bar is a progress named "Step n of N"; a polite live region announces a step change after the first render.
 
 ### Progress
 
@@ -366,6 +393,8 @@ A bar for known progress, plus a Spinner for unknown waits.
 
 - Pass a value whenever the work can be measured (an upload, the steps of an import); `null` only while it cannot.
 - Under reduced motion an unknown amount shows a still bar in the middle.
+- Accessibility: `role="progressbar"` with `aria-valuemin` 0, `aria-valuemax` and `aria-valuenow` (clamped to that range); `null` leaves `aria-valuenow` out, which reads as indeterminate; name it with `aria-label` or `aria-labelledby` (what is progressing); no keys and no focus, and changes are not announced, so the result goes to a Toast or a `role="status"` text.
+- **Spinner**: Accessibility: Decorative: `aria-hidden`, no role and no live region, so the caller announces the wait (`aria-busy` on the control, or a `role="status"` text).
 
 ### Form validation
 
@@ -381,6 +410,7 @@ The form pattern: validate on submit, show errors inline, focus the first invali
 - On submit with errors, focus moves to the first invalid field. Long forms (taller than one screen) also get an error summary at the top that links to each field.
 - Disabled means it cannot change right now; the help text says why.
 - Spacing: 6px label to control, 6px control to message when one shows, 16px between fields.
+- Accessibility: FieldLabel is a `<label for>` and FieldControl gives the control `id`, `aria-labelledby`, `aria-describedby` (the message), `aria-invalid` for an error only, `aria-required`, and `aria-busy` while validating or busy; the message slot is a polite live region, so an error, warning or success that appears is announced; the message icons are hidden.
 
 ### Dialog
 
@@ -396,6 +426,7 @@ A modal window for forms and details. Esc, X and the scrim only close it.
 - For a decision that needs an answer (destructive or irreversible), use AlertDialog.
 - Words come in `labels` (close).
 - When Save sends a request, keep the dialog open until it ends: control `open`, set `loading` on Save and `disabled` on Cancel and the fields, and ignore `onOpenChange` while it runs. Close on success; on failure stay open and show the error.
+- Accessibility: `role="dialog"` named by DialogTitle and described by DialogDescription, modal so Tab stays inside; focus moves into it on open and returns to the trigger on close; Escape, the X and the scrim close it; the X is an icon button named "Close" (`labels.close`) with its icon hidden.
 
 ### CommandPalette
 
@@ -411,6 +442,7 @@ Jump to a page, open a record or run an action by typing, from anywhere with ⌘
 - Below 640px the palette fills the width at the top of the screen, with Cancel.
 - A `shortcut` on an item is a hint only; the product binds the key itself.
 - Words come in `labels` (tryAnother, cancel, noResults).
+- Accessibility: A modal dialog named by `label` (a visually hidden title); focus lands in the search field on open and Esc closes it. The trigger names its shortcut with `aria-keyshortcuts`; arrow keys move the highlight and Enter runs the item. Loading and error rows of a remote group are `status` text.
 - **CommandError**: Words come in `labels` (retry).
 
 ### AlertDialog
@@ -426,6 +458,7 @@ A modal that needs an answer: destructive or irreversible decisions.
 - Bold only the facts that decide the click, with AlertDialogFacts inside AlertDialogDescription: who, when, and what can't be undone.
 - One button only acknowledges. If the user need not stop, use a toast instead.
 - When the action sends a request, keep the dialog open until it ends: control `open`, call `event.preventDefault()` in the action's `onClick` (it closes the dialog otherwise), set `loading` on it and `disabled` on Cancel, and ignore `onOpenChange` while it runs. Close on success; on failure stay open and show the error.
+- Accessibility: role `alertdialog` named by AlertDialogTitle and described by AlertDialogDescription; focus is trapped inside, lands on Cancel (or the `autoFocus` action) on open and returns to the trigger on close; Esc cancels and the scrim does nothing; the optional X is named from `labels`.
 
 ### Sheet
 
@@ -438,6 +471,7 @@ A side panel for a record or a filter set, without leaving the page.
 - Always has an X (in SheetHeader), named from SheetHeader's `labels` (close). Primary action on the right in the footer.
 - Closing with unsaved changes asks first, using the "Save changes?" AlertDialog.
 - One level only. A sheet never opens another sheet.
+- Accessibility: A modal `dialog` named by SheetTitle; focus is trapped inside and returns to the trigger on close; Esc, a scrim click and the X (named from `labels`) close it.
 
 ### Popover
 
@@ -446,6 +480,7 @@ A small floating panel anchored to a trigger, for details and quick actions.
 `dist/components/popover/popover.d.ts`
 
 - Popover: interactive content. Opens on click and closes on Esc or a click outside.
+- Accessibility: A Radix `dialog` opened by its trigger (`aria-expanded`); focus moves into the content on open, and Esc or a click outside closes it and returns focus to the trigger. Name the content with `aria-label` or `aria-labelledby`.
 
 ### Tooltip
 
@@ -455,6 +490,7 @@ A short label for an icon-only control, shown on hover and focus.
 
 - Tooltip: a short label for an icon-only control. Shows on hover and on keyboard focus. Never holds buttons or links.
 - Wrap the app (or the area) once in TooltipProvider; the open delay is 300ms.
+- Accessibility: `role="tooltip"`, linked to its trigger by `aria-describedby` while open; it opens on keyboard focus as well as on hover, and Escape closes it; it holds no focusable content, so the trigger needs its own accessible name.
 
 ### ContextualHelp
 
@@ -468,6 +504,7 @@ A ? after a field label or setting title that opens a short explanation, with at
 - The panel holds a `title`, one to three sentences and at most one Link; no controls, images or lists. It is at most 280px wide and stays 16px inside the viewport.
 - It stays enabled when its field is disabled, so it can say why. Opening one closes any other.
 - Words come in `labels` (trigger).
+- Accessibility: an icon button named "About <label>" (`labels.trigger`) opens a popover dialog named by its `title`; Enter, Space or a click opens it, focus moves into the panel, Escape returns focus to the button, and Tab or Shift+Tab out of the panel closes it and continues from the button; the ? icon is hidden; it stays enabled when its field is disabled.
 
 ### DropdownMenu
 
@@ -478,6 +515,7 @@ A menu of actions or view options opened from a button.
 - For actions. Choosing a value is a Select.
 - The destructive item comes last, after a separator, in red (`variant="danger"`). It opens a confirm dialog.
 - Row actions: leave out an action that does not apply to the row, rather than disabling it, since keyboard users skip disabled items without knowing why. When no action applies, leave out the menu button.
+- Accessibility: Radix `menu` opened from its trigger button: Enter opens, arrow keys move, Enter selects, Esc closes and returns focus to the trigger; checkbox items are `menuitemcheckbox`. Name an icon-only trigger with `aria-label`.
 
 ### Toaster
 
@@ -490,6 +528,7 @@ Short, non-blocking feedback after an action. Mount one Toaster, call toast().
 - A toast with an `action` (Undo) stays until people act or close it.
 - Bottom right, at most 3 stacked.
 - Render one Toaster near the app root; call `toast.success('Saved')` from anywhere.
+- Accessibility: Sonner renders one `region` named "Notifications" that is a polite live region (`aria-live="polite"`), so each toast is announced without taking focus; Alt+T moves focus into it; a toast with an `action` has real buttons (the action and a close button named "Close toast") and stays until used; the status icons are hidden from assistive tech, and the words carry the meaning, not the colour.
 
 ### Tabs
 
@@ -499,6 +538,7 @@ Switches between views of one object without leaving the page.
 
 - Switch between views of the same object. Never for the steps of a flow.
 - ← → move between tabs; Tab moves into the panel.
+- Accessibility: Radix `tablist`, `tab` and `tabpanel`; the list is one Tab stop, ← → move between tabs (disabled ones are skipped) and Tab moves into the panel; the active tab has `aria-selected`.
 
 ### Link
 
@@ -511,6 +551,7 @@ Goes to another page, record or site: underlined inside a sentence, marked when 
 - `target="_blank"` adds an ↗ icon, a note for screen readers and `rel="noopener noreferrer"`. Open a new tab only for another site.
 - A link is never disabled: when the destination is not available, show plain text instead.
 - For client-side routing, pass the router's link as the child with `asChild`.
+- Accessibility: A native `a` named by its text; a link with `target="_blank"` (not with `asChild`) adds a hidden "(opens in a new tab)" note (from `labels`) and hides the ↗ icon from assistive tech.
 
 ### Breadcrumb
 
@@ -522,6 +563,7 @@ Shows where a page sits in the hierarchy and links back up.
 - Hidden on top-level pages.
 - `className` styles the inner list; other props go to the nav.
 - Words come in `labels` (breadcrumb).
+- Accessibility: a `nav` landmark named "Breadcrumb" (`labels.breadcrumb`) around an ordered list; the last item is `aria-current="page"` and not a link; each link is a Tab stop followed with Enter; the `/` separators are CSS content, not DOM text.
 
 ### Pagination
 
@@ -536,6 +578,7 @@ Moves through long lists page by page, collapsing distant pages.
 - In right-to-left (inside DirectionProvider) the previous and next chevrons mirror.
 - Words come in `labels` (navigation, previousPage, nextPage, page, count).
 - Focus stays on the clicked control after re-render; if that control becomes disabled, focus moves to the current page.
+- Accessibility: a `nav` named "Pagination" (`labels.navigation`) of buttons named "Previous page", "Next page" and "Page n", each a Tab stop; the current page is `aria-current="page"`; an unavailable Previous or Next is `disabled`; the "…" gaps are hidden; focus stays on the clicked control after a page change, or moves to the current page when that control becomes disabled; the page count (`showCount`) is a polite live region, so a page change is announced.
 
 ### NotificationCenter
 
@@ -550,6 +593,7 @@ A bell in the app bar with the unread count, opening a panel of notifications th
 - Newest first under day headings, with times like Timeline. Pass about 20, then `onShowOlder`.
 - Loading, error and "You're all caught up" are built in. New notifications update the counter; this piece shows no toast.
 - Words come in `labels` (bell, unread, markAllRead, loading, error, retry, emptyTitle, emptyDescription, showOlder).
+- Accessibility: The bell is a button named "Notifications, N unread" with the exact count (the badge is hidden); the panel is a `dialog` labelled by its heading. Focus moves to the first notification on open and back to the bell on Esc; unread items start with hidden "Unread:" text; loading and error are `status` text.
 
 ### DescriptionList
 
@@ -566,6 +610,7 @@ Label and value pairs for detail pages, and the key figures of a dashboard with 
 - Words come in `labels` on DescriptionItem (up, down, better, worse), each holding its own punctuation and spacing.
 - `action` is one link to the list behind the figure, such as `<Link href="/queue">Open the queue</Link>`.
 - `chart` holds a Sparkline under the value: the figure's shape over time, never a second number.
+- Accessibility: A native `dl` with a `dt` and a `dd` per item, grouped in `div`s, so a screen reader reads each term with its definition; the trend arrow is hidden and replaced by the words "up" or "down", and `tone` adds "better" or "worse" (all from `labels`), so colour never carries the change alone; it takes no focus of its own, and an `action` link is the caller's.
 
 ### Charts
 
@@ -579,15 +624,18 @@ Sparkline, BarChart and LineChart: the shape of a figure, a comparison and a tre
 - **LineChart**: Hover or ← → reads every series at a point; Chart | Table shows the data as a table. Loading, error with `onRetry`, and empty are built in.
 - **LineChart**: In right-to-left the plot stays left to right; ← → follow the plot, not the reading direction.
 - **LineChart**: Words come in `chartLabels` (loading, error, retry, emptyTitle, emptyDescription, chart, table, legend, noData, view, lineSummary).
+- **LineChart**: Accessibility: The plot is a focusable `group` named by a summary of the series; ← → ↑ ↓, Home and End step through the points and Esc clears, reading every series at the point in a polite live region. Chart | Table shows the same data as a table; the legend is a labelled list; loading and error are `status` text.
 - **BarChart**: Use it to compare up to about 12 categories or buckets; fold the rest into "Other". Part of a whole is a bar too, never a pie.
 - **BarChart**: Bars start at zero; each row ends with its value. Sort by value unless the order means something (days, steps).
 - **BarChart**: One series, in the brand colour. Hover or ← → reads a bar; Chart | Table shows the data as a table.
 - **BarChart**: Loading, error with `onRetry`, and empty are built in.
 - **BarChart**: In right-to-left the plot stays left to right; ← → follow the plot, not the reading direction.
 - **BarChart**: Words come in `chartLabels` (loading, error, retry, emptyTitle, emptyDescription, chart, table, view, barSummary).
+- **BarChart**: Accessibility: The plot is a focusable `group` named by the title and a summary; ← → ↑ ↓, Home and End step through the bars and Esc clears. The bar reached is read from a polite live region and as the group's description. Chart | Table shows the same data as a table; loading and error are `status` text.
 - **Sparkline**: Put it under a key figure (DescriptionItem `chart`); the figure and its change text carry the numbers, the sparkline only the shape.
 - **Sparkline**: One series, in the brand colour. `label` names the figure for screen readers.
 - **Sparkline**: Words come in `chartLabels` (sparklineSummary).
+- **Sparkline**: Accessibility: `role="img"` named by a spoken summary of the shape (`label`, first and last value, high and low); the numbers themselves live in the figure beside it.
 
 ### Table
 
@@ -595,7 +643,19 @@ Dense rows with sorting, selection and a bulk-action toolbar.
 
 `dist/components/table/table.d.ts`
 
-- Words come in `labels` (selected: the count shown while rows are selected).
+- Presentation only. Sorting, filtering and data loading stay in each product; the table shows the sort direction and the selection.
+- Selecting rows swaps the toolbar for bulk actions in the same slot (TableToolbar), so the table never moves.
+- The header stays visible while the body scrolls (`stickyHeader` with `maxHeight`).
+- Row actions sit in the last column behind a ⋯ menu.
+- Amounts, counts and other numbers: `numeric` on the TableHead and on its TableCells, so the column and its header align right.
+- Filters above the table: a FilterBar in ListLayout's `toolbar`; it folds its filters into "Filters (n)" below 480px.
+- The wrapper scrolls, so it is a focusable region that needs an accessible name (`aria-label` or `aria-labelledby`).
+- While the data loads, TableLoading fills the body with skeleton rows, so the headers stay.
+- No results after a search or filter: a TableEmpty row holding an EmptyState, so the headers stay. Nothing yet (first use): an EmptyState in place of the table.
+- Row selection is the first column: TableSelectHead and TableSelectCell. The product keeps the selection; filtering to zero rows clears it.
+- A row that holds more (an order's line items) opens a TableDetailRow under it with a TableExpandCell; the detail spans every column. Child rows in the same columns (a tree table) are not supported.
+- Accessibility: the wrapper is a focusable `region` named by `aria-label` or `aria-labelledby`, so Tab reaches it and the arrow keys scroll it; headers are `th scope="col"`, a sortable one holds a button and sets `aria-sort`; a selected row sets `aria-selected`; the select checkboxes are named ("Select all rows", "Select <row>"); the expand button names its row and sets `aria-expanded` and `aria-controls`, and a closed detail row is `hidden`; TableLoading adds a `role="status"` text; TableToolbar announces the selected count in a polite live region; sort and chevron icons are hidden.
+- **TableToolbar**: Words come in `labels` (selected: the count shown while rows are selected).
 
 ### FilterBar
 
@@ -611,6 +671,7 @@ Narrows a list: a search, filters that show their value and a ×, and Clear all;
 - The count stays in ListLayout's `summary`; pass `results` for the Sheet's "Show n results". No match: a TableEmpty with Clear filters.
 - A filter whose options come from a server takes `loading`, and `error` with `onRetry`.
 - Words come in `labels` (filters, clearAll, close, showResults); each filter takes its own `labels` (remove, search, loading, error, retry, noResults, selected, selectedOption, clear, chooseEndDate).
+- Accessibility: the search is a `searchbox` named by `searchLabel`; each filter is a button that opens a popover and carries its value in its name ("Status: Shipped"), followed by a button named "Remove <label> filter" that returns focus to that trigger; Escape closes a popover; picked options are `aria-checked` and add "selected" for screen readers; loading and error rows are `role="status"`; Clear all moves focus to the search, or to the first filter or "Filters (n)" when there is none; below 480px the filters fold into a "Filters (n)" button that opens a Sheet dialog.
 
 ### Timeline
 
@@ -625,6 +686,7 @@ What happened to one record, who did it and when: newest first, grouped by day.
 - Pass about 20 events, then `onShowOlder` appends the next page; set `showingOlder` while it loads and `olderError` when it fails. Focus moves to the first older event once it loads.
 - Loading, error and empty are built in (`loading`, `error` with `onRetry`, no events); do not wrap it in another EmptyState.
 - Words come in `labels` (loading, error, retry, emptyTitle, emptyDescription, showOlder, olderError, showMore, showLess).
+- Accessibility: An `ol` named by `aria-label` of day groups, each with a nested `ol` of events; an event is an `article` with a `time` element (`dateTime`), and its marker is hidden from assistive tech; a long note's Show more is a button with `aria-expanded` and `aria-controls`; Show older is `loading` while it fetches and, when it brings events, focus moves to the first new one so it survives the button leaving; loading, error and a failed older page are `role="status"`, and the error has a Retry button.
 
 ### CommentThread
 
@@ -641,6 +703,7 @@ A conversation about one record: oldest first, one level of replies, edit and de
 - Only my comments get Edit and Delete. An edit marks the comment "(edited)"; a deleted comment with replies stays as "Comment deleted", without one it is removed.
 - Show a sent comment at once with `status: 'sending'`; on failure set `status: 'failed'`, which offers Retry and Delete. Never drop what people typed.
 - ⌘/Ctrl + Enter sends, Enter adds a line. Loading, error and empty are built in; do not wrap it in another EmptyState.
+- Accessibility: Comments are an `ol` named by `aria-label`, each an `article` with the author and a `time`, replies in a nested list, avatars hidden from assistive tech; the composer is a textarea named "Write a comment", "Reply to <name>" or the edit label (all from `labels`), where ⌘/Ctrl + Enter sends and Escape cancels a reply or edit; focus moves into the box when a reply or edit opens, back to the Reply link or actions button when it closes, and to the composer after a send or a confirmed or cancelled delete; delete and discard ask in an `alertdialog`; loading and error are `role="status"`. A failed send is announced politely: the sending text and the "Not sent" text share one `role="status"`; a sent comment is not announced.
 
 ### List
 
@@ -655,6 +718,7 @@ A short stack of items to open, act on or pick: one Tab stop, arrow keys, and �
 - Pass about 20 items, then `onShowMore`. A removed item fades out and focus moves to the next item, else the previous, else the empty state.
 - Loading shows skeleton rows; with no items it shows `empty` (an EmptyState).
 - It lays out by its own width (an `@container`), so give it a width: inside a shrink-to-fit parent (a centred grid cell) it would collapse.
+- Accessibility: A list with selectable rows, links or actions is one Tab stop; ↑ ↓, Home and End move between rows; a static list has no Tab stop. A selectable list is a `listbox` named by `label` of `option`s with `aria-selected` (`aria-multiselectable` for several), and Space picks. The ⋯ menu button is named by `actionsLabel`; ← → move into and out of it. Loading is `status` text.
 
 ### TreeView
 
@@ -669,6 +733,7 @@ Things that nest, to open, act on or pick: one Tab stop, arrow keys, children lo
 - Opening turns the chevron and fades the children in; closing is instant.
 - Each level indents 16px, 12px below 480px of the tree's own width (an `@container`, so give it a width). Long labels truncate and show the full label in a Tooltip.
 - All words come in `labels` (loading, error, retry, expand, collapse). No drag and drop.
+- Accessibility: `role="tree"` of `treeitem`s with `aria-level`, `aria-setsize`, `aria-posinset`, `aria-expanded` on parents, `aria-selected` (single) or `aria-checked` with `mixed` (multiple), and `aria-disabled`; name the tree with `aria-label` or `aria-labelledby` (required); one Tab stop, keys as above; the chevron, check box and icon are hidden from assistive tech; a loading row is a disabled treeitem, also announced by a polite `role="status"` beside the tree, and an error row is focusable with Retry on Enter; a truncated label also shows in a Tooltip on focus.
 
 ### Card
 
@@ -678,6 +743,7 @@ Groups one object and its actions on a raised surface.
 
 - One card groups one object.
 - A card that contains buttons is not clickable as a whole.
+- Accessibility: a plain container with no role or landmark of its own; CardTitle is a heading (`h3` by default, `headingLevel` 2 to 4) that names the card in the page outline; the card is not focusable or clickable as a whole, so each action inside is its own Tab stop.
 
 ### Tag
 
@@ -691,6 +757,7 @@ Short, user-defined labels on a record that people may remove or pick; one Tab s
 - A removed tag fades out before `onRemove` runs; a tag added later fades in.
 - Tags wrap; `maxRows` collapses them with "Show all (n)". Labels over 200px truncate and show the full text in a Tooltip.
 - All words come in `labels` (remove, showAll, showLess, empty, loading).
+- Accessibility: Read-only tags are a `list` of `listitem`s with no focus; with `selectionMode` the group is a horizontal `listbox` (`aria-multiselectable` for several) of `option`s named by their text, with `aria-selected`; with only `onRemove` it stays a `list` of focusable `listitem`s; removable tags carry `aria-keyshortcuts="Delete"` and `aria-disabled` when disabled; when focusable it is one Tab stop, where ← → (swapped in right-to-left) Home End move, Space or Enter selects (with `selectionMode`), and Delete or Backspace removes and moves focus to the next tag, else the previous, else the empty text; the × is a pointer shortcut hidden from assistive tech; tags beyond `maxRows` are `aria-hidden`; loading is a `role="status"` text.
 
 ### Badge
 
@@ -699,6 +766,7 @@ A compact status label with a semantic colour and a dot.
 `dist/components/badge/badge.d.ts`
 
 - Badge color follows status meaning: the same status has the same color in every product.
+- Accessibility: Static text with no role of its own, so the status is read from its words, never from colour alone; the dot is hidden from assistive tech.
 
 ### Avatar
 
@@ -706,7 +774,10 @@ A person as initials or an image, in sizes, tones and stacked groups.
 
 `dist/components/avatar/avatar.d.ts`
 
-- Words come in `labels` (more: the name of the "+N" overflow badge).
+- Avatars show 2 initials.
+- A group shows at most 3, then a count.
+- Accessibility: Static, no role of its own; a fallback name longer than its initials shows hidden initials and reads the full name to screen readers; an AvatarImage names the avatar through its own `alt`. In an AvatarGroup the "+N" badge is hidden text and reads "N more" (from `labels`).
+- **AvatarGroup**: Words come in `labels` (more: the name of the "+N" overflow badge).
 
 ### Alert
 
@@ -717,6 +788,7 @@ An inline message in info, success, warning or danger tone.
 - Inline and persistent, about the page or section it sits in. It never closes by itself.
 - `onDismiss` adds a × for an alert people may hide (a tip, a notice they have read); never for one about a problem that still blocks work. After it, move focus to the next heading or control.
 - Danger is for problems that block work, for example unsaved changes.
+- Accessibility: A plain block with no role, read in page order; `live` makes it `role="alert"` (danger, warning) or `role="status"` (info, success), announced when it appears after load (`role="status"` reliably only when mounted empty and filled later, otherwise use Toast); the dismiss × is a button named by `dismissLabel` ("Dismiss"), a Tab stop that Enter or Space activates, and focus is not moved afterwards, so the page moves it; the icon is hidden from assistive tech.
 
 ### EmptyState
 
@@ -727,6 +799,7 @@ Explains an empty list and offers the next step.
 - Say what is empty and why, then offer the one action that fills it.
 - First use: a primary action. No results: offer to clear the search or filters. No permission: say who can grant it, with no button.
 - One icon, no illustration on data screens.
+- Accessibility: Static content with no role or live region: the title is an `h3` by default (`headingLevel` 2 to 4), so match it to the heading above; the icon is hidden from assistive tech; the action is the caller's button or link and the only Tab stop.
 
 ### Accordion
 
@@ -737,6 +810,7 @@ Collapsible sections for secondary detail.
 - For long, secondary content the user opens when needed.
 - Information people must not miss (a safety warning, a contract term) starts open and is never hidden behind a closed section: use `type="multiple"` and list it in `defaultValue`.
 - Several sections can be open at once: use `type="multiple"`.
+- Accessibility: each title is a button inside a heading, with `aria-expanded` and `aria-controls`, and its open panel is a region named by the title; Tab reaches each title, Enter and Space open or close it, and the arrow keys, Home and End move focus between titles, skipping disabled ones; focus stays on the title; the chevron is hidden from assistive tech.
 
 ### Separator
 
@@ -746,6 +820,7 @@ A thin horizontal or vertical divider between related content.
 
 - Use a separator only when spacing alone cannot split the groups.
 - Decorative by default. Pass `decorative={false}` when it divides regions a screen reader should know about.
+- Accessibility: Decorative by default (`role="none"`, hidden from assistive tech); with `decorative={false}` it is `role="separator"`, with `aria-orientation` when vertical; no keys and no focus.
 
 ### ScrollArea
 
@@ -756,6 +831,7 @@ A bounded region that scrolls and stays keyboard reachable.
 - A ScrollArea bounds a list inside a panel. The main page content never gets a second scrollbar.
 - A scrollable region is focusable, so it scrolls with the keyboard; give it an accessible name.
 - Set the height on the root (for example `className="max-h-42"`).
+- Accessibility: The viewport is a focusable `region` (a Tab stop, so the keyboard can scroll it) named by the required `aria-label` or `aria-labelledby`.
 
 ### Skeleton
 
@@ -766,6 +842,7 @@ A placeholder with the shape of content that is still loading.
 - Skeleton when the layout is known (lists, cards). Spinner for actions or unknown layout.
 - Show after about 300ms, so fast loads do not flash.
 - The animation stops under reduced motion.
+- Accessibility: Decorative: `aria-hidden`, no role, no focus and no announcement, so the loading region around it carries `aria-busy` or a `role="status"` text; the pulse stops under reduced motion.
 
 ### AuthLayout
 
@@ -776,6 +853,7 @@ The sign-in frame: a brand panel beside the form column, with a header for the s
 - The frame for sign-in, register and password screens: a brand panel on the left, the form column on the right.
 - `logo` is an icon, shown in a tile; `brand` is the product name and names the panel for assistive technology. `headline` and `description` say what the product is for; `stat` is one key figure with its label; `footer` is one small line such as hosting or compliance.
 - Put an AuthHeader first in the form column, then the form.
+- Accessibility: the brand panel is an `aside` named by the brand text and is removed from assistive tech below 760px along with its content; the logo tile and the dot pattern are hidden; the form column is the `main` landmark (do not nest AuthLayout in another `main`); AuthHeader's title is the page `h1`, so the screen has one heading to name it.
 - **AuthHeader**: The title of an auth screen, with one muted sentence below it.
 - **AuthHeader**: The title is the page `<h1>` by default; use `headingLevel` only when the page already has one.
 
@@ -793,6 +871,7 @@ The application frame: side navigation, app bar and a responsive drawer.
 - Tables use the full width; forms and reading content cap at about 720px.
 - Error pages keep the AppShell around them, so navigation still works.
 - Words come in `labels` (navigation: the drawer's title, close: its X).
+- Accessibility: The sidebar is an `aside` around a SideNav (`nav` named by `labels.main`), the app bar is the `header` (banner) and the page is `main`; the current SideNavItem has `aria-current="page"`; below 640px the menu button (named by `labels.openNavigation`, `aria-expanded`) opens the sidebar as a modal drawer named by `labels.navigation` that traps focus, closes with Escape, its close button or a chosen link, and returns focus to the menu button; the menu icon is hidden from assistive tech.
 - **SideNav**: Words come in `labels` (main).
 - **SideNavItem**: One item per main section, with an icon. The item of the current section is `active`.
 - **SideNavItem**: Pass `asChild` with the router's link so navigation stays client-side.
@@ -807,6 +886,7 @@ Page padding and a header with breadcrumb, meta, secondary and primary actions.
 `dist/components/page/page.d.ts`
 
 - Padding 24px, 16px below 640px; 24px between the header and the content, on every page.
+- Accessibility: A plain `div` with no role; the `main` landmark comes from AppShell.
 - **PageHeader**: Title is the list name or the object name. The description or meta line sits under it.
 - **PageHeader**: One primary action, on the right. Secondary actions sit to its left and fold into ⋯ below 640px.
 - **PageHeader**: Below 480px the actions take a full row and the primary action stretches to the right edge, so the edges line up.
@@ -814,6 +894,7 @@ Page padding and a header with breadcrumb, meta, secondary and primary actions.
 - **PageHeader**: One h1 per page: use `headingLevel={2}` when the header sits inside a region that already has the page h1.
 - **PageHeader**: 24px from the header to the content, on every page.
 - **PageHeader**: Words come in `labels` (moreActions).
+- **PageHeader**: Accessibility: The title is the page heading, an `h1` or the level in `headingLevel`, with `tabIndex={-1}` so the page can focus it after a route change; the `breadcrumb` comes before it in reading order; secondary actions are outline buttons, and below 640px a button named by `labels.moreActions` (icon hidden) opens a menu of them with the menu's arrow keys, Escape and focus return; the primary action is the caller's.
 
 ### Page layouts
 
@@ -824,6 +905,7 @@ Ready frames for a dashboard, a list page, a form page, a detail page and a sett
 - **ListLayout**: Put a FilterBar alone in `toolbar` when the list has filters; a search with no filters is a SearchField that grows up to 320px. Below 480px the FilterBar folds its filters into "Filters (n)".
 - **ListLayout**: Children are the Table. When a search or filter matches nothing, keep the Table and put a TableEmpty in its body; an EmptyState replaces the Table only when there is nothing yet (first use).
 - **ListLayout**: Show `summary` and `pagination` only when there are rows; leave them out for an empty result.
+- **ListLayout**: Accessibility: The layouts are plain structure with no landmark or role of their own (AppShell supplies `main`); the page title comes from the header's heading. FormLayout renders a native `form`, which is a landmark only when named with `aria-label`; its action bar is a group named "Form actions".
 - **FormLayout**: Children are FormSections; the frame stacks them 24px apart in a column up to 768px wide.
 - **FormLayout**: `actions` holds Cancel (`type="button"`) and one submit button; validation runs in JS, so the form sets `noValidate`.
 - **FormLayout**: The frame fills its parent's height: the sections scroll above the ActionBar, which stays outside the scrolling area, so it never moves while the page scrolls or bounces. Make it the only child of a parent with a height, such as AppShell's main; put banners inside it, above the sections.
@@ -858,11 +940,12 @@ A review queue beside the open record: a list pane and a detail pane that scroll
 - The page h1 sits outside both panes (visually hidden with `sr-only` when the list title repeats it), so it stays when one pane shows; the list title is an h2 and the record title an h2.
 - `list` holds a SplitList of SplitListItems, links that put the record in the URL; `listHeader` holds the title with the count and a search. The list pane is 320px wide; the detail takes the rest.
 - `children` is the open record, or an EmptyState ("Choose an item to review it") when none is open; never open the first row by itself. With an empty queue, render no children: the list then takes the full width with its own EmptyState.
-- Choosing a row opens the record and moves focus to its heading; Back (below 768px) returns focus to the open row, which stays marked. The list is one Tab stop; the arrow keys, Home and End move between rows.
+- The page moves focus, not the component: after choosing a row, focus the record heading; after Back (below 768px), focus the open row, which stays marked. The list is one Tab stop; the arrow keys, Home and End move between rows.
 - With a filter on, the next record comes from the rows shown; when the open record is outside the filter, say so above it; when no row matches, show an EmptyState with Clear filter.
 - Below 768px one pane shows: the list, or the record when `detailOpen`. Pass the "Back to …" link in `back`, for example `<Link href="#inbox">Back to inbox</Link>`; the frame shows it only then.
 - An action that removes the record from the list opens the next one, moves focus to its heading and shows a toast; after the last one, the list shows its EmptyState.
 - The record pane reads and acts; editing opens a Dialog or the form page, so moving to another row never loses input.
+- Accessibility: The list pane is a `section` (region) named by `listLabel`; SplitList is a `ul` of links, one Tab stop (the open row, else the first), where ↑ ↓ Home End move between rows and the open row has `aria-current="page"`; below 768px the pane that is not shown is `display: none`, so it leaves the tab order and the accessibility tree; the component does not move focus to the record heading or back to the row, the page does.
 - **SplitListItem**: One title, one meta line and at most one Badge; the title truncates, never wraps the row taller.
 - **SplitListItem**: Mark the open record with `current`; keep the row a link so every record has a URL.
 
@@ -874,10 +957,12 @@ Groups related fields with a title, and pins save actions in an ActionBar.
 
 - Each section has a title and a short description on the left, fields on the right.
 - Fields cap at 560px, two per row, one per row below 480px.
+- Accessibility: a `group` named by its title heading (`h2` by default, `headingLevel` 2 to 4), with the description as plain text after it; it has no keys of its own.
 - **ActionBar**: Save state on the left, Cancel and the primary action on the right; a multi-step flow puts Cancel in `leading`, before the save state. In FormLayout it sits under the scrolling sections; on its own it sticks to the bottom of the scrolling area.
 - **ActionBar**: The primary button stays enabled. Clicking it shows the errors, as on the form validation page.
 - **ActionBar**: Leaving with unsaved changes asks first, using the "Save changes?" AlertDialog.
 - **ActionBar**: Words come in `labels` (formActions).
+- **ActionBar**: Accessibility: a `group` named "Form actions" (`labels.formActions`); the save state is a `role="status"` live region, so "Unsaved changes" is announced as it changes; the actions are ordinary Tab stops.
 
 ### StatePage
 
@@ -889,3 +974,4 @@ A full-page message for not found, no access and unexpected errors.
 - Server errors show a reference code, so support can find the request.
 - Error pages keep the AppShell around them, so navigation still works.
 - One h1 per page: use `headingLevel={2}` when the state sits inside a region that already has the page h1.
+- Accessibility: The title is the page heading, an `h1` or the level in `headingLevel`, followed by the code, description and actions in reading order; the icon is hidden from assistive tech; no live region; the heading has `tabIndex={-1}` and takes no focus by itself, so the page can focus it to announce a client-side route change.

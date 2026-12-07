@@ -104,3 +104,15 @@ describe('Dialog labels', () => {
     expect(screen.getByRole('button', { name: 'Schließen' })).toBeInTheDocument()
   })
 })
+
+describe('Dialog modality', () => {
+  it('is described by its description and keeps Tab inside', async () => {
+    render(<Example />)
+    await userEvent.click(screen.getByRole('button', { name: 'Open' }))
+    const dialog = screen.getByRole('dialog', { name: 'Edit visit', description: 'Change the time.' })
+    for (let press = 0; press < 5; press += 1) {
+      await userEvent.tab()
+      expect(dialog).toContainElement(document.activeElement as HTMLElement)
+    }
+  })
+})

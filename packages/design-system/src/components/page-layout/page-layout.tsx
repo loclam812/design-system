@@ -21,6 +21,7 @@ export interface ListLayoutProps extends Omit<ComponentProps<'div'>, 'title'> {
  * - Put a FilterBar alone in `toolbar` when the list has filters; a search with no filters is a SearchField that grows up to 320px. Below 480px the FilterBar folds its filters into "Filters (n)".
  * - Children are the Table. When a search or filter matches nothing, keep the Table and put a TableEmpty in its body; an EmptyState replaces the Table only when there is nothing yet (first use).
  * - Show `summary` and `pagination` only when there are rows; leave them out for an empty result.
+ * - Accessibility: The layouts are plain structure with no landmark or role of their own (AppShell supplies `main`); the page title comes from the header's heading. FormLayout renders a native `form`, which is a landmark only when named with `aria-label`; its action bar is a group named "Form actions".
  */
 export function ListLayout({ header, toolbar, summary, pagination, className, children, ...props }: ListLayoutProps) {
   return (

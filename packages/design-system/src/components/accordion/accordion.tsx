@@ -9,6 +9,7 @@ import { focusRingInset } from '../../lib/focus.js'
  * - For long, secondary content the user opens when needed.
  * - Information people must not miss (a safety warning, a contract term) starts open and is never hidden behind a closed section: use `type="multiple"` and list it in `defaultValue`.
  * - Several sections can be open at once: use `type="multiple"`.
+ * - Accessibility: each title is a button inside a heading, with `aria-expanded` and `aria-controls`, and its open panel is a region named by the title; Tab reaches each title, Enter and Space open or close it, and the arrow keys, Home and End move focus between titles, skipping disabled ones; focus stays on the title; the chevron is hidden from assistive tech.
  */
 export function Accordion({ className, ...props }: ComponentProps<typeof AccordionPrimitive.Root>) {
   return (

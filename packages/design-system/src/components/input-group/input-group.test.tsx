@@ -97,3 +97,10 @@ describe('InputGroupPasswordToggle with a controlled input', () => {
     expect(toggle).toHaveAttribute('aria-pressed', 'false')
   })
 })
+
+describe('InputGroup accessibility', () => {
+  it('hides the unit addon from assistive tech', () => {
+    render(<InputGroup><Input aria-label="Weight (kg)" /><InputGroupAddon>kg</InputGroupAddon></InputGroup>)
+    expect(screen.getByText('kg')).toHaveAttribute('aria-hidden', 'true')
+  })
+})

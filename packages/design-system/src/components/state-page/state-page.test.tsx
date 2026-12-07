@@ -9,6 +9,13 @@ describe('StatePage', () => {
     expect(screen.queryByRole('heading', { level: 1 })).not.toBeInTheDocument()
   })
 
+  it('lets the page focus its heading', () => {
+    render(<StatePage title="Page not found" />)
+    const heading = screen.getByRole('heading', { name: 'Page not found' })
+    heading.focus()
+    expect(heading).toHaveFocus()
+  })
+
   it('renders the code, title, description and actions', () => {
     render(
       <StatePage code="404" title="Page not found" description="The page was moved or never existed." actions={<a href="/">Go home</a>} />,

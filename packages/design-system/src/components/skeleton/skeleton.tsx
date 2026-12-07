@@ -8,6 +8,7 @@ import { cn } from '../../lib/cn.js'
  * - Skeleton when the layout is known (lists, cards). Spinner for actions or unknown layout.
  * - Show after about 300ms, so fast loads do not flash.
  * - The animation stops under reduced motion.
+ * - Accessibility: Decorative: `aria-hidden`, no role, no focus and no announcement, so the loading region around it carries `aria-busy` or a `role="status"` text; the pulse stops under reduced motion.
  */
 export function Skeleton({ className, ...props }: ComponentProps<'div'>) {
   return (

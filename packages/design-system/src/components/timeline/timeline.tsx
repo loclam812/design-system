@@ -93,6 +93,7 @@ function Note({ children, labels }: { children: ReactNode; labels?: TimelineLabe
  * - Pass about 20 events, then `onShowOlder` appends the next page; set `showingOlder` while it loads and `olderError` when it fails. Focus moves to the first older event once it loads.
  * - Loading, error and empty are built in (`loading`, `error` with `onRetry`, no events); do not wrap it in another EmptyState.
  * - Words come in `labels` (loading, error, retry, emptyTitle, emptyDescription, showOlder, olderError, showMore, showLess).
+ * - Accessibility: An `ol` named by `aria-label` of day groups, each with a nested `ol` of events; an event is an `article` with a `time` element (`dateTime`), and its marker is hidden from assistive tech; a long note's Show more is a button with `aria-expanded` and `aria-controls`; Show older is `loading` while it fetches and, when it brings events, focus moves to the first new one so it survives the button leaving; loading, error and a failed older page are `role="status"`, and the error has a Retry button.
  */
 export function Timeline({ events, loading, error, onRetry, onShowOlder, showingOlder, olderError, locale, now = new Date(), labels, className, 'aria-label': label, ...props }: TimelineProps) {
   const time = timeOfDay(locale)

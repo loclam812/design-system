@@ -1,4 +1,4 @@
-import { act, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen } from '@testing-library/react'
 import { Toaster, toast } from './toast.js'
 
 describe('Toaster', () => {
@@ -29,5 +29,31 @@ describe('Toaster', () => {
     act(() => { toast.warning('Careful') })
     await screen.findByText('Careful')
     expect(document.querySelector('[data-sonner-toast] svg.text-warning-soft-fg')).toBeInTheDocument()
+  })
+
+  it('announces toasts politely in a named notifications region', async () => {
+    render(<Toaster />)
+    act(() => { toast('Region check') })
+    await screen.findByText('Region check')
+    const region = screen.getByRole('region', { name: /notifications/i })
+    expect(region).toHaveAttribute('aria-live', 'polite')
+    expect(region).toContainElement(screen.getByText('Region check'))
+  })
+
+  it('names the close button of a toast with an action and hides the status icons', async () => {
+    render(<Toaster />)
+    act(() => { toast.success('Deleted', { action: { label: 'Undo', onClick: () => {} } }) })
+    await screen.findByText('Deleted')
+    expect(screen.getByRole('button', { name: 'Undo' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /close toast/i })).toBeInTheDocument()
+    expect(document.querySelector('[data-sonner-toast] svg.text-success')).toHaveAttribute('aria-hidden', 'true')
+  })
+
+  it('moves focus into the toast list with Alt+T', async () => {
+    render(<Toaster />)
+    act(() => { toast('Hotkey check') })
+    await screen.findByText('Hotkey check')
+    fireEvent.keyDown(document, { code: 'KeyT', altKey: true })
+    expect(screen.getByRole('region', { name: /notifications/i }).contains(document.activeElement)).toBe(true)
   })
 })

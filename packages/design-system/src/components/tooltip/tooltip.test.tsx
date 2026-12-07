@@ -32,3 +32,19 @@ describe('Tooltip', () => {
     expect(content).toHaveClass('bg-fg', 'text-bg', 'text-caption', 'rounded-sm')
   })
 })
+
+describe('Tooltip description', () => {
+  it('describes its trigger while open', async () => {
+    render(
+      <TooltipProvider>
+        <Tooltip>
+          <TooltipTrigger>Help</TooltipTrigger>
+          <TooltipContent>More information</TooltipContent>
+        </Tooltip>
+      </TooltipProvider>,
+    )
+    await userEvent.tab()
+    await screen.findByRole('tooltip')
+    expect(screen.getByRole('button', { name: 'Help' })).toHaveAccessibleDescription('More information')
+  })
+})

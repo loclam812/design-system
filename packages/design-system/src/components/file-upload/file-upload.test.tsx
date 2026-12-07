@@ -80,6 +80,17 @@ describe('FileUpload drop, wildcards and multiple', () => {
     expect(input).toHaveAccessibleDescription('PDF up to 10 MB')
   })
 
+  it.each([['Enter', '{Enter}'], ['Space', ' ']])('opens the picker with %s on the focused input', async (_key, keys) => {
+    const user = userEvent.setup()
+    render(<FileUpload label="Upload scans" onFiles={() => {}} />)
+    const input = screen.getByLabelText('Upload scans browse')
+    const opened = vi.fn((event: Event) => event.preventDefault())
+    input.addEventListener('click', opened)
+    await user.tab()
+    await user.keyboard(keys)
+    expect(opened).toHaveBeenCalledTimes(1)
+  })
+
   it('marks the drop zone invalid', () => {
     render(<FileUpload label="Upload scans" invalid onFiles={() => {}} />)
     expect(screen.getByLabelText('Upload scans browse')).toHaveAttribute('aria-invalid', 'true')

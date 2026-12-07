@@ -1,4 +1,4 @@
-import { act, render, screen, waitFor, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
 import { Tag, TagGroup, type TagGroupProps } from './tag.js'
@@ -47,7 +47,9 @@ describe('TagGroup', () => {
     const user = userEvent.setup()
     render(<Removable />)
     await user.tab()
-    await user.keyboard('{ArrowRight}{Delete}')
+    await user.keyboard('{ArrowRight}')
+    // Delete is sent synchronously, so the leaving tag is read before its timed fallback can run on a slow machine.
+    fireEvent.keyDown(document.activeElement!, { key: 'Delete' })
     const leaving = screen.getByRole('listitem', { name: /Newsletter/ })
     expect(leaving).toHaveClass('animate-float-out')
     finishExit(leaving)

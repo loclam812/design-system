@@ -75,7 +75,6 @@ function Swatch({ token, version, onCopied }: { token: string; version: string; 
       <button
         type="button"
         onClick={copy}
-        aria-label={`Copy ${token}: ${value}`}
         className={`group -m-1 grid w-[calc(100%+0.5rem)] cursor-pointer gap-1.5 rounded-md p-1 text-left ${focusRing}`}
       >
         <span
@@ -84,6 +83,7 @@ function Swatch({ token, version, onCopied }: { token: string; version: string; 
           className="h-14 rounded-md border border-border shadow-sm transition-transform duration-200 group-hover:-translate-y-0.5 motion-reduce:transform-none"
           style={{ background: `var(--${token})` }}
         />
+        <span className="sr-only">Copy </span>
         <code className="text-caption text-fg">{token}</code>
         <code className="truncate text-[11px] text-fg-muted">{value}</code>
       </button>

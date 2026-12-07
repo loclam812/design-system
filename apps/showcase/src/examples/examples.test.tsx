@@ -337,7 +337,7 @@ describe('today', () => {
     render(<TodayExample />)
     const appBar = screen.getByRole('banner')
     expect(within(appBar).getByRole('button', { name: 'Help' })).toBeInTheDocument()
-    await user.click(within(appBar).getByRole('button', { name: 'Search the practice' }))
+    await user.click(within(appBar).getByRole('button', { name: 'Search the practice…' }))
     const palette = await screen.findByRole('dialog', { name: 'Command palette' })
     expect(within(palette).getByRole('option', { name: /Lab results/ })).toBeInTheDocument()
     expect(within(palette).getByRole('option', { name: /New appointment/ })).toBeInTheDocument()
@@ -362,7 +362,7 @@ describe('today', () => {
 async function fillPersonalDetails(user: ReturnType<typeof userEvent.setup>) {
   await user.type(screen.getByLabelText(/Full name/), 'Clara Neumann')
   await user.click(screen.getByRole('combobox', { name: /Date of birth/ }))
-  await user.click(screen.getByRole('button', { name: /January 15th, 1990/ }))
+  await user.click(screen.getByRole('button', { name: /January 15, 1990/ }))
 }
 
 async function reachReview(user: ReturnType<typeof userEvent.setup>, insuranceNumber: string) {

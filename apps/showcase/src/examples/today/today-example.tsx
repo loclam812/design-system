@@ -44,7 +44,7 @@ function LabResults({ failed }: { failed: boolean }) {
   }
   return (
     <Card>
-      <CardHeader><CardTitle>Lab results to review</CardTitle></CardHeader>
+      <CardHeader><CardTitle headingLevel={2}>Lab results to review</CardTitle></CardHeader>
       <CardContent>
         {failed ? (
           <div className="grid justify-items-start gap-3">
@@ -116,7 +116,7 @@ export function TodayExample({ state = 'ready' }: { state?: string }) {
         }
       >
         <Card>
-          <CardHeader><CardTitle>Schedule</CardTitle></CardHeader>
+          <CardHeader><CardTitle headingLevel={2}>Schedule</CardTitle></CardHeader>
           <CardContent>
             <Table aria-label="Today's schedule">
               <TableHeader>
@@ -146,7 +146,7 @@ export function TodayExample({ state = 'ready' }: { state?: string }) {
         <PageColumns
           aside={
             <Card>
-              <CardHeader><CardTitle>Appointments this week</CardTitle></CardHeader>
+              <CardHeader><CardTitle headingLevel={2}>Appointments this week</CardTitle></CardHeader>
               <CardContent><BarChart title="Appointments this week" data={week} labelHeading="Day" valueHeading="Appointments" /></CardContent>
             </Card>
           }

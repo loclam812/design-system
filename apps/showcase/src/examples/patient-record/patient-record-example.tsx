@@ -113,7 +113,7 @@ export function PatientRecordExample() {
               aside={
                 <Card>
                   <CardHeader>
-                    <CardTitle>Summary</CardTitle>
+                    <CardTitle headingLevel={2}>Summary</CardTitle>
                   </CardHeader>
                   <CardContent>
                     <DescriptionList>
@@ -134,7 +134,7 @@ export function PatientRecordExample() {
             >
               <Card>
                 <CardHeader>
-                  <CardTitle>Latest vitals</CardTitle>
+                  <CardTitle headingLevel={2}>Latest vitals</CardTitle>
                 </CardHeader>
                 <CardContent>
                   <DescriptionList layout="stacked" columns={4}>
@@ -149,7 +149,7 @@ export function PatientRecordExample() {
               </Card>
               <Card>
                 <CardHeader>
-                  <CardTitle>Current medication</CardTitle>
+                  <CardTitle headingLevel={2}>Current medication</CardTitle>
                 </CardHeader>
                 <CardContent>
                   <DescriptionList>
@@ -163,7 +163,7 @@ export function PatientRecordExample() {
               </Card>
               <Card>
                 <CardHeader>
-                  <CardTitle>Care team comments</CardTitle>
+                  <CardTitle headingLevel={2}>Care team comments</CardTitle>
                 </CardHeader>
                 <CardContent>
                   <CommentThread

@@ -33,7 +33,7 @@ describe('DatePicker', () => {
     const onValueChange = vi.fn()
     render(<DatePicker aria-label="Date" value={new Date(2026, 10, 3)} onValueChange={onValueChange} />)
     await userEvent.click(screen.getByRole('combobox', { name: 'Date' }))
-    await userEvent.click(screen.getByRole('button', { name: /November 20th, 2026/ }))
+    await userEvent.click(screen.getByRole('button', { name: /November 20, 2026/ }))
     expect(onValueChange.mock.calls[0]?.[0]).toEqual(new Date(2026, 10, 20))
     expect(screen.queryByRole('grid')).not.toBeInTheDocument()
   })
@@ -42,7 +42,7 @@ describe('DatePicker', () => {
     const onValueChange = vi.fn()
     render(<DatePicker aria-label="Date" value={new Date(2026, 10, 3)} onValueChange={onValueChange} />)
     await userEvent.click(screen.getByRole('combobox', { name: 'Date' }))
-    await userEvent.click(screen.getByRole('button', { name: /November 3rd, 2026/ }))
+    await userEvent.click(screen.getByRole('button', { name: /November 3, 2026/ }))
     expect(onValueChange).not.toHaveBeenCalledWith(undefined)
     expect(onValueChange.mock.calls[0]?.[0]).toEqual(new Date(2026, 10, 3))
   })
@@ -58,7 +58,7 @@ describe('DatePicker', () => {
   it('focuses the selected day when it opens', async () => {
     render(<DatePicker aria-label="Date" value={new Date(2026, 10, 3)} />)
     await userEvent.click(screen.getByRole('combobox', { name: 'Date' }))
-    expect(screen.getByRole('button', { name: /November 3rd, 2026/ })).toHaveFocus()
+    expect(screen.getByRole('button', { name: /November 3, 2026/ })).toHaveFocus()
   })
 
   it('forwards calendarProps, so days can be blocked', async () => {
@@ -70,8 +70,8 @@ describe('DatePicker', () => {
       />,
     )
     await userEvent.click(screen.getByRole('combobox', { name: 'Date' }))
-    expect(screen.getByRole('button', { name: /November 10th, 2026/ })).toBeDisabled()
-    expect(screen.getByRole('button', { name: /November 16th, 2026/ })).toBeEnabled()
+    expect(screen.getByRole('button', { name: /November 10, 2026/ })).toBeDisabled()
+    expect(screen.getByRole('button', { name: /November 16, 2026/ })).toBeEnabled()
   })
 
   it('does not open when disabled', async () => {
@@ -113,7 +113,7 @@ describe('toLocalDateString', () => {
     expect(trigger).toHaveTextContent('Nov 3, 2026')
     expect(container.querySelector('input[name="visit"]')).toHaveValue('2026-11-03')
     await userEvent.click(trigger)
-    await userEvent.click(screen.getByRole('button', { name: /November 20th, 2026/ }))
+    await userEvent.click(screen.getByRole('button', { name: /November 20, 2026/ }))
     expect(trigger).toHaveTextContent('Nov 20, 2026')
     expect(container.querySelector('input[name="visit"]')).toHaveValue('2026-11-20')
   })
@@ -131,7 +131,7 @@ describe('toLocalDateString', () => {
     )
     const trigger = screen.getByRole('combobox', { name: 'Date' })
     await userEvent.click(trigger)
-    await userEvent.click(screen.getByRole('button', { name: /November 20th, 2026/ }))
+    await userEvent.click(screen.getByRole('button', { name: /November 20, 2026/ }))
     expect(trigger).toHaveTextContent('Nov 3, 2026')
     rerender(<DatePicker aria-label="Date" locale="en-US" value={null} />)
     expect(trigger).toHaveTextContent('Pick a date')
@@ -149,7 +149,7 @@ describe('toLocalDateString', () => {
     )
     const trigger = screen.getByRole('combobox', { name: 'Date' })
     await userEvent.click(trigger)
-    await userEvent.click(screen.getByRole('button', { name: /November 20th, 2026/ }))
+    await userEvent.click(screen.getByRole('button', { name: /November 20, 2026/ }))
     expect(trigger).toHaveTextContent('Nov 20, 2026')
     expect(container.querySelector('input[name="visit"]')).toHaveValue('2026-11-20')
   })

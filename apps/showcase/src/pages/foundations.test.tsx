@@ -11,7 +11,8 @@ describe('FoundationsPage colour swatches', () => {
     const writeText = vi.spyOn(navigator.clipboard, 'writeText').mockResolvedValue()
     render(<RouterProvider router={createMemoryRouter(routes, { initialEntries: ['/foundations'] })} />)
     await screen.findAllByRole('heading', { level: 1 })
-    const swatch = await screen.findByRole('button', { name: /^Copy primary:/ })
+    // jsdom's name computation skips <code>; Chrome names the swatch "Copy primary <value>" (checked in the browser).
+    const swatch = (await screen.findAllByText('primary', { selector: 'button code' }))[0]!.closest('button')!
     await user.click(swatch)
     expect(writeText).toHaveBeenCalledTimes(1)
     expect(await screen.findByRole('status')).toHaveTextContent('primary copied')
@@ -45,9 +46,10 @@ describe('FoundationsPage swatches in Auto mode', () => {
     })
     render(<RouterProvider router={createMemoryRouter(routes, { initialEntries: ['/foundations'] })} />)
     await screen.findAllByRole('heading', { level: 1 })
-    expect(await screen.findByRole('button', { name: 'Copy primary: rgb(255, 255, 255)' })).toBeInTheDocument()
+    const swatch = (await screen.findAllByText('primary', { selector: 'button code' }))[0]!.closest('button')!
+    expect(swatch).toHaveTextContent('Copy primaryrgb(255, 255, 255)')
     dark = true
     act(() => listeners.forEach((listener) => listener()))
-    expect(await screen.findByRole('button', { name: 'Copy primary: rgb(0, 0, 0)' })).toBeInTheDocument()
+    await vi.waitFor(() => expect(swatch).toHaveTextContent('Copy primaryrgb(0, 0, 0)'))
   })
 })

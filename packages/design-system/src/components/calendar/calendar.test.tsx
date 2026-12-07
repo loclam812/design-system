@@ -4,6 +4,20 @@ import { Calendar } from './calendar.js'
 import { DirectionProvider } from '../../lib/direction.js'
 
 describe('Calendar', () => {
+  it('names each day with its visible number as a word, so voice control can say it', () => {
+    render(<Calendar mode="single" defaultMonth={new Date(2026, 9, 1)} />)
+    for (const day of screen.getAllByRole('button').filter((button) => /^\d+$/.test(button.textContent ?? ''))) {
+      expect(day.getAttribute('aria-label')).toMatch(new RegExp(`(^|[^\\p{L}\\d])${day.textContent}([^\\p{L}\\d]|$)`, 'u'))
+    }
+  })
+
+  it('keeps days outside the month at full muted contrast, not faded further', () => {
+    const { container } = render(<Calendar mode="single" defaultMonth={new Date(2026, 9, 1)} />)
+    const outside = container.querySelector('[data-outside]')
+    expect(outside).not.toBeNull()
+    expect(outside!.className).not.toMatch(/opacity/)
+  })
+
   it('starts the week on Monday by default', () => {
     render(<Calendar mode="single" defaultMonth={new Date(2026, 10, 1)} />)
     expect(document.querySelector('thead th')).toHaveTextContent(/^Mo/)
@@ -12,7 +26,7 @@ describe('Calendar', () => {
   it('calls onSelect with the picked day', async () => {
     const onSelect = vi.fn()
     render(<Calendar mode="single" defaultMonth={new Date(2026, 10, 1)} onSelect={onSelect} />)
-    await userEvent.click(screen.getByRole('button', { name: /November 20th, 2026/ }))
+    await userEvent.click(screen.getByRole('button', { name: /November 20, 2026/ }))
     expect(onSelect.mock.calls[0]?.[0]).toEqual(new Date(2026, 10, 20))
   })
 
@@ -81,26 +95,26 @@ describe('Calendar accessibility', () => {
     expect(screen.getByRole('grid', { name: /November 2026/ })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /previous month/i })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /next month/i })).toBeInTheDocument()
-    const day = screen.getByRole('button', { name: /November 20th, 2026/ })
+    const day = screen.getByRole('button', { name: /November 20, 2026/ })
     day.focus()
     await userEvent.keyboard('{ArrowRight}')
-    expect(screen.getByRole('button', { name: /November 21st, 2026/ })).toHaveFocus()
+    expect(screen.getByRole('button', { name: /November 21, 2026/ })).toHaveFocus()
     await userEvent.keyboard('{ArrowDown}')
-    expect(screen.getByRole('button', { name: /November 28th, 2026/ })).toHaveFocus()
+    expect(screen.getByRole('button', { name: /November 28, 2026/ })).toHaveFocus()
   })
 
   it('is one Tab stop; PageDown moves to the next month and Home to the start of the week', async () => {
     render(<Calendar mode="single" defaultMonth={new Date(2026, 10, 1)} />)
     expect(document.querySelectorAll('td button[tabindex="0"]')).toHaveLength(1)
-    screen.getByRole('button', { name: /November 20th, 2026/ }).focus()
+    screen.getByRole('button', { name: /November 20, 2026/ }).focus()
     await userEvent.keyboard('{Home}')
-    expect(screen.getByRole('button', { name: /November 16th, 2026/ })).toHaveFocus()
+    expect(screen.getByRole('button', { name: /November 16, 2026/ })).toHaveFocus()
     await userEvent.keyboard('{PageDown}')
     expect(screen.getByRole('grid', { name: /December 2026/ })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /December 16th, 2026/ })).toHaveFocus()
+    expect(screen.getByRole('button', { name: /December 16, 2026/ })).toHaveFocus()
     await userEvent.keyboard('{PageUp}')
     expect(screen.getByRole('grid', { name: /November 2026/ })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /November 16th, 2026/ })).toHaveFocus()
+    expect(screen.getByRole('button', { name: /November 16, 2026/ })).toHaveFocus()
   })
 
   it('hides the chevron icons from assistive tech', () => {

@@ -221,18 +221,26 @@ describe('CommandPaletteTrigger', () => {
     const platform = vi.spyOn(navigator, 'platform', 'get')
     platform.mockReturnValue('MacIntel')
     const { unmount } = render(<CommandPaletteTrigger />)
-    expect(screen.getByRole('button', { name: 'Search' })).toHaveTextContent('⌘K')
+    expect(screen.getByRole('button', { name: 'Search…' })).toHaveTextContent('⌘K')
     unmount()
     platform.mockReturnValue('Win32')
     render(<CommandPaletteTrigger />)
-    expect(screen.getByRole('button', { name: 'Search' })).toHaveTextContent('Ctrl K')
+    expect(screen.getByRole('button', { name: 'Search…' })).toHaveTextContent('Ctrl K')
     platform.mockRestore()
+  })
+
+  it('takes its name from its visible text and hides the shortcut hint, announced as a key shortcut instead', () => {
+    render(<CommandPaletteTrigger placeholder="Search orders" />)
+    const trigger = screen.getByRole('button', { name: 'Search orders…' })
+    expect(trigger).not.toHaveAttribute('aria-label')
+    expect(trigger).toHaveAttribute('aria-keyshortcuts')
+    expect(trigger.querySelector('kbd')).toHaveAttribute('aria-hidden', 'true')
   })
 
   it('names the control key from controlKey', () => {
     const platform = vi.spyOn(navigator, 'platform', 'get').mockReturnValue('Win32')
     render(<CommandPaletteTrigger controlKey="Strg" />)
-    expect(screen.getByRole('button', { name: 'Search' })).toHaveTextContent('Strg K')
+    expect(screen.getByRole('button', { name: 'Search…' })).toHaveTextContent('Strg K')
     platform.mockRestore()
   })
 })
@@ -271,7 +279,7 @@ describe('CommandPalette accessibility', () => {
   it('is a dialog named by its label and tells the trigger its shortcut', async () => {
     const user = userEvent.setup()
     render(<Palette />)
-    const trigger = screen.getByRole('button', { name: 'Search' })
+    const trigger = screen.getByRole('button', { name: 'Search…' })
     expect(trigger).toHaveAttribute('aria-keyshortcuts')
     await user.click(trigger)
     expect(await screen.findByRole('dialog', { name: 'Command palette' })).toBeInTheDocument()

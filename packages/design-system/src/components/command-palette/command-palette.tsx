@@ -65,7 +65,7 @@ function Empty({ tryAnother, noResults }: { tryAnother?: string; noResults?: (qu
  * - Below 640px the palette fills the width at the top of the screen, with Cancel.
  * - A `shortcut` on an item is a hint only; the product binds the key itself.
  * - Words come in `labels` (tryAnother, cancel, noResults).
- * - Accessibility: A modal dialog named by `label` (a visually hidden title); focus lands in the search field on open and Esc closes it. The trigger names its shortcut with `aria-keyshortcuts`; arrow keys move the highlight and Enter runs the item. Loading and error rows of a remote group are `status` text.
+ * - Accessibility: A modal dialog named by `label` (a visually hidden title); focus lands in the search field on open and Esc closes it. The trigger is named by its visible text and names its shortcut with `aria-keyshortcuts`, the ⌘K hint hidden from assistive tech; arrow keys move the highlight and Enter runs the item. Loading and error rows of a remote group are `status` text.
  */
 export function CommandPalette({ open, onOpenChange, onQueryChange, loading = false, shortcut = true, placeholder = 'Search pages, records and actions', label = 'Command palette', labels, children }: CommandPaletteProps) {
   const [search, setSearch] = useState('')
@@ -243,12 +243,12 @@ export function CommandPaletteTrigger({ placeholder = 'Search', controlKey = 'Ct
   const [keys, setKeys] = useState(`${controlKey} K`)
   useEffect(() => setKeys(isMac() ? '⌘K' : `${controlKey} K`), [controlKey])
   return (
-    <button type="button" data-slot="command-palette-trigger" aria-label={placeholder} aria-keyshortcuts={keys === '⌘K' ? 'Meta+K' : 'Control+K'} className={cn(selectTriggerClasses, focusRing, 'w-full max-w-80 text-fg-muted', className)} {...props}>
+    <button type="button" data-slot="command-palette-trigger" aria-keyshortcuts={keys === '⌘K' ? 'Meta+K' : 'Control+K'} className={cn(selectTriggerClasses, focusRing, 'w-full max-w-80 text-fg-muted', className)} {...props}>
       <span className="flex min-w-0 items-center gap-2">
         <Search className="size-4 shrink-0" aria-hidden />
         <span className="truncate">{placeholder}…</span>
       </span>
-      <kbd className="rounded-sm border border-border px-1.5 font-mono text-caption">{keys}</kbd>
+      <kbd aria-hidden="true" className="rounded-sm border border-border px-1.5 font-mono text-caption">{keys}</kbd>
     </button>
   )
 }

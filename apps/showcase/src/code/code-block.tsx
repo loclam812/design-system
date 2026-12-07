@@ -4,8 +4,8 @@ import { useEffect, useState } from 'react'
 
 export type CodeLang = 'tsx' | 'css' | 'bash'
 
-const lightTheme = 'github-light'
-const darkTheme = 'github-dark'
+const lightTheme = 'github-light-high-contrast'
+const darkTheme = 'github-dark-high-contrast'
 
 let highlighterPromise: Promise<(code: string, lang: CodeLang) => string> | undefined
 
@@ -17,8 +17,8 @@ function loadHighlighter() {
       import('shiki/langs/tsx.mjs'),
       import('shiki/langs/css.mjs'),
       import('shiki/langs/bash.mjs'),
-      import('shiki/themes/github-light.mjs'),
-      import('shiki/themes/github-dark.mjs'),
+      import('shiki/themes/github-light-high-contrast.mjs'),
+      import('shiki/themes/github-dark-high-contrast.mjs'),
     ])
     const highlighter = await createHighlighterCore({
       themes: [light.default, dark.default],

@@ -91,7 +91,7 @@ export default function DetailPage() {
             aside={
               <>
                 <Card>
-                  <CardHeader><CardTitle>Summary</CardTitle></CardHeader>
+                  <CardHeader><CardTitle headingLevel={2}>Summary</CardTitle></CardHeader>
                   <CardContent>
                     <DescriptionList>
                       <DescriptionItem label="Customer since">Mar 4, 2021</DescriptionItem>
@@ -100,7 +100,7 @@ export default function DetailPage() {
                   </CardContent>
                 </Card>
                 <Card>
-                  <CardHeader><CardTitle>Tags</CardTitle></CardHeader>
+                  <CardHeader><CardTitle headingLevel={2}>Tags</CardTitle></CardHeader>
                   <CardContent>
                     <TagGroup aria-label="Customer tags" onRemove={(id) => setTags((all) => all.filter((tag) => tag !== id))}>
                       {tags.map((tag) => <Tag key={tag} id={tag}>{tag}</Tag>)}
@@ -111,11 +111,11 @@ export default function DetailPage() {
             }
           >
             <Card>
-              <CardHeader><CardTitle>Recent orders</CardTitle></CardHeader>
+              <CardHeader><CardTitle headingLevel={2}>Recent orders</CardTitle></CardHeader>
               <CardContent>Order ORD-1031 on Nov 12. Refund for order ORD-1024 issued on Nov 14.</CardContent>
             </Card>
             <Card>
-              <CardHeader><CardTitle>Monthly spend</CardTitle></CardHeader>
+              <CardHeader><CardTitle headingLevel={2}>Monthly spend</CardTitle></CardHeader>
               <CardContent>
                 <LineChart
                   title="Monthly spend"
@@ -130,13 +130,13 @@ export default function DetailPage() {
         </TabsContent>
         <TabsContent value="orders">
           <Card>
-            <CardHeader><CardTitle>Order history</CardTitle></CardHeader>
+            <CardHeader><CardTitle headingLevel={2}>Order history</CardTitle></CardHeader>
             <CardContent>Past and open orders.</CardContent>
           </Card>
         </TabsContent>
         <TabsContent value="documents">
           <Card>
-            <CardHeader><CardTitle>Documents</CardTitle></CardHeader>
+            <CardHeader><CardTitle headingLevel={2}>Documents</CardTitle></CardHeader>
             <CardContent>Invoices, contracts and signed forms.</CardContent>
           </Card>
         </TabsContent>
@@ -144,13 +144,13 @@ export default function DetailPage() {
           <PageColumns
             aside={
               <Card>
-                <CardHeader><CardTitle>Activity</CardTitle></CardHeader>
+                <CardHeader><CardTitle headingLevel={2}>Activity</CardTitle></CardHeader>
                 <CardContent><Timeline aria-label="Activity" events={activity} /></CardContent>
               </Card>
             }
           >
             <Card>
-              <CardHeader><CardTitle>Comments</CardTitle></CardHeader>
+              <CardHeader><CardTitle headingLevel={2}>Comments</CardTitle></CardHeader>
               <CardContent>
                 <CommentThread
                   aria-label="Comments"

@@ -54,13 +54,13 @@ export default function DashboardPage() {
       <PageColumns
         aside={
           <Card>
-            <CardHeader><CardTitle>Orders by status</CardTitle></CardHeader>
+            <CardHeader><CardTitle headingLevel={2}>Orders by status</CardTitle></CardHeader>
             <CardContent><BarChart title="Orders by status" data={ordersByStatus} labelHeading="Status" valueHeading="Orders" /></CardContent>
           </Card>
         }
       >
         <Card>
-          <CardHeader><CardTitle>Revenue, last 14 days</CardTitle></CardHeader>
+          <CardHeader><CardTitle headingLevel={2}>Revenue, last 14 days</CardTitle></CardHeader>
           <CardContent>
             <LineChart
               title="Revenue, last 14 days"
@@ -73,7 +73,7 @@ export default function DashboardPage() {
         </Card>
       </PageColumns>
       <Card>
-        <CardHeader><CardTitle>Recent orders</CardTitle></CardHeader>
+        <CardHeader><CardTitle headingLevel={2}>Recent orders</CardTitle></CardHeader>
         <CardContent>
           <Table aria-label="Recent orders">
             <TableHeader>
@@ -98,7 +98,7 @@ export default function DashboardPage() {
         </CardContent>
       </Card>
       <Card>
-        <CardHeader><CardTitle>To review</CardTitle></CardHeader>
+        <CardHeader><CardTitle headingLevel={2}>To review</CardTitle></CardHeader>
         <CardContent>
           <List aria-label="To review">
             <ListItem id="returns" href="/returns" leading={<Undo2 />} title="Returns" description="Waiting for a refund decision" trailing="7" />

@@ -28,6 +28,10 @@ jobs:
       - run: pnpm build
       - run: pnpm lint
       - run: pnpm --filter showcase --if-present build
+      - name: Accessibility in a real browser (axe on every showcase page, each tenant, light and dark)
+        run: |
+          pnpm --filter showcase exec playwright install --with-deps chromium
+          pnpm --filter showcase test:e2e
       - name: Generated showcase data is up to date
         run: |
           if [ -n "$(git status --porcelain -- apps/showcase/src/generated packages/design-system/AGENTS.md packages/design-system/agents)" ]; then

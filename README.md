@@ -25,6 +25,7 @@ pnpm typecheck
 pnpm lint         # the design-system lint on the showcase demos and examples
 pnpm build        # the library: packages/design-system/dist
 pnpm --filter showcase build
+pnpm --filter showcase test:e2e   # axe in a real browser, after the showcase build
 ```
 
 Each component lives in `packages/design-system/src/components/<name>/` with its tests. Its usage rules sit in
@@ -32,7 +33,9 @@ the component's JSDoc `Rules:` block; the showcase reads them at build time. How
 example screen: `apps/showcase/README.md`.
 
 Every showcase demo also runs through axe (`apps/showcase/src/a11y.test.tsx`), so a demo of a new component or state
-is checked for accessibility violations. Contrast is left to the theme's contrast tests, since jsdom has no layout.
+is checked for accessibility violations. jsdom has no layout, so `apps/showcase/e2e/a11y.spec.ts` runs axe again in
+Chromium on every built showcase page, in each tenant, light and dark: it checks colour contrast and that accessible
+names contain the visible text. CI runs both.
 
 A new component, layout or screen starts with a design graph before any code: its states, transitions, the
 dimensions it varies on, and options for the cases that are not obvious, confirmed by the repo owner. Claude Code

@@ -1,5 +1,5 @@
 import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp } from 'lucide-react'
-import { DayPicker, type DayPickerProps, type PropsBase } from 'react-day-picker'
+import { DayPicker, type DayPickerProps, type Labels, type PropsBase } from 'react-day-picker'
 import { cn } from '../../lib/cn.js'
 import { useDirection } from '../../lib/direction.js'
 import { focusRing, focusWithinRing } from '../../lib/focus.js'
@@ -30,6 +30,20 @@ function mergeClassNames(base: Record<string, string>, extra: CalendarProps['cla
   return merged
 }
 
+// The day picker's default label reads "October 26th", which hides the visible "26" from voice control; the locale's own long date keeps the number as a word.
+// The same words as the day picker's default; a product replaces them with its own `labels.labelDayButton`.
+const defaultDayWords = {
+  today: (date: string) => `Today, ${date}`,
+  selected: (date: string) => `${date}, selected`,
+}
+
+const labelDayButton: Labels['labelDayButton'] = (date, modifiers, options) => {
+  let label = new Intl.DateTimeFormat(options?.locale?.code, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }).format(date)
+  if (modifiers.today) label = defaultDayWords.today(label)
+  if (modifiers.selected) label = defaultDayWords.selected(label)
+  return label
+}
+
 /**
  * Rules:
  * - The week starts on Monday.
@@ -37,9 +51,9 @@ function mergeClassNames(base: Record<string, string>, extra: CalendarProps['cla
  * - Selected values are local calendar dates (midnight in the user's time zone). Never serialise them with `toISOString()`; use `toLocalDateString` from date-picker.
  * - Inside DirectionProvider in right-to-left, the grid, the arrow keys and the month chevrons mirror.
  * - Today has a dot under the number (light on a filled day, dark inside a range), the selected day a primary fill, and days outside the month are muted.
- * - Accessibility: A `grid` named by its month and year, each day a button named by its full date; the grid is one Tab stop, arrow keys move by day and week, Home moves to the start of the week and PageUp or PageDown to another month (arrows mirror in right-to-left); the previous and next month buttons are named and their chevrons are hidden from assistive tech.
+ * - Accessibility: A `grid` named by its month and year, each day a button named by its full date in the locale, with the visible number as a word ("Monday, October 26, 2026") so voice control can say it; the grid is one Tab stop, arrow keys move by day and week, Home moves to the start of the week and PageUp or PageDown to another month (arrows mirror in right-to-left); the previous and next month buttons are named and their chevrons are hidden from assistive tech.
  */
-export function Calendar({ className, classNames, weekStartsOn = 1, showOutsideDays = true, ...props }: CalendarProps) {
+export function Calendar({ className, classNames, weekStartsOn = 1, showOutsideDays = true, labels, ...props }: CalendarProps) {
   const dir = useDirection()
   return (
     <DayPicker
@@ -49,6 +63,7 @@ export function Calendar({ className, classNames, weekStartsOn = 1, showOutsideD
       showOutsideDays={showOutsideDays}
       className={cn('w-fit max-w-full p-3 text-fg', className)}
       components={{ Chevron }}
+      labels={{ labelDayButton, ...labels }}
       classNames={mergeClassNames({
         months: 'relative',
         month_caption: 'mb-2 flex h-control-sm items-center pe-16 text-small font-semibold',
@@ -69,7 +84,7 @@ export function Calendar({ className, classNames, weekStartsOn = 1, showOutsideD
           '[&>button]:after:absolute [&>button]:after:bottom-1 [&>button]:after:left-1/2 [&>button]:after:size-1 [&>button]:after:-translate-x-1/2 [&>button]:after:rounded-full [&>button]:after:bg-primary',
           '[&[data-selected]>button]:after:bg-primary-fg',
         ].join(' '),
-        outside: '[&>button]:text-fg-muted [&>button]:opacity-55',
+        outside: '[&>button]:text-fg-muted',
         disabled: '[&>button]:cursor-not-allowed [&>button]:opacity-40 [&>button]:hover:bg-transparent',
         hidden: 'invisible',
         selected: '[&>button]:bg-primary [&>button]:font-semibold [&>button]:text-primary-fg [&>button]:hover:bg-primary-hover [&>button]:active:bg-primary-press',

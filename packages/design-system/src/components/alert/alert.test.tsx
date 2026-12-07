@@ -1,4 +1,5 @@
 import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { Alert, AlertDescription, AlertTitle } from './alert.js'
 
 describe('Alert', () => {
@@ -33,5 +34,19 @@ describe('Alert', () => {
     render(<Alert data-testid="a">Heads up</Alert>)
     expect(screen.getByTestId('a')).toHaveClass('bg-info-soft', 'text-info-soft-fg')
     expect(screen.getByTestId('a')).not.toHaveClass('bg-primary-soft')
+  })
+
+  it('names its dismiss button, reachable by keyboard, and calls onDismiss', async () => {
+    const onDismiss = vi.fn()
+    render(<Alert onDismiss={onDismiss} dismissLabel="Hide tip">Tip</Alert>)
+    await userEvent.tab()
+    expect(screen.getByRole('button', { name: 'Hide tip' })).toHaveFocus()
+    await userEvent.keyboard('{Enter}')
+    await vi.waitFor(() => expect(onDismiss).toHaveBeenCalledTimes(1))
+  })
+
+  it('names the dismiss button "Dismiss" by default', () => {
+    render(<Alert onDismiss={() => {}}>Tip</Alert>)
+    expect(screen.getByRole('button', { name: 'Dismiss' })).toBeInTheDocument()
   })
 })

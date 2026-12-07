@@ -24,6 +24,7 @@ export interface SettingRowProps extends Omit<FieldProps, 'title' | 'help' | 'er
  * - Stack rows directly inside a FormSection; rows are divided by a line, and the last row has none.
  * - When the row is too narrow, the control wraps under the text.
  * - Set `loading` while a change saves; on failure put the control back and show `toast.error`.
+ * - Accessibility: built on Field: the title is the control's `<label>` (a click on it toggles a Switch) and the description is its `aria-describedby`; `loading` sets `aria-busy` on the control and blocks input while it keeps focus, with the spinner hidden from assistive tech; `contextualHelp` sits outside the label.
  */
 export function SettingRow({ title, description, loading, contextualHelp, className, children, ...props }: SettingRowProps) {
   const { onClickCapture, onPointerDownCapture, onKeyDownCapture } = blockWhile(loading)

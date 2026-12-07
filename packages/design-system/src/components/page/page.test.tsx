@@ -4,6 +4,13 @@ import { Button } from '../button/button.js'
 import { Page, PageHeader, PageHeaderMeta } from './page.js'
 
 describe('PageHeader', () => {
+  it('lets the page focus its heading', () => {
+    render(<PageHeader title="Patients" />)
+    const heading = screen.getByRole('heading', { name: 'Patients' })
+    heading.focus()
+    expect(heading).toHaveFocus()
+  })
+
   it('renders the title at the given heading level', () => {
     render(<PageHeader title="Patients" headingLevel={2} />)
     expect(screen.getByRole('heading', { level: 2, name: 'Patients' })).toBeInTheDocument()

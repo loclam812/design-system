@@ -21,6 +21,7 @@ export interface LinkProps extends ComponentProps<'a'> {
  * - `target="_blank"` adds an ↗ icon, a note for screen readers and `rel="noopener noreferrer"`. Open a new tab only for another site.
  * - A link is never disabled: when the destination is not available, show plain text instead.
  * - For client-side routing, pass the router's link as the child with `asChild`.
+ * - Accessibility: A native `a` named by its text; a link with `target="_blank"` (not with `asChild`) adds a hidden "(opens in a new tab)" note (from `labels`) and hides the ↗ icon from assistive tech.
  */
 export function Link({ inline = false, asChild = false, labels, className, target, rel, children, ...props }: LinkProps) {
   const newTab = target === '_blank' && !asChild

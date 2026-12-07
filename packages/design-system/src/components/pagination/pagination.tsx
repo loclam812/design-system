@@ -38,6 +38,7 @@ export interface PaginationProps extends Omit<ComponentProps<'nav'>, 'onChange'>
  * - In right-to-left (inside DirectionProvider) the previous and next chevrons mirror.
  * - Words come in `labels` (navigation, previousPage, nextPage, page, count).
  * - Focus stays on the clicked control after re-render; if that control becomes disabled, focus moves to the current page.
+ * - Accessibility: a `nav` named "Pagination" (`labels.navigation`) of buttons named "Previous page", "Next page" and "Page n", each a Tab stop; the current page is `aria-current="page"`; an unavailable Previous or Next is `disabled`; the "…" gaps are hidden; focus stays on the clicked control after a page change, or moves to the current page when that control becomes disabled; the page count (`showCount`) is a polite live region, so a page change is announced.
  */
 export function Pagination({ ref, page, pageCount, onPageChange, showCount = false, labels, className, ...props }: PaginationProps) {
   const navRef = useRef<HTMLElement>(null)
@@ -97,7 +98,7 @@ export function Pagination({ ref, page, pageCount, onPageChange, showCount = fal
       <Button variant="ghost" size="sm" iconOnly aria-label={labels?.nextPage ?? 'Next page'} disabled={page >= pageCount} onClick={() => go(page + 1)}>
         <ChevronRight className="rtl:rotate-180" />
       </Button>
-      {showCount && <span className="ms-2 text-small tabular-nums text-fg-muted">{labels?.count?.(page, pageCount) ?? `Page ${page} of ${pageCount}`}</span>}
+      {showCount && <span aria-live="polite" className="ms-2 text-small tabular-nums text-fg-muted">{labels?.count?.(page, pageCount) ?? `Page ${page} of ${pageCount}`}</span>}
     </nav>
   )
 }

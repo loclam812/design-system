@@ -196,3 +196,29 @@ describe('NumberInput', () => {
     expect(parseNumber('12,50', 'fr-FR')).toBe(12.5)
   })
 })
+
+describe('NumberInput accessibility', () => {
+  it('exposes the value range and text as a spinbutton, and leaves the value out when empty', () => {
+    const { unmount } = render(<Controlled initial={5} min={1} max={9} decimals={0} />)
+    expect(box()).toHaveAttribute('aria-valuenow', '5')
+    expect(box()).toHaveAttribute('aria-valuemin', '1')
+    expect(box()).toHaveAttribute('aria-valuemax', '9')
+    expect(box()).toHaveAttribute('aria-valuetext', '5')
+    unmount()
+    render(<Controlled initial={null} min={1} max={9} />)
+    expect(box()).not.toHaveAttribute('aria-valuenow')
+  })
+
+  it('skips the − and + buttons in the Tab order and keeps focus in the field when they are pressed', async () => {
+    const user = userEvent.setup()
+    render(<Controlled initial={3} stepper />)
+    await user.tab()
+    expect(box()).toHaveFocus()
+    await user.tab()
+    expect(box()).not.toHaveFocus()
+    expect(screen.getByRole('button', { name: 'Increase' })).not.toHaveFocus()
+    await user.click(box())
+    await user.click(screen.getByRole('button', { name: 'Increase' }))
+    expect(box()).toHaveFocus()
+  })
+})

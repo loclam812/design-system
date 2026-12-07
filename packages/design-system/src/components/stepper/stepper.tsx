@@ -51,6 +51,7 @@ const markerClasses: Record<StepState, string> = {
  * - Only done steps can be chosen, through `onStepSelect`; values the person typed are kept when they go back.
  * - A server error on the last step shows an Alert above its fields and keeps every value.
  * - In another language, pass `labels` with its `nav`, `step` and `done` words (for example "Schritt 2 von 3"); never rebuild the text around it.
+ * - Accessibility: A `nav` named by `labels.nav` holding an ordered list; the current step has `aria-current="step"`, done steps are buttons named "<step>, done" only with `onStepSelect`, and upcoming steps are plain text. Markers and connectors are hidden; the compact bar is a progress named "Step n of N"; a polite live region announces a step change after the first render.
  */
 export function Stepper({ steps, current, onStepSelect, variant = 'list', labels, className, ...props }: StepperProps) {
   const total = steps.length

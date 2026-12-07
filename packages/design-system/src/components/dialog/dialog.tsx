@@ -68,6 +68,7 @@ export interface DialogContentProps extends ComponentProps<typeof DialogPrimitiv
  * - For a decision that needs an answer (destructive or irreversible), use AlertDialog.
  * - Words come in `labels` (close).
  * - When Save sends a request, keep the dialog open until it ends: control `open`, set `loading` on Save and `disabled` on Cancel and the fields, and ignore `onOpenChange` while it runs. Close on success; on failure stay open and show the error.
+ * - Accessibility: `role="dialog"` named by DialogTitle and described by DialogDescription, modal so Tab stays inside; focus moves into it on open and returns to the trigger on close; Escape, the X and the scrim close it; the X is an icon button named "Close" (`labels.close`) with its icon hidden.
  */
 export function DialogContent({ className, size, showClose = true, labels, children, ...props }: DialogContentProps) {
   return (

@@ -64,6 +64,16 @@ describe('CommentThread', () => {
     expect(onRetry).toHaveBeenCalledWith('s2')
   })
 
+  it('announces a failed send politely through the live region that held "Sending…"', () => {
+    const sending: Comment[] = [{ id: 's1', author: me, mine: true, at: now, body: 'Hello', status: 'sending' }]
+    const view = render(<CommentThread aria-label="Internal discussion" comments={sending} onSend={() => {}} now={now} locale="en-GB" />)
+    const region = screen.getByRole('status')
+    expect(region).toHaveTextContent('Sending…')
+    view.rerender(<CommentThread aria-label="Internal discussion" comments={[{ ...sending[0]!, status: 'failed' }]} onSend={() => {}} now={now} locale="en-GB" />)
+    expect(screen.getByRole('status')).toBe(region)
+    expect(region).toHaveTextContent('Not sent')
+  })
+
   it('replies under a comment, and asks before discarding a typed reply', async () => {
     const { user, onSend } = setup()
     const reply = screen.getAllByRole('button', { name: 'Reply' })[0]!
@@ -159,6 +169,18 @@ describe('CommentThread', () => {
     expect(screen.getByText('Comment deleted')).toBeInTheDocument()
     expect(screen.queryByText('The refund needs the order number.')).toBeNull()
     expect(screen.getByText('Reply 1')).toBeInTheDocument()
+  })
+
+  it('moves focus to the composer after a delete is confirmed or cancelled', async () => {
+    const { user } = setup()
+    await user.click(screen.getByRole('button', { name: 'Actions for your comment' }))
+    await user.click(await screen.findByRole('menuitem', { name: 'Delete' }))
+    await user.click(within(screen.getByRole('alertdialog', { name: 'Delete comment?' })).getByRole('button', { name: 'Cancel' }))
+    expect(composer()).toHaveFocus()
+    await user.click(screen.getByRole('button', { name: 'Actions for your comment' }))
+    await user.click(await screen.findByRole('menuitem', { name: 'Delete' }))
+    await user.click(within(screen.getByRole('alertdialog', { name: 'Delete comment?' })).getByRole('button', { name: 'Delete' }))
+    expect(composer()).toHaveFocus()
   })
 
   it('has built-in loading, error and empty states', async () => {

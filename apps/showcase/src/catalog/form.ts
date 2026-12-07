@@ -332,6 +332,7 @@ export const formEntries: CatalogEntry[] = [
     group: 'Form',
     summary: 'A bar for known progress, plus a Spinner for unknown waits.',
     exports: ['Progress', 'Spinner'],
+    ruleKeys: ['Progress', 'Spinner'],
     Thumbnail: T.ProgressThumb,
     demos: demosOf('progress', [
       ['values', 'Values, and an unknown amount'],

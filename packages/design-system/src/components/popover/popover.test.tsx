@@ -18,3 +18,21 @@ describe('Popover', () => {
     expect(screen.getByRole('button', { name: 'Open' })).toHaveFocus()
   })
 })
+
+describe('Popover accessibility', () => {
+  it('is a named dialog, takes focus on open and gives it back to the trigger on Escape', async () => {
+    render(
+      <Popover>
+        <PopoverTrigger>Open</PopoverTrigger>
+        <PopoverContent aria-label="Details">Body</PopoverContent>
+      </Popover>,
+    )
+    const trigger = screen.getByRole('button', { name: 'Open' })
+    await userEvent.click(trigger)
+    const dialog = screen.getByRole('dialog', { name: 'Details' })
+    expect(dialog).toContainElement(document.activeElement as HTMLElement)
+    expect(trigger).toHaveAttribute('aria-expanded', 'true')
+    await userEvent.keyboard('{Escape}')
+    expect(trigger).toHaveFocus()
+  })
+})

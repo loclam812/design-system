@@ -39,6 +39,7 @@ export interface DescriptionListProps extends ComponentProps<'dl'> {
  * - Words come in `labels` on DescriptionItem (up, down, better, worse), each holding its own punctuation and spacing.
  * - `action` is one link to the list behind the figure, such as `<Link href="/queue">Open the queue</Link>`.
  * - `chart` holds a Sparkline under the value: the figure's shape over time, never a second number.
+ * - Accessibility: A native `dl` with a `dt` and a `dd` per item, grouped in `div`s, so a screen reader reads each term with its definition; the trend arrow is hidden and replaced by the words "up" or "down", and `tone` adds "better" or "worse" (all from `labels`), so colour never carries the change alone; it takes no focus of its own, and an `action` link is the caller's.
  */
 export function DescriptionList({ columns = 1, layout = 'inline', className, ...props }: DescriptionListProps) {
   return (

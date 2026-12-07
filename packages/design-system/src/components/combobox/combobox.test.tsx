@@ -40,6 +40,21 @@ describe('Combobox', () => {
     expect(screen.getByText('No doctor found')).toBeInTheDocument()
   })
 
+  it('names the popover dialog after the search label', async () => {
+    render(<Combobox aria-label="Doctor" options={options} searchPlaceholder="Search doctors" />)
+    await userEvent.click(screen.getByRole('combobox', { name: 'Doctor' }))
+    expect(screen.getByRole('dialog', { name: 'Search doctors' })).toBeInTheDocument()
+  })
+
+  it('announces the empty text through a status region that was already mounted', async () => {
+    render(<Combobox aria-label="Doctor" options={options} emptyText="No doctor found" searchPlaceholder="Search" />)
+    await userEvent.click(screen.getByRole('combobox', { name: 'Doctor' }))
+    const status = screen.getByRole('status')
+    expect(status).toBeEmptyDOMElement()
+    await userEvent.type(screen.getByPlaceholderText('Search'), 'zzz')
+    expect(status).toHaveTextContent('No doctor found')
+  })
+
   it('shows the label of the selected value on the trigger', () => {
     render(<Combobox aria-label="Doctor" options={options} value="nguyen" />)
     expect(screen.getByRole('combobox', { name: 'Doctor' })).toHaveTextContent('Dr. Linh Nguyen')
@@ -136,5 +151,42 @@ describe('Combobox', () => {
     const data = new FormData(container.querySelector('form')!)
     expect(data.has('clinic')).toBe(false)
     expect(data.get('doctor')).toBe('klein')
+  })
+})
+
+describe('Combobox accessibility', () => {
+  it('opens with Enter, focuses the search, closes with Escape and returns focus to the trigger', async () => {
+    const user = userEvent.setup()
+    render(<Combobox aria-label="Doctor" options={options} searchPlaceholder="Search doctors" />)
+    const trigger = screen.getByRole('combobox', { name: 'Doctor' })
+    expect(trigger).toHaveAttribute('aria-expanded', 'false')
+    trigger.focus()
+    await user.keyboard('{Enter}')
+    expect(trigger).toHaveAttribute('aria-expanded', 'true')
+    expect(screen.getByRole('combobox', { name: 'Search doctors' })).toHaveFocus()
+    expect(screen.getAllByRole('option')).toHaveLength(3)
+    await user.keyboard('{Escape}')
+    expect(trigger).toHaveAttribute('aria-expanded', 'false')
+    expect(trigger).toHaveFocus()
+  })
+
+  it('opens with Space', async () => {
+    const user = userEvent.setup()
+    render(<Combobox aria-label="Doctor" options={options} searchPlaceholder="Search doctors" />)
+    screen.getByRole('combobox', { name: 'Doctor' }).focus()
+    await user.keyboard(' ')
+    expect(screen.getByRole('combobox', { name: 'Search doctors' })).toHaveFocus()
+  })
+
+  it('keeps focus on the trigger while loading, marks it busy and does not open', async () => {
+    const user = userEvent.setup()
+    render(<Combobox aria-label="Doctor" options={options} loading />)
+    const trigger = screen.getByRole('combobox', { name: 'Doctor' })
+    expect(trigger).toHaveAttribute('aria-busy', 'true')
+    expect(trigger).toHaveAttribute('aria-disabled', 'true')
+    await user.tab()
+    expect(trigger).toHaveFocus()
+    await user.keyboard('{Enter}')
+    expect(trigger).toHaveAttribute('aria-expanded', 'false')
   })
 })

@@ -27,7 +27,7 @@ export interface TreeViewLabels {
   collapse?: string
 }
 
-export interface TreeViewProps extends Omit<ComponentProps<'div'>, 'children' | 'defaultValue'> {
+export type TreeViewProps = Omit<ComponentProps<'div'>, 'children' | 'defaultValue' | 'aria-label' | 'aria-labelledby'> & {
   items: TreeViewItem[]
   selectionMode?: 'none' | 'single' | 'multiple'
   selected?: string[]
@@ -43,7 +43,7 @@ export interface TreeViewProps extends Omit<ComponentProps<'div'>, 'children' | 
   /** Shown when there are no items, usually an EmptyState. */
   empty?: ReactNode
   labels?: TreeViewLabels
-}
+} & ({ 'aria-label': string; 'aria-labelledby'?: never } | { 'aria-labelledby': string; 'aria-label'?: never })
 
 type Row =
   | { kind: 'item'; item: TreeViewItem; level: number; size: number; position: number; parent?: string }
@@ -95,6 +95,7 @@ function normalize(items: TreeViewItem[], picked: Set<string>) {
  * - Opening turns the chevron and fades the children in; closing is instant.
  * - Each level indents 16px, 12px below 480px of the tree's own width (an `@container`, so give it a width). Long labels truncate and show the full label in a Tooltip.
  * - All words come in `labels` (loading, error, retry, expand, collapse). No drag and drop.
+ * - Accessibility: `role="tree"` of `treeitem`s with `aria-level`, `aria-setsize`, `aria-posinset`, `aria-expanded` on parents, `aria-selected` (single) or `aria-checked` with `mixed` (multiple), and `aria-disabled`; name the tree with `aria-label` or `aria-labelledby` (required); one Tab stop, keys as above; the chevron, check box and icon are hidden from assistive tech; a loading row is a disabled treeitem, also announced by a polite `role="status"` beside the tree, and an error row is focusable with Retry on Enter; a truncated label also shows in a Tooltip on focus.
  */
 export function TreeView({
   items,
@@ -257,6 +258,8 @@ export function TreeView({
 
   if (items.length === 0) return <div data-slot="tree-view-empty" className={className}>{empty}</div>
 
+  const loadingRow = rows.some((row) => row.kind === 'loading')
+
   return (
     <TooltipProvider>
       <div
@@ -323,6 +326,7 @@ export function TreeView({
           )
         })}
       </div>
+      <span role="status" className="sr-only">{loadingRow ? (labels?.loading ?? 'Loading…') : ''}</span>
     </TooltipProvider>
   )
 }

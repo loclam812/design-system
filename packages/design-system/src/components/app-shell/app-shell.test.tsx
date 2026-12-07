@@ -39,6 +39,12 @@ describe('AppShell', () => {
     expect(screen.getByRole('main')).toHaveTextContent('Page content')
   })
 
+  it('exposes the app bar as the banner landmark and the page as main', () => {
+    renderShell()
+    expect(within(screen.getByRole('banner')).getByRole('textbox', { name: 'Search' })).toBeInTheDocument()
+    expect(screen.getByRole('main')).toBeInTheDocument()
+  })
+
   it('marks only the active nav item with aria-current="page"', () => {
     renderShell()
     expect(screen.getByRole('link', { name: 'Today' })).toHaveAttribute('aria-current', 'page')

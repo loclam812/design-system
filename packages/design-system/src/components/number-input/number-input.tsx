@@ -74,6 +74,7 @@ const decimalsOf = (number: number) => {
  * - In a setting that applies on change, save in `onValueCommit` (blur, Enter, + or −) when the value is valid; otherwise put the last saved value back and say why with `toast.error`, as SettingsLayout rules.
  * - Wrap it in FieldControl like any field; `name` submits the plain number.
  * - The words of − and + come in `labels` (decrease, increase).
+ * - Accessibility: A text input with `role="spinbutton"`, named by a Field label or `aria-label`, exposing `aria-valuenow` (left out when empty or not a number), `aria-valuemin`, `aria-valuemax` and `aria-valuetext` (the shown text); ↑ ↓ step, Shift with them ten steps, Enter commits; the `stepper` buttons are named by `labels` (Decrease, Increase), skipped by Tab and never take focus from the field, and disable at the limits; the unit is read only if it is in the label.
  */
 export function NumberInput({
   value,

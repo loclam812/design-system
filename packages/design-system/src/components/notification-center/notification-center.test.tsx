@@ -170,3 +170,11 @@ describe('NotificationCenter labels', () => {
     expect(screen.getByText('Neue Erwähnungen erscheinen hier.')).toBeInTheDocument()
   })
 })
+
+describe('NotificationCenter panel', () => {
+  it('is a dialog labelled by its heading', async () => {
+    render(<NotificationCenter notifications={items} now={now} />)
+    await userEvent.click(bell())
+    expect(screen.getByRole('dialog', { name: 'Notifications' })).toBeInTheDocument()
+  })
+})

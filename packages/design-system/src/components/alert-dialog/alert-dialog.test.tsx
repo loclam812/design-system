@@ -116,3 +116,18 @@ describe('AlertDialog where both buttons act', () => {
     expect(screen.getByRole('button', { name: 'Schließen' })).toBeInTheDocument()
   })
 })
+
+describe('AlertDialog accessibility', () => {
+  it('keeps Tab inside the dialog and returns focus to the trigger on Esc', async () => {
+    const user = userEvent.setup()
+    render(<Example />)
+    const trigger = screen.getByRole('button', { name: 'Open' })
+    await user.click(trigger)
+    await user.tab()
+    await user.tab()
+    expect(screen.getByRole('alertdialog')).toContainElement(document.activeElement as HTMLElement)
+    await user.keyboard('{Escape}')
+    expect(screen.queryByRole('alertdialog')).toBeNull()
+    expect(trigger).toHaveFocus()
+  })
+})

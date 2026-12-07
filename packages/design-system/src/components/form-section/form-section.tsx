@@ -15,6 +15,7 @@ export interface FormSectionProps extends Omit<ComponentProps<'div'>, 'title'> {
  * Rules:
  * - Each section has a title and a short description on the left, fields on the right.
  * - Fields cap at 560px, two per row, one per row below 480px.
+ * - Accessibility: a `group` named by its title heading (`h2` by default, `headingLevel` 2 to 4), with the description as plain text after it; it has no keys of its own.
  */
 export function FormSection({ title, description, headingLevel = 2, className, children, ...props }: FormSectionProps) {
   const titleId = useId()
@@ -59,6 +60,7 @@ export interface ActionBarProps extends ComponentProps<'div'> {
  * - The primary button stays enabled. Clicking it shows the errors, as on the form validation page.
  * - Leaving with unsaved changes asks first, using the "Save changes?" AlertDialog.
  * - Words come in `labels` (formActions).
+ * - Accessibility: a `group` named "Form actions" (`labels.formActions`); the save state is a `role="status"` live region, so "Unsaved changes" is announced as it changes; the actions are ordinary Tab stops.
  */
 export function ActionBar({ status, leading, labels, className, children, ...props }: ActionBarProps) {
   return (

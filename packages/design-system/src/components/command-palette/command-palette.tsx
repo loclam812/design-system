@@ -65,6 +65,7 @@ function Empty({ tryAnother, noResults }: { tryAnother?: string; noResults?: (qu
  * - Below 640px the palette fills the width at the top of the screen, with Cancel.
  * - A `shortcut` on an item is a hint only; the product binds the key itself.
  * - Words come in `labels` (tryAnother, cancel, noResults).
+ * - Accessibility: A modal dialog named by `label` (a visually hidden title); focus lands in the search field on open and Esc closes it. The trigger names its shortcut with `aria-keyshortcuts`; arrow keys move the highlight and Enter runs the item. Loading and error rows of a remote group are `status` text.
  */
 export function CommandPalette({ open, onOpenChange, onQueryChange, loading = false, shortcut = true, placeholder = 'Search pages, records and actions', label = 'Command palette', labels, children }: CommandPaletteProps) {
   const [search, setSearch] = useState('')

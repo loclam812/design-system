@@ -72,6 +72,7 @@ const itemsOf = (children: ReactNode) =>
  * - Pass about 20 items, then `onShowMore`. A removed item fades out and focus moves to the next item, else the previous, else the empty state.
  * - Loading shows skeleton rows; with no items it shows `empty` (an EmptyState).
  * - It lays out by its own width (an `@container`), so give it a width: inside a shrink-to-fit parent (a centred grid cell) it would collapse.
+ * - Accessibility: A list with selectable rows, links or actions is one Tab stop; ↑ ↓, Home and End move between rows; a static list has no Tab stop. A selectable list is a `listbox` named by `label` of `option`s with `aria-selected` (`aria-multiselectable` for several), and Space picks. The ⋯ menu button is named by `actionsLabel`; ← → move into and out of it. Loading is `status` text.
  */
 export function List({
   children,

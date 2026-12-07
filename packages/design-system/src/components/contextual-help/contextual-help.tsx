@@ -33,6 +33,7 @@ const tabbablesIn = (root: ParentNode) => [...root.querySelectorAll<HTMLElement>
  * - The panel holds a `title`, one to three sentences and at most one Link; no controls, images or lists. It is at most 280px wide and stays 16px inside the viewport.
  * - It stays enabled when its field is disabled, so it can say why. Opening one closes any other.
  * - Words come in `labels` (trigger).
+ * - Accessibility: an icon button named "About <label>" (`labels.trigger`) opens a popover dialog named by its `title`; Enter, Space or a click opens it, focus moves into the panel, Escape returns focus to the button, and Tab or Shift+Tab out of the panel closes it and continues from the button; the ? icon is hidden; it stays enabled when its field is disabled.
  */
 export function ContextualHelp({ label, title, children, labels, className }: ContextualHelpProps) {
   const [open, setOpen] = useState(false)

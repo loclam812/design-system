@@ -220,3 +220,14 @@ describe('FieldControl around a Select trigger', () => {
     expect(message).toHaveTextContent(/^Enter a valid email\.$/)
   })
 })
+
+describe('Field announcements', () => {
+  it('keeps the message slot as a polite live region, so a message that appears is announced', () => {
+    const { rerender } = render(<Example />)
+    const message = document.querySelector('[data-slot=field-message]')!
+    expect(message).toHaveAttribute('aria-live', 'polite')
+    rerender(<Example error="Enter a valid email." />)
+    expect(message).toHaveAttribute('aria-live', 'polite')
+    expect(message).toHaveTextContent('Enter a valid email.')
+  })
+})

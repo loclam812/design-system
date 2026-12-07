@@ -77,6 +77,7 @@ const sameSet = (a: Set<string>, b: Set<string>) => a.size === b.size && [...a].
  * - A removed tag fades out before `onRemove` runs; a tag added later fades in.
  * - Tags wrap; `maxRows` collapses them with "Show all (n)". Labels over 200px truncate and show the full text in a Tooltip.
  * - All words come in `labels` (remove, showAll, showLess, empty, loading).
+ * - Accessibility: Read-only tags are a `list` of `listitem`s with no focus; with `selectionMode` the group is a horizontal `listbox` (`aria-multiselectable` for several) of `option`s named by their text, with `aria-selected`; with only `onRemove` it stays a `list` of focusable `listitem`s; removable tags carry `aria-keyshortcuts="Delete"` and `aria-disabled` when disabled; when focusable it is one Tab stop, where ← → (swapped in right-to-left) Home End move, Space or Enter selects (with `selectionMode`), and Delete or Backspace removes and moves focus to the next tag, else the previous, else the empty text; the × is a pointer shortcut hidden from assistive tech; tags beyond `maxRows` are `aria-hidden`; loading is a `role="status"` text.
  */
 export function TagGroup({
   children,

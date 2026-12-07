@@ -11,6 +11,7 @@ export interface SliderProps extends ComponentProps<typeof SliderPrimitive.Root>
 /**
  * Rules:
  * - Slider only when an approximate value is fine, and the current value is always shown.
+ * - Accessibility: each thumb is a `slider` with `aria-valuenow`, `aria-valuemin` and `aria-valuemax`, named by `thumbLabels`, `aria-label`, `aria-labelledby` or the Field label, and is its own Tab stop; the arrow keys change the value by `step`, and Home and End jump to the ends; `id`, `aria-describedby`, `aria-invalid` and `aria-required` sit on the thumb.
  *
  * `id`, `aria-describedby`, `aria-invalid` and `aria-required` go to the focusable thumb (the first thumb for `id`),
  * so the slider works inside a Field.

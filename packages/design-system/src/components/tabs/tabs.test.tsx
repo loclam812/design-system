@@ -74,3 +74,14 @@ describe('Tabs', () => {
     expect(screen.getByRole('tabpanel').className).not.toContain('text-fg-muted')
   })
 })
+
+describe('Tabs focus', () => {
+  it('moves from the active tab into its panel with Tab', async () => {
+    const user = userEvent.setup()
+    render(<Example />)
+    await user.tab()
+    expect(screen.getByRole('tab', { name: 'Overview' })).toHaveFocus()
+    await user.tab()
+    expect(screen.getByRole('tabpanel')).toHaveFocus()
+  })
+})

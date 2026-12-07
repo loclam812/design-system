@@ -9,6 +9,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
  *
  * Rules:
  * - Padding 24px, 16px below 640px; 24px between the header and the content, on every page.
+ * - Accessibility: A plain `div` with no role; the `main` landmark comes from AppShell.
  */
 export function Page({ className, ...props }: ComponentProps<'div'>) {
   return <div data-slot="page" className={cn('grid min-w-0 grid-cols-1 content-start gap-6 p-6 @max-[640px]:p-4', className)} {...props} />
@@ -54,6 +55,7 @@ export interface PageHeaderProps extends Omit<ComponentProps<'div'>, 'title'> {
  * - One h1 per page: use `headingLevel={2}` when the header sits inside a region that already has the page h1.
  * - 24px from the header to the content, on every page.
  * - Words come in `labels` (moreActions).
+ * - Accessibility: The title is the page heading, an `h1` or the level in `headingLevel`, with `tabIndex={-1}` so the page can focus it after a route change; the `breadcrumb` comes before it in reading order; secondary actions are outline buttons, and below 640px a button named by `labels.moreActions` (icon hidden) opens a menu of them with the menu's arrow keys, Escape and focus return; the primary action is the caller's.
  */
 export function PageHeader({ title, description, meta, breadcrumb, leading, actions, secondaryActions = [], headingLevel = 1, labels, className, ...props }: PageHeaderProps) {
   const Heading = `h${headingLevel}` as const
@@ -64,7 +66,7 @@ export function PageHeader({ title, description, meta, breadcrumb, leading, acti
         <div className="flex min-w-0 items-center gap-3">
           {leading}
           <div className="min-w-0">
-            <Heading className="font-display text-h1">{title}</Heading>
+            <Heading tabIndex={-1} className="font-display text-h1 outline-none">{title}</Heading>
             {description && <p className="text-body text-fg-muted">{description}</p>}
             {meta}
           </div>

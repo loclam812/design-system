@@ -112,3 +112,14 @@ describe('Checkbox label', () => {
     expect(box).toHaveAccessibleDescription(/Read them first\./)
   })
 })
+
+describe('Checkbox keyboard', () => {
+  it('is reached with Tab and toggled with Space', async () => {
+    const user = userEvent.setup()
+    render(<Checkbox label="Reminders" />)
+    await user.tab()
+    expect(screen.getByRole('checkbox', { name: 'Reminders' })).toHaveFocus()
+    await user.keyboard(' ')
+    expect(screen.getByRole('checkbox', { name: 'Reminders' })).toBeChecked()
+  })
+})

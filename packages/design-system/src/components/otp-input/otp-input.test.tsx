@@ -197,3 +197,12 @@ describe('OtpInput in right-to-left', () => {
     expect(screen.getByLabelText('Digit 2 of 4')).toHaveFocus()
   })
 })
+
+describe('OtpInput loading', () => {
+  it('marks the group busy and keeps the boxes focusable', async () => {
+    render(<OtpInput aria-label="Code" length={4} loading />)
+    expect(screen.getByRole('group', { name: 'Code' })).toHaveAttribute('aria-busy', 'true')
+    await userEvent.click(screen.getByLabelText('Digit 1 of 4'))
+    expect(screen.getByLabelText('Digit 1 of 4')).toHaveFocus()
+  })
+})

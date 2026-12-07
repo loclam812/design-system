@@ -48,3 +48,23 @@ describe('Accordion', () => {
     expect(screen.getByRole('button', { name: 'Medication' })).toHaveAttribute('aria-expanded', 'true')
   })
 })
+
+describe('Accordion structure for assistive tech', () => {
+  it('puts each title in a heading and names the open panel by it', async () => {
+    render(<Sample type="single" />)
+    expect(screen.getByRole('heading', { name: 'Allergies' })).toContainElement(screen.getByRole('button', { name: 'Allergies' }))
+    const trigger = screen.getByRole('button', { name: 'Allergies' })
+    await userEvent.click(trigger)
+    expect(screen.getByRole('region', { name: 'Allergies' })).toHaveTextContent('Penicillin')
+    expect(trigger).toHaveAttribute('aria-controls', screen.getByRole('region', { name: 'Allergies' }).id)
+  })
+
+  it('jumps to the first and last title with Home and End', async () => {
+    render(<Sample type="single" />)
+    await userEvent.tab()
+    await userEvent.keyboard('{End}')
+    expect(screen.getByRole('button', { name: 'Medication' })).toHaveFocus()
+    await userEvent.keyboard('{Home}')
+    expect(screen.getByRole('button', { name: 'Allergies' })).toHaveFocus()
+  })
+})

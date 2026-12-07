@@ -113,6 +113,23 @@ describe('MultiSelect', () => {
     expect(screen.getByRole('option', { name: 'Bavaria' })).not.toHaveAttribute('data-picked')
   })
 
+  it('names the popover dialog after the search label', async () => {
+    const user = userEvent.setup()
+    render(<Regions />)
+    await user.click(screen.getByRole('combobox', { name: /Regions/ }))
+    expect(screen.getByRole('dialog', { name: 'Search' })).toBeInTheDocument()
+  })
+
+  it('announces "No results" through a status region that was already mounted', async () => {
+    const user = userEvent.setup()
+    render(<MultiSelect aria-label="Tags" options={[{ value: 'bavaria', label: 'Bavaria' }]} />)
+    await user.click(screen.getByRole('combobox', { name: /Tags/ }))
+    const status = screen.getByRole('status')
+    expect(status).toBeEmptyDOMElement()
+    await user.type(screen.getByRole('combobox', { name: 'Search' }), 'summer')
+    expect(status).toHaveTextContent('No results for "summer"')
+  })
+
   it('offers "Add" for free text only when creatable', async () => {
     const user = userEvent.setup()
     const onValueChange = vi.fn()
@@ -200,5 +217,45 @@ describe('MultiSelect labels', () => {
     expect(screen.getByText('Höchstens 2')).toBeInTheDocument()
     await user.type(screen.getByPlaceholderText('Search'), 'zz')
     expect(screen.getByText('Keine Treffer für "zz"')).toBeInTheDocument()
+  })
+})
+
+describe('MultiSelect accessibility', () => {
+  it('opens with Enter into a named search, closes with Escape and returns focus to the trigger', async () => {
+    const user = userEvent.setup()
+    render(<Regions />)
+    const trigger = screen.getByRole('combobox', { name: /Regions/ })
+    trigger.focus()
+    await user.keyboard('{Enter}')
+    expect(screen.getByRole('combobox', { name: 'Search' })).toHaveFocus()
+    await user.keyboard('{Escape}')
+    expect(trigger).toHaveFocus()
+    expect(trigger).toHaveAttribute('aria-expanded', 'false')
+  })
+
+  it('opens with Space into a named search', async () => {
+    const user = userEvent.setup()
+    render(<Regions />)
+    screen.getByRole('combobox', { name: /Regions/ }).focus()
+    await user.keyboard(' ')
+    expect(screen.getByRole('combobox', { name: 'Search' })).toHaveFocus()
+  })
+
+  it('keeps focus on the trigger while loading, marks it busy and does not open', async () => {
+    const user = userEvent.setup()
+    render(<Regions loading />)
+    const trigger = screen.getByRole('combobox', { name: /Regions/ })
+    expect(trigger).toHaveAttribute('aria-busy', 'true')
+    expect(trigger).toHaveAttribute('aria-disabled', 'true')
+    await user.tab()
+    await user.keyboard('{Enter}')
+    expect(trigger).toHaveFocus()
+    expect(trigger).toHaveAttribute('aria-expanded', 'false')
+  })
+
+  it('hides the chip × from assistive tech', () => {
+    render(<Regions initial={['by']} />)
+    const trigger = screen.getByRole('combobox', { name: /Regions/ })
+    expect(trigger.querySelector('[data-slot=multi-select-chip] [title="Remove Bavaria"]')).toHaveAttribute('aria-hidden', 'true')
   })
 })

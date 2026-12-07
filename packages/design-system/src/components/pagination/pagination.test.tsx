@@ -46,6 +46,14 @@ describe('Pagination', () => {
     expect(screen.getByText('Page 2 of 12')).toBeInTheDocument()
   })
 
+  it('announces the page count politely when the page changes', async () => {
+    render(<Controlled />)
+    const count = screen.getByText('Page 2 of 12')
+    expect(count).toHaveAttribute('aria-live', 'polite')
+    await userEvent.click(screen.getByRole('button', { name: 'Next page' }))
+    expect(screen.getByText('Page 3 of 12')).toBe(count)
+  })
+
   it('goes to a page, previous and next', async () => {
     const onPageChange = vi.fn()
     render(<Pagination page={3} pageCount={12} onPageChange={onPageChange} />)

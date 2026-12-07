@@ -77,6 +77,7 @@ export type ButtonNativeProps = Extract<ButtonProps, { asChild?: false }>
  * - `variant="link"` is a text action inside a sentence or beside a field label ("Forgot password?"). To go to another page, use Link. It takes the
  *   sentence's size; `size` and `iconOnly` do not change it. Its hit area is 24px high.
  * - The link variant never shows a spinner: `loading` only disables it. Confirm the action with a toast.
+ * - Accessibility: A native `button`, so Tab reaches it and Enter or Space activates it; its text is its name, and an icon-only button needs an `aria-label`. While loading it stays focusable with `aria-busy` and `aria-disabled`, keeps its label as the name and hides the spinner from assistive tech.
  */
 export function Button({ className, variant, size, iconOnly, asChild = false, loading = false, disabled, type, children, onClick, onPointerDown, onKeyDown, ...props }: ButtonProps) {
   const showSpinner = loading && variant !== 'link'
@@ -119,6 +120,9 @@ export function Button({ className, variant, size, iconOnly, asChild = false, lo
 
 /**
  * Joins related actions of equal weight (previous, today, next). Never a primary inside a group.
+ *
+ * Rules:
+ * - Accessibility: a `group`; name it with `aria-label`. Each button keeps its own Tab stop and its own name.
  */
 export function ButtonGroup({ className, ...props }: ComponentProps<'div'>) {
   return (

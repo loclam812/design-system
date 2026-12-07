@@ -101,6 +101,25 @@ describe('ToggleGroup', () => {
   })
 })
 
+describe('ToggleGroup keyboard', () => {
+  it('is a named toolbar with one Tab stop and arrow keys between buttons', async () => {
+    const user = userEvent.setup()
+    render(
+      <ToggleGroup aria-label="Opening days">
+        <ToggleGroupItem value="mon">Mon</ToggleGroupItem>
+        <ToggleGroupItem value="tue">Tue</ToggleGroupItem>
+      </ToggleGroup>,
+    )
+    expect(screen.getByRole('toolbar', { name: 'Opening days' })).toBeInTheDocument()
+    await user.tab()
+    expect(screen.getByRole('button', { name: 'Mon' })).toHaveFocus()
+    await user.keyboard('{ArrowRight}')
+    expect(screen.getByRole('button', { name: 'Tue' })).toHaveFocus()
+    await user.tab()
+    expect(document.body).toHaveFocus()
+  })
+})
+
 describe('SegmentedControl sliding thumb', () => {
   it('renders one decorative thumb and keeps the active item painted until the thumb is measured', () => {
     const { container } = render(
@@ -148,3 +167,26 @@ describe('SegmentedControl sliding thumb', () => {
   })
 })
 
+
+describe('SegmentedControl keyboard', () => {
+  it('is one Tab stop; arrows move focus, Space selects and a disabled item is skipped', async () => {
+    const onValueChange = vi.fn()
+    render(
+      <SegmentedControl aria-label="View" defaultValue="day" onValueChange={onValueChange}>
+        <SegmentedControlItem value="day">Day</SegmentedControlItem>
+        <SegmentedControlItem value="week" disabled>Week</SegmentedControlItem>
+        <SegmentedControlItem value="month">Month</SegmentedControlItem>
+      </SegmentedControl>,
+    )
+    expect(screen.getByRole('radiogroup', { name: 'View' })).toBeInTheDocument()
+    await userEvent.tab()
+    expect(screen.getByRole('radio', { name: 'Day' })).toHaveFocus()
+    await userEvent.keyboard('{ArrowRight}')
+    expect(screen.getByRole('radio', { name: 'Month' })).toHaveFocus()
+    expect(onValueChange).not.toHaveBeenCalled()
+    await userEvent.keyboard(' ')
+    expect(onValueChange).toHaveBeenCalledWith('month')
+    await userEvent.tab()
+    expect(document.body).toHaveFocus()
+  })
+})

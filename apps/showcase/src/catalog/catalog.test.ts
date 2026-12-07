@@ -48,6 +48,13 @@ describe('catalog', () => {
     for (const entry of catalog) for (const key of entry.ruleKeys ?? []) expect(rules, `${entry.slug}: ${key}`).toHaveProperty(key)
   })
 
+  it('has an Accessibility rule for every entry', () => {
+    const missing = catalog
+      .filter((entry) => !(entry.ruleKeys ?? [entry.name]).some((key) => (rules as Record<string, string[]>)[key]?.some((rule) => rule.startsWith('Accessibility:'))))
+      .map((entry) => entry.slug)
+    expect(missing).toEqual([])
+  })
+
   it('gives every entry a demo that imports from the library', async () => {
     for (const entry of catalog) {
       expect(entry.demos.length, entry.slug).toBeGreaterThan(0)

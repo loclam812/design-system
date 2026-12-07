@@ -63,6 +63,7 @@ const rowClasses = cn(listRowClasses, 'data-[selected=true]:bg-surface-2 data-[d
  * - Free text only with `creatable` (tags): an "Add "…"" row appears when nothing matches exactly. Without it, values come only from `options`.
  * - Words come in `labels` (remove, noResults, selectedOption, selected, more, upTo, add, clear).
  * - Wrap it in FieldControl like any field; errors show under it (form validation rule).
+ * - Accessibility: The trigger is a button with `role="combobox"` and `aria-expanded`, named by `aria-label` or a Field label; the chip × is a pointer shortcut hidden from assistive tech, so keyboard users remove with Backspace on the closed trigger or by unpicking in the list; Enter or Space opens a popover (a `dialog` named like the search input) with a search input and a `listbox` whose options carry `aria-checked` and the hidden text "selected" (`labels.selectedOption`); ↑ ↓ move, Enter toggles and the list stays open, Escape closes; focus goes to the search on open, back to the trigger on close and to the search after Clear; while `loading` the trigger keeps focus, is `aria-busy` and `aria-disabled` and does not open. "No results" is announced politely: it appears inside a `role="status"` that is already mounted; the selected count is not announced.
  */
 export function MultiSelect({
   options,
@@ -159,7 +160,7 @@ export function MultiSelect({
           {loading ? <Spinner className="text-fg-muted" /> : <ChevronDown className="size-3 shrink-0 text-fg-muted" aria-hidden />}
         </button>
       </PopoverTrigger>
-      <PopoverContent className="w-(--radix-popover-trigger-width) min-w-56 p-1">
+      <PopoverContent aria-label={searchLabel} className="w-(--radix-popover-trigger-width) min-w-56 p-1">
         <Command label={searchLabel} filter={scoreLabel}>
           <Command.Input
             ref={searchRef}
@@ -169,7 +170,6 @@ export function MultiSelect({
             className={cn('mb-1 h-control-sm w-full rounded-sm border border-border-strong bg-surface px-2 text-body placeholder:text-fg-muted', focusRing)}
           />
           <Command.List className="max-h-60 overflow-y-auto">
-            <Command.Empty className="px-2 py-3 text-center text-small text-fg-muted">{labels?.noResults?.(typed) ?? `No results for "${typed}"`}</Command.Empty>
             {canAdd && (
               <Command.Item value={`create:${typed}`} forceMount onSelect={() => toggle(typed)} disabled={full} className={rowClasses}>
                 <Plus className="size-4 text-fg-muted" aria-hidden />
@@ -210,6 +210,9 @@ export function MultiSelect({
               </Command.Group>
             ))}
           </Command.List>
+          <div role="status">
+            <Command.Empty className="px-2 py-3 text-center text-small text-fg-muted">{labels?.noResults?.(typed) ?? `No results for "${typed}"`}</Command.Empty>
+          </div>
           {(picked.length > 0 || max !== undefined) && (
             <div className="mt-1 flex items-center justify-between gap-2 border-t border-border px-2 pt-1.5 text-small text-fg-muted">
               <span>{full ? (labels?.upTo?.(max) ?? `Up to ${max}`) : (labels?.selected?.(picked.length) ?? `${picked.length} selected`)}</span>

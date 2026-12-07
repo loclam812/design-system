@@ -33,6 +33,7 @@ export interface AvatarProps extends ComponentProps<typeof AvatarPrimitive.Root>
  * Rules:
  * - Avatars show 2 initials.
  * - A group shows at most 3, then a count.
+ * - Accessibility: Static, no role of its own; a fallback name longer than its initials shows hidden initials and reads the full name to screen readers; an AvatarImage names the avatar through its own `alt`. In an AvatarGroup the "+N" badge is hidden text and reads "N more" (from `labels`).
  */
 export function Avatar({ className, size, tone = 'primary', ...props }: AvatarProps) {
   return (

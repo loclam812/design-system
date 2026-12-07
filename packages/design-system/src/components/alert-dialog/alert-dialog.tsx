@@ -26,6 +26,7 @@ export interface AlertDialogContentProps
  * - Bold only the facts that decide the click, with AlertDialogFacts inside AlertDialogDescription: who, when, and what can't be undone.
  * - One button only acknowledges. If the user need not stop, use a toast instead.
  * - When the action sends a request, keep the dialog open until it ends: control `open`, call `event.preventDefault()` in the action's `onClick` (it closes the dialog otherwise), set `loading` on it and `disabled` on Cancel, and ignore `onOpenChange` while it runs. Close on success; on failure stay open and show the error.
+ * - Accessibility: role `alertdialog` named by AlertDialogTitle and described by AlertDialogDescription; focus is trapped inside, lands on Cancel (or the `autoFocus` action) on open and returns to the trigger on close; Esc cancels and the scrim does nothing; the optional X is named from `labels`.
  */
 export function AlertDialogContent({ className, size, showClose = false, labels, children, onOpenAutoFocus, ...props }: AlertDialogContentProps) {
   return (

@@ -37,6 +37,7 @@ function mergeClassNames(base: Record<string, string>, extra: CalendarProps['cla
  * - Selected values are local calendar dates (midnight in the user's time zone). Never serialise them with `toISOString()`; use `toLocalDateString` from date-picker.
  * - Inside DirectionProvider in right-to-left, the grid, the arrow keys and the month chevrons mirror.
  * - Today has a dot under the number (light on a filled day, dark inside a range), the selected day a primary fill, and days outside the month are muted.
+ * - Accessibility: A `grid` named by its month and year, each day a button named by its full date; the grid is one Tab stop, arrow keys move by day and week, Home moves to the start of the week and PageUp or PageDown to another month (arrows mirror in right-to-left); the previous and next month buttons are named and their chevrons are hidden from assistive tech.
  */
 export function Calendar({ className, classNames, weekStartsOn = 1, showOutsideDays = true, ...props }: CalendarProps) {
   const dir = useDirection()

@@ -10,6 +10,7 @@ export const PopoverAnchor = PopoverPrimitive.Anchor
 /**
  * Rules:
  * - Popover: interactive content. Opens on click and closes on Esc or a click outside.
+ * - Accessibility: A Radix `dialog` opened by its trigger (`aria-expanded`); focus moves into the content on open, and Esc or a click outside closes it and returns focus to the trigger. Name the content with `aria-label` or `aria-labelledby`.
  */
 export function PopoverContent({ className, sideOffset = 6, align = 'start', ...props }: ComponentProps<typeof PopoverPrimitive.Content>) {
   return (

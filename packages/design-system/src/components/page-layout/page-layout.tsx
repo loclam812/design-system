@@ -1,9 +1,9 @@
 import type { ComponentProps, ReactNode } from 'react'
 import { cn } from '../../lib/cn.js'
 import { ActionBar } from '../form-section/form-section.js'
-import { Page } from '../page/page.js'
+import { Page, type PageProps } from '../page/page.js'
 
-export interface ListLayoutProps extends Omit<ComponentProps<'div'>, 'title'> {
+export interface ListLayoutProps extends Omit<PageProps, 'title'> {
   /** A PageHeader with the list name and its one primary action. */
   header: ReactNode
   /** Search first, then filters: an InputGroup, SegmentedControl or Select. */
@@ -85,7 +85,7 @@ export function FormLayout({ header, actions, status, stepper, leading, classNam
   )
 }
 
-export interface DetailLayoutProps extends Omit<ComponentProps<'div'>, 'title'> {
+export interface DetailLayoutProps extends Omit<PageProps, 'title'> {
   /** A PageHeader with a breadcrumb, a leading Avatar when the record is a person, PageHeaderMeta and one primary action. */
   header: ReactNode
   /** Safety-critical Alerts, at most two. */
@@ -134,7 +134,7 @@ export function PageColumns({ aside, className, children, ...props }: PageColumn
   )
 }
 
-export interface SettingsLayoutProps extends Omit<ComponentProps<'div'>, 'title'> {
+export interface SettingsLayoutProps extends Omit<PageProps, 'title'> {
   /** A PageHeader with the page title and how changes are saved. */
   header: ReactNode
 }
@@ -162,7 +162,7 @@ export function SettingsLayout({ header, className, children, ...props }: Settin
   )
 }
 
-export interface DashboardLayoutProps extends Omit<ComponentProps<'div'>, 'title'> {
+export interface DashboardLayoutProps extends Omit<PageProps, 'title'> {
   /** A PageHeader with the day or period the page covers. */
   header: ReactNode
   /** One Card holding a stacked DescriptionList of the key figures. */

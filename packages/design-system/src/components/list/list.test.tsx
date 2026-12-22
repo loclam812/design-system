@@ -185,15 +185,34 @@ describe('List', () => {
     expect(screen.getByText('Locked')).toBeInTheDocument()
   })
 
-  it('indents the wrapped trailing content only past a leading icon', () => {
+  it('marks rows that open something with an arrow, hidden from assistive tech, and no other rows', () => {
     render(
-      <List aria-label="Questions">
-        <ListItem id="a" title="With an icon" leading={<svg />} trailing="7" />
-        <ListItem id="b" title="Without" trailing="8" />
+      <List aria-label="Mixed">
+        <ListItem id="link" title="Opens" href="#a" trailing="7" />
+        <ListItem id="router" title="Opens too" asChild><a href="#b" /></ListItem>
+        <ListItem id="menu" title="Has a menu" href="#c" actions={<DropdownMenuItem>Remove</DropdownMenuItem>} />
+        <ListItem id="off" title="Locked" href="#d" disabled />
+        <ListItem id="plain" title="Plain" />
       </List>,
     )
-    expect(screen.getByText('7')).toHaveClass('@max-[480px]:ps-10')
-    expect(screen.getByText('8')).not.toHaveClass('@max-[480px]:ps-10')
+    const arrows = [...document.querySelectorAll('[data-slot=list-arrow]')]
+    expect(arrows.map((arrow) => arrow.closest('[data-item-id]')?.getAttribute('data-item-id'))).toEqual(['link', 'router'])
+    expect(arrows.every((arrow) => arrow.getAttribute('aria-hidden') === 'true')).toBe(true)
+    expect(arrows[0]).toHaveClass('rtl:rotate-180')
+    expect(screen.getByRole('link', { name: 'Opens7' })).toBeInTheDocument()
+  })
+
+  it('lets a long description take a second line', () => {
+    render(<List aria-label="Sessions"><ListItem id="a" title="Written test" description="23 multiple choice, 3 coding" /></List>)
+    expect(screen.getByText('23 multiple choice, 3 coding')).toHaveClass('line-clamp-2')
+  })
+
+  it('keeps the trailing content in the title column, so it lines up under the title on narrow screens', () => {
+    render(<List aria-label="To review"><ListItem id="a" title="Returns" leading={<svg data-testid="icon" />} trailing="7" /></List>)
+    const column = screen.getByText('7').parentElement
+    expect(column).toContainElement(screen.getByText('Returns'))
+    expect(column).not.toContainElement(document.querySelector('[data-testid=icon]') as HTMLElement | null)
+    expect(column).toHaveClass('@max-[480px]:flex-col')
   })
 
   it('lets a long title take a second line instead of cutting it at one', () => {
@@ -289,11 +308,6 @@ describe('List', () => {
     expect(screen.getByRole('button', { name: /Show more/ })).toHaveAttribute('aria-busy', 'true')
   })
 
-  it('moves the trailing text under the title below 480px of its own width', () => {
-    render(<List aria-label="Apps"><ListItem id="a" title="Slack" trailing="3 days ago" /></List>)
-    expect(document.querySelector('[data-slot=list]')).toHaveClass('@container')
-    expect(document.querySelector('[data-slot=list-trailing]')).toHaveClass('@max-[480px]:basis-full')
-  })
 })
 
 describe('List in right-to-left', () => {

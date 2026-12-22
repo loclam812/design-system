@@ -1,4 +1,4 @@
-import { Check, MoreHorizontal } from 'lucide-react'
+import { Check, ChevronRight, MoreHorizontal } from 'lucide-react'
 import { Slot } from 'radix-ui'
 import {
   Children, type ComponentProps, createContext, isValidElement, type KeyboardEvent, type ReactElement, type ReactNode, useContext,
@@ -15,7 +15,7 @@ export interface ListItemProps {
   id: string
   /** Takes up to two lines, then is cut. */
   title: ReactNode
-  /** One line under the title; it truncates. */
+  /** Under the title; takes up to two lines, then is cut. */
   description?: ReactNode
   /** An Avatar or an icon. */
   leading?: ReactNode
@@ -76,6 +76,7 @@ const itemsOf = (children: ReactNode) =>
  * - Use it for items with a title and a little detail. Many columns, sorting or bulk actions are a Table; the split view's queue is a SplitList.
  * - One mode per list: display, navigable (items with `href`, or with `asChild` and the router's link as the child), or selectable (`selectionMode`). An item may carry one ⋯ `actions` menu; selectable items carry none.
  * - The list is one Tab stop: ↑ ↓, Home and End move between items; → moves into the ⋯ menu and ← back (swapped in right-to-left inside DirectionProvider). Enter opens; Space picks (Enter too in single mode).
+ * - A row that opens something ends in an arrow, unless it has a ⋯ menu there.
  * - Several picks show a checkbox look and the whole row toggles; a single pick shows a fill and a check.
  * - Pass about 20 items, then `onShowMore`. A removed item fades out and focus moves to the next item, else the previous, else the empty state.
  * - Loading shows skeleton rows; with no items it shows `empty` (an EmptyState).
@@ -278,7 +279,8 @@ export function ListItem({ id, title, description, leading, trailing, href, asCh
   if (!list) throw new Error('ListItem must be rendered inside <List>')
   const leaving = list.leaving.has(id)
   const selected = list.selectable && list.isSelected(id)
-  const interactive = !disabled && (list.selectable || Boolean(href) || Boolean(asChild) || Boolean(actions))
+  const opens = !disabled && !list.selectable && (Boolean(href) || Boolean(asChild))
+  const interactive = !disabled && (list.selectable || opens || Boolean(actions))
   const tabIndex = interactive && !leaving ? (list.focusId === id ? 0 : -1) : undefined
 
   const content = (
@@ -293,21 +295,20 @@ export function ListItem({ id, title, description, leading, trailing, href, asCh
         </span>
       )}
       {leading && <span className="flex shrink-0 [&_svg]:size-4 [&_svg]:text-fg-muted">{leading}</span>}
-      <span className="grid min-w-0 flex-1 gap-0.5">
-        <span className="line-clamp-2 wrap-break-word text-body font-medium text-fg">{title}</span>
-        {description && <span className="truncate text-small text-fg-muted">{description}</span>}
-      </span>
-      {trailing && (
-        <span data-slot="list-trailing" className={cn('shrink-0 text-small text-fg-muted @max-[480px]:basis-full', (leading || list.multiple) && '@max-[480px]:ps-10')}>
-          {trailing}
+      <span className="flex min-w-0 flex-1 items-center gap-3 @max-[480px]:flex-col @max-[480px]:items-start @max-[480px]:gap-1.5">
+        <span className="grid min-w-0 flex-1 gap-0.5 @max-[480px]:w-full @max-[480px]:flex-none">
+          <span className="line-clamp-2 wrap-break-word text-body font-medium text-fg">{title}</span>
+          {description && <span className="line-clamp-2 wrap-break-word text-small text-fg-muted">{description}</span>}
         </span>
-      )}
+        {trailing && <span data-slot="list-trailing" className="shrink-0 text-small text-fg-muted">{trailing}</span>}
+      </span>
+      {opens && !actions && <ChevronRight data-slot="list-arrow" aria-hidden="true" className="size-4 shrink-0 text-fg-muted rtl:rotate-180" />}
       {list.selectable && !list.multiple && selected && <Check data-slot="list-check" aria-hidden="true" className="size-4 shrink-0 text-primary" />}
     </>
   )
 
   const rowClasses = cn(
-    'flex min-h-12 min-w-0 flex-1 items-center gap-3 px-3 py-2 text-fg no-underline @max-[480px]:flex-wrap',
+    'flex min-h-12 min-w-0 flex-1 items-center gap-3 px-3 py-2 text-fg no-underline',
     interactive && ['cursor-pointer transition-colors hover:bg-surface-2 active:bg-surface-3', focusRingInset],
     selected && !list.multiple && 'bg-primary-soft hover:bg-primary-soft',
     disabled && 'opacity-50',
@@ -334,12 +335,12 @@ export function ListItem({ id, title, description, leading, trailing, href, asCh
 
   return (
     <li data-item-id={id} aria-hidden={leaving || undefined} className={cn('flex items-center', motion, className)}>
-      {asChild && !disabled ? (
+      {opens && asChild ? (
         <Slot.Root data-slot="list-row" tabIndex={tabIndex} className={rowClasses}>
           <Slot.Slottable>{children}</Slot.Slottable>
           {content}
         </Slot.Root>
-      ) : href && !disabled ? (
+      ) : opens ? (
         <a data-slot="list-row" href={href} tabIndex={tabIndex} className={rowClasses}>{content}</a>
       ) : (
         <div data-slot="list-row" tabIndex={tabIndex} aria-disabled={disabled || undefined} className={rowClasses}>{content}</div>

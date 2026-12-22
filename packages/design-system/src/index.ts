@@ -181,7 +181,7 @@ export {
   type AppBarLabels,
 } from './components/app-shell/app-shell.js'
 export { ActionBar, FormSection, type ActionBarProps, type FormSectionProps, type ActionBarLabels } from './components/form-section/form-section.js'
-export { Page, PageHeader, PageHeaderMeta, type PageHeaderProps, type SecondaryAction, type PageHeaderLabels } from './components/page/page.js'
+export { Page, PageHeader, PageHeaderMeta, type PageProps, type PageHeaderProps, type SecondaryAction, type PageHeaderLabels } from './components/page/page.js'
 export {
   DashboardLayout, DetailLayout, FormLayout, ListLayout, PageColumns, SettingsLayout,
   type DashboardLayoutProps, type DetailLayoutProps, type FormLayoutProps, type ListLayoutProps, type PageColumnsProps,

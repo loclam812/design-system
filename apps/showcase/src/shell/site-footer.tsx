@@ -20,7 +20,7 @@ export function SiteFooter() {
             </Link>
           ))}
           <a href={GITHUB_URL} target="_blank" rel="noreferrer" className={`inline-flex min-h-6 items-center rounded-sm hover:text-fg ${focusRing}`}>
-            GitHub · org members
+            GitHub
           </a>
         </nav>
       </div>

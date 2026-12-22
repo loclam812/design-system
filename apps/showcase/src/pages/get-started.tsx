@@ -1,14 +1,21 @@
 import { Alert, AlertDescription, AlertTitle } from 'design-system'
 import type { ReactNode } from 'react'
 import { CodeBlock, type CodeLang } from '../code/code-block'
+import { GITHUB_URL } from '../shell/nav'
 import { PageHeading } from './page-heading'
 
 const steps: { title: string; body: ReactNode; code: string; lang: CodeLang }[] = [
   {
     title: 'Install the package',
-    body: 'React 19 and Tailwind CSS v4 are peer dependencies.',
+    body: 'The package is not on npm: the design-system name there belongs to another library. Clone and build this one, then add it by path. Use file:, because link: loads a second copy of React and the page stays blank. React 19 and Tailwind CSS v4 are peer dependencies.',
     lang: 'bash',
-    code: 'pnpm add design-system',
+    code: `# next to your project
+git clone ${GITHUB_URL}.git
+cd design-system
+pnpm install && pnpm build
+
+# in your project
+pnpm add file:../design-system/packages/design-system`,
   },
   {
     title: 'Import the theme',

@@ -2,16 +2,30 @@
 
 React components, page layouts and design tokens for product screens: React 19, Tailwind CSS v4, Radix.
 
-The showcase (`apps/showcase` in this repository) has live components, usage rules, layouts and example screens.
+The [showcase](https://baseplate-ui.vercel.app) (`apps/showcase` in this repository) has live components, usage rules, layouts and example screens.
 
 The idea: a product screen is assembled from the pieces in this package, never from hand-made cards, headers or
 buttons. Pick a layout for the page, fill it with components, follow their rules.
 
 ## 1. Install
 
-The package is not published to a registry. It is a pnpm workspace package in this repository: the showcase
-(`apps/showcase`) uses it from source, and `pnpm build` writes the bundle to `packages/design-system/dist`. To try
-it in another project, add it as a workspace or `file:` dependency.
+The package is not published to a registry: `design-system` on npm is another library. Clone and build this
+repository next to your project, then add the package by path:
+
+```sh
+git clone https://github.com/loclam812/design-system.git
+cd design-system
+pnpm install && pnpm build
+
+# in your project
+pnpm add file:../design-system/packages/design-system
+```
+
+Use `file:`, not `link:` or a bare path: those load the library's own copy of React next to yours, and the page stays
+blank with `Cannot read properties of null (reading 'useRef')`. `file:` copies the build, so after pulling a new
+version, build again and re-run the `pnpm add`.
+
+Inside this repository the showcase (`apps/showcase`) uses the library from source, as a workspace package.
 
 ## 2. Set up
 

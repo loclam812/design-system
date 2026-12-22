@@ -10,20 +10,23 @@ buttons. Pick a layout for the page, fill it with components, follow their rules
 ## 1. Install
 
 The package is not published to a registry: `design-system` on npm is another library. Clone and build this
-repository next to your project, then add the package by path:
+repository next to your project, pack it, and install the file:
 
 ```sh
 git clone https://github.com/loclam812/design-system.git
 cd design-system
 pnpm install && pnpm build
+cd packages/design-system && pnpm pack --out design-system.tgz
 
-# in your project
-pnpm add file:../design-system/packages/design-system
+# in your project, with npm, or with pnpm add
+npm install ../design-system/packages/design-system/design-system.tgz
 ```
 
-Use `file:`, not `link:` or a bare path: those load the library's own copy of React next to yours, and the page stays
-blank with `Cannot read properties of null (reading 'useRef')`. `file:` copies the build, so after pulling a new
-version, build again and re-run the `pnpm add`.
+After pulling a new version, build and pack again and run the same install. To let the project install on another
+machine or in CI, copy the `.tgz` into the project and install it from there.
+
+Do not install the folder itself. `link:`, a bare path, and `file:` with npm load the library's own copy of React next to
+yours, and the page stays blank with `Cannot read properties of null (reading 'useRef')`.
 
 Inside this repository the showcase (`apps/showcase`) uses the library from source, as a workspace package.
 
@@ -53,7 +56,32 @@ export function Providers({ children }: { children: React.ReactNode }) {
 - Fonts: the tokens name Plus Jakarta Sans (display), Inter (text) and JetBrains Mono (code). Load them in the product.
 - Brand: override the inputs after the import, e.g.
   `:root { --brand-h: 195; --brand-c: 0.1; --radius: 6px; --control-h: 32px; }`.
-- Dark mode follows the OS; `data-mode="light"` or `data-mode="dark"` on `<html>` forces one.
+- Dark mode follows the OS; `data-mode="light"` or `data-mode="dark"` on `<html>` forces one. An app that has only light
+  screens must set `data-mode="light"`: otherwise the components turn dark on its light pages when the OS is dark.
+
+### Coming from Tailwind 3
+
+The library needs Tailwind CSS v4, so move the project first and check every screen, including the ones you do not
+rebuild. Two changes are easy to miss:
+
+- `theme.css` sets the tokens behind `rounded-sm|md|lg`, `shadow-sm|md|lg` and `font-sans|mono` for the whole app, so
+  existing screens change with it.
+- Tailwind 4 gives buttons the default cursor. To keep the pointer on your own buttons:
+  `@layer base { button:not(:disabled) { cursor: pointer; } }`.
+
+### Testing with jsdom
+
+Popovers, selects and filters call browser APIs that jsdom lacks. Add this to the test setup file; the check skips
+tests that run in Node:
+
+```ts
+if (typeof Element !== 'undefined') {
+  globalThis.ResizeObserver ??= class { observe() {} unobserve() {} disconnect() {} }
+  Element.prototype.scrollIntoView ??= () => {}
+  Element.prototype.hasPointerCapture ??= () => false
+  Element.prototype.releasePointerCapture ??= () => {}
+}
+```
 
 ## 3. Build a screen
 

@@ -184,13 +184,13 @@ Confirmed by the owner on 2026-12-02: every recommendation and assumption below,
 
 1. A new `List` and `ListItem`; SplitList stays for the split view. Recommended: 1a.
 2. One List with `selectionMode`; an item with `href` is a link; one ⋯ `actions` menu per item; modes never mix.
-   Recommended: 2a.
+   Recommended: 2a. Added 2026-12-22: `asChild` renders the router's link as the row.
 3. One Tab stop; ↑ ↓ between items; → into the ⋯ menu, ← back; Enter opens, Space toggles. Recommended: 3a.
 4. Several: checkbox look, whole row toggles; single: fill and check. Recommended: 4a.
 5. About 20 items, then Show more. Recommended: 5a.
 6. Removed items fade out; focus to the next, else previous, else empty. Recommended: 6a.
 7. Item anatomy: leading (Avatar or icon), title, optional description (one line, truncates), trailing (meta text,
-   Badge or the ⋯ menu). Assumed.
+   Badge or the ⋯ menu). Assumed. Changed 2026-12-22 after the first real use: a title takes up to two lines.
 8. Loading shows skeleton rows with a status; empty shows an EmptyState the product passes. Assumed.
 9. Drag to reorder and swipe actions are out of scope. Assumed.
 10. Words come in `labels` (show more, loading). Assumed.

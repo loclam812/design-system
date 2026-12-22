@@ -2,7 +2,7 @@ import {
   Alert, AlertDescription, AlertTitle, Avatar, AvatarFallback, Badge, Breadcrumb, BreadcrumbItem, BreadcrumbLink,
   BreadcrumbPage, Button, Card, type Comment, CommentThread, CardContent, CardHeader, CardTitle, DescriptionItem, DescriptionList, PageColumns,
   DetailLayout, LineChart, PageHeader, PageHeaderMeta, Tag, TagGroup, Tabs, TabsContent, TabsList, TabsTrigger, Timeline, type TimelineEvent,
-} from 'design-system'
+} from 'baseplate-ui'
 import { useState } from 'react'
 
 const daysAgo = (days: number, hours: number, minutes: number) => {

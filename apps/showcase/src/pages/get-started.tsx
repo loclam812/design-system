@@ -1,35 +1,27 @@
-import { Alert, AlertDescription, AlertTitle } from 'design-system'
+import { Alert, AlertDescription, AlertTitle } from 'baseplate-ui'
 import type { ReactNode } from 'react'
 import { CodeBlock, type CodeLang } from '../code/code-block'
-import { GITHUB_URL } from '../shell/nav'
 import { PageHeading } from './page-heading'
 
 const steps: { title: string; body: ReactNode; code: string; lang: CodeLang }[] = [
   {
     title: 'Install the package',
-    body: 'The package is not on npm: the design-system name there belongs to another library. Clone, build and pack this one, then install the file with npm or pnpm. Do not install the folder: that loads a second copy of React and the page stays blank. React 19 and Tailwind CSS v4 are peer dependencies.',
+    body: 'React 19 and Tailwind CSS v4 are peer dependencies.',
     lang: 'bash',
-    code: `# next to your project
-git clone ${GITHUB_URL}.git
-cd design-system
-pnpm install && pnpm build
-cd packages/design-system && pnpm pack --out design-system.tgz
-
-# in your project
-npm install ../design-system/packages/design-system/design-system.tgz`,
+    code: 'npm install baseplate-ui',
   },
   {
     title: 'Import the theme',
     body: 'One import brings the tokens and tells Tailwind to scan the library bundle for class names.',
     lang: 'css',
     code: `@import "tailwindcss";
-@import "design-system/theme.css";`,
+@import "baseplate-ui/theme.css";`,
   },
   {
     title: 'Render the providers once',
     body: 'Tooltips need one provider and toasts need one Toaster, both near the root of the app.',
     lang: 'tsx',
-    code: `import { Button, Toaster, TooltipProvider, toast } from 'design-system'
+    code: `import { Button, Toaster, TooltipProvider, toast } from 'baseplate-ui'
 
 export function App() {
   return (
@@ -62,28 +54,28 @@ export function App() {
     body: 'The package ships AGENTS.md with the golden rules, tokens, layout picker and component rules, plus one agents/*.md file per page layout. Each tool needs one line; in a monorepo the path is relative to the file that holds it.',
     lang: 'bash',
     code: `# Claude Code: CLAUDE.md
-@node_modules/design-system/AGENTS.md
+@node_modules/baseplate-ui/AGENTS.md
 
 # Codex: AGENTS.md in your project
-Before building or changing UI, read node_modules/design-system/AGENTS.md and follow it.
+Before building or changing UI, read node_modules/baseplate-ui/AGENTS.md and follow it.
 
-# Cursor: .cursor/rules/design-system.mdc
+# Cursor: .cursor/rules/baseplate-ui.mdc
 ---
 alwaysApply: true
 ---
-@node_modules/design-system/AGENTS.md`,
+@node_modules/baseplate-ui/AGENTS.md`,
   },
   {
     title: 'Turn on the lint',
     body: 'The lint catches raw elements, arbitrary values, palette colours, direct primitive imports and className that restyles a component, and names the fix. Agents read its output and correct themselves. Use oxlint with TypeScript 7.',
     lang: 'tsx',
     code: `// ESLint: eslint.config.js
-import designSystem from 'design-system/eslint'
+import baseplate from 'baseplate-ui/eslint'
 
-export default [designSystem.configs.recommended]
+export default [baseplate.configs.recommended]
 
 // oxlint: .oxlintrc.json
-// { "jsPlugins": ["design-system/eslint"], "rules": { "design-system/no-raw-element": "error", ... } }`,
+// { "jsPlugins": ["baseplate-ui/eslint"], "rules": { "baseplate-ui/no-raw-element": "error", ... } }`,
   },
 ]
 

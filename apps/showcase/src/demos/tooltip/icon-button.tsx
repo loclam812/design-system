@@ -1,4 +1,4 @@
-import { Button, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from 'design-system'
+import { Button, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from 'baseplate-ui'
 import { Pencil, Trash2 } from 'lucide-react'
 
 export default function IconButton() {

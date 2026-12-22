@@ -1,4 +1,4 @@
-import { Card, CardContent, DescriptionItem, DescriptionList } from 'design-system'
+import { Card, CardContent, DescriptionItem, DescriptionList } from 'baseplate-ui'
 
 export default function Vitals() {
   return (

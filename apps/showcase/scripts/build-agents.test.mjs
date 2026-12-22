@@ -32,7 +32,7 @@ describe('renderAgents', () => {
   it('keeps the index short: golden rules, tokens, layout path, component rules and d.ts pointer', () => {
     expect(index).toContain('## Golden rules')
     expect(index).toContain('Tokens (Tailwind utilities, nothing else): colours `bg|text|border-{bg, fg}`')
-    expect(index).toContain('node_modules/design-system/agents/list-page.md')
+    expect(index).toContain('node_modules/baseplate-ui/agents/list-page.md')
     expect(index).toContain('- Use one primary button per view.')
     expect(index).toContain('`DirectionProvider`')
     expect(index).toContain('`dist/components/button/button.d.ts`')
@@ -44,9 +44,9 @@ describe('renderAgents', () => {
     expect(check).toBeGreaterThan(index.indexOf('## Golden rules'))
     expect(check).toBeLessThan(index.indexOf('## Pick a layout'))
     const section = index.slice(check, index.indexOf('## Pick a layout'))
-    expect(section).toContain('design-system/eslint')
+    expect(section).toContain('baseplate-ui/eslint')
     expect(section).toContain('jsPlugins')
-    expect(section).toContain("Run the project's lint before finishing; fix every `design-system/*` error; treat `no-restyle` warnings as a sign a token or variant is missing.")
+    expect(section).toContain("Run the project's lint before finishing; fix every `baseplate-ui/*` error; treat `no-restyle` warnings as a sign a token or variant is missing.")
   })
 
   it('puts the recipe source verbatim in its own file, named', () => {

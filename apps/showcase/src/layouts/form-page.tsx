@@ -1,7 +1,7 @@
 import {
   Button, Field, FieldControl, FieldLabel, FieldMessage, FormLayout, FormSection, Input, PageHeader,
   MultiSelect, NumberInput, RadioGroup, RadioGroupItem, Textarea, ContextualHelp, Link,
-} from 'design-system'
+} from 'baseplate-ui'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 
 type Errors = { name?: string; price?: string; stock?: string }

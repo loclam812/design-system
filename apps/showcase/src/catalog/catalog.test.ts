@@ -1,4 +1,4 @@
-import * as library from 'design-system'
+import * as library from 'baseplate-ui'
 import { describe, expect, it } from 'vitest'
 import rules from '../generated/rules.json'
 import { catalog } from './catalog'
@@ -59,7 +59,7 @@ describe('catalog', () => {
   it('gives every entry a demo that imports from the library', async () => {
     for (const entry of catalog) {
       expect(entry.demos.length, entry.slug).toBeGreaterThan(0)
-      for (const demo of entry.demos) expect(await demo.loadSource(), `${entry.slug}: ${demo.title}`).toContain("from 'design-system'")
+      for (const demo of entry.demos) expect(await demo.loadSource(), `${entry.slug}: ${demo.title}`).toContain("from 'baseplate-ui'")
     }
   })
 })

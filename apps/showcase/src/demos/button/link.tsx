@@ -1,4 +1,4 @@
-import { Button, Field, FieldControl, FieldLabel, Input } from 'design-system'
+import { Button, Field, FieldControl, FieldLabel, Input } from 'baseplate-ui'
 
 export default function Link() {
   return (

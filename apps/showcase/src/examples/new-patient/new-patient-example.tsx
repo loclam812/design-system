@@ -25,7 +25,7 @@ import {
   StatePage,
   Stepper,
   toast,
-} from 'design-system'
+} from 'baseplate-ui'
 import { CircleCheck } from 'lucide-react'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { ClinicShell } from '../_shared/clinic-shell'

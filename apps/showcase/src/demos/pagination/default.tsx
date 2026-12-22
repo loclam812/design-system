@@ -1,4 +1,4 @@
-import { Pagination } from 'design-system'
+import { Pagination } from 'baseplate-ui'
 import { useState } from 'react'
 
 export default function Default() {

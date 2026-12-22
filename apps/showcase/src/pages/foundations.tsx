@@ -1,4 +1,4 @@
-import { Badge, Button, SegmentedControl, SegmentedControlItem, Table, TableBody, TableCell, TableHead, TableHeader, TableRow, focusRing } from 'design-system'
+import { Badge, Button, SegmentedControl, SegmentedControlItem, Table, TableBody, TableCell, TableHead, TableHeader, TableRow, focusRing } from 'baseplate-ui'
 import { type ReactNode, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { contrastRows, contrastSummary } from '../contrast'
 import { tenants, useSiteTheme, type Tenant } from '../theme'

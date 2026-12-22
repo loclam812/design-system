@@ -38,7 +38,7 @@ import {
   Timeline,
   toast,
   TreeView,
-} from 'design-system'
+} from 'baseplate-ui'
 import { FileText, Folder } from 'lucide-react'
 import { useState } from 'react'
 import { ClinicShell } from '../_shared/clinic-shell'

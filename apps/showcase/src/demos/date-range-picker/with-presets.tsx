@@ -1,4 +1,4 @@
-import { DateRangePicker } from 'design-system'
+import { DateRangePicker } from 'baseplate-ui'
 import { useState } from 'react'
 
 type DateRange = { from: Date | undefined; to?: Date | undefined }

@@ -1,4 +1,4 @@
-import { Tag, TagGroup } from 'design-system'
+import { Tag, TagGroup } from 'baseplate-ui'
 import { useState } from 'react'
 
 const skills = ['React', 'TypeScript', 'Design systems', 'Accessibility', 'Testing', 'Data', 'Writing']

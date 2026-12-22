@@ -1,7 +1,7 @@
 import {
   AlertDialog, AlertDialogAction, AlertDialogContent, AlertDialogDescription, AlertDialogFooter,
   AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger, Button,
-} from 'design-system'
+} from 'baseplate-ui'
 
 export default function SaveChanges() {
   return (

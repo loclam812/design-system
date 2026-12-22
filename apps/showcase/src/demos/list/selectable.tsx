@@ -1,4 +1,4 @@
-import { Avatar, AvatarFallback, List, ListItem } from 'design-system'
+import { Avatar, AvatarFallback, List, ListItem } from 'baseplate-ui'
 import { useState } from 'react'
 
 const people = [

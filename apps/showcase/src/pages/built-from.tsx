@@ -1,4 +1,4 @@
-import { Badge, focusRing } from 'design-system'
+import { Badge, focusRing } from 'baseplate-ui'
 import { Link } from 'react-router'
 import { componentsUsed } from '../catalog/components-used'
 

@@ -1,4 +1,4 @@
-import { Button, Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from 'design-system'
+import { Button, Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from 'baseplate-ui'
 
 export default function Patient() {
   return (

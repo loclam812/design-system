@@ -1,4 +1,4 @@
-// WCAG 2.x contrast audit of the design-system tokens, per tenant and color mode.
+// WCAG 2.x contrast audit of the baseplate-ui tokens, per tenant and color mode.
 // Resolves var()/calc() for each tenant's brand inputs and converts oklch -> sRGB (clipped to gamut;
 // browsers gamut-map, which can differ slightly for vivid colors).
 // CLI: node scripts/contrast.mjs src/styles/theme.css

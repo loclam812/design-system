@@ -1,4 +1,4 @@
-import { Button, Card, CardDescription, CardFooter, CardHeader, CardTitle, CommandPaletteTrigger, Separator } from 'design-system'
+import { Button, Card, CardDescription, CardFooter, CardHeader, CardTitle, CommandPaletteTrigger, Separator } from 'baseplate-ui'
 import { CircleCheck, CircleHelp, LayoutDashboard, Pencil, Plus, Search, Trash2, Users, X } from 'lucide-react'
 
 // Overlays render through portals, so thumbnails draw them statically from library parts.

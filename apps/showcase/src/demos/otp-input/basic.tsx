@@ -1,4 +1,4 @@
-import { Field, FieldControl, FieldLabel, FieldMessage, OtpInput } from 'design-system'
+import { Field, FieldControl, FieldLabel, FieldMessage, OtpInput } from 'baseplate-ui'
 
 export default function Basic() {
   return (

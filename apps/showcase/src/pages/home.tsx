@@ -1,4 +1,4 @@
-import { Button } from 'design-system'
+import { Button } from 'baseplate-ui'
 import { ArrowRight } from 'lucide-react'
 import type { CSSProperties } from 'react'
 import { Link } from 'react-router'

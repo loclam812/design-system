@@ -1,4 +1,4 @@
-import { AuthHeader, Button, Field, FieldControl, FieldMessage, OtpInput, Stepper } from 'design-system'
+import { AuthHeader, Button, Field, FieldControl, FieldMessage, OtpInput, Stepper } from 'baseplate-ui'
 import { ArrowRight } from 'lucide-react'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 

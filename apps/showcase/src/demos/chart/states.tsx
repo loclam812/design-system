@@ -1,4 +1,4 @@
-import { LineChart } from 'design-system'
+import { LineChart } from 'baseplate-ui'
 
 const labels = ['Mon', 'Tue', 'Wed']
 

@@ -1,4 +1,4 @@
-import { CommandError, CommandGroup, CommandItem, CommandLoading, CommandPalette, CommandPaletteTrigger } from 'design-system'
+import { CommandError, CommandGroup, CommandItem, CommandLoading, CommandPalette, CommandPaletteTrigger } from 'baseplate-ui'
 import { LayoutDashboard, ShoppingCart } from 'lucide-react'
 import { useEffect, useState } from 'react'
 

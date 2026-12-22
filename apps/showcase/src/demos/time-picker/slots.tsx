@@ -1,4 +1,4 @@
-import { TimePicker, timeSlots } from 'design-system'
+import { TimePicker, timeSlots } from 'baseplate-ui'
 import { useState } from 'react'
 
 const slots = timeSlots('09:00', '12:45', 15)

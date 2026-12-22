@@ -1,4 +1,4 @@
-import { Button, Field, FieldControl, FieldLabel, FieldMessage, NumberInput } from 'design-system'
+import { Button, Field, FieldControl, FieldLabel, FieldMessage, NumberInput } from 'baseplate-ui'
 import { type FormEvent, useState } from 'react'
 
 const daysError = (days: number | null) =>

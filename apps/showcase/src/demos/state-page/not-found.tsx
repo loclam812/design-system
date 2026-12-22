@@ -1,4 +1,4 @@
-import { Button, StatePage } from 'design-system'
+import { Button, StatePage } from 'baseplate-ui'
 
 export default function NotFound() {
   return (

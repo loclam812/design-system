@@ -7,7 +7,7 @@ import {
   SelectValue,
   Slider,
   Switch,
-} from 'design-system'
+} from 'baseplate-ui'
 import { useId } from 'react'
 import type { Control, ControlValues } from './types'
 

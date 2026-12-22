@@ -1,4 +1,4 @@
-import { Badge, EmbeddedScreen, SegmentedControl, SegmentedControlItem } from 'design-system'
+import { Badge, EmbeddedScreen, SegmentedControl, SegmentedControlItem } from 'baseplate-ui'
 import { Suspense, useEffect, useId, useState, type ReactNode } from 'react'
 import { Link, useParams } from 'react-router'
 import { catalog } from '../catalog/catalog'

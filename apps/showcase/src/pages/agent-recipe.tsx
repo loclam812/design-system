@@ -1,4 +1,4 @@
-import { Button, toast } from 'design-system'
+import { Button, toast } from 'baseplate-ui'
 import { Copy } from 'lucide-react'
 
 const recipes = import.meta.glob<string>('../../../../packages/design-system/agents/*-page.md', { query: '?raw', import: 'default', eager: true })

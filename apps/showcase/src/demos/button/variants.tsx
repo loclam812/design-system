@@ -1,4 +1,4 @@
-import { Button, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from 'design-system'
+import { Button, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from 'baseplate-ui'
 
 const variants = ['primary', 'secondary', 'outline', 'ghost', 'danger'] as const
 

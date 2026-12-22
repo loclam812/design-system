@@ -1,6 +1,6 @@
 import { cleanup, render, waitFor } from '@testing-library/react'
 import axe from 'axe-core'
-import { TooltipProvider } from 'design-system'
+import { TooltipProvider } from 'baseplate-ui'
 import { Suspense } from 'react'
 import { catalog } from './catalog/catalog'
 

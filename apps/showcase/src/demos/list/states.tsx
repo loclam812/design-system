@@ -1,4 +1,4 @@
-import { List, ListItem } from 'design-system'
+import { List, ListItem } from 'baseplate-ui'
 
 export default function States() {
   return (

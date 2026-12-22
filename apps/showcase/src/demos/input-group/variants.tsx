@@ -10,7 +10,7 @@ import {
   InputGroupClear,
   InputGroupIcon,
   Textarea,
-} from 'design-system'
+} from 'baseplate-ui'
 import { Search } from 'lucide-react'
 import { useState } from 'react'
 

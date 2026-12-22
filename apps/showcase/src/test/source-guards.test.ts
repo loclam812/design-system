@@ -7,7 +7,7 @@ describe('source guards', () => {
   })
 
   it('ignores anchors and allowed imports', () => {
-    expect(violations(`import { A } from 'design-system'\n<a href="#add">x</a>`)).toEqual([])
+    expect(violations(`import { A } from 'baseplate-ui'\n<a href="#add">x</a>`)).toEqual([])
   })
 
   it('rejects relative imports unless they are allowed', () => {

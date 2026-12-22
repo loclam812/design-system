@@ -1,4 +1,4 @@
-import { Card, CardContent, Page, Skeleton } from 'design-system'
+import { Card, CardContent, Page, Skeleton } from 'baseplate-ui'
 
 export default function DetailLoading() {
   return (

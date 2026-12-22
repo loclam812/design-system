@@ -1,4 +1,4 @@
-import { Alert, AlertDescription, AlertTitle, AuthHeader, Button, toast, Field, FieldControl, FieldLabel, FieldMessage, Input, InputGroup, InputGroupPasswordToggle } from 'design-system'
+import { Alert, AlertDescription, AlertTitle, AuthHeader, Button, toast, Field, FieldControl, FieldLabel, FieldMessage, Input, InputGroup, InputGroupPasswordToggle } from 'baseplate-ui'
 import { ArrowRight } from 'lucide-react'
 import { useRef, useState, type FormEvent } from 'react'
 

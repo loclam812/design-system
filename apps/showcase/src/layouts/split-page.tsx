@@ -1,7 +1,7 @@
 import {
   Alert, AlertDescription, Badge, type Comment, CommentThread, Button, Card, CardContent, CardHeader, CardTitle, DescriptionItem, DescriptionList, EmptyState, Page, PageHeader, SplitLayout,
   FilterBar, FilterSelect, SplitList, SplitListItem, Timeline, type TimelineEvent, toast, Link,
-} from 'design-system'
+} from 'baseplate-ui'
 import { ArrowLeft, CircleCheck, Inbox } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 

@@ -1,4 +1,4 @@
-# design-system
+# baseplate-ui
 
 React components, page layouts and design tokens for product screens: React 19, Tailwind CSS v4, Radix.
 
@@ -9,24 +9,24 @@ buttons. Pick a layout for the page, fill it with components, follow their rules
 
 ## 1. Install
 
-The package is not published to a registry: `design-system` on npm is another library. Clone and build this
-repository next to your project, pack it, and install the file:
-
 ```sh
-git clone https://github.com/loclam812/design-system.git
-cd design-system
-pnpm install && pnpm build
-cd packages/design-system && pnpm pack --out design-system.tgz
-
-# in your project, with npm, or with pnpm add
-npm install ../design-system/packages/design-system/design-system.tgz
+npm install baseplate-ui
 ```
 
-After pulling a new version, build and pack again and run the same install. To let the project install on another
-machine or in CI, copy the `.tgz` into the project and install it from there.
+React 19 and Tailwind CSS 4 are peer dependencies. [CHANGELOG.md](https://github.com/loclam812/design-system/blob/main/packages/design-system/CHANGELOG.md)
+says what each version changes and what to do about it.
 
-Do not install the folder itself. `link:`, a bare path, and `file:` with npm load the library's own copy of React next to
-yours, and the page stays blank with `Cannot read properties of null (reading 'useRef')`.
+To try a change that is not released, clone [the repository](https://github.com/loclam812/design-system), pack the
+library and install the file. Do not install the folder itself: that loads the library's own copy of React next to yours,
+and the page stays blank with `Cannot read properties of null (reading 'useRef')`.
+
+```sh
+pnpm install && pnpm build
+cd packages/design-system && pnpm pack --out baseplate-ui.tgz
+
+# in your project
+npm install <path to>/packages/design-system/baseplate-ui.tgz
+```
 
 Inside this repository the showcase (`apps/showcase`) uses the library from source, as a workspace package.
 
@@ -35,11 +35,11 @@ Inside this repository the showcase (`apps/showcase`) uses the library from sour
 ```css
 /* app.css */
 @import "tailwindcss";
-@import "design-system/theme.css";
+@import "baseplate-ui/theme.css";
 ```
 
 ```tsx
-import { Toaster, TooltipProvider } from 'design-system'
+import { Toaster, TooltipProvider } from 'baseplate-ui'
 
 export function Providers({ children }: { children: React.ReactNode }) {
   return (
@@ -101,7 +101,7 @@ if (typeof Element !== 'undefined') {
    | Auth | sign in, register or verify before the app | `/layouts/auth` in the showcase |
 
    Each layout page shows the rules, a phone/tablet/desktop preview and the source. The same source ships in
-   `node_modules/design-system/agents/<intent>-page.md`.
+   `node_modules/baseplate-ui/agents/<intent>-page.md`.
 3. **Copy the layout source** into your page and swap the sample data for yours.
 4. **Fill it with components.** Each component page lists its usage rules; the same rules are in the JSDoc your
    editor shows on hover.
@@ -122,18 +122,18 @@ The package ships `AGENTS.md` (golden rules, tokens, the layout picker and every
 
 - Claude Code, in `CLAUDE.md`:
   ```
-  @node_modules/design-system/AGENTS.md
+  @node_modules/baseplate-ui/AGENTS.md
   ```
 - Codex and any tool that reads a root `AGENTS.md` as plain text, in your project `AGENTS.md`:
   ```
-  Before building or changing UI, read node_modules/design-system/AGENTS.md and follow it.
+  Before building or changing UI, read node_modules/baseplate-ui/AGENTS.md and follow it.
   ```
-- Cursor, in `.cursor/rules/design-system.mdc`:
+- Cursor, in `.cursor/rules/baseplate-ui.mdc`:
   ```
   ---
   alwaysApply: true
   ---
-  @node_modules/design-system/AGENTS.md
+  @node_modules/baseplate-ui/AGENTS.md
   ```
 
 In a monorepo the path is relative to the file that holds the line: use the `node_modules` of the workspace
@@ -144,33 +144,33 @@ against the checklist in section 3, as you would a person's code.
 
 ## 5. Lint
 
-The package ships a lint plugin at `design-system/eslint` that catches what the golden rules forbid, with the fix in
+The package ships a lint plugin at `baseplate-ui/eslint` that catches what the golden rules forbid, with the fix in
 each message: raw form and table elements, arbitrary values, palette or raw CSS colours, direct imports of the
 primitives the library wraps, and `className` that restyles a library component.
 
 - ESLint, in `eslint.config.js`. It covers `.js`, `.jsx`, `.ts` and `.tsx`; for TypeScript files, list `typescript-eslint`'s
   config before it so ESLint has a TypeScript parser (TypeScript up to 6):
   ```js
-  import designSystem from 'design-system/eslint'
+  import baseplate from 'baseplate-ui/eslint'
 
-  export default [designSystem.configs.recommended]
+  export default [baseplate.configs.recommended]
   ```
 - oxlint, in `.oxlintrc.json` (use this with TypeScript 7, which `typescript-eslint` cannot parse yet):
   ```json
   {
-    "jsPlugins": ["design-system/eslint"],
+    "jsPlugins": ["baseplate-ui/eslint"],
     "rules": {
-      "design-system/no-raw-element": "error",
-      "design-system/no-arbitrary-value": "error",
-      "design-system/no-raw-color": "error",
-      "design-system/no-direct-primitive": "error",
-      "design-system/no-restyle": "warn"
+      "baseplate-ui/no-raw-element": "error",
+      "baseplate-ui/no-arbitrary-value": "error",
+      "baseplate-ui/no-raw-color": "error",
+      "baseplate-ui/no-direct-primitive": "error",
+      "baseplate-ui/no-restyle": "warn"
     }
   }
   ```
 
 `no-restyle` allows layout utilities (margin, size, position, grid and flex placement, text alignment). Allow more
-per project with `'design-system/no-restyle': ['warn', { allow: ['text-fg-muted', 'pt-'] }]`; an entry ending in
+per project with `'baseplate-ui/no-restyle': ['warn', { allow: ['text-fg-muted', 'pt-'] }]`; an entry ending in
 `-` matches by prefix. Brand differences belong in the theme inputs (section 2), not in `className`.
 
 ## Troubleshooting

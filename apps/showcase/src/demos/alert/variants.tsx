@@ -1,4 +1,4 @@
-import { Alert, AlertDescription, AlertTitle } from 'design-system'
+import { Alert, AlertDescription, AlertTitle } from 'baseplate-ui'
 
 export default function Variants() {
   return (

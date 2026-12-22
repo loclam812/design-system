@@ -1,4 +1,4 @@
-import { AuthHeader, Stepper } from 'design-system'
+import { AuthHeader, Stepper } from 'baseplate-ui'
 
 export default function Compact() {
   return (

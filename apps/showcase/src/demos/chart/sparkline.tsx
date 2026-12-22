@@ -1,4 +1,4 @@
-import { Card, CardContent, DescriptionItem, DescriptionList, Sparkline } from 'design-system'
+import { Card, CardContent, DescriptionItem, DescriptionList, Sparkline } from 'baseplate-ui'
 
 export default function SparklineDemo() {
   return (

@@ -1,7 +1,7 @@
 import {
   AppBar, AppShell, Avatar, AvatarFallback, Button, CommandGroup, CommandItem, CommandPalette, CommandPaletteTrigger, NotificationCenter, Page,
   PageHeader, SideNav, SideNavFooter, SideNavItem, SideNavLabel,
-} from 'design-system'
+} from 'baseplate-ui'
 import { CalendarDays, HelpCircle, Settings, Users } from 'lucide-react'
 import { useState } from 'react'
 

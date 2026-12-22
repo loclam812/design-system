@@ -1,4 +1,4 @@
-import { ScrollArea } from 'design-system'
+import { ScrollArea } from 'baseplate-ui'
 
 const visits = Array.from({ length: 20 }, (_, i) => ({ id: i, label: `Visit ${20 - i}`, date: `${String((i % 28) + 1).padStart(2, '0')} Oct 2026` }))
 

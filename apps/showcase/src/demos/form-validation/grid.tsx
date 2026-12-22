@@ -13,7 +13,7 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from 'design-system'
+} from 'baseplate-ui'
 
 type Values = { name: string; email: string; insurance: string; type: string; consent: boolean }
 type Errors = Partial<Record<keyof Values, string>>

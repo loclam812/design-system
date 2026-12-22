@@ -1,7 +1,7 @@
 import {
   Alert, AlertDescription, AlertTitle, AuthHeader, AuthLayout, Button, Field, FieldControl, FieldLabel, FieldMessage, Input,
   InputGroup, InputGroupPasswordToggle,
-} from 'design-system'
+} from 'baseplate-ui'
 import { ArrowRight, Boxes } from 'lucide-react'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 

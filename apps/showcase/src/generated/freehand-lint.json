@@ -90,7 +90,7 @@
     {
       "rule": "no-raw-element",
       "line": 32,
-      "message": "Use <Input> from design-system instead of a raw <input>."
+      "message": "Use <Input> from baseplate-ui instead of a raw <input>."
     },
     {
       "rule": "no-arbitrary-value",
@@ -185,7 +185,7 @@
     {
       "rule": "no-raw-element",
       "line": 61,
-      "message": "Use <Button> from design-system instead of a raw <button>."
+      "message": "Use <Button> from baseplate-ui instead of a raw <button>."
     },
     {
       "rule": "no-arbitrary-value",

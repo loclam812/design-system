@@ -7,7 +7,7 @@ const ruleTester = new RuleTester({ languageOptions: { parserOptions: { ecmaFeat
 
 const invalid = (code, component) => ({
   code,
-  errors: [{ message: new RegExp(`<${component}>.*design-system`) }],
+  errors: [{ message: new RegExp(`<${component}>.*baseplate-ui`) }],
 })
 
 ruleTester.run('no-raw-element', rule, {
@@ -26,10 +26,10 @@ ruleTester.run('no-raw-element', rule, {
   ],
 })
 
-describe('design-system plugin', () => {
-  it('is named design-system and turns no-raw-element on as an error', () => {
-    expect(plugin.meta.name).toBe('design-system')
-    expect(plugin.configs.recommended.plugins['design-system']).toBe(plugin)
-    expect(plugin.configs.recommended.rules['design-system/no-raw-element']).toBe('error')
+describe('baseplate-ui plugin', () => {
+  it('is named baseplate-ui and turns no-raw-element on as an error', () => {
+    expect(plugin.meta.name).toBe('baseplate-ui')
+    expect(plugin.configs.recommended.plugins['baseplate-ui']).toBe(plugin)
+    expect(plugin.configs.recommended.rules['baseplate-ui/no-raw-element']).toBe('error')
   })
 })

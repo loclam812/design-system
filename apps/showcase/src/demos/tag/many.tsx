@@ -1,4 +1,4 @@
-import { Tag, TagGroup } from 'design-system'
+import { Tag, TagGroup } from 'baseplate-ui'
 
 const topics = ['Billing', 'Invoices', 'Refunds', 'Shipping', 'Returns', 'Accounts', 'Security', 'Integrations', 'API', 'Exports', 'Reports', 'Ansprechpartner Buchhaltung und Mahnwesen']
 

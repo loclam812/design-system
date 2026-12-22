@@ -1,4 +1,4 @@
-import { Button } from 'design-system'
+import { Button } from 'baseplate-ui'
 import { MoreHorizontal, Plus, Trash2 } from 'lucide-react'
 
 export default function SizesAndIcons() {

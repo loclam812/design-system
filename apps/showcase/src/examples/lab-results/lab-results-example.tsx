@@ -16,7 +16,7 @@ import {
   SplitListItem,
   toast, Link,
   SearchField,
-} from 'design-system'
+} from 'baseplate-ui'
 import { ArrowLeft, CircleCheck, FlaskConical, Search, SearchX } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { ClinicShell } from '../_shared/clinic-shell'

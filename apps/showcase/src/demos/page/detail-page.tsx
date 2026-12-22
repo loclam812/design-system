@@ -2,7 +2,7 @@ import {
   Alert, AlertDescription, AlertTitle, Avatar, AvatarFallback, Badge, Breadcrumb, BreadcrumbItem, BreadcrumbLink,
   BreadcrumbPage, Button, Card, CardContent, CardHeader, CardTitle, Page, PageHeader, PageHeaderMeta,
   Tabs, TabsContent, TabsList, TabsTrigger,
-} from 'design-system'
+} from 'baseplate-ui'
 
 export default function DetailPage() {
   return (

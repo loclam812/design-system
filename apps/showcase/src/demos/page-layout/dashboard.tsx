@@ -1,7 +1,7 @@
 import {
   Button, Card, CardContent, CardHeader, CardTitle, DashboardLayout, DescriptionItem, DescriptionList, PageColumns,
   PageHeader,
-} from 'design-system'
+} from 'baseplate-ui'
 
 export default function Dashboard() {
   return (

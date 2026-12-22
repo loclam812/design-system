@@ -1,4 +1,4 @@
-import { Input } from 'design-system'
+import { Input } from 'baseplate-ui'
 
 export default function States() {
   return (

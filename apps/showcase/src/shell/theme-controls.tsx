@@ -1,4 +1,4 @@
-import { SegmentedControl, SegmentedControlItem, Tooltip, TooltipContent, TooltipTrigger } from 'design-system'
+import { SegmentedControl, SegmentedControlItem, Tooltip, TooltipContent, TooltipTrigger } from 'baseplate-ui'
 import { Monitor, Moon, Sun } from 'lucide-react'
 import { useRef } from 'react'
 import { type Dir, type Mode, type Origin, type Tenant, useSiteTheme } from '../theme'

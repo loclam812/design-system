@@ -1,7 +1,7 @@
 import { catalog } from './catalog'
 import type { CatalogEntry } from './types'
 
-const LIBRARY_IMPORT = /import\s*\{([^}]*)\}\s*from\s*['"]design-system['"]/g
+const LIBRARY_IMPORT = /import\s*\{([^}]*)\}\s*from\s*['"]baseplate-ui['"]/g
 
 /** The catalog entries a screen's source files import from the library, read from the files themselves so the list never drifts. */
 export function componentsUsed(files: { source: string }[]): CatalogEntry[] {

@@ -1,4 +1,4 @@
-import { ContextualHelp, FieldControl, NumberInput, SettingRow } from 'design-system'
+import { ContextualHelp, FieldControl, NumberInput, SettingRow } from 'baseplate-ui'
 
 export default function SettingHelp() {
   return (

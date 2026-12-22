@@ -1,6 +1,6 @@
 import {
   Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbPage, Link, NotificationCenter, Pagination, Tabs, TabsContent, TabsList, TabsTrigger,
-} from 'design-system'
+} from 'baseplate-ui'
 
 export function TabsThumb() {
   return (

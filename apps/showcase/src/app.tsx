@@ -1,4 +1,4 @@
-import { DirectionProvider } from 'design-system'
+import { DirectionProvider } from 'baseplate-ui'
 import { createBrowserRouter, RouterProvider } from 'react-router'
 import { routes } from './routes'
 import { initSiteTheme, useSiteTheme } from './theme'

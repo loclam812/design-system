@@ -13,7 +13,7 @@ import { SignInExample } from './sign-in/sign-in-example'
 import { NewPatientExample } from './new-patient/new-patient-example'
 import { TodayExample } from './today/today-example'
 import { LabResultsExample } from './lab-results/lab-results-example'
-import { toast } from 'design-system'
+import { toast } from 'baseplate-ui'
 
 afterEach(() => vi.restoreAllMocks())
 

@@ -1,4 +1,4 @@
-import { Button, StatePage } from 'design-system'
+import { Button, StatePage } from 'baseplate-ui'
 import { Lock } from 'lucide-react'
 
 export default function NoAccess() {

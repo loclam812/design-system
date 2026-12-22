@@ -1,7 +1,7 @@
 import {
   AppBar, AppShell, Avatar, AvatarFallback, Button, CommandGroup, CommandItem, CommandPalette, CommandPaletteTrigger, NotificationCenter, type NotificationItem, SideNav,
   SideNavFooter, SideNavItem, SideNavLabel, toast,
-} from 'design-system'
+} from 'baseplate-ui'
 import { CalendarDays, CalendarPlus, CircleHelp, FlaskConical, LayoutDashboard, Settings, UserCog, UserPlus, Users } from 'lucide-react'
 import { type ReactNode, useContext, useState } from 'react'
 import { InPreview } from './preview-context'

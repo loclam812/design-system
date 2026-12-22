@@ -20,7 +20,7 @@ import {
   TableHead,
   TableHeader,
   TableRow, Link,
-} from 'design-system'
+} from 'baseplate-ui'
 import { CloudOff } from 'lucide-react'
 import { useState } from 'react'
 import { ClinicShell } from '../_shared/clinic-shell'

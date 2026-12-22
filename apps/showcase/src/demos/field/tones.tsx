@@ -1,4 +1,4 @@
-import { Field, FieldControl, FieldGroup, FieldLabel, FieldMessage, Input } from 'design-system'
+import { Field, FieldControl, FieldGroup, FieldLabel, FieldMessage, Input } from 'baseplate-ui'
 import { useEffect, useState } from 'react'
 
 const taken = ['acme', 'studio', 'team']

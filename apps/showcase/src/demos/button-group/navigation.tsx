@@ -1,4 +1,4 @@
-import { Button, ButtonGroup } from 'design-system'
+import { Button, ButtonGroup } from 'baseplate-ui'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 
 export default function Navigation() {

@@ -1,4 +1,4 @@
-import { Progress } from 'design-system'
+import { Progress } from 'baseplate-ui'
 
 export default function Values() {
   return (

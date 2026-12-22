@@ -1,4 +1,4 @@
-# design-system — rules for agents
+# baseplate-ui — rules for agents
 
 Build screens by composing these components and layouts. Never re-create them.
 
@@ -17,32 +17,32 @@ Tokens (Tailwind utilities, nothing else): colours `bg|text|border-{bg, surface,
 
 ## Check your work
 
-Run the project's lint before finishing; fix every `design-system/*` error; treat `no-restyle` warnings as a sign a token or variant is missing.
+Run the project's lint before finishing; fix every `baseplate-ui/*` error; treat `no-restyle` warnings as a sign a token or variant is missing.
 
 Turn the lint on once per project. ESLint (`eslint.config.js`); for `.ts` and `.tsx` files, list `typescript-eslint`'s config before it so ESLint has a TypeScript parser:
 
 ```js
-import designSystem from 'design-system/eslint'
+import baseplate from 'baseplate-ui/eslint'
 
-export default [designSystem.configs.recommended]
+export default [baseplate.configs.recommended]
 ```
 
 oxlint (`.oxlintrc.json`), which also covers TypeScript 7 projects:
 
 ```json
 {
-  "jsPlugins": ["design-system/eslint"],
+  "jsPlugins": ["baseplate-ui/eslint"],
   "rules": {
-    "design-system/no-raw-element": "error",
-    "design-system/no-arbitrary-value": "error",
-    "design-system/no-raw-color": "error",
-    "design-system/no-direct-primitive": "error",
-    "design-system/no-restyle": "warn"
+    "baseplate-ui/no-raw-element": "error",
+    "baseplate-ui/no-arbitrary-value": "error",
+    "baseplate-ui/no-raw-color": "error",
+    "baseplate-ui/no-direct-primitive": "error",
+    "baseplate-ui/no-restyle": "warn"
   }
 }
 ```
 
-A project allows extra classes on components with `'design-system/no-restyle': ['warn', { allow: ['text-fg-muted'] }]` (an entry ending in `-` matches by prefix). Brand differences belong in the theme inputs, not in `className`.
+A project allows extra classes on components with `'baseplate-ui/no-restyle': ['warn', { allow: ['text-fg-muted'] }]` (an entry ending in `-` matches by prefix). Brand differences belong in the theme inputs, not in `className`.
 
 ## Pick a layout
 
@@ -50,19 +50,19 @@ Before building a page, read its layout file (summary, rules and source to copy)
 
 | Intent | Use when | Layout file |
 | --- | --- | --- |
-| Dashboard | Use when people start their day: key figures, what needs attention, and a way into each list. | `node_modules/design-system/agents/dashboard-page.md` |
-| List page | Use when people scan, search and act on many records of one kind. | `node_modules/design-system/agents/list-page.md` |
-| Detail page | Use when people read and act on one record, such as a customer or an order. | `node_modules/design-system/agents/detail-page.md` |
-| Split view | Use when people work through many records one after another and act on each, such as a review queue or an inbox. | `node_modules/design-system/agents/split-page.md` |
-| Form page | Use when people create or edit one record and save it in one step. | `node_modules/design-system/agents/form-page.md` |
-| Multi-step flow | Use when people create one record in ordered steps: a later step depends on an earlier answer, a server check sits between steps, or the form passes about 12 fields. | `node_modules/design-system/agents/flow-page.md` |
-| Settings page | Use when people tune preferences that take effect as soon as they change. | `node_modules/design-system/agents/settings-page.md` |
-| State page | Use when a page cannot show its content: not found, forbidden, an error, or nothing yet. | `node_modules/design-system/agents/state-page.md` |
-| Auth page | Use when people sign in, register or verify before they reach the app. | `node_modules/design-system/agents/auth-page.md` |
+| Dashboard | Use when people start their day: key figures, what needs attention, and a way into each list. | `node_modules/baseplate-ui/agents/dashboard-page.md` |
+| List page | Use when people scan, search and act on many records of one kind. | `node_modules/baseplate-ui/agents/list-page.md` |
+| Detail page | Use when people read and act on one record, such as a customer or an order. | `node_modules/baseplate-ui/agents/detail-page.md` |
+| Split view | Use when people work through many records one after another and act on each, such as a review queue or an inbox. | `node_modules/baseplate-ui/agents/split-page.md` |
+| Form page | Use when people create or edit one record and save it in one step. | `node_modules/baseplate-ui/agents/form-page.md` |
+| Multi-step flow | Use when people create one record in ordered steps: a later step depends on an earlier answer, a server check sits between steps, or the form passes about 12 fields. | `node_modules/baseplate-ui/agents/flow-page.md` |
+| Settings page | Use when people tune preferences that take effect as soon as they change. | `node_modules/baseplate-ui/agents/settings-page.md` |
+| State page | Use when a page cannot show its content: not found, forbidden, an error, or nothing yet. | `node_modules/baseplate-ui/agents/state-page.md` |
+| Auth page | Use when people sign in, register or verify before they reach the app. | `node_modules/baseplate-ui/agents/auth-page.md` |
 
 ## Components
 
-Props, sub-components and full rules are in the JSDoc of the `.d.ts` file named under each component, relative to `node_modules/design-system/`; the export list is `dist/index.d.ts`.
+Props, sub-components and full rules are in the JSDoc of the `.d.ts` file named under each component, relative to `node_modules/baseplate-ui/`; the export list is `dist/index.d.ts`.
 
 ### Button
 

@@ -1,4 +1,4 @@
-import { ContextualHelp, Field, FieldControl, FieldLabel, FieldMessage, Link, NumberInput } from 'design-system'
+import { ContextualHelp, Field, FieldControl, FieldLabel, FieldMessage, Link, NumberInput } from 'baseplate-ui'
 
 export default function FieldHelp() {
   return (

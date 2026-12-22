@@ -16,7 +16,7 @@ import {
   ToggleGroup,
   ToggleGroupItem,
   toast,
-} from 'design-system'
+} from 'baseplate-ui'
 import { ClinicShell } from '../_shared/clinic-shell'
 
 const saved = () => toast.success('Saved')

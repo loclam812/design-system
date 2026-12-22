@@ -1,4 +1,4 @@
-import { Badge, SegmentedControl, SegmentedControlItem } from 'design-system'
+import { Badge, SegmentedControl, SegmentedControlItem } from 'baseplate-ui'
 import { type FocusEvent, type PointerEvent, useRef, useState } from 'react'
 import lint from '../generated/freehand-lint.json'
 import { ThemeControls } from '../shell/theme-controls'

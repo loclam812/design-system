@@ -1,4 +1,4 @@
-import { Button, DescriptionItem, DescriptionList, Sheet, SheetBody, SheetClose, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, SheetTrigger } from 'design-system'
+import { Button, DescriptionItem, DescriptionList, Sheet, SheetBody, SheetClose, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, SheetTrigger } from 'baseplate-ui'
 
 export default function PatientRecord() {
   return (

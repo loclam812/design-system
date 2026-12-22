@@ -12,7 +12,7 @@ Use when a page cannot show its content: not found, forbidden, an error, or noth
 ```tsx
 import {
   Button, EmptyState, Page, PageHeader, SegmentedControl, SegmentedControlItem, StatePage,
-} from 'design-system'
+} from 'baseplate-ui'
 import { Inbox } from 'lucide-react'
 import { useState } from 'react'
 

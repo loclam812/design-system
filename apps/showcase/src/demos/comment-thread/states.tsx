@@ -1,4 +1,4 @@
-import { CommentThread } from 'design-system'
+import { CommentThread } from 'baseplate-ui'
 
 export default function States() {
   return (

@@ -62,7 +62,7 @@ describe('component page', () => {
     await renderAt('/components/switch')
     const demo = screen.getByRole('region', { name: 'States' })
     await user.click(within(demo).getByRole('radio', { name: 'Code' }))
-    await waitFor(() => expect(demo).toHaveTextContent("from 'design-system'"))
+    await waitFor(() => expect(demo).toHaveTextContent("from 'baseplate-ui'"))
   })
 
   it('drives the live preview from the controls', async () => {

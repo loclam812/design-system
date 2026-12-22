@@ -1,4 +1,4 @@
-import { NotificationCenter, type NotificationItem } from 'design-system'
+import { NotificationCenter, type NotificationItem } from 'baseplate-ui'
 import { useState } from 'react'
 
 const hoursAgo = (hours: number) => new Date(Date.now() - hours * 3_600_000)

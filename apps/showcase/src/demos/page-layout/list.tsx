@@ -1,7 +1,7 @@
 import {
   Button, Input, InputGroup, InputGroupIcon, ListLayout, PageHeader, Pagination, SegmentedControl, SegmentedControlItem,
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
-} from 'design-system'
+} from 'baseplate-ui'
 import { Plus, Search } from 'lucide-react'
 import { useState } from 'react'
 

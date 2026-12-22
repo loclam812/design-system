@@ -1,4 +1,4 @@
-import { FieldControl, FormSection, PageHeader, SettingRow, SettingsLayout, Switch, toast } from 'design-system'
+import { FieldControl, FormSection, PageHeader, SettingRow, SettingsLayout, Switch, toast } from 'baseplate-ui'
 import { useEffect, useRef, useState } from 'react'
 
 export default function Settings() {

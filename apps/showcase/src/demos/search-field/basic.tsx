@@ -1,4 +1,4 @@
-import { SearchField } from 'design-system'
+import { SearchField } from 'baseplate-ui'
 import { useEffect, useState } from 'react'
 
 const customers = ['Ana Weber', 'Jonas Keller', 'Lena Hahn', 'Mira Schulz', 'Sara Lind', 'Tom Berg']

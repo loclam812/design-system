@@ -1,4 +1,4 @@
-import { Button, Card, CardContent, DescriptionItem, DescriptionList } from 'design-system'
+import { Button, Card, CardContent, DescriptionItem, DescriptionList } from 'baseplate-ui'
 
 export default function KeyFigures() {
   return (

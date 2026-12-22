@@ -4,15 +4,15 @@ import plugin from '../index.mjs'
 import rule from './no-direct-primitive.mjs'
 
 const ruleTester = new RuleTester()
-const error = { message: /design-system/ }
+const error = { message: /baseplate-ui/ }
 
 ruleTester.run('no-direct-primitive', rule, {
   valid: [
-    "import { Button } from 'design-system'",
+    "import { Button } from 'baseplate-ui'",
     "import { useState } from 'react'",
     "import { ArrowRightIcon } from '@radix-ui/react-icons'",
     "import { red } from '@radix-ui/colors'",
-    "export { Button } from 'design-system'",
+    "export { Button } from 'baseplate-ui'",
   ],
   invalid: [
     { code: "import { Dialog } from 'radix-ui'", errors: [error] },
@@ -60,5 +60,5 @@ describe('type-only specifiers', () => {
 })
 
 it('is on as an error in the recommended config', () => {
-  expect(plugin.configs.recommended.rules['design-system/no-direct-primitive']).toBe('error')
+  expect(plugin.configs.recommended.rules['baseplate-ui/no-direct-primitive']).toBe('error')
 })

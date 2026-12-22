@@ -1,4 +1,4 @@
-import { Toaster, TooltipProvider } from 'design-system'
+import { Toaster, TooltipProvider } from 'baseplate-ui'
 import { useEffect, useState } from 'react'
 import { Outlet, ScrollRestoration, useLocation, useNavigation } from 'react-router'
 import { SiteFooter } from './site-footer'

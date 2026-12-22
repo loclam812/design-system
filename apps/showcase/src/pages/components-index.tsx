@@ -1,4 +1,4 @@
-import { Button, Card, EmptyState, Input, InputGroup, InputGroupClear, InputGroupIcon, focusRing } from 'design-system'
+import { Button, Card, EmptyState, Input, InputGroup, InputGroupClear, InputGroupIcon, focusRing } from 'baseplate-ui'
 import { Search } from 'lucide-react'
 import { useRef, useState, type CSSProperties } from 'react'
 import { Link } from 'react-router'

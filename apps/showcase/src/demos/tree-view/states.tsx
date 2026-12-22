@@ -1,4 +1,4 @@
-import { Button, EmptyState, TreeView, type TreeViewItem } from 'design-system'
+import { Button, EmptyState, TreeView, type TreeViewItem } from 'baseplate-ui'
 import { FolderOpen } from 'lucide-react'
 import { useState } from 'react'
 

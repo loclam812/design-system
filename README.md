@@ -26,7 +26,7 @@ The same screen, the default theme and the clinic theme in dark mode:
 
 | Path | What it is |
 | --- | --- |
-| `packages/design-system` | `design-system`, the component library |
+| `packages/design-system` | `baseplate-ui`, the component library |
 | `apps/showcase` | The showcase site, built from the library source |
 
 ## Use it in a product
@@ -41,7 +41,7 @@ pnpm install
 pnpm dev          # the showcase, with the library from source
 pnpm test         # library and showcase tests
 pnpm typecheck
-pnpm lint         # the design-system lint on the showcase demos and examples
+pnpm lint         # the baseplate-ui lint on the showcase demos and examples
 pnpm build        # the library: packages/design-system/dist
 pnpm --filter showcase build
 pnpm --filter showcase test:e2e   # axe in a real browser, after the showcase build
@@ -74,6 +74,14 @@ changes.
 
 `vercel.json` holds the Vercel settings: the project's root directory is the repository root, and the output is
 `apps/showcase/dist`.
+
+## Release
+
+1. Every pull request that changes the library adds a line to `packages/design-system/CHANGELOG.md`; the release sets the
+   version there and in `packages/design-system/package.json`.
+2. On an up-to-date `main`, with CI green: `cd packages/design-system && pnpm publish`. It builds first, and refuses a
+   dirty tree or another branch. A published version cannot be replaced, so check `pnpm publish --dry-run` before.
+3. Tag it: `git tag v<version> && git push origin v<version>`.
 
 ## License
 

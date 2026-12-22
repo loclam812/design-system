@@ -24,5 +24,5 @@ ruleTester.run('no-arbitrary-value', rule, {
 })
 
 it('is on as an error in the recommended config', () => {
-  expect(plugin.configs.recommended.rules['design-system/no-arbitrary-value']).toBe('error')
+  expect(plugin.configs.recommended.rules['baseplate-ui/no-arbitrary-value']).toBe('error')
 })

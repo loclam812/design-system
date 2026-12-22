@@ -1,4 +1,4 @@
-import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbPage } from 'design-system'
+import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbPage } from 'baseplate-ui'
 import { Link, useParams } from 'react-router'
 import { InlineCode } from '../code/inline-code'
 import { layouts } from '../layouts'

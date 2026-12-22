@@ -1,7 +1,7 @@
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription,
   AlertDialogFacts, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger, Button, toast,
-} from 'design-system'
+} from 'baseplate-ui'
 import { useState, type MouseEvent } from 'react'
 
 export default function PendingRequest() {

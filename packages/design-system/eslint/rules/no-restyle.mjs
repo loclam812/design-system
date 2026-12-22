@@ -22,7 +22,7 @@ function isAllowed(utility, allow) {
 export default {
   meta: {
     type: 'suggestion',
-    docs: { description: 'Use className on design-system components for layout only.' },
+    docs: { description: 'Use className on baseplate-ui components for layout only.' },
     schema: [{ type: 'object', properties: { allow: { type: 'array', items: { type: 'string' } } }, additionalProperties: false }],
     messages: {
       restyle: '"{{token}}" restyles <{{component}}>. Use className for layout only; style through theme tokens or ask for a component variant.',
@@ -43,7 +43,7 @@ export default {
 
     return {
       ImportDeclaration(node) {
-        if (node.source.value !== 'design-system') return
+        if (node.source.value !== 'baseplate-ui') return
         for (const specifier of node.specifiers) {
           if (specifier.type === 'ImportNamespaceSpecifier') namespaces.add(specifier.local.name)
           else components.add(specifier.local.name)

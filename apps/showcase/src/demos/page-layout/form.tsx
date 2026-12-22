@@ -1,4 +1,4 @@
-import { Button, Field, FieldControl, FieldLabel, FieldMessage, FormLayout, FormSection, Input, PageHeader, Textarea } from 'design-system'
+import { Button, Field, FieldControl, FieldLabel, FieldMessage, FormLayout, FormSection, Input, PageHeader, Textarea } from 'baseplate-ui'
 import { type FormEvent, useState } from 'react'
 
 export default function Form() {

@@ -10,7 +10,7 @@ importers:
 
   apps/showcase:
     dependencies:
-      design-system:
+      baseplate-ui:
         specifier: workspace:*
         version: link:../../packages/design-system
       lucide-react:

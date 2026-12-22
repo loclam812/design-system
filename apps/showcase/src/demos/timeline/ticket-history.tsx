@@ -1,4 +1,4 @@
-import { Badge, Timeline, type TimelineEvent } from 'design-system'
+import { Badge, Timeline, type TimelineEvent } from 'baseplate-ui'
 
 const at = (hours: number, minutes: number) => {
   const date = new Date()

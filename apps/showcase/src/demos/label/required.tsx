@@ -1,4 +1,4 @@
-import { Input, Label } from 'design-system'
+import { Input, Label } from 'baseplate-ui'
 
 export default function Required() {
   return (

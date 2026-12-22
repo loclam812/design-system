@@ -1,4 +1,4 @@
-import { Badge, SegmentedControl, SegmentedControlItem } from 'design-system'
+import { Badge, EmbeddedScreen, SegmentedControl, SegmentedControlItem } from 'design-system'
 import { Suspense, useEffect, useId, useState, type ReactNode } from 'react'
 import { Link, useParams } from 'react-router'
 import { catalog } from '../catalog/catalog'
@@ -50,7 +50,7 @@ function DemoFrame({ title, code, children, aside, frame, codeOnly }: { title: s
             <div className={frame ? 'grid w-full gap-2' : 'max-w-full'}>
               {frame && <p className="text-caption text-fg-muted">Drag the frame's right edge to resize it; layouts follow the frame width.</p>}
               <div className={frame ? '@container h-[420px] max-w-full resize-x overflow-auto rounded-md border border-border bg-bg' : undefined}>
-                <Suspense fallback={<span role="status" className="text-small text-fg-muted">Loading demo…</span>}>{children}</Suspense>
+                <Suspense fallback={<span role="status" className="text-small text-fg-muted">Loading demo…</span>}><EmbeddedScreen>{children}</EmbeddedScreen></Suspense>
               </div>
             </div>
           </div>

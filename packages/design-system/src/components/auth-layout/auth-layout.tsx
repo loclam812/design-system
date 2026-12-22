@@ -1,5 +1,6 @@
 import { useId, type ComponentProps, type ReactNode } from 'react'
 import { cn } from '../../lib/cn.js'
+import { MainLandmark } from '../../lib/main-landmark.js'
 
 export interface AuthLayoutProps extends Omit<ComponentProps<'div'>, 'children'> {
   logo?: ReactNode
@@ -18,7 +19,7 @@ export interface AuthLayoutProps extends Omit<ComponentProps<'div'>, 'children'>
  * - The frame for sign-in, register and password screens: a brand panel on the left, the form column on the right.
  * - `logo` is an icon, shown in a tile; `brand` is the product name and names the panel for assistive technology. `headline` and `description` say what the product is for; `stat` is one key figure with its label; `footer` is one small line such as hosting or compliance.
  * - Put an AuthHeader first in the form column, then the form.
- * - Accessibility: the brand panel is an `aside` named by the brand text and is removed from assistive tech below 760px along with its content; the logo tile and the dot pattern are hidden; the form column is the `main` landmark (do not nest AuthLayout in another `main`); AuthHeader's title is the page `h1`, so the screen has one heading to name it.
+ * - Accessibility: the brand panel is an `aside` named by the brand text and is removed from assistive tech below 760px along with its content; the logo tile and the dot pattern are hidden; the form column is the `main` landmark (to show AuthLayout inside a page that has its own `main`, wrap it in EmbeddedScreen); AuthHeader's title is the page `h1`, so the screen has one heading to name it.
  */
 export function AuthLayout({ logo, brand, headline, description, stat, footer, className, children, ...props }: AuthLayoutProps) {
   const brandId = useId()
@@ -47,9 +48,9 @@ export function AuthLayout({ logo, brand, headline, description, stat, footer, c
           </div>
           {footer ? <div data-slot="auth-layout-footer" className="relative text-small opacity-75">{footer}</div> : <span />}
         </aside>
-        <main className="grid place-items-center p-8 @max-[480px]:p-5">
+        <MainLandmark className="grid place-items-center p-8 @max-[480px]:p-5">
           <div className="grid w-full max-w-100 gap-6">{children}</div>
-        </main>
+        </MainLandmark>
       </div>
     </div>
   )

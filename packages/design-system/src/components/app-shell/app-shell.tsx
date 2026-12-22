@@ -4,6 +4,7 @@ import { createContext, use, useState, type ComponentProps, type MouseEvent, typ
 import { cn } from '../../lib/cn.js'
 import { useDirection } from '../../lib/direction.js'
 import { focusRing } from '../../lib/focus.js'
+import { MainLandmark } from '../../lib/main-landmark.js'
 import { Button } from '../button/button.js'
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '../sheet/sheet.js'
 
@@ -35,7 +36,7 @@ export interface AppShellProps extends Omit<ComponentProps<'div'>, 'children'> {
  * - Tables use the full width; forms and reading content cap at about 720px.
  * - Error pages keep the AppShell around them, so navigation still works.
  * - Words come in `labels` (navigation: the drawer's title, close: its X).
- * - Accessibility: The sidebar is an `aside` around a SideNav (`nav` named by `labels.main`), the app bar is the `header` (banner) and the page is `main`; the current SideNavItem has `aria-current="page"`; below 640px the menu button (named by `labels.openNavigation`, `aria-expanded`) opens the sidebar as a modal drawer named by `labels.navigation` that traps focus, closes with Escape, its close button or a chosen link, and returns focus to the menu button; the menu icon is hidden from assistive tech.
+ * - Accessibility: The sidebar is an `aside` around a SideNav (`nav` named by `labels.main`), the app bar is the `header` (banner) and the page is `main` (to show AppShell inside a page that has its own `main`, wrap it in EmbeddedScreen); the current SideNavItem has `aria-current="page"`; below 640px the menu button (named by `labels.openNavigation`, `aria-expanded`) opens the sidebar as a modal drawer named by `labels.navigation` that traps focus, closes with Escape, its close button or a chosen link, and returns focus to the menu button; the menu icon is hidden from assistive tech.
  */
 export function AppShell({ nav, appBar, labels, children, className, ...props }: AppShellProps) {
   const [drawerOpen, setDrawerOpen] = useState(false)
@@ -55,9 +56,9 @@ export function AppShell({ nav, appBar, labels, children, className, ...props }:
           </aside>
           <div className="flex min-h-0 min-w-0 flex-col">
             {appBar}
-            <main data-slot="app-shell-main" className="@container min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain">
+            <MainLandmark data-slot="app-shell-main" className="@container min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain">
               {children}
-            </main>
+            </MainLandmark>
           </div>
         </div>
         <SheetContent side={direction === 'rtl' ? 'right' : 'left'} className="w-[min(280px,85vw)] min-[480px]:w-[min(280px,85vw)]" aria-describedby={undefined} onClick={closeOnNavigate}>

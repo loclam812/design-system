@@ -1,6 +1,7 @@
 export { cn } from './lib/cn.js'
 export { focusRing } from './lib/focus.js'
 export { PortalContainer } from './lib/portal-container.js'
+export { EmbeddedScreen } from './lib/main-landmark.js'
 
 export { Button, ButtonGroup, buttonVariants, type ButtonNativeProps, type ButtonProps } from './components/button/button.js'
 export { Calendar, type CalendarOptions, type CalendarProps } from './components/calendar/calendar.js'

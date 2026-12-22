@@ -52,6 +52,8 @@ interface ListContextValue {
   isSelected: (id: string) => boolean
   toggle: (id: string) => void
   leaving: Set<string>
+  /** Focuses the item that took over from the removed one. */
+  focusNext: () => void
 }
 
 const ListContext = createContext<ListContextValue | null>(null)
@@ -98,6 +100,7 @@ export function List({
   const rootRef = useRef<HTMLDivElement>(null)
   const emptyRef = useRef<HTMLDivElement>(null)
   const pendingFocus = useRef<string | null>(null)
+  const landing = useRef<HTMLElement | null>(null)
   const lastItem = useRef<string | null>(null)
 
   // Removed items stay as fading ghosts for a moment; tracking them while rendering keeps their DOM, and focus, in place.
@@ -134,15 +137,9 @@ export function List({
       target === ''
         ? emptyRef.current
         : rootRef.current?.querySelector<HTMLElement>(`[data-item-id="${CSS.escape(target)}"] [data-slot=list-row], [data-slot=list-row][data-item-id="${CSS.escape(target)}"]`)
+    landing.current = element ?? null
     element?.focus()
     if (target) setFocusId(target)
-    // A closing menu hands focus back to its trigger in the removed item afterwards; while the ghost fades, send it on.
-    const root = rootRef.current
-    const redirect = (event: FocusEvent) => {
-      if ((event.target as HTMLElement).closest('[aria-hidden=true]') && element?.isConnected) element.focus()
-    }
-    root?.addEventListener('focusin', redirect)
-    setTimeout(() => root?.removeEventListener('focusin', redirect), exitMs + 50)
   })
 
   const focusable = items.filter((item) => !item.props.disabled && (selectable || item.props.href || item.props.actions)).map((item) => item.props.id)
@@ -232,6 +229,7 @@ export function List({
     isSelected: (id) => picked.includes(id),
     toggle,
     leaving: new Set(ghosts.map((ghost) => ghost.element.props.id)),
+    focusNext: () => landing.current?.focus(),
   }
 
   const Group = selectable ? 'div' : 'ul'
@@ -342,7 +340,17 @@ export function ListItem({ id, title, description, leading, trailing, href, acti
               <MoreHorizontal />
             </Button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">{actions}</DropdownMenuContent>
+          <DropdownMenuContent
+            align="end"
+            onCloseAutoFocus={(event) => {
+              // The open menu holds focus while its item is removed, then hands it to a trigger that is going or gone.
+              if (!leaving) return
+              event.preventDefault()
+              list.focusNext()
+            }}
+          >
+            {actions}
+          </DropdownMenuContent>
         </DropdownMenu>
       )}
     </li>

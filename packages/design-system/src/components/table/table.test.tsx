@@ -76,6 +76,18 @@ describe('Table', () => {
     await userEvent.tab()
     expect(region).toHaveFocus()
   })
+
+  it('gives the table the name of its region, from a label or another element', () => {
+    render(
+      <>
+        <h2 id="orders-title">Orders</h2>
+        <Table aria-label="Appointments"><TableBody /></Table>
+        <Table aria-labelledby="orders-title"><TableBody /></Table>
+      </>,
+    )
+    expect(screen.getByRole('table', { name: 'Appointments' })).toBeInTheDocument()
+    expect(screen.getByRole('table', { name: 'Orders' })).toBeInTheDocument()
+  })
 })
 
 describe('TableToolbar', () => {

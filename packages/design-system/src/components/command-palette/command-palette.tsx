@@ -6,6 +6,7 @@ import { cn } from '../../lib/cn.js'
 import { focusRing } from '../../lib/focus.js'
 import { dialogMotion } from '../../lib/motion.js'
 import { usePortalContainer } from '../../lib/portal-container.js'
+import { syncActiveOption } from '../../lib/sync-active-option.js'
 import { Button } from '../button/button.js'
 import { dialogScrimClasses } from '../dialog/dialog.js'
 import { selectTriggerClasses, listRowClasses } from '../select/select.js'
@@ -65,7 +66,7 @@ function Empty({ tryAnother, noResults }: { tryAnother?: string; noResults?: (qu
  * - Below 640px the palette fills the width at the top of the screen, with Cancel.
  * - A `shortcut` on an item is a hint only; the product binds the key itself.
  * - Words come in `labels` (tryAnother, cancel, noResults).
- * - Accessibility: A modal dialog named by `label` (a visually hidden title); focus lands in the search field on open and Esc closes it. The trigger is named by its visible text and names its shortcut with `aria-keyshortcuts`, the ⌘K hint hidden from assistive tech; arrow keys move the highlight and Enter runs the item. Loading and error rows of a remote group are `status` text.
+ * - Accessibility: A modal dialog named by `label` (a visually hidden title); focus lands in the search field on open and Esc closes it. The trigger is named by its visible text and names its shortcut with `aria-keyshortcuts`, the ⌘K hint hidden from assistive tech; arrow keys and typing move the highlight, which the search names through `aria-activedescendant`, and Enter runs the item. Loading and error rows of a remote group are `status` text.
  */
 export function CommandPalette({ open, onOpenChange, onQueryChange, loading = false, shortcut = true, placeholder = 'Search pages, records and actions', label = 'Command palette', labels, children }: CommandPaletteProps) {
   const [search, setSearch] = useState('')
@@ -115,7 +116,7 @@ export function CommandPalette({ open, onOpenChange, onQueryChange, loading = fa
         >
           <DialogPrimitive.Title className="sr-only">{label}</DialogPrimitive.Title>
           <PaletteContext value={{ close: () => changeOpen(false), countRemote }}>
-            <Command label={placeholder} filter={matchReadable} onKeyDown={closeOnControlK} className="flex min-h-0 flex-1 flex-col">
+            <Command ref={syncActiveOption} label={placeholder} filter={matchReadable} onKeyDown={closeOnControlK} className="flex min-h-0 flex-1 flex-col">
               <div className="flex items-center gap-2 border-b border-border px-4">
                 <Search className="size-4 shrink-0 text-fg-muted" aria-hidden />
                 <Command.Input

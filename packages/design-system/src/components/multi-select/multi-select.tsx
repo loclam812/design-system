@@ -4,6 +4,7 @@ import { type ComponentProps, type KeyboardEvent, useRef, useState } from 'react
 import { cn } from '../../lib/cn.js'
 import { blockWhile } from '../../lib/block-while.js'
 import { focusRing } from '../../lib/focus.js'
+import { syncActiveOption } from '../../lib/sync-active-option.js'
 import { Spinner } from '../spinner/spinner.js'
 import { Popover, PopoverContent, PopoverTrigger } from '../popover/popover.js'
 import { listRowClasses, selectTriggerClasses } from '../select/select.js'
@@ -63,7 +64,7 @@ const rowClasses = cn(listRowClasses, 'data-[selected=true]:bg-surface-2 data-[d
  * - Free text only with `creatable` (tags): an "Add "…"" row appears when nothing matches exactly. Without it, values come only from `options`.
  * - Words come in `labels` (remove, noResults, selectedOption, selected, more, upTo, add, clear).
  * - Wrap it in FieldControl like any field; errors show under it (form validation rule).
- * - Accessibility: The trigger is a button with `role="combobox"` and `aria-expanded`, named by `aria-label` or a Field label; the chip × is a pointer shortcut hidden from assistive tech, so keyboard users remove with Backspace on the closed trigger or by unpicking in the list; Enter or Space opens a popover (a `dialog` named like the search input) with a search input and a `listbox` whose options carry `aria-checked` and the hidden text "selected" (`labels.selectedOption`); ↑ ↓ move, Enter toggles and the list stays open, Escape closes; focus goes to the search on open, back to the trigger on close and to the search after Clear; while `loading` the trigger keeps focus, is `aria-busy` and `aria-disabled` and does not open. "No results" is announced politely: it appears inside a `role="status"` that is already mounted; the selected count is not announced.
+ * - Accessibility: The trigger is a button with `role="combobox"` and `aria-expanded`, named by `aria-label` or a Field label; the chip × is a pointer shortcut hidden from assistive tech, so keyboard users remove with Backspace on the closed trigger or by unpicking in the list; Enter or Space opens a popover (a `dialog` named like the search input) with a search input and a `listbox` whose options carry `aria-checked` and the hidden text "selected" (`labels.selectedOption`); ↑ ↓ and typing move the highlight, which the search names through `aria-activedescendant`, Enter toggles it and the list stays open, Escape closes; focus goes to the search on open, back to the trigger on close and to the search after Clear; while `loading` the trigger keeps focus, is `aria-busy` and `aria-disabled` and does not open. "No results" is announced politely: it appears inside a `role="status"` that is already mounted; the selected count is not announced.
  */
 export function MultiSelect({
   options,
@@ -161,7 +162,7 @@ export function MultiSelect({
         </button>
       </PopoverTrigger>
       <PopoverContent aria-label={searchLabel} className="w-(--radix-popover-trigger-width) min-w-56 p-1">
-        <Command label={searchLabel} filter={scoreLabel}>
+        <Command ref={syncActiveOption} label={searchLabel} filter={scoreLabel}>
           <Command.Input
             ref={searchRef}
             value={search}

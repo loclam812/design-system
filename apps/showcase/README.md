@@ -1,6 +1,6 @@
 # showcase
 
-The design system site (Vite + React 19 + React Router 7). Private, never published.
+The design system site (Vite + React 19 + React Router 7). Deployed as a static site; never published to npm.
 
 ## Run
 

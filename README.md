@@ -8,7 +8,7 @@ The showcase (`apps/showcase`) has live components, usage rules and full example
 | Path | What it is |
 | --- | --- |
 | `packages/design-system` | `design-system`, the component library |
-| `apps/showcase` | The showcase site (not published), built from the library source |
+| `apps/showcase` | The showcase site, built from the library source |
 
 ## Use it in a product
 
@@ -50,3 +50,10 @@ rather than a code review: `.claude/skills/gap-review/SKILL.md`. Any LLM can fol
 
 The build writes a route-specific `<title>`, description and `og:` tags into `dist/<route>/index.html` for every known
 route (`apps/showcase/scripts/prerender-heads.mjs`), plus a `dist/404.html` for unknown paths.
+
+`vercel.json` holds the Vercel settings: the project's root directory is the repository root, and the output is
+`apps/showcase/dist`.
+
+## License
+
+[MIT](LICENSE)

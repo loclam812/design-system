@@ -270,6 +270,7 @@ describe('TagGroup review fixes', () => {
       expect(tag).toHaveFocus()
       await user.hover(tag)
       expect(await screen.findByRole('tooltip')).toHaveTextContent('A very long label')
+      expect(tag).not.toHaveAccessibleDescription()
     })
 
     it('observes its label and stops observing on unmount', () => {

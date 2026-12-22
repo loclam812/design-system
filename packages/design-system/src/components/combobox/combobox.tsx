@@ -5,6 +5,7 @@ import { blockWhile } from '../../lib/block-while.js'
 import { cn } from '../../lib/cn.js'
 import { Spinner } from '../spinner/spinner.js'
 import { focusRing } from '../../lib/focus.js'
+import { syncActiveOption } from '../../lib/sync-active-option.js'
 import { Popover, PopoverContent, PopoverTrigger } from '../popover/popover.js'
 import { listRowClasses, selectTriggerClasses } from '../select/select.js'
 
@@ -40,7 +41,7 @@ const itemClasses = [listRowClasses, 'data-[selected=true]:bg-surface-2']
  * - Use when the list is long (more than about 10) or needs search. It holds one value; for several, use MultiSelect.
  * - Controlled: once `value` has held a string, `undefined` means no pick and shows the placeholder.
  * - Group headers for categories; ↑ ↓ and Enter work without a mouse.
- * - Accessibility: The trigger is a button with `role="combobox"` and `aria-expanded`, named by `aria-label` or a Field label; Enter or Space opens a popover (a `dialog` named like the search input) with a search input named by `searchLabel` and a `listbox` of `option`s; focus goes to the search on open and back to the trigger on close; ↑ ↓ move the highlight, Enter picks and Escape closes; while `loading` the trigger keeps focus, is `aria-busy` and `aria-disabled` and does not open; icons are hidden from assistive tech. The empty text is announced politely: it appears inside a `role="status"` that is already mounted.
+ * - Accessibility: The trigger is a button with `role="combobox"` and `aria-expanded`, named by `aria-label` or a Field label; Enter or Space opens a popover (a `dialog` named like the search input) with a search input named by `searchLabel` and a `listbox` of `option`s; focus goes to the search on open and back to the trigger on close; ↑ ↓ and typing move the highlight, which the search names through `aria-activedescendant`, Enter picks it and Escape closes; while `loading` the trigger keeps focus, is `aria-busy` and `aria-disabled` and does not open; icons are hidden from assistive tech. The empty text is announced politely: it appears inside a `role="status"` that is already mounted.
  */
 export function Combobox({
   options,
@@ -85,7 +86,7 @@ export function Combobox({
         </button>
       </PopoverTrigger>
       <PopoverContent aria-label={searchLabel ?? searchPlaceholder} className="w-(--radix-popover-trigger-width) min-w-56">
-        <Command label={searchLabel ?? searchPlaceholder} defaultValue={current} filter={scoreKeywords}>
+        <Command ref={syncActiveOption} label={searchLabel ?? searchPlaceholder} defaultValue={current} filter={scoreKeywords}>
           <Command.Input
             placeholder={searchPlaceholder}
             className={cn('mb-1 h-control-sm w-full rounded-sm border border-border-strong bg-surface px-2 text-body placeholder:text-fg-muted', focusRing)}

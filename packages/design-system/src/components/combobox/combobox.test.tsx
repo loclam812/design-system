@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
 import { Combobox } from './combobox.js'
@@ -31,6 +31,22 @@ describe('Combobox', () => {
     expect(screen.queryByText('Dr. Lukas Becker')).not.toBeInTheDocument()
     await userEvent.click(screen.getByText('Dr. Sarah Klein'))
     expect(onValueChange).toHaveBeenCalledWith('klein')
+  })
+
+  it('points assistive tech at the highlighted option: on open, after typing, after moving, and at none when nothing matches', async () => {
+    render(<Combobox aria-label="Doctor" options={options} placeholder="Choose" searchPlaceholder="Search" />)
+    await userEvent.click(screen.getByRole('combobox', { name: 'Doctor' }))
+    const search = screen.getByPlaceholderText('Search')
+    const announced = () => document.getElementById(search.getAttribute('aria-activedescendant') ?? '')?.textContent
+    await waitFor(() => expect(announced()).toBe('Dr. Lukas Becker'))
+    await userEvent.keyboard('{ArrowDown}{ArrowDown}')
+    await waitFor(() => expect(announced()).toBe('Dr. Sarah Klein'))
+    await userEvent.type(search, 'nguyen')
+    await waitFor(() => expect(announced()).toBe('Dr. Linh Nguyen'))
+    await userEvent.type(search, 'zzz')
+    await waitFor(() => expect(search).not.toHaveAttribute('aria-activedescendant'))
+    await userEvent.clear(search)
+    await waitFor(() => expect(announced()).toBe(screen.getByRole('option', { selected: true }).textContent))
   })
 
   it('shows the empty text when nothing matches', async () => {

@@ -437,6 +437,7 @@ describe('TreeView review fixes', () => {
       expect(row).toHaveFocus()
       await user.hover(row)
       expect(await screen.findByRole('tooltip')).toHaveTextContent('A very long file name')
+      expect(row).not.toHaveAccessibleDescription()
     })
 
     it('observes its label and stops observing on unmount', () => {

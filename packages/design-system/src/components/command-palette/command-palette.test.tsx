@@ -93,6 +93,14 @@ describe('CommandPalette', () => {
     expect(screen.getByRole('option', { name: 'Ana Weber' })).toBeInTheDocument()
   })
 
+  it('points assistive tech at the highlighted item on open and after typing', async () => {
+    render(<Palette initialOpen />)
+    const search = await screen.findByRole('combobox', { name: 'Search pages, records and actions' })
+    await waitFor(() => expect(search).toHaveAttribute('aria-activedescendant', screen.getByRole('option', { name: 'Customers' }).id))
+    await userEvent.type(search, 'orders')
+    await waitFor(() => expect(search).toHaveAttribute('aria-activedescendant', screen.getByRole('option', { name: 'Orders' }).id))
+  })
+
   it('matches what people read, the title and keywords, never the id in value', async () => {
     const user = userEvent.setup()
     render(

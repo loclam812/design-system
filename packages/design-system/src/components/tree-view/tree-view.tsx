@@ -3,6 +3,7 @@ import { type ComponentProps, type KeyboardEvent, type ReactNode, useEffect, use
 import { cn } from '../../lib/cn.js'
 import { inlineKey, useDirection } from '../../lib/direction.js'
 import { focusRingInset } from '../../lib/focus.js'
+import { UndescribedDiv } from '../../lib/undescribed-div.js'
 import { Button } from '../button/button.js'
 import { Spinner } from '../spinner/spinner.js'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '../tooltip/tooltip.js'
@@ -95,7 +96,7 @@ function normalize(items: TreeViewItem[], picked: Set<string>) {
  * - Opening turns the chevron and fades the children in; closing is instant.
  * - Each level indents 16px, 12px below 480px of the tree's own width (an `@container`, so give it a width). Long labels truncate and show the full label in a Tooltip.
  * - All words come in `labels` (loading, error, retry, expand, collapse). No drag and drop.
- * - Accessibility: `role="tree"` of `treeitem`s with `aria-level`, `aria-setsize`, `aria-posinset`, `aria-expanded` on parents, `aria-selected` (single) or `aria-checked` with `mixed` (multiple), and `aria-disabled`; name the tree with `aria-label` or `aria-labelledby` (required); one Tab stop, keys as above; the chevron, check box and icon are hidden from assistive tech; a loading row is a disabled treeitem, also announced by a polite `role="status"` beside the tree, and an error row is focusable with Retry on Enter; a truncated label also shows in a Tooltip on focus.
+ * - Accessibility: `role="tree"` of `treeitem`s with `aria-level`, `aria-setsize`, `aria-posinset`, `aria-expanded` on parents, `aria-selected` (single) or `aria-checked` with `mixed` (multiple), and `aria-disabled`; name the tree with `aria-label` or `aria-labelledby` (required); one Tab stop, keys as above; the chevron, check box and icon are hidden from assistive tech; a loading row is a disabled treeitem, also announced by a polite `role="status"` beside the tree, and an error row is focusable with Retry on Enter; a truncated label also shows in a Tooltip on focus, which is not linked as a description, so the label is read once.
  */
 export function TreeView({
   items,
@@ -363,7 +364,7 @@ function TreeRow({ row, open, state, selectionMode, tabIndex, labels, className,
   }, [item.label])
 
   const element = (
-    <div
+    <UndescribedDiv
       role="treeitem"
       data-slot="tree-item"
       data-row-id={item.id}
@@ -418,7 +419,7 @@ function TreeRow({ row, open, state, selectionMode, tabIndex, labels, className,
       )}
       {item.icon && <span className="flex shrink-0 [&_svg]:size-4 [&_svg]:text-fg-muted">{item.icon}</span>}
       <span ref={labelRef} data-slot="tree-label" className="min-w-0 truncate">{item.label}</span>
-    </div>
+    </UndescribedDiv>
   )
 
   return (

@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
 import { Field, FieldControl, FieldLabel, FieldMessage } from '../field/field.js'
@@ -51,6 +51,15 @@ describe('MultiSelect', () => {
     expect(screen.getByRole('listbox')).not.toHaveAttribute('aria-multiselectable')
     expect(screen.getByRole('option', { name: 'Berlin, selected' })).toHaveAttribute('aria-checked', 'true')
     expect(screen.getByRole('option', { name: 'Bavaria' })).toHaveAttribute('aria-checked', 'false')
+  })
+
+  it('points assistive tech at the highlighted option after typing', async () => {
+    render(<Regions />)
+    await userEvent.click(screen.getByRole('combobox', { name: 'Regions' }))
+    const search = screen.getByPlaceholderText('Search')
+    await userEvent.keyboard('{ArrowDown}')
+    await userEvent.type(search, 'hesse')
+    await waitFor(() => expect(search).toHaveAttribute('aria-activedescendant', screen.getByRole('option', { name: 'Hesse' }).id))
   })
 
   it('moves focus to the search field when Clear removes itself', async () => {

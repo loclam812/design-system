@@ -1,4 +1,4 @@
-import { PortalContainer, SegmentedControl, SegmentedControlItem, Tabs, TabsContent, TabsList, TabsTrigger } from 'design-system'
+import { EmbeddedScreen, PortalContainer, SegmentedControl, SegmentedControlItem, Tabs, TabsContent, TabsList, TabsTrigger } from 'design-system'
 import { type ComponentType, useState } from 'react'
 import { CodeBlock } from '../code/code-block'
 
@@ -53,7 +53,9 @@ export function ScreenPreview({ title, Screen, files, states, note }: ScreenPrev
           >
             <div className="h-full overflow-auto">
               <PortalContainer container={frame}>
-                <Screen key={state} state={state || undefined} />
+                <EmbeddedScreen>
+                  <Screen key={state} state={state || undefined} />
+                </EmbeddedScreen>
               </PortalContainer>
             </div>
           </div>

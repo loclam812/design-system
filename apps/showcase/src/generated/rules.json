@@ -30,7 +30,7 @@
     "Tables use the full width; forms and reading content cap at about 720px.",
     "Error pages keep the AppShell around them, so navigation still works.",
     "Words come in `labels` (navigation: the drawer's title, close: its X).",
-    "Accessibility: The sidebar is an `aside` around a SideNav (`nav` named by `labels.main`), the app bar is the `header` (banner) and the page is `main`; the current SideNavItem has `aria-current=\"page\"`; below 640px the menu button (named by `labels.openNavigation`, `aria-expanded`) opens the sidebar as a modal drawer named by `labels.navigation` that traps focus, closes with Escape, its close button or a chosen link, and returns focus to the menu button; the menu icon is hidden from assistive tech."
+    "Accessibility: The sidebar is an `aside` around a SideNav (`nav` named by `labels.main`), the app bar is the `header` (banner) and the page is `main` (to show AppShell inside a page that has its own `main`, wrap it in EmbeddedScreen); the current SideNavItem has `aria-current=\"page\"`; below 640px the menu button (named by `labels.openNavigation`, `aria-expanded`) opens the sidebar as a modal drawer named by `labels.navigation` that traps focus, closes with Escape, its close button or a chosen link, and returns focus to the menu button; the menu icon is hidden from assistive tech."
   ],
   "SideNav": [
     "Words come in `labels` (main)."
@@ -48,7 +48,7 @@
     "The frame for sign-in, register and password screens: a brand panel on the left, the form column on the right.",
     "`logo` is an icon, shown in a tile; `brand` is the product name and names the panel for assistive technology. `headline` and `description` say what the product is for; `stat` is one key figure with its label; `footer` is one small line such as hosting or compliance.",
     "Put an AuthHeader first in the form column, then the form.",
-    "Accessibility: the brand panel is an `aside` named by the brand text and is removed from assistive tech below 760px along with its content; the logo tile and the dot pattern are hidden; the form column is the `main` landmark (do not nest AuthLayout in another `main`); AuthHeader's title is the page `h1`, so the screen has one heading to name it."
+    "Accessibility: the brand panel is an `aside` named by the brand text and is removed from assistive tech below 760px along with its content; the logo tile and the dot pattern are hidden; the form column is the `main` landmark (to show AuthLayout inside a page that has its own `main`, wrap it in EmbeddedScreen); AuthHeader's title is the page `h1`, so the screen has one heading to name it."
   ],
   "AuthHeader": [
     "The title of an auth screen, with one muted sentence below it.",

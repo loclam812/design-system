@@ -15,6 +15,7 @@ const NOT_COMPONENTS = [
   'toLocalDateString',
   'toast',
   'PortalContainer',
+  'EmbeddedScreen',
   'DirectionProvider',
   'useDirection',
   'inlineKey',

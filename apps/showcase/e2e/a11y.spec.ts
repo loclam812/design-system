@@ -13,9 +13,9 @@ function routes(dir = dist): string[] {
   )
 }
 
-// The showcase frames full-page layouts (AppShell, AuthLayout) inside its own <main>, and repeats a component's
-// landmarks across its demos; products do not. The home page's freehand card is a deliberate bad example.
-const disabledRules = ['landmark-main-is-top-level', 'landmark-no-duplicate-main', 'landmark-unique']
+// A component page repeats the component's landmarks across its demos; products do not. The home page's freehand card is
+// a deliberate bad example.
+const disabledRules = ['landmark-unique']
 // WCAG 1.4.3 exempts inactive components, so a disabled option's faded label is not checked.
 const exclude = ['[data-drift]', '[data-slot="labelled-control"]:has(:disabled)']
 

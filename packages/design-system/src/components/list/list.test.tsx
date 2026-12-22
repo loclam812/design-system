@@ -1,6 +1,6 @@
 import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { DropdownMenuItem } from '../dropdown-menu/dropdown-menu.js'
 import { List, ListItem } from './list.js'
 import { DirectionProvider } from '../../lib/direction.js'
@@ -159,6 +159,47 @@ describe('List', () => {
     await user.keyboard('{ArrowDown}{ArrowRight}{Enter}')
     await user.click(await screen.findByRole('menuitem', { name: 'Disconnect' }))
     await waitFor(() => expect(document.querySelector('[data-item-id=Stripe] [data-slot=list-row]')).toHaveFocus())
+  })
+
+  it('still moves focus to the next item when the page is too slow to close the menu before the removed item is gone', async () => {
+    const user = userEvent.setup()
+    function SlowPage() {
+      const [connected, setConnected] = useState(apps)
+      useEffect(() => {
+        const until = performance.now() + 300
+        while (connected.length < apps.length && performance.now() < until);
+      }, [connected])
+      return (
+        <List aria-label="Connected apps">
+          {connected.map((app) => (
+            <ListItem key={app} id={app} title={app} actions={<DropdownMenuItem onSelect={() => setConnected((all) => all.filter((item) => item !== app))}>Disconnect</DropdownMenuItem>} />
+          ))}
+        </List>
+      )
+    }
+    render(<SlowPage />)
+    await user.tab()
+    await user.keyboard('{ArrowDown}{ArrowRight}{Enter}')
+    await user.click(await screen.findByRole('menuitem', { name: 'Disconnect' }))
+    await waitFor(() => expect(screen.queryByText('Google Drive')).not.toBeInTheDocument())
+    await waitFor(() => expect(document.querySelector('[data-item-id=Stripe] [data-slot=list-row]')).toHaveFocus())
+  })
+
+  it('moves focus to the empty state after removing the last item from its ⋯ menu', async () => {
+    const user = userEvent.setup()
+    function LastOne() {
+      const [connected, setConnected] = useState(true)
+      return (
+        <List aria-label="Apps" empty={<p>No apps connected</p>}>
+          {connected && <ListItem id="slack" title="Slack" actions={<DropdownMenuItem onSelect={() => setConnected(false)}>Disconnect</DropdownMenuItem>} />}
+        </List>
+      )
+    }
+    render(<LastOne />)
+    await user.tab()
+    await user.keyboard('{ArrowRight}{Enter}')
+    await user.click(await screen.findByRole('menuitem', { name: 'Disconnect' }))
+    await waitFor(() => expect(screen.getByText('No apps connected').closest('[data-slot=list-empty]')).toHaveFocus())
   })
 
   it('moves focus to the empty state when the last focused item is removed', async () => {

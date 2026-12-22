@@ -7,15 +7,16 @@ import { PageHeading } from './page-heading'
 const steps: { title: string; body: ReactNode; code: string; lang: CodeLang }[] = [
   {
     title: 'Install the package',
-    body: 'The package is not on npm: the design-system name there belongs to another library. Clone and build this one, then add it by path. Use file:, because link: loads a second copy of React and the page stays blank. React 19 and Tailwind CSS v4 are peer dependencies.',
+    body: 'The package is not on npm: the design-system name there belongs to another library. Clone, build and pack this one, then install the file with npm or pnpm. Do not install the folder: that loads a second copy of React and the page stays blank. React 19 and Tailwind CSS v4 are peer dependencies.',
     lang: 'bash',
     code: `# next to your project
 git clone ${GITHUB_URL}.git
 cd design-system
 pnpm install && pnpm build
+cd packages/design-system && pnpm pack --out design-system.tgz
 
 # in your project
-pnpm add file:../design-system/packages/design-system`,
+npm install ../design-system/packages/design-system/design-system.tgz`,
   },
   {
     title: 'Import the theme',
@@ -52,7 +53,7 @@ export function App() {
   },
   {
     title: 'Switch the colour mode',
-    body: 'The theme follows the system by default. Set data-mode on the html element to force light or dark. Portalled content (dialogs, popovers, toasts) follows because the attribute sits on the root.',
+    body: 'The theme follows the system by default. Set data-mode on the html element to force light or dark; an app with only light screens must set light, or the components turn dark on its light pages. Portalled content (dialogs, popovers, toasts) follows because the attribute sits on the root.',
     lang: 'tsx',
     code: `document.documentElement.dataset.mode = 'dark' // or 'light'; remove it to follow the system`,
   },

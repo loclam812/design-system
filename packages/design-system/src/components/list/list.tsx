@@ -1,4 +1,5 @@
 import { Check, MoreHorizontal } from 'lucide-react'
+import { Slot } from 'radix-ui'
 import {
   Children, type ComponentProps, createContext, isValidElement, type KeyboardEvent, type ReactElement, type ReactNode, useContext,
   useEffect, useRef, useState,
@@ -12,6 +13,7 @@ import { Skeleton } from '../skeleton/skeleton.js'
 
 export interface ListItemProps {
   id: string
+  /** Takes up to two lines, then is cut. */
   title: ReactNode
   /** One line under the title; it truncates. */
   description?: ReactNode
@@ -21,6 +23,10 @@ export interface ListItemProps {
   trailing?: ReactNode
   /** Makes the item a link. */
   href?: string
+  /** Makes the item a link through the child element, for example a router's `<Link to="…" />`. */
+  asChild?: boolean
+  /** The link element, with `asChild`. */
+  children?: ReactNode
   /** DropdownMenuItems for the item's ⋯ menu. */
   actions?: ReactNode
   /** Names the ⋯ button, such as "Actions for Slack". */
@@ -68,7 +74,7 @@ const itemsOf = (children: ReactNode) =>
  *
  * Rules:
  * - Use it for items with a title and a little detail. Many columns, sorting or bulk actions are a Table; the split view's queue is a SplitList.
- * - One mode per list: display, navigable (items with `href`), or selectable (`selectionMode`). An item may carry one ⋯ `actions` menu; selectable items carry none.
+ * - One mode per list: display, navigable (items with `href`, or with `asChild` and the router's link as the child), or selectable (`selectionMode`). An item may carry one ⋯ `actions` menu; selectable items carry none.
  * - The list is one Tab stop: ↑ ↓, Home and End move between items; → moves into the ⋯ menu and ← back (swapped in right-to-left inside DirectionProvider). Enter opens; Space picks (Enter too in single mode).
  * - Several picks show a checkbox look and the whole row toggles; a single pick shows a fill and a check.
  * - Pass about 20 items, then `onShowMore`. A removed item fades out and focus moves to the next item, else the previous, else the empty state.
@@ -142,7 +148,7 @@ export function List({
     if (target) setFocusId(target)
   })
 
-  const focusable = items.filter((item) => !item.props.disabled && (selectable || item.props.href || item.props.actions)).map((item) => item.props.id)
+  const focusable = items.filter((item) => !item.props.disabled && (selectable || item.props.href || item.props.asChild || item.props.actions)).map((item) => item.props.id)
   const tabStop = focusId && focusable.includes(focusId) ? focusId : (selectable && focusable.find((id) => picked.includes(id))) || focusable[0]
 
   function change(next: string[]) {
@@ -267,12 +273,12 @@ export function List({
 }
 
 /** One item; put it in a List. */
-export function ListItem({ id, title, description, leading, trailing, href, actions, actionsLabel = 'Actions', disabled, className }: ListItemProps) {
+export function ListItem({ id, title, description, leading, trailing, href, asChild, children, actions, actionsLabel = 'Actions', disabled, className }: ListItemProps) {
   const list = useContext(ListContext)
   if (!list) throw new Error('ListItem must be rendered inside <List>')
   const leaving = list.leaving.has(id)
   const selected = list.selectable && list.isSelected(id)
-  const interactive = !disabled && (list.selectable || Boolean(href) || Boolean(actions))
+  const interactive = !disabled && (list.selectable || Boolean(href) || Boolean(asChild) || Boolean(actions))
   const tabIndex = interactive && !leaving ? (list.focusId === id ? 0 : -1) : undefined
 
   const content = (
@@ -288,11 +294,11 @@ export function ListItem({ id, title, description, leading, trailing, href, acti
       )}
       {leading && <span className="flex shrink-0 [&_svg]:size-4 [&_svg]:text-fg-muted">{leading}</span>}
       <span className="grid min-w-0 flex-1 gap-0.5">
-        <span className="truncate text-body font-medium text-fg">{title}</span>
+        <span className="line-clamp-2 wrap-break-word text-body font-medium text-fg">{title}</span>
         {description && <span className="truncate text-small text-fg-muted">{description}</span>}
       </span>
       {trailing && (
-        <span data-slot="list-trailing" className="shrink-0 text-small text-fg-muted @max-[480px]:basis-full @max-[480px]:ps-10">
+        <span data-slot="list-trailing" className={cn('shrink-0 text-small text-fg-muted @max-[480px]:basis-full', (leading || list.multiple) && '@max-[480px]:ps-10')}>
           {trailing}
         </span>
       )}
@@ -328,7 +334,12 @@ export function ListItem({ id, title, description, leading, trailing, href, acti
 
   return (
     <li data-item-id={id} aria-hidden={leaving || undefined} className={cn('flex items-center', motion, className)}>
-      {href && !disabled ? (
+      {asChild && !disabled ? (
+        <Slot.Root data-slot="list-row" tabIndex={tabIndex} className={rowClasses}>
+          <Slot.Slottable>{children}</Slot.Slottable>
+          {content}
+        </Slot.Root>
+      ) : href && !disabled ? (
         <a data-slot="list-row" href={href} tabIndex={tabIndex} className={rowClasses}>{content}</a>
       ) : (
         <div data-slot="list-row" tabIndex={tabIndex} aria-disabled={disabled || undefined} className={rowClasses}>{content}</div>

@@ -304,7 +304,7 @@
   ],
   "List": [
     "Use it for items with a title and a little detail. Many columns, sorting or bulk actions are a Table; the split view's queue is a SplitList.",
-    "One mode per list: display, navigable (items with `href`), or selectable (`selectionMode`). An item may carry one ⋯ `actions` menu; selectable items carry none.",
+    "One mode per list: display, navigable (items with `href`, or with `asChild` and the router's link as the child), or selectable (`selectionMode`). An item may carry one ⋯ `actions` menu; selectable items carry none.",
     "The list is one Tab stop: ↑ ↓, Home and End move between items; → moves into the ⋯ menu and ← back (swapped in right-to-left inside DirectionProvider). Enter opens; Space picks (Enter too in single mode).",
     "Several picks show a checkbox look and the whole row toggles; a single pick shows a fill and a check.",
     "Pass about 20 items, then `onShowMore`. A removed item fades out and focus moves to the next item, else the previous, else the empty state.",

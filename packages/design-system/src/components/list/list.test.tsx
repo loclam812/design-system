@@ -1,6 +1,6 @@
 import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { useEffect, useState } from 'react'
+import { type ComponentProps, type MouseEvent, useEffect, useState } from 'react'
 import { DropdownMenuItem } from '../dropdown-menu/dropdown-menu.js'
 import { List, ListItem } from './list.js'
 import { DirectionProvider } from '../../lib/direction.js'
@@ -159,6 +159,47 @@ describe('List', () => {
     await user.keyboard('{ArrowDown}{ArrowRight}{Enter}')
     await user.click(await screen.findByRole('menuitem', { name: 'Disconnect' }))
     await waitFor(() => expect(document.querySelector('[data-item-id=Stripe] [data-slot=list-row]')).toHaveFocus())
+  })
+
+  it('renders a router link as the row with asChild, with the same content and keys as an href row', async () => {
+    const user = userEvent.setup()
+    const go = vi.fn((event: MouseEvent) => event.preventDefault())
+    const RouterLink = ({ to, ...props }: ComponentProps<'a'> & { to: string }) => <a href={to} onClick={go} {...props} />
+    render(
+      <List aria-label="Questions">
+        <ListItem id="a" asChild title="What is a closure?" description="JavaScript" trailing="Easy"><RouterLink to="/question/a" /></ListItem>
+        <ListItem id="b" asChild title="What is hoisting?"><RouterLink to="/question/b" /></ListItem>
+        <ListItem id="c" asChild disabled title="Locked"><RouterLink to="/question/c" /></ListItem>
+      </List>,
+    )
+    const links = screen.getAllByRole('link')
+    expect(links).toHaveLength(2)
+    expect(links[0]).toHaveTextContent('What is a closure?JavaScriptEasy')
+    expect(links[0]).toHaveAttribute('href', '/question/a')
+    await user.tab()
+    expect(links[0]).toHaveFocus()
+    await user.keyboard('{ArrowDown}')
+    expect(links[1]).toHaveFocus()
+    await user.keyboard('{Enter}')
+    expect(go).toHaveBeenCalledTimes(1)
+    expect(screen.getByText('Locked')).toBeInTheDocument()
+  })
+
+  it('indents the wrapped trailing content only past a leading icon', () => {
+    render(
+      <List aria-label="Questions">
+        <ListItem id="a" title="With an icon" leading={<svg />} trailing="7" />
+        <ListItem id="b" title="Without" trailing="8" />
+      </List>,
+    )
+    expect(screen.getByText('7')).toHaveClass('@max-[480px]:ps-10')
+    expect(screen.getByText('8')).not.toHaveClass('@max-[480px]:ps-10')
+  })
+
+  it('lets a long title take a second line instead of cutting it at one', () => {
+    render(<List aria-label="Questions"><ListItem id="a" title="A long question" description="JavaScript" /></List>)
+    expect(screen.getByText('A long question')).toHaveClass('line-clamp-2')
+    expect(screen.getByText('A long question')).not.toHaveClass('truncate')
   })
 
   it('still moves focus to the next item when the page is too slow to close the menu before the removed item is gone', async () => {

@@ -1,4 +1,4 @@
-import { Slider } from 'design-system'
+import { Slider } from 'baseplate-ui'
 import { useState } from 'react'
 
 export default function Duration() {

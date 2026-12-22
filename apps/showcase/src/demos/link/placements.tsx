@@ -1,4 +1,4 @@
-import { Link } from 'design-system'
+import { Link } from 'baseplate-ui'
 
 export default function Placements() {
   return (

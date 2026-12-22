@@ -3,7 +3,7 @@ import { mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-const PREFIX = 'design-system('
+const PREFIX = 'baseplate-ui('
 
 export function summarise(report, config) {
   const findings = report.diagnostics
@@ -13,7 +13,7 @@ export function summarise(report, config) {
   const counts = new Map()
   for (const { rule } of findings) counts.set(rule, (counts.get(rule) ?? 0) + 1)
   return {
-    rules: Object.keys(config.rules).filter((key) => key.startsWith('design-system/')).map((key) => key.slice('design-system/'.length)),
+    rules: Object.keys(config.rules).filter((key) => key.startsWith('baseplate-ui/')).map((key) => key.slice('baseplate-ui/'.length)),
     total: findings.length,
     byRule: [...counts].map(([rule, count]) => ({ rule, count })).sort((a, b) => b.count - a.count),
     findings,

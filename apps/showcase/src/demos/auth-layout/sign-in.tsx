@@ -1,4 +1,4 @@
-import { AuthHeader, AuthLayout, Button, Field, FieldControl, FieldLabel, Input } from 'design-system'
+import { AuthHeader, AuthLayout, Button, Field, FieldControl, FieldLabel, Input } from 'baseplate-ui'
 import { Stethoscope } from 'lucide-react'
 
 export default function SignIn() {

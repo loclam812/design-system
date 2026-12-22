@@ -1,4 +1,4 @@
-import { Tabs, TabsContent, TabsList, TabsTrigger } from 'design-system'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from 'baseplate-ui'
 
 const sections = Array.from({ length: 8 }, (_, i) => `t${i + 1}`)
 

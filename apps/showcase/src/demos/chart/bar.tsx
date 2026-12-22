@@ -1,4 +1,4 @@
-import { BarChart } from 'design-system'
+import { BarChart } from 'baseplate-ui'
 
 export default function Bar() {
   return (

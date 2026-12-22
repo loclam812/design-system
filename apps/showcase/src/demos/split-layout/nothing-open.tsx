@@ -1,4 +1,4 @@
-import { EmptyState, SplitLayout, SplitList, SplitListItem } from 'design-system'
+import { EmptyState, SplitLayout, SplitList, SplitListItem } from 'baseplate-ui'
 import { FlaskConical } from 'lucide-react'
 
 export default function NothingOpen() {

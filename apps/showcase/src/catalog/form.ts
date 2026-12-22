@@ -1,6 +1,6 @@
 import * as T from '../thumbs/form'
 import { demosOf } from './demos'
-import { Button, Progress, Switch } from 'design-system'
+import { Button, Progress, Switch } from 'baseplate-ui'
 import { createElement } from 'react'
 import type { CatalogEntry } from './types'
 
@@ -42,7 +42,7 @@ export const formEntries: CatalogEntry[] = [
           v.loading && 'loading',
           v.disabled && 'disabled',
         ].filter(Boolean)
-        return `import { Button } from 'design-system'\n\n<Button${props.map((p) => ` ${p}`).join('')}>Save</Button>`
+        return `import { Button } from 'baseplate-ui'\n\n<Button${props.map((p) => ` ${p}`).join('')}>Save</Button>`
       },
     },
   },
@@ -186,7 +186,7 @@ export const formEntries: CatalogEntry[] = [
           disabled: v.disabled as boolean,
         }),
       code: (v) =>
-        `import { Switch } from 'design-system'\n\n<Switch aria-label="Notifications"${v.checked ? ' defaultChecked' : ''}${v.disabled ? ' disabled' : ''} />`,
+        `import { Switch } from 'baseplate-ui'\n\n<Switch aria-label="Notifications"${v.checked ? ' defaultChecked' : ''}${v.disabled ? ' disabled' : ''} />`,
     },
   },
   {
@@ -342,7 +342,7 @@ export const formEntries: CatalogEntry[] = [
       controls: [{ name: 'value', label: 'Value', kind: 'range', min: 0, max: 100, step: 5 }],
       defaults: { value: 60 },
       render: (v) => createElement(Progress, { 'aria-label': 'Upload progress', value: v.value as number, className: 'w-72' }),
-      code: (v) => `import { Progress } from 'design-system'\n\n<Progress aria-label="Upload progress" value={${v.value}} />`,
+      code: (v) => `import { Progress } from 'baseplate-ui'\n\n<Progress aria-label="Upload progress" value={${v.value}} />`,
     },
   },
   {

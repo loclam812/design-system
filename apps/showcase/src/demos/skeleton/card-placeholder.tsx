@@ -1,4 +1,4 @@
-import { Skeleton } from 'design-system'
+import { Skeleton } from 'baseplate-ui'
 
 export default function CardPlaceholder() {
   return (

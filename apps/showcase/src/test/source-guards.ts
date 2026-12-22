@@ -1,4 +1,4 @@
-const libraryImports = ['design-system', 'lucide-react', 'react']
+const libraryImports = ['baseplate-ui', 'lucide-react', 'react']
 
 interface Options {
   allowRelativeImports?: boolean

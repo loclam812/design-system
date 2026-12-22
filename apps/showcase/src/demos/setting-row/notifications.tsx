@@ -1,7 +1,7 @@
 import {
   FieldControl, FormSection, SegmentedControl, SegmentedControlItem, Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
   SettingRow, Switch,
-} from 'design-system'
+} from 'baseplate-ui'
 
 export default function Notifications() {
   return (

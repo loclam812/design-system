@@ -2,7 +2,7 @@ import {
   ActionBar, AppBar, AppShell, AuthHeader, AuthLayout, Avatar, AvatarFallback, Badge, Button, Card, CardContent, CardHeader, CardTitle,
   Field, FieldControl, FieldLabel, FormSection, Input, ListLayout, Page, PageHeader, SideNav, SideNavFooter, SideNavItem,
   SideNavLabel, SplitLayout, SplitList, SplitListItem, StatePage,
-} from 'design-system'
+} from 'baseplate-ui'
 import { CalendarDays, Plus, Settings, Users } from 'lucide-react'
 
 // Layout thumbnails are real compositions drawn at a fixed size and scaled down to fit the card.

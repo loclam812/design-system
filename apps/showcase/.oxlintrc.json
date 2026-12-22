@@ -2,12 +2,12 @@
   "$schema": "./node_modules/oxlint/configuration_schema.json",
   "plugins": [],
   "categories": { "correctness": "off" },
-  "jsPlugins": ["design-system/eslint"],
+  "jsPlugins": ["baseplate-ui/eslint"],
   "rules": {
-    "design-system/no-raw-element": "error",
-    "design-system/no-arbitrary-value": "error",
-    "design-system/no-raw-color": "error",
-    "design-system/no-direct-primitive": "error",
-    "design-system/no-restyle": "warn"
+    "baseplate-ui/no-raw-element": "error",
+    "baseplate-ui/no-arbitrary-value": "error",
+    "baseplate-ui/no-raw-color": "error",
+    "baseplate-ui/no-direct-primitive": "error",
+    "baseplate-ui/no-restyle": "warn"
   }
 }

@@ -1,4 +1,4 @@
-import { Button, Popover, PopoverContent, PopoverTrigger } from 'design-system'
+import { Button, Popover, PopoverContent, PopoverTrigger } from 'baseplate-ui'
 
 export default function VisitDetails() {
   return (

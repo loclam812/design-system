@@ -1,7 +1,7 @@
 import {
   Button, DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuLabel, DropdownMenuRadioGroup,
   DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuTrigger,
-} from 'design-system'
+} from 'baseplate-ui'
 import { useState } from 'react'
 
 export default function CheckboxAndRadio() {

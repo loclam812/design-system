@@ -1,4 +1,4 @@
-import { Field, FieldControl, FieldLabel, FieldMessage, MultiSelect } from 'design-system'
+import { Field, FieldControl, FieldLabel, FieldMessage, MultiSelect } from 'baseplate-ui'
 import { useState } from 'react'
 
 const regions = ['Bavaria', 'Berlin', 'Hamburg', 'Hesse', 'Saxony', 'Saxony-Anhalt', 'Thuringia', 'Bremen'].map((name) => ({ value: name.toLowerCase(), label: name }))

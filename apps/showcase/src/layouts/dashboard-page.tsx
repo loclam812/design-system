@@ -1,7 +1,7 @@
 import {
   Badge, BarChart, Button, Card, CardContent, CardHeader, CardTitle, DashboardLayout, DescriptionItem, DescriptionList,
   LineChart, List, ListItem, PageColumns, PageHeader, Sparkline, Table, TableBody, TableCell, TableHead, TableHeader, TableRow, Link,
-} from 'design-system'
+} from 'baseplate-ui'
 import { Star, Undo2 } from 'lucide-react'
 
 const recentOrders = [

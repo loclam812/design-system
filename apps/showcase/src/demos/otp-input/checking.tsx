@@ -1,4 +1,4 @@
-import { Button, Field, FieldControl, FieldLabel, FieldMessage, OtpInput } from 'design-system'
+import { Button, Field, FieldControl, FieldLabel, FieldMessage, OtpInput } from 'baseplate-ui'
 import { useState } from 'react'
 
 export default function Checking() {

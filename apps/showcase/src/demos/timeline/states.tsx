@@ -1,4 +1,4 @@
-import { Timeline } from 'design-system'
+import { Timeline } from 'baseplate-ui'
 
 export default function States() {
   return (

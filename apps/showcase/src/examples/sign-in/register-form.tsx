@@ -1,4 +1,4 @@
-import { AuthHeader, Button, Checkbox, Field, FieldControl, FieldLabel, FieldMessage, Input, InputGroup, InputGroupPasswordToggle, Stepper } from 'design-system'
+import { AuthHeader, Button, Checkbox, Field, FieldControl, FieldLabel, FieldMessage, Input, InputGroup, InputGroupPasswordToggle, Stepper } from 'baseplate-ui'
 import { ArrowRight } from 'lucide-react'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 

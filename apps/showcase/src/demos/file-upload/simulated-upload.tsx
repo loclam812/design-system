@@ -1,4 +1,4 @@
-import { FileItem, FileList, FileUpload } from 'design-system'
+import { FileItem, FileList, FileUpload } from 'baseplate-ui'
 import { useEffect, useState } from 'react'
 
 interface Row {

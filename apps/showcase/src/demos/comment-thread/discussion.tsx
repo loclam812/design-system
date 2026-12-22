@@ -1,4 +1,4 @@
-import { type Comment, CommentThread } from 'design-system'
+import { type Comment, CommentThread } from 'baseplate-ui'
 import { useState } from 'react'
 
 const me = { name: 'Sara Lind' }

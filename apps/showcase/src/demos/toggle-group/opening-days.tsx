@@ -1,4 +1,4 @@
-import { ToggleGroup, ToggleGroupItem } from 'design-system'
+import { ToggleGroup, ToggleGroupItem } from 'baseplate-ui'
 
 export default function OpeningDays() {
   return (

@@ -1,4 +1,4 @@
-import { Checkbox } from 'design-system'
+import { Checkbox } from 'baseplate-ui'
 
 export default function States() {
   return (

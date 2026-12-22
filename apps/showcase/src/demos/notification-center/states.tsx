@@ -1,4 +1,4 @@
-import { NotificationCenter } from 'design-system'
+import { NotificationCenter } from 'baseplate-ui'
 
 export default function States() {
   return (

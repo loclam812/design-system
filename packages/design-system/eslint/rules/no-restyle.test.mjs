@@ -4,8 +4,8 @@ import plugin from '../index.mjs'
 import rule from './no-restyle.mjs'
 
 const ruleTester = new RuleTester({ languageOptions: { parserOptions: { ecmaFeatures: { jsx: true } } } })
-const named = "import { Button as B, Card, EmptyState } from 'design-system';\n"
-const namespace = "import * as DS from 'design-system';\n"
+const named = "import { Button as B, Card, EmptyState } from 'baseplate-ui';\n"
+const namespace = "import * as DS from 'baseplate-ui';\n"
 const error = { message: /token.*variant/ }
 
 ruleTester.run('no-restyle', rule, {
@@ -31,5 +31,5 @@ ruleTester.run('no-restyle', rule, {
 })
 
 it('is on as a warning in the recommended config', () => {
-  expect(plugin.configs.recommended.rules['design-system/no-restyle']).toBe('warn')
+  expect(plugin.configs.recommended.rules['baseplate-ui/no-restyle']).toBe('warn')
 })

@@ -1,4 +1,4 @@
-import { Badge, Button, Card, CardContent, DescriptionItem, DescriptionList, Page, PageHeader, SplitLayout, SplitList, SplitListItem } from 'design-system'
+import { Badge, Button, Card, CardContent, DescriptionItem, DescriptionList, Page, PageHeader, SplitLayout, SplitList, SplitListItem } from 'baseplate-ui'
 
 export default function Queue() {
   return (

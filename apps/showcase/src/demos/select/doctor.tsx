@@ -1,4 +1,4 @@
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from 'design-system'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from 'baseplate-ui'
 
 export default function Doctor() {
   return (

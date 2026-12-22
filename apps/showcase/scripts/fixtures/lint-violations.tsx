@@ -1,4 +1,4 @@
-import { Card } from 'design-system'
+import { Card } from 'baseplate-ui'
 import { Dialog } from 'radix-ui'
 
 type Props = { open: boolean }

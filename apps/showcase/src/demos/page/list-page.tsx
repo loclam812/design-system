@@ -1,4 +1,4 @@
-import { Button, Page, PageHeader, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from 'design-system'
+import { Button, Page, PageHeader, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from 'baseplate-ui'
 import { Plus } from 'lucide-react'
 
 const rows = [

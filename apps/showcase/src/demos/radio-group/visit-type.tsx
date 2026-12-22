@@ -1,4 +1,4 @@
-import { RadioGroup, RadioGroupItem } from 'design-system'
+import { RadioGroup, RadioGroupItem } from 'baseplate-ui'
 
 export default function VisitType() {
   return (

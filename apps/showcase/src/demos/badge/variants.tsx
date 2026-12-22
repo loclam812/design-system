@@ -1,4 +1,4 @@
-import { Badge } from 'design-system'
+import { Badge } from 'baseplate-ui'
 
 export default function Variants() {
   return (

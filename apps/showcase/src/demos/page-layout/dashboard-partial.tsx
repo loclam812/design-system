@@ -1,6 +1,6 @@
 import {
   Button, Card, CardContent, CardHeader, CardTitle, DashboardLayout, EmptyState, PageColumns, PageHeader, Spinner,
-} from 'design-system'
+} from 'baseplate-ui'
 import { CalendarDays } from 'lucide-react'
 import { useState } from 'react'
 

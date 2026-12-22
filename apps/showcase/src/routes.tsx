@@ -1,4 +1,4 @@
-import { Button } from 'design-system'
+import { Button } from 'baseplate-ui'
 import type { RouteObject } from 'react-router'
 import { SiteLayout } from './shell/site-layout'
 

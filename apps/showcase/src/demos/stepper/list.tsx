@@ -1,4 +1,4 @@
-import { Button, Stepper } from 'design-system'
+import { Button, Stepper } from 'baseplate-ui'
 import { useState } from 'react'
 
 const steps = ['Personal details', 'Insurance', 'Review']

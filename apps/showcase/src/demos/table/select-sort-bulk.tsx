@@ -1,7 +1,7 @@
 import {
   Button, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger,
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableSelectCell, TableSelectHead, TableToolbar,
-} from 'design-system'
+} from 'baseplate-ui'
 import { MoreHorizontal } from 'lucide-react'
 import { useRef, useState } from 'react'
 

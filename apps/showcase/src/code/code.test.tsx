@@ -1,5 +1,5 @@
 import { render, screen } from '@testing-library/react'
-import { TooltipProvider } from 'design-system'
+import { TooltipProvider } from 'baseplate-ui'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { CodeBlock } from './code-block'

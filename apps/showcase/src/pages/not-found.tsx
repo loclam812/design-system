@@ -1,4 +1,4 @@
-import { Button } from 'design-system'
+import { Button } from 'baseplate-ui'
 import { Link } from 'react-router'
 import { PageHeading } from './page-heading'
 

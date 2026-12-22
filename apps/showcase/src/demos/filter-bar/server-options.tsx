@@ -1,4 +1,4 @@
-import { FilterBar, FilterMultiSelect } from 'design-system'
+import { FilterBar, FilterMultiSelect } from 'baseplate-ui'
 import { useEffect, useState } from 'react'
 
 const names = ['Ana Weber', 'Jonas Keller', 'Lena Hahn', 'Mira Schulz', 'Sara Lind', 'Tom Berg']

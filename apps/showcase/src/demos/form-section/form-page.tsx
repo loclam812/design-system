@@ -1,7 +1,7 @@
 import {
   ActionBar, Button, Field, FieldControl, FieldLabel, FormSection, Input, Page, PageHeader,
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
-} from 'design-system'
+} from 'baseplate-ui'
 import { useState } from 'react'
 
 export default function FormPage() {

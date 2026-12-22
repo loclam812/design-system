@@ -1,4 +1,4 @@
-import { SegmentedControl, SegmentedControlItem } from 'design-system'
+import { SegmentedControl, SegmentedControlItem } from 'baseplate-ui'
 
 export default function CalendarView() {
   return (

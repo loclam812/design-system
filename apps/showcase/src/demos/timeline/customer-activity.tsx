@@ -1,4 +1,4 @@
-import { Badge, Timeline, type TimelineEvent } from 'design-system'
+import { Badge, Timeline, type TimelineEvent } from 'baseplate-ui'
 import { useState } from 'react'
 
 const day = (daysAgo: number, hours: number, minutes: number) => {

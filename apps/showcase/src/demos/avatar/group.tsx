@@ -1,4 +1,4 @@
-import { Avatar, AvatarFallback, AvatarGroup } from 'design-system'
+import { Avatar, AvatarFallback, AvatarGroup } from 'baseplate-ui'
 
 export default function Group() {
   return (

@@ -37,5 +37,5 @@ ruleTester.run('no-raw-color', rule, {
 
 it('knows the 26 Tailwind palette families and is on as an error', () => {
   expect(PALETTE_FAMILIES).toHaveLength(26)
-  expect(plugin.configs.recommended.rules['design-system/no-raw-color']).toBe('error')
+  expect(plugin.configs.recommended.rules['baseplate-ui/no-raw-color']).toBe('error')
 })

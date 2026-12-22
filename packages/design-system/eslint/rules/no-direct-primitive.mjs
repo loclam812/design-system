@@ -3,10 +3,10 @@ const PRIMITIVES = /^(?:radix-ui|@radix-ui\/react-(?!icons$).+|cmdk|react-day-pi
 export default {
   meta: {
     type: 'problem',
-    docs: { description: 'Import components from design-system instead of the primitives it wraps.' },
+    docs: { description: 'Import components from baseplate-ui instead of the primitives it wraps.' },
     schema: [],
     messages: {
-      primitive: 'Import the component from design-system instead of "{{source}}"; the library already wraps it.',
+      primitive: 'Import the component from baseplate-ui instead of "{{source}}"; the library already wraps it.',
     },
   },
   create(context) {

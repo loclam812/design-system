@@ -1,4 +1,4 @@
-import { Separator, focusRing } from 'design-system'
+import { Separator, focusRing } from 'baseplate-ui'
 import { Link } from 'react-router'
 import { GITHUB_URL, navItems } from './nav'
 

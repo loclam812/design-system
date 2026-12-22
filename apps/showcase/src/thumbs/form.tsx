@@ -32,7 +32,7 @@ import {
   Switch,
   ToggleGroup,
   ToggleGroupItem,
-} from 'design-system'
+} from 'baseplate-ui'
 import { CalendarDays, ChevronDown, ChevronLeft, ChevronRight, Clock, Plus, Search, X } from 'lucide-react'
 
 const fakeTrigger = 'flex h-control w-56 items-center justify-between rounded-md border border-border-strong bg-surface px-3 text-body'

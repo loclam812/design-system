@@ -1,4 +1,4 @@
-import { Button, EmptyState } from 'design-system'
+import { Button, EmptyState } from 'baseplate-ui'
 import { CalendarDays, Lock, Plus, Search } from 'lucide-react'
 
 export default function Cases() {

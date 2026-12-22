@@ -1,4 +1,4 @@
-import { Table, TableBody, TableCell, TableDetailRow, TableExpandCell, TableHead, TableHeader, TableRow } from 'design-system'
+import { Table, TableBody, TableCell, TableDetailRow, TableExpandCell, TableHead, TableHeader, TableRow } from 'baseplate-ui'
 import { Fragment, useState } from 'react'
 
 const orders = [

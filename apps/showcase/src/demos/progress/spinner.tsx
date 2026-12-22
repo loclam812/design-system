@@ -1,4 +1,4 @@
-import { Button, Spinner } from 'design-system'
+import { Button, Spinner } from 'baseplate-ui'
 
 export default function SpinnerDemo() {
   return (

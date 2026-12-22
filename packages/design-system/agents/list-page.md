@@ -14,7 +14,7 @@ Use when people scan, search and act on many records of one kind.
 import {
   Badge, Button, EmptyState, FilterBar, FilterDateRange, FilterMultiSelect, FilterSelect, ListLayout, PageHeader, Pagination,
   Table, TableBody, TableCell, TableDetailRow, TableEmpty, TableExpandCell, TableHead, TableHeader, TableRow, toLocalDateString,
-} from 'design-system'
+} from 'baseplate-ui'
 import { Plus, Search } from 'lucide-react'
 import { Fragment, useState } from 'react'
 

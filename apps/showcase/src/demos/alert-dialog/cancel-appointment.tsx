@@ -1,7 +1,7 @@
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription,
   AlertDialogFacts, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger, Button,
-} from 'design-system'
+} from 'baseplate-ui'
 
 export default function CancelAppointment() {
   return (

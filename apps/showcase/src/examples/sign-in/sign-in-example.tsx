@@ -1,4 +1,4 @@
-import { AuthLayout, Button, StatePage } from 'design-system'
+import { AuthLayout, Button, StatePage } from 'baseplate-ui'
 import { CircleCheck, Stethoscope } from 'lucide-react'
 import { useState } from 'react'
 import { RegisterForm } from './register-form'

@@ -1,4 +1,4 @@
-import { Alert, AlertDescription, AlertTitle, Button } from 'design-system'
+import { Alert, AlertDescription, AlertTitle, Button } from 'baseplate-ui'
 import { useState } from 'react'
 
 export default function Dismissible() {

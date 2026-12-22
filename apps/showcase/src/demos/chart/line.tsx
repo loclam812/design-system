@@ -1,4 +1,4 @@
-import { LineChart } from 'design-system'
+import { LineChart } from 'baseplate-ui'
 
 const labels = ['Nov 18', 'Nov 19', 'Nov 20', 'Nov 21', 'Nov 22', 'Nov 23', 'Nov 24', 'Nov 25', 'Nov 26', 'Nov 27', 'Nov 28', 'Nov 29', 'Nov 30', 'Dec 1']
 const euros = (value: number) => `€ ${value.toLocaleString('en-US')}`

@@ -1,4 +1,4 @@
-import { Button, toast } from 'design-system'
+import { Button, toast } from 'baseplate-ui'
 
 export default function Variants() {
   return (

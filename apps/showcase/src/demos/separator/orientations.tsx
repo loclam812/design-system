@@ -1,4 +1,4 @@
-import { Separator } from 'design-system'
+import { Separator } from 'baseplate-ui'
 
 export default function Orientations() {
   return (

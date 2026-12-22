@@ -1,4 +1,4 @@
-import { Field, FieldControl, FieldLabel, FieldMessage, MultiSelect, type MultiSelectOption } from 'design-system'
+import { Field, FieldControl, FieldLabel, FieldMessage, MultiSelect, type MultiSelectOption } from 'baseplate-ui'
 import { useState } from 'react'
 
 const categories: MultiSelectOption[] = [

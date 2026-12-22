@@ -1,4 +1,4 @@
-import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, DatePicker, Label, TimePicker, timeSlots, toast } from 'design-system'
+import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, DatePicker, Label, TimePicker, timeSlots, toast } from 'baseplate-ui'
 import { CalendarCheck, Check } from 'lucide-react'
 import { useEffect, useId, useRef, useState } from 'react'
 

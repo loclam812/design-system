@@ -1,4 +1,4 @@
-import { CommandGroup, CommandItem, CommandLoading, CommandPalette, CommandPaletteTrigger, toast } from 'design-system'
+import { CommandGroup, CommandItem, CommandLoading, CommandPalette, CommandPaletteTrigger, toast } from 'baseplate-ui'
 import { FileText, LayoutDashboard, Plus, ShoppingCart, UserPlus, Users } from 'lucide-react'
 import { useEffect, useState } from 'react'
 

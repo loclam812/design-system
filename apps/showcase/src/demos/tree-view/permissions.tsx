@@ -1,4 +1,4 @@
-import { TreeView, type TreeViewItem } from 'design-system'
+import { TreeView, type TreeViewItem } from 'baseplate-ui'
 import { useState } from 'react'
 
 const items: TreeViewItem[] = [

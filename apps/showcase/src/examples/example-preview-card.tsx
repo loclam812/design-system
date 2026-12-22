@@ -1,4 +1,4 @@
-import { Card, focusRing } from 'design-system'
+import { Card, focusRing } from 'baseplate-ui'
 import { ArrowRight } from 'lucide-react'
 import type { ComponentType } from 'react'
 import { Link } from 'react-router'

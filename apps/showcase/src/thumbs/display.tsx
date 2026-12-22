@@ -3,7 +3,7 @@ import {
   AvatarFallback, AvatarGroup, Badge, BarChart, Button, Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, CommentThread,
   DescriptionItem, DescriptionList,
   EmptyState, FilterBar, List, ListItem, Tag, TagGroup, FilterMultiSelect, FilterSelect, ScrollArea, Separator, Skeleton, Table, TableBody, TableCell, TableHead, TableHeader, TableRow, Timeline, TreeView,
-} from 'design-system'
+} from 'baseplate-ui'
 import { CalendarDays, Plus } from 'lucide-react'
 
 export function TableThumb() {

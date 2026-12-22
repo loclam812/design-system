@@ -1,4 +1,4 @@
-import { Switch } from 'design-system'
+import { Switch } from 'baseplate-ui'
 
 export default function States() {
   return (

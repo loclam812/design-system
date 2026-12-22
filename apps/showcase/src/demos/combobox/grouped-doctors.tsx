@@ -1,4 +1,4 @@
-import { Combobox } from 'design-system'
+import { Combobox } from 'baseplate-ui'
 import { useState } from 'react'
 
 const options = [

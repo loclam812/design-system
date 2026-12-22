@@ -1,4 +1,4 @@
-import { Calendar } from 'design-system'
+import { Calendar } from 'baseplate-ui'
 import { useState } from 'react'
 
 export default function Single() {

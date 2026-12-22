@@ -1,4 +1,4 @@
-import { Field, FieldControl, FieldGroup, FieldLabel, FieldMessage, Input, Textarea } from 'design-system'
+import { Field, FieldControl, FieldGroup, FieldLabel, FieldMessage, Input, Textarea } from 'baseplate-ui'
 
 export default function States() {
   return (

@@ -1,4 +1,4 @@
-import { Tabs, TabsContent, TabsList, TabsTrigger } from 'design-system'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from 'baseplate-ui'
 
 export default function Patient() {
   return (

@@ -1,4 +1,4 @@
-import { List, ListItem } from 'design-system'
+import { List, ListItem } from 'baseplate-ui'
 import { Inbox, Star, Undo2 } from 'lucide-react'
 
 export default function Navigable() {

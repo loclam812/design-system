@@ -1,4 +1,4 @@
-import { Checkbox } from 'design-system'
+import { Checkbox } from 'baseplate-ui'
 import { useState } from 'react'
 
 const days = ['Monday', 'Tuesday', 'Wednesday']

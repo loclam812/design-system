@@ -1,4 +1,4 @@
-import { OtpInput } from 'design-system'
+import { OtpInput } from 'baseplate-ui'
 
 export default function States() {
   return (

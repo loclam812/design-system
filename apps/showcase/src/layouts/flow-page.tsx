@@ -2,7 +2,7 @@ import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter,
   AlertDialogHeader, AlertDialogTitle, Button, DescriptionItem, DescriptionList, Field, FieldControl, FieldLabel,
   FieldMessage, FormLayout, FormSection, Input, PageHeader, StatePage, Stepper, toast,
-} from 'design-system'
+} from 'baseplate-ui'
 import { CircleCheck } from 'lucide-react'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 

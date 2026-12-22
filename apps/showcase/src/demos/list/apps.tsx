@@ -1,4 +1,4 @@
-import { DropdownMenuItem, EmptyState, List, ListItem, Button } from 'design-system'
+import { DropdownMenuItem, EmptyState, List, ListItem, Button } from 'baseplate-ui'
 import { HardDrive, MessageSquare, Plug, Receipt } from 'lucide-react'
 import { useState } from 'react'
 

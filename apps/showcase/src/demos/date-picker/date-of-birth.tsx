@@ -1,4 +1,4 @@
-import { DatePicker } from 'design-system'
+import { DatePicker } from 'baseplate-ui'
 import { useState } from 'react'
 
 export default function DateOfBirth() {

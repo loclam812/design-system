@@ -1,6 +1,6 @@
 import {
   Button, EmptyState, Page, PageHeader, SegmentedControl, SegmentedControlItem, StatePage,
-} from 'design-system'
+} from 'baseplate-ui'
 import { Inbox } from 'lucide-react'
 import { useState } from 'react'
 

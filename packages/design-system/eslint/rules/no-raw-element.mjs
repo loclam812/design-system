@@ -11,9 +11,9 @@ function inputType(node) {
 export default {
   meta: {
     type: 'problem',
-    docs: { description: 'Use the design-system component instead of a raw form or table element.' },
+    docs: { description: 'Use the baseplate-ui component instead of a raw form or table element.' },
     schema: [],
-    messages: { raw: 'Use <{{component}}> from design-system instead of a raw <{{element}}>.' },
+    messages: { raw: 'Use <{{component}}> from baseplate-ui instead of a raw <{{element}}>.' },
   },
   create(context) {
     return {

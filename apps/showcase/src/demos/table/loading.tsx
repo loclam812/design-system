@@ -1,4 +1,4 @@
-import { Table, TableBody, TableHead, TableHeader, TableLoading, TableRow } from 'design-system'
+import { Table, TableBody, TableHead, TableHeader, TableLoading, TableRow } from 'baseplate-ui'
 
 export default function Loading() {
   return (

@@ -1,4 +1,4 @@
-import { Field, FieldControl, FieldLabel, FieldMessage, NumberInput } from 'design-system'
+import { Field, FieldControl, FieldLabel, FieldMessage, NumberInput } from 'baseplate-ui'
 import { useState } from 'react'
 
 export default function Price() {

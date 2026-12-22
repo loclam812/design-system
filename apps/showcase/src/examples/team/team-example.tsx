@@ -44,7 +44,7 @@ import {
   TableHeader,
   TableRow,
   toast,
-} from 'design-system'
+} from 'baseplate-ui'
 import { MoreHorizontal, Plus } from 'lucide-react'
 import { useRef, useState, type FormEvent, type MouseEvent } from 'react'
 import { ClinicShell } from '../_shared/clinic-shell'

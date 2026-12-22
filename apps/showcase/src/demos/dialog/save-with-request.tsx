@@ -1,7 +1,7 @@
 import {
   Button, Dialog, DialogBody, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
   DialogTrigger, Field, FieldControl, FieldLabel, Input, toast,
-} from 'design-system'
+} from 'baseplate-ui'
 import { useState, type FormEvent } from 'react'
 
 export default function SaveWithRequest() {

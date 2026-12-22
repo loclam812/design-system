@@ -33,7 +33,7 @@ import {
   TableLoading,
   TableRow,
   toast,
-} from 'design-system'
+} from 'baseplate-ui'
 import { CloudOff, MoreHorizontal, Plus, Search } from 'lucide-react'
 import { useEffect, useState, type MouseEvent } from 'react'
 import { ClinicShell } from '../_shared/clinic-shell'

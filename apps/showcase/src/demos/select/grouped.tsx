@@ -7,7 +7,7 @@ import {
   SelectSeparator,
   SelectTrigger,
   SelectValue,
-} from 'design-system'
+} from 'baseplate-ui'
 
 export default function Grouped() {
   return (

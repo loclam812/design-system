@@ -1,4 +1,4 @@
-import { Stepper } from 'design-system'
+import { Stepper } from 'baseplate-ui'
 
 const steps = ['Persönliche Angaben', 'Versicherungsangaben', 'Krankengeschichte', 'Einverständniserklärung', 'Überprüfung']
 

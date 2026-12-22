@@ -3,7 +3,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { loadRouteData } from './prerender-heads.mjs'
 
-const PKG = 'node_modules/design-system'
+const PKG = 'node_modules/baseplate-ui'
 
 const GOLDEN_RULES = [
   'Compose, never re-create: if a component below exists, use it.',
@@ -18,25 +18,25 @@ const GOLDEN_RULES = [
 
 const CHECK_YOUR_WORK = [
   '## Check your work',
-  "Run the project's lint before finishing; fix every `design-system/*` error; treat `no-restyle` warnings as a sign a token or variant is missing.",
+  "Run the project's lint before finishing; fix every `baseplate-ui/*` error; treat `no-restyle` warnings as a sign a token or variant is missing.",
   'Turn the lint on once per project. ESLint (`eslint.config.js`); for `.ts` and `.tsx` files, list `typescript-eslint`\'s config before it so ESLint has a TypeScript parser:',
-  ['```js', "import designSystem from 'design-system/eslint'", '', 'export default [designSystem.configs.recommended]', '```'].join('\n'),
+  ['```js', "import baseplate from 'baseplate-ui/eslint'", '', 'export default [baseplate.configs.recommended]', '```'].join('\n'),
   'oxlint (`.oxlintrc.json`), which also covers TypeScript 7 projects:',
   [
     '```json',
     '{',
-    '  "jsPlugins": ["design-system/eslint"],',
+    '  "jsPlugins": ["baseplate-ui/eslint"],',
     '  "rules": {',
-    '    "design-system/no-raw-element": "error",',
-    '    "design-system/no-arbitrary-value": "error",',
-    '    "design-system/no-raw-color": "error",',
-    '    "design-system/no-direct-primitive": "error",',
-    '    "design-system/no-restyle": "warn"',
+    '    "baseplate-ui/no-raw-element": "error",',
+    '    "baseplate-ui/no-arbitrary-value": "error",',
+    '    "baseplate-ui/no-raw-color": "error",',
+    '    "baseplate-ui/no-direct-primitive": "error",',
+    '    "baseplate-ui/no-restyle": "warn"',
     '  }',
     '}',
     '```',
   ].join('\n'),
-  "A project allows extra classes on components with `'design-system/no-restyle': ['warn', { allow: ['text-fg-muted'] }]` (an entry ending in `-` matches by prefix). Brand differences belong in the theme inputs, not in `className`.",
+  "A project allows extra classes on components with `'baseplate-ui/no-restyle': ['warn', { allow: ['text-fg-muted'] }]` (an entry ending in `-` matches by prefix). Brand differences belong in the theme inputs, not in `className`.",
 ].join('\n\n')
 
 const bullets = (items) => items.map((item) => `- ${item}`).join('\n')
@@ -87,7 +87,7 @@ function ruleLines(c, rules) {
 
 export function renderAgents({ layouts, catalog, rules, tokens, dts = {} }) {
   const index = [
-    '# design-system — rules for agents',
+    '# baseplate-ui — rules for agents',
     `Build screens by composing these components and layouts. Never re-create them.`,
   ].join('\n\n')
   const picker = `## Pick a layout\n\nBefore building a page, read its layout file (summary, rules and source to copy).\n\n| Intent | Use when | Layout file |\n| --- | --- | --- |\n${layouts

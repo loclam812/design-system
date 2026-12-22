@@ -1,4 +1,4 @@
-import { Combobox, Field, FieldControl, FieldLabel, FieldMessage } from 'design-system'
+import { Combobox, Field, FieldControl, FieldLabel, FieldMessage } from 'baseplate-ui'
 import { useEffect, useState } from 'react'
 
 const owners = ['Ana Weber', 'Jonas Keller', 'Lena Hahn', 'Sara Lind'].map((name) => ({ value: name, label: name }))

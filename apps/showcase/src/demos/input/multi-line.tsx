@@ -1,4 +1,4 @@
-import { Textarea } from 'design-system'
+import { Textarea } from 'baseplate-ui'
 
 export default function MultiLine() {
   return (

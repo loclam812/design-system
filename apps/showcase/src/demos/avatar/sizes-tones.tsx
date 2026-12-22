@@ -1,4 +1,4 @@
-import { Avatar, AvatarFallback } from 'design-system'
+import { Avatar, AvatarFallback } from 'baseplate-ui'
 
 export default function SizesAndTones() {
   return (

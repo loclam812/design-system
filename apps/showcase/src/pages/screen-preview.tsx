@@ -1,4 +1,4 @@
-import { EmbeddedScreen, PortalContainer, SegmentedControl, SegmentedControlItem, Tabs, TabsContent, TabsList, TabsTrigger } from 'design-system'
+import { EmbeddedScreen, PortalContainer, SegmentedControl, SegmentedControlItem, Tabs, TabsContent, TabsList, TabsTrigger } from 'baseplate-ui'
 import { type ComponentType, useState } from 'react'
 import { CodeBlock } from '../code/code-block'
 

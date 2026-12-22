@@ -1,7 +1,7 @@
 import {
   FieldControl, FormSection, PageHeader, SettingRow, SettingsLayout, Switch, Tabs, TabsContent, TabsList, TabsTrigger,
   toast,
-} from 'design-system'
+} from 'baseplate-ui'
 import { useEffect, useState } from 'react'
 
 const groups = [

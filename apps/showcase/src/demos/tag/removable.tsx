@@ -1,4 +1,4 @@
-import { Button, Tag, TagGroup } from 'design-system'
+import { Button, Tag, TagGroup } from 'baseplate-ui'
 import { useState } from 'react'
 
 const start = ['Wholesale', 'Newsletter', 'Net 30', 'EU VAT', 'Key account']

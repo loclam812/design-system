@@ -1,4 +1,4 @@
-import { Tag, TagGroup } from 'design-system'
+import { Tag, TagGroup } from 'baseplate-ui'
 
 export default function States() {
   return (

@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { describe, expect, it, vi } from 'vitest'
 import { findLayout, layouts } from '../layouts'
-import { toast } from 'design-system'
+import { toast } from 'baseplate-ui'
 import { routes } from '../routes'
 
 async function renderAt(path: string) {

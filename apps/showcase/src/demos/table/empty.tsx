@@ -1,4 +1,4 @@
-import { Button, EmptyState, Table, TableBody, TableEmpty, TableHead, TableHeader, TableRow } from 'design-system'
+import { Button, EmptyState, Table, TableBody, TableEmpty, TableHead, TableHeader, TableRow } from 'baseplate-ui'
 
 export default function Empty() {
   return (

@@ -1,4 +1,4 @@
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from 'design-system'
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from 'baseplate-ui'
 
 export default function PatientInfo() {
   return (

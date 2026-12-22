@@ -1,4 +1,4 @@
-import { Button, Tooltip, TooltipContent, TooltipTrigger } from 'design-system'
+import { Button, Tooltip, TooltipContent, TooltipTrigger } from 'baseplate-ui'
 import { Check, Copy } from 'lucide-react'
 import { useEffect, useState } from 'react'
 

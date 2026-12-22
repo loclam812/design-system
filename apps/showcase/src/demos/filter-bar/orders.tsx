@@ -1,4 +1,4 @@
-import { FilterBar, FilterDateRange, type FilterDateRangeProps, FilterMultiSelect, FilterSelect } from 'design-system'
+import { FilterBar, FilterDateRange, type FilterDateRangeProps, FilterMultiSelect, FilterSelect } from 'baseplate-ui'
 import { useState } from 'react'
 
 const statuses = ['Pending', 'Shipped', 'Delivered'].map((name) => ({ value: name, label: name }))

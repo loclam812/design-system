@@ -1,4 +1,4 @@
-import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbPage } from 'design-system'
+import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbPage } from 'baseplate-ui'
 
 export default function Trail() {
   return (

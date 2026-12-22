@@ -1,4 +1,4 @@
-import { Field, FieldControl, FieldLabel, FieldMessage, MultiSelect } from 'design-system'
+import { Field, FieldControl, FieldLabel, FieldMessage, MultiSelect } from 'baseplate-ui'
 import { useState } from 'react'
 
 const known = ['summer-sale', 'new-in', 'bestseller'].map((tag) => ({ value: tag, label: tag }))

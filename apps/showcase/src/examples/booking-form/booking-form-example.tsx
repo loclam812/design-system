@@ -30,7 +30,7 @@ import {
   TimePicker,
   timeSlots,
   toast,
-} from 'design-system'
+} from 'baseplate-ui'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { ClinicShell } from '../_shared/clinic-shell'
 import { appointmentTypes, bookedSlots, doctors, patients } from './data'

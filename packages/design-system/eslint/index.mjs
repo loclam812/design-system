@@ -5,7 +5,7 @@ import noRawElement from './rules/no-raw-element.mjs'
 import noRestyle from './rules/no-restyle.mjs'
 
 const plugin = {
-  meta: { name: 'design-system' },
+  meta: { name: 'baseplate-ui' },
   rules: {
     'no-raw-element': noRawElement,
     'no-arbitrary-value': noArbitraryValue,
@@ -18,14 +18,14 @@ const plugin = {
 
 plugin.configs.recommended = {
   files: ['**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}'],
-  plugins: { 'design-system': plugin },
+  plugins: { 'baseplate-ui': plugin },
   languageOptions: { parserOptions: { ecmaFeatures: { jsx: true } } },
   rules: {
-    'design-system/no-raw-element': 'error',
-    'design-system/no-arbitrary-value': 'error',
-    'design-system/no-raw-color': 'error',
-    'design-system/no-direct-primitive': 'error',
-    'design-system/no-restyle': 'warn',
+    'baseplate-ui/no-raw-element': 'error',
+    'baseplate-ui/no-arbitrary-value': 'error',
+    'baseplate-ui/no-raw-color': 'error',
+    'baseplate-ui/no-direct-primitive': 'error',
+    'baseplate-ui/no-restyle': 'warn',
   },
 }
 

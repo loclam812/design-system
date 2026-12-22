@@ -1,4 +1,4 @@
-import { FileItem, FileList } from 'design-system'
+import { FileItem, FileList } from 'baseplate-ui'
 
 export default function Rows() {
   return (

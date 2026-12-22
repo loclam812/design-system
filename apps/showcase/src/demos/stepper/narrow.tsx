@@ -1,4 +1,4 @@
-import { Stepper } from 'design-system'
+import { Stepper } from 'baseplate-ui'
 
 export default function Narrow() {
   return (

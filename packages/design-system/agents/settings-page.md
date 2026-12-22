@@ -14,7 +14,7 @@ Use when people tune preferences that take effect as soon as they change.
 import {
   DropdownMenuItem, FieldControl, FormSection, List, ListItem, NumberInput, PageHeader, SegmentedControl, SegmentedControlItem, SettingRow, SettingsLayout, Switch,
   toast, ContextualHelp,
-} from 'design-system'
+} from 'baseplate-ui'
 import { HardDrive, MessageSquare } from 'lucide-react'
 import { useState } from 'react'
 

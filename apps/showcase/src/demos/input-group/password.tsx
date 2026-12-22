@@ -1,4 +1,4 @@
-import { Field, FieldControl, FieldLabel, FieldMessage, Input, InputGroup, InputGroupPasswordToggle } from 'design-system'
+import { Field, FieldControl, FieldLabel, FieldMessage, Input, InputGroup, InputGroupPasswordToggle } from 'baseplate-ui'
 
 export default function Password() {
   return (

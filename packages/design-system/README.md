@@ -62,12 +62,14 @@ export function Providers({ children }: { children: React.ReactNode }) {
 ### Coming from Tailwind 3
 
 The library needs Tailwind CSS v4, so move the project first and check every screen, including the ones you do not
-rebuild. Two changes are easy to miss:
+rebuild. Three changes are easy to miss:
 
 - `theme.css` sets the tokens behind `rounded-sm|md|lg`, `shadow-sm|md|lg` and `font-sans|mono` for the whole app, so
   existing screens change with it.
 - Tailwind 4 gives buttons the default cursor. To keep the pointer on your own buttons:
   `@layer base { button:not(:disabled) { cursor: pointer; } }`.
+- Tailwind 4 removes the look of the button inside `<input type="file">`, so it reads as plain text. Style it with the
+  `file:` variant, or use FileUpload.
 
 ### Testing with jsdom
 

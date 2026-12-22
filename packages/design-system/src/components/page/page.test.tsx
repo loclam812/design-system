@@ -3,6 +3,16 @@ import userEvent from '@testing-library/user-event'
 import { Button } from '../button/button.js'
 import { Page, PageHeader, PageHeaderMeta } from './page.js'
 
+describe('Page', () => {
+  it('pads its content, and drops the padding with flush', () => {
+    render(<><Page data-testid="padded" /><Page data-testid="flush" flush /></>)
+    expect(screen.getByTestId('padded')).toHaveClass('p-6', '@max-[640px]:p-4')
+    expect(screen.getByTestId('flush')).toHaveClass('gap-6')
+    expect(screen.getByTestId('flush')).not.toHaveClass('p-6')
+    expect(screen.getByTestId('flush')).not.toHaveClass('@max-[640px]:p-4')
+  })
+})
+
 describe('PageHeader', () => {
   it('lets the page focus its heading', () => {
     render(<PageHeader title="Patients" />)

@@ -714,6 +714,7 @@ A short stack of items to open, act on or pick: one Tab stop, arrow keys, and �
 - Use it for items with a title and a little detail. Many columns, sorting or bulk actions are a Table; the split view's queue is a SplitList.
 - One mode per list: display, navigable (items with `href`, or with `asChild` and the router's link as the child), or selectable (`selectionMode`). An item may carry one ⋯ `actions` menu; selectable items carry none.
 - The list is one Tab stop: ↑ ↓, Home and End move between items; → moves into the ⋯ menu and ← back (swapped in right-to-left inside DirectionProvider). Enter opens; Space picks (Enter too in single mode).
+- A row that opens something ends in an arrow, unless it has a ⋯ menu there.
 - Several picks show a checkbox look and the whole row toggles; a single pick shows a fill and a check.
 - Pass about 20 items, then `onShowMore`. A removed item fades out and focus moves to the next item, else the previous, else the empty state.
 - Loading shows skeleton rows; with no items it shows `empty` (an EmptyState).
@@ -885,7 +886,7 @@ Page padding and a header with breadcrumb, meta, secondary and primary actions.
 
 `dist/components/page/page.d.ts`
 
-- Padding 24px, 16px below 640px; 24px between the header and the content, on every page.
+- Padding 24px, 16px below 640px; 24px between the header and the content, on every page. In an app without AppShell, where a wrapper already pads the page, set `flush` so the content lines up with the rest; ListLayout, DetailLayout, SettingsLayout and DashboardLayout take it too.
 - Accessibility: A plain `div` with no role; the `main` landmark comes from AppShell.
 - **PageHeader**: Title is the list name or the object name. The description or meta line sits under it.
 - **PageHeader**: One primary action, on the right. Secondary actions sit to its left and fold into ⋯ below 640px.

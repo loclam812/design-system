@@ -6,6 +6,12 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '../tabs/tabs.js'
 import { DashboardLayout, DetailLayout, FormLayout, ListLayout, PageColumns, SettingsLayout } from './page-layout.js'
 
 describe('ListLayout', () => {
+  it('drops its padding with flush, like the other page layouts', () => {
+    render(<ListLayout header={<h1>Orders</h1>} flush data-testid="layout">rows</ListLayout>)
+    expect(screen.getByTestId('layout')).not.toHaveClass('p-6')
+    expect(screen.getByTestId('layout')).not.toHaveAttribute('flush')
+  })
+
   it('renders header, toolbar, content and footer in that order', () => {
     const { container } = render(
       <ListLayout

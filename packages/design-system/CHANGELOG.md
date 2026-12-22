@@ -5,6 +5,23 @@ code and a patch (0.4.0 to 0.4.1) does not. Every entry under "Breaking" says wh
 
 A change to `theme.css` can move screens that do not use a component, so it is listed too.
 
+## 0.5.0
+
+### Added
+
+- `flush` on Page, ListLayout, DetailLayout, SettingsLayout and DashboardLayout removes their padding, for an app without
+  AppShell whose own wrapper already pads the page.
+
+### Changed
+
+- A `ListItem` that opens something (`href` or `asChild`) ends in an arrow, unless it has a ⋯ menu. Remove an arrow you
+  passed in `trailing` yourself.
+- A `ListItem` description takes up to two lines; it was cut at one.
+
+### Fixed
+
+- On narrow screens the trailing content of a `ListItem` lines up under the title, whatever the size of the leading icon.
+
 ## 0.4.0
 
 The first version on npm.

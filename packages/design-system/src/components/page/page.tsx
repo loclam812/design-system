@@ -4,15 +4,20 @@ import { cn } from '../../lib/cn.js'
 import { Button } from '../button/button.js'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '../dropdown-menu/dropdown-menu.js'
 
+export interface PageProps extends ComponentProps<'div'> {
+  /** No padding, for a page whose own wrapper already has it. */
+  flush?: boolean
+}
+
 /**
  * Breakpoints follow the nearest `@container` ancestor (the AppShell main area, or a frame in stories).
  *
  * Rules:
- * - Padding 24px, 16px below 640px; 24px between the header and the content, on every page.
+ * - Padding 24px, 16px below 640px; 24px between the header and the content, on every page. In an app without AppShell, where a wrapper already pads the page, set `flush` so the content lines up with the rest; ListLayout, DetailLayout, SettingsLayout and DashboardLayout take it too.
  * - Accessibility: A plain `div` with no role; the `main` landmark comes from AppShell.
  */
-export function Page({ className, ...props }: ComponentProps<'div'>) {
-  return <div data-slot="page" className={cn('grid min-w-0 grid-cols-1 content-start gap-6 p-6 @max-[640px]:p-4', className)} {...props} />
+export function Page({ flush = false, className, ...props }: PageProps) {
+  return <div data-slot="page" className={cn('grid min-w-0 grid-cols-1 content-start gap-6', !flush && 'p-6 @max-[640px]:p-4', className)} {...props} />
 }
 
 export function PageHeaderMeta({ className, ...props }: ComponentProps<'div'>) {

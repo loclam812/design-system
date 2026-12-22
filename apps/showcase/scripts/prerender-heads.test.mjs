@@ -60,3 +60,19 @@ describe('renderHead robustness', () => {
     expect(() => renderHead('<head></head>', { title: 'A', description: 'B' })).toThrow(/prerender-heads/)
   })
 })
+
+describe('link preview image', () => {
+  const template = readFileSync('index.html', 'utf8')
+  const content = (html, property) => new RegExp(`<meta (?:property|name)="${property}" content="([^"]*)"`).exec(html)?.[1]
+
+  it('points every page at a public PNG of the declared size, with alt text', () => {
+    const page = renderHead(template, { title: 'A', description: 'B' })
+    const url = new URL(content(page, 'og:image') ?? '')
+    const png = readFileSync(`public${url.pathname}`)
+    expect(url.protocol).toBe('https:')
+    expect(png.subarray(1, 4).toString()).toBe('PNG')
+    expect([png.readUInt32BE(16), png.readUInt32BE(20)].map(String)).toEqual([content(page, 'og:image:width'), content(page, 'og:image:height')])
+    expect(content(page, 'og:image:alt')).toBeTruthy()
+    expect(content(page, 'twitter:card')).toBe('summary_large_image')
+  })
+})

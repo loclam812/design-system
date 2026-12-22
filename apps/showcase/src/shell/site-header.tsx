@@ -12,7 +12,7 @@ function Logo() {
   return (
     <Link
       to="/"
-      className={`flex items-baseline gap-2 rounded-md font-display text-h2 font-bold tracking-tight ${focusRing}`}
+      className={`flex shrink-0 items-baseline gap-2 whitespace-nowrap rounded-md font-display text-h2 font-bold tracking-tight ${focusRing}`}
     >
       Design System
     </Link>
@@ -25,7 +25,7 @@ export function SiteHeader() {
     <header className="sticky top-0 z-40 border-b border-border bg-bg/85 backdrop-blur">
       <div className="mx-auto flex h-16 max-w-6xl items-center gap-4 px-4 sm:px-6">
         <Logo />
-        <nav aria-label="Main" className="ms-4 hidden items-center gap-1 lg:flex">
+        <nav aria-label="Main" className="ms-4 hidden items-center gap-1 lg:flex xl:ms-0">
           {navItems.map((item) => (
             <NavLink key={item.to} to={item.to} className={linkClasses}>
               {item.label}
@@ -37,12 +37,12 @@ export function SiteHeader() {
           <Tooltip>
             <TooltipTrigger asChild>
               <Button asChild variant="ghost" iconOnly>
-                <a href={GITHUB_URL} target="_blank" rel="noreferrer" aria-label="GitHub · org members">
+                <a href={GITHUB_URL} target="_blank" rel="noreferrer" aria-label="GitHub">
                   <GitBranch />
                 </a>
               </Button>
             </TooltipTrigger>
-            <TooltipContent>GitHub · org members</TooltipContent>
+            <TooltipContent>GitHub</TooltipContent>
           </Tooltip>
           <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
             <SheetTrigger asChild>

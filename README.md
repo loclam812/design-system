@@ -3,7 +3,26 @@
 React components, page layouts and design tokens for product screens: React 19, Tailwind CSS v4, Radix,
 class-variance-authority.
 
-The showcase (`apps/showcase`) has live components, usage rules and full example screens: run `pnpm dev`.
+**[See it live: baseplate-ui.vercel.app](https://baseplate-ui.vercel.app)**
+
+[![The same booking card twice. Freehand: 37 lint errors, with wrong sizes, colours and a control the keyboard cannot reach marked in red. Design system: the same card from library components.](apps/showcase/public/og.png)](https://baseplate-ui.vercel.app)
+
+An LLM writes a screen in seconds. Keeping the hundredth screen in line with the first is the hard part. This library
+is built for that:
+
+- **Rules that agents read.** Every component states when and how to use it. The build turns those rules into
+  [`AGENTS.md`](packages/design-system/AGENTS.md), which ships in the package for Claude Code, Codex and Cursor.
+- **A lint that enforces them.** The ESLint and oxlint plugin catches raw elements, arbitrary values, palette colours
+  and restyled components, and names the fix, so an agent can correct itself.
+- **Accessibility checked in a real browser.** CI runs axe on every showcase page, in three themes, light and dark.
+- **Four inputs set the brand.** Hue, chroma, radius and control height; every surface, border and state follows.
+  Right-to-left and translated labels are supported throughout.
+
+The same screen, the default theme and the clinic theme in dark mode:
+
+| Default, light | Clinic, dark |
+| --- | --- |
+| ![A clinic dashboard in the default indigo theme, light mode](docs/images/today-light.png) | ![The same dashboard in a teal theme with denser controls, dark mode](docs/images/today-clinic-dark.png) |
 
 | Path | What it is |
 | --- | --- |
@@ -49,7 +68,9 @@ rather than a code review: `.claude/skills/gap-review/SKILL.md`. Any LLM can fol
 ## Showcase build
 
 The build writes a route-specific `<title>`, description and `og:` tags into `dist/<route>/index.html` for every known
-route (`apps/showcase/scripts/prerender-heads.mjs`), plus a `dist/404.html` for unknown paths.
+route (`apps/showcase/scripts/prerender-heads.mjs`), plus a `dist/404.html` for unknown paths. Every page shares one link
+preview image, `apps/showcase/public/og.png`: the home page's comparison at 1200×630. Take it again when that section
+changes.
 
 `vercel.json` holds the Vercel settings: the project's root directory is the repository root, and the output is
 `apps/showcase/dist`.

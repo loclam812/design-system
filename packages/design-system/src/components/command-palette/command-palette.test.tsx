@@ -1,6 +1,6 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { CommandError, CommandGroup, CommandItem, CommandLoading, CommandPalette, CommandPaletteTrigger } from './command-palette.js'
 
 beforeAll(() => {
@@ -291,5 +291,67 @@ describe('CommandPalette accessibility', () => {
     expect(trigger).toHaveAttribute('aria-keyshortcuts')
     await user.click(trigger)
     expect(await screen.findByRole('dialog', { name: 'Command palette' })).toBeInTheDocument()
+  })
+})
+
+describe('CommandPalette focus return', () => {
+  it('returns focus to the trigger on close, even where a click does not focus a button', async () => {
+    const user = userEvent.setup()
+    render(<Palette />)
+    const trigger = screen.getByRole('button', { name: 'Search…' })
+    fireEvent.click(trigger)
+    await screen.findByRole('dialog', { name: 'Command palette' })
+    await user.keyboard('{Escape}')
+    await waitFor(() => expect(trigger).toHaveFocus())
+  })
+
+  it('returns focus to where it was when the shortcut opened it', async () => {
+    const user = userEvent.setup()
+    const platform = vi.spyOn(navigator, 'platform', 'get').mockReturnValue('Win32')
+    render(<><input aria-label="Note" /><Palette /></>)
+    const note = screen.getByRole('textbox', { name: 'Note' })
+    note.focus()
+    fireEvent.keyDown(note, { key: 'k', ctrlKey: true })
+    await screen.findByRole('dialog', { name: 'Command palette' })
+    await user.keyboard('{Escape}')
+    await waitFor(() => expect(note).toHaveFocus())
+    platform.mockRestore()
+  })
+
+  it('leaves focus where the chosen item moved it', async () => {
+    const user = userEvent.setup()
+    render(<><input aria-label="Note" /><Palette onRun={() => setTimeout(() => screen.getByLabelText('Note').focus())} /></>)
+    await user.click(screen.getByRole('button', { name: 'Search…' }))
+    await user.click(await screen.findByRole('option', { name: 'Orders' }))
+    await act(() => new Promise((resolve) => setTimeout(resolve, 20)))
+    expect(screen.getByRole('textbox', { name: 'Note' })).toHaveFocus()
+  })
+})
+
+describe('CommandPalette focus into an inline field', () => {
+  it('keeps focus in a field the product focuses from an effect', async () => {
+    const user = userEvent.setup()
+    function Inline() {
+      const [open, setOpen] = useState(true)
+      const [adding, setAdding] = useState(false)
+      const note = useRef<HTMLInputElement>(null)
+      useEffect(() => {
+        if (adding) note.current?.focus()
+      }, [adding])
+      return (
+        <>
+          {adding && <input ref={note} aria-label="Note" />}
+          <CommandPalette open={open} onOpenChange={setOpen}>
+            <CommandGroup heading="Actions">
+              <CommandItem value="add" onSelect={() => setAdding(true)}>Add note</CommandItem>
+            </CommandGroup>
+          </CommandPalette>
+        </>
+      )
+    }
+    render(<Inline />)
+    await user.click(screen.getByRole('option', { name: 'Add note' }))
+    await act(() => new Promise((resolve) => setTimeout(resolve, 20)))
+    expect(screen.getByRole('textbox', { name: 'Note' })).toHaveFocus()
   })
 })

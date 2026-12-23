@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { useState } from 'react'
+import { createRef, useState } from 'react'
 import { Tag, TagGroup, type TagGroupProps } from './tag.js'
 import { DirectionProvider } from '../../lib/direction.js'
 
@@ -290,5 +290,118 @@ describe('TagGroup review fixes', () => {
       expect(tag).not.toHaveAttribute('aria-describedby')
       expect(screen.queryByRole('tooltip')).toBeNull()
     })
+  })
+
+  it('offers a remove button by name on each removable tag, kept out of the Tab order', async () => {
+    const user = userEvent.setup()
+    render(<Removable initial={['Design', 'Data']} />)
+    const button = screen.getByRole('button', { name: 'Remove Design' })
+    expect(button).toHaveAttribute('tabindex', '-1')
+    expect(button).toHaveClass('size-4', 'before:-inset-1')
+    await user.tab()
+    await user.tab()
+    expect(screen.getByRole('button', { name: 'After' })).toHaveFocus()
+    await user.click(button)
+    finishExit(screen.getByRole('listitem', { name: 'Design' }))
+    expect(screen.queryByRole('listitem', { name: 'Design' })).toBeNull()
+    expect(screen.getByRole('button', { name: 'Remove Data' })).toBeInTheDocument()
+  })
+
+  it('moves focus to the next tag when a remove button that has focus is activated', async () => {
+    const user = userEvent.setup()
+    render(<Removable />)
+    act(() => screen.getByRole('button', { name: 'Remove Wholesale' }).focus())
+    await user.keyboard('{Enter}')
+    finishExit(screen.getByRole('listitem', { name: 'Wholesale' }))
+    expect(screen.getByRole('listitem', { name: 'Newsletter' })).toHaveFocus()
+  })
+
+  it('runs the exit of the whole tag when Delete is pressed on its remove button', () => {
+    render(<Removable />)
+    const button = screen.getByRole('button', { name: 'Remove Wholesale' })
+    act(() => button.focus())
+    fireEvent.keyDown(button, { key: 'Delete' })
+    finishExit(screen.getByRole('listitem', { name: 'Wholesale' }))
+    expect(screen.queryByRole('listitem', { name: 'Wholesale' })).toBeNull()
+  })
+
+  it('puts no button inside an option when tags are both selectable and removable', () => {
+    render(<TagGroup aria-label="Skills" selectionMode="multiple" onRemove={() => {}}><Tag id="a">One</Tag></TagGroup>)
+    expect(within(screen.getByRole('option', { name: 'One' })).queryByRole('button', { hidden: true })).toBeNull()
+    expect(screen.getByTitle('Remove One')).toHaveAttribute('aria-hidden', 'true')
+  })
+
+  it('calls the latest onRemove, so two quick removals do not bring the first tag back', async () => {
+    const user = userEvent.setup()
+    function Stale() {
+      const [tags, setTags] = useState(['a', 'b', 'c'])
+      return (
+        <TagGroup aria-label="Tags" onRemove={(id) => setTags(tags.filter((tag) => tag !== id))}>
+          {tags.map((tag) => <Tag key={tag} id={tag}>{tag}</Tag>)}
+        </TagGroup>
+      )
+    }
+    render(<Stale />)
+    await user.tab()
+    await user.keyboard('{Delete}{Delete}')
+    await act(() => new Promise((resolve) => setTimeout(resolve, 500)))
+    expect(screen.getAllByRole('listitem').map((tag) => tag.textContent)).toEqual(['c'])
+  })
+
+  it('sets a consumer ref and keeps arrow keys and focus after removal', async () => {
+    const user = userEvent.setup()
+    const ref = createRef<HTMLDivElement>()
+    render(<Removable ref={ref} />)
+    expect(ref.current).toBe(screen.getByRole('list', { name: 'Customer tags' }))
+    await user.tab()
+    await user.keyboard('{ArrowRight}')
+    expect(screen.getByRole('listitem', { name: 'Newsletter' })).toHaveFocus()
+    await user.keyboard('{Delete}')
+    finishExit(screen.getByRole('listitem', { name: 'Newsletter' }))
+    expect(screen.getByRole('listitem', { name: 'Net 30' })).toHaveFocus()
+  })
+
+  it('runs a stable callback ref once across renders, and its cleanup on unmount', async () => {
+    const user = userEvent.setup()
+    const cleanup = vi.fn()
+    const ref = vi.fn(() => cleanup)
+    const { unmount } = render(<Removable ref={ref} />)
+    await user.tab()
+    await user.keyboard('{ArrowRight}')
+    expect(ref).toHaveBeenCalledOnce()
+    unmount()
+    expect(cleanup).toHaveBeenCalledOnce()
+  })
+
+  it('calls a consumer onKeyDown and keeps arrow-key navigation', async () => {
+    const user = userEvent.setup()
+    const onKeyDown = vi.fn()
+    render(<Removable onKeyDown={onKeyDown} />)
+    await user.tab()
+    await user.keyboard('{ArrowRight}')
+    expect(onKeyDown).toHaveBeenCalledOnce()
+    expect(screen.getByRole('listitem', { name: 'Newsletter' })).toHaveFocus()
+  })
+
+  it('leaves a key alone when the consumer onKeyDown prevents it', async () => {
+    const user = userEvent.setup()
+    render(<Removable onKeyDown={(event) => event.preventDefault()} />)
+    await user.tab()
+    await user.keyboard('{ArrowRight}')
+    expect(screen.getByRole('listitem', { name: 'Wholesale' })).toHaveFocus()
+  })
+})
+
+describe('TagGroup focus after the last tag leaves', () => {
+  it('leaves focus on the control the person moved to before the empty text appeared', async () => {
+    const user = userEvent.setup()
+    render(<Removable initial={['Wholesale']} labels={{ empty: 'No tags yet' }} />)
+    await user.tab()
+    await user.keyboard('{Delete}')
+    const leavingTag = screen.getByRole('listitem', { name: /Wholesale/ })
+    screen.getByRole('button', { name: 'After' }).focus()
+    finishExit(leavingTag)
+    expect(screen.getByText('No tags yet')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'After' })).toHaveFocus()
   })
 })

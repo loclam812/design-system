@@ -1,5 +1,6 @@
 import { CircleAlert, CircleCheck, Info, TriangleAlert } from 'lucide-react'
 import { cn } from '../../lib/cn.js'
+import { buttonVariants } from '../button/button.js'
 import { type ExternalToast, Toaster as Sonner, toast as sonnerToast, type ToasterProps } from 'sonner'
 
 type Show = (message: Parameters<typeof sonnerToast>[0], options?: ExternalToast) => string | number
@@ -47,9 +48,9 @@ export function Toaster({ toastOptions, ...props }: ToasterProps) {
           title: cn('font-semibold', toastOptions?.classNames?.title),
           description: cn('text-fg-muted', toastOptions?.classNames?.description),
           icon: cn('mt-0.5', toastOptions?.classNames?.icon),
-          actionButton: cn('cursor-pointer', toastOptions?.classNames?.actionButton),
-          cancelButton: cn('cursor-pointer', toastOptions?.classNames?.cancelButton),
-          closeButton: cn('cursor-pointer', toastOptions?.classNames?.closeButton),
+          actionButton: cn(buttonVariants({ variant: 'outline', size: 'sm' }), 'shrink-0', toastOptions?.classNames?.actionButton),
+          cancelButton: cn(buttonVariants({ variant: 'outline', size: 'sm' }), 'shrink-0', toastOptions?.classNames?.cancelButton),
+          closeButton: cn(buttonVariants({ variant: 'ghost', size: 'sm', iconOnly: true }), 'order-last ms-auto shrink-0', toastOptions?.classNames?.closeButton),
         },
       }}
       {...props}

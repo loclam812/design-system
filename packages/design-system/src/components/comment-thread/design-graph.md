@@ -48,10 +48,11 @@ Timeline fits partly, so the first hard cell is "a new piece or Timeline notes".
 | loading | comments arrive | the latest comments, oldest first, the composer at the bottom |
 | loading | the request fails | an inline error with Retry; the composer is hidden |
 | loaded | no comments | EmptyState "No comments yet" above the composer |
-| loaded, more exist | Show earlier comments | older comments load above; the reading position stays |
+| loaded, more exist | Show earlier comments | older comments load above; the reading position stays; if the button leaves, focus on the first comment |
 | composer empty | type | Send becomes enabled |
 | typing | Send, or ⌘/Ctrl + Enter | the comment appears at the bottom as "Sending…"; the composer clears |
 | sending | the server confirms | the comment shows its time; focus stays in the composer |
+| not sent | Retry | "Sending…" again; focus on that comment as the button leaves |
 | sending | the server fails | the comment shows "Not sent" with Retry and Delete; the text is never lost |
 | a comment | Reply | a reply composer opens under it, focused |
 | reply composer | Esc or Cancel with no text | it closes; focus returns to Reply |
@@ -59,7 +60,7 @@ Timeline fits partly, so the first hard cell is "a new piece or Timeline notes".
 | my comment | ⋯ > Edit | the text becomes a Textarea in place with Save and Cancel |
 | editing | Save | the comment shows the new text and "(edited)" |
 | my comment | ⋯ > Delete | AlertDialog "Delete comment?"; on confirm the comment goes, or shows "Comment deleted" if it has replies |
-| a comment with many replies | Show n more replies | the hidden replies appear in place |
+| a comment with many replies | Show n more replies | the hidden replies appear in place; focus on the first of them |
 
 ## 5. Distinct states
 

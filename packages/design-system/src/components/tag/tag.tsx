@@ -3,12 +3,14 @@ import {
   Children, type ComponentProps, createContext, isValidElement, type KeyboardEvent, type ReactElement, type ReactNode, useContext,
   useEffect, useLayoutEffect, useRef, useState,
 } from 'react'
+import { flushSync } from 'react-dom'
 import { cn } from '../../lib/cn.js'
 import { inlineKey, useDirection } from '../../lib/direction.js'
 import { focusRing } from '../../lib/focus.js'
 import { UndescribedDiv } from '../../lib/undescribed-div.js'
 import { Skeleton } from '../skeleton/skeleton.js'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '../tooltip/tooltip.js'
+import { useMergedRef } from '../../lib/merged-ref.js'
 
 export interface TagGroupLabels {
   /** Names the × of a tag. Defaults to "Remove <label>". */
@@ -74,11 +76,12 @@ const sameSet = (a: Set<string>, b: Set<string>) => a.size === b.size && [...a].
  * Rules:
  * - Use tags for free labels; a status is a Badge, whose colour carries meaning. Tags are neutral and take no colours.
  * - `onRemove` makes tags removable; `selectionMode` lets people pick among many short labels (up to about 20). 2-7 fixed options in a toolbar are a ToggleGroup; filtering a list page by fields is a FilterBar.
- * - The group is one Tab stop: the arrow keys (← → swapped in right-to-left inside DirectionProvider), Home and End move between tags, Delete or Backspace removes the focused tag, and focus moves to the next tag, else the previous, else the empty text. The × is for pointers.
+ * - The group is one Tab stop: the arrow keys (← → swapped in right-to-left inside DirectionProvider), Home and End move between tags, Delete or Backspace removes the focused tag, and focus moves to the next tag, else the previous, else the empty text.
+ * - Each removable tag has a × button named "Remove <label>", outside the Tab order with a 24px hit area, for touch, screen readers, switch and voice control. With `selectionMode` too, the × is for pointers only: give those people another way to remove.
  * - A removed tag fades out before `onRemove` runs; a tag added later fades in.
  * - Tags wrap; `maxRows` collapses them with "Show all (n)". Labels over 200px truncate and show the full text in a Tooltip.
  * - All words come in `labels` (remove, showAll, showLess, empty, loading).
- * - Accessibility: Read-only tags are a `list` of `listitem`s with no focus; with `selectionMode` the group is a horizontal `listbox` (`aria-multiselectable` for several) of `option`s named by their text, with `aria-selected`; with only `onRemove` it stays a `list` of focusable `listitem`s; removable tags carry `aria-keyshortcuts="Delete"` and `aria-disabled` when disabled; when focusable it is one Tab stop, where ← → (swapped in right-to-left) Home End move, Space or Enter selects (with `selectionMode`), and Delete or Backspace removes and moves focus to the next tag, else the previous, else the empty text; the × is a pointer shortcut hidden from assistive tech; tags beyond `maxRows` are `aria-hidden`; loading is a `role="status"` text; the Tooltip of a truncated label is not linked as a description, so the label is read once.
+ * - Accessibility: Read-only tags are a `list` of `listitem`s with no focus; with `selectionMode` the group is a horizontal `listbox` (`aria-multiselectable` for several) of `option`s named by their text, with `aria-selected`; with only `onRemove` it stays a `list` of focusable `listitem`s; removable tags carry `aria-keyshortcuts="Delete"` and `aria-disabled` when disabled; when focusable it is one Tab stop, where ← → (swapped in right-to-left) Home End move, Space or Enter selects (with `selectionMode`), and Delete or Backspace removes and moves focus to the next tag, else the previous, else the empty text; with only `onRemove` the × is a `button` named by `labels.remove` with `tabindex="-1"`, and with `selectionMode` it is hidden from assistive tech, as an option may not contain a button; tags beyond `maxRows` are `aria-hidden`; loading is a `role="status"` text; the Tooltip of a truncated label is not linked as a description, so the label is read once.
  */
 export function TagGroup({
   children,
@@ -92,6 +95,8 @@ export function TagGroup({
   disabled = false,
   labels,
   className,
+  ref,
+  onKeyDown,
   ...props
 }: TagGroupProps) {
   const tags = tagIds(children)
@@ -108,9 +113,14 @@ export function TagGroup({
   const [expanded, setExpanded] = useState(false)
   const [ready, setReady] = useState(false)
   const rootRef = useRef<HTMLDivElement>(null)
+  // Stable, so React does not re-attach a consumer's callback ref on every render; its cleanup is passed back.
+  const setRoot = useMergedRef(rootRef, ref)
   const emptyRef = useRef<HTMLParagraphElement>(null)
   const pendingFocus = useRef<string | null>(null)
   const finished = useRef(new Set<string>())
+  // A removal ends after its exit motion, when the handler from the render that started it may hold an old list.
+  const onRemoveRef = useRef(onRemove)
+  onRemoveRef.current = onRemove
 
   // Tags present at the first real render (after loading) are content, not additions, so they do not fade in.
   useEffect(() => {
@@ -126,6 +136,7 @@ export function TagGroup({
     const element = target === '' ? emptyRef.current : rootRef.current?.querySelector<HTMLElement>(`[data-tag-id="${CSS.escape(target)}"]`)
     if (!element) return
     pendingFocus.current = null
+    if (target === '' && !document.activeElement?.contains(element)) return
     element.focus()
     if (target) setFocusId(target)
   })
@@ -170,7 +181,8 @@ export function TagGroup({
       next.delete(id)
       return next
     })
-    onRemove?.(id)
+    // Renders before a second exit that ends in the same task, so it too gets the new handler.
+    flushSync(() => onRemoveRef.current?.(id))
   }
 
   function startRemove(id: string, element: HTMLElement | null) {
@@ -207,7 +219,7 @@ export function TagGroup({
       }
     } else if ((event.key === 'Delete' || event.key === 'Backspace') && removable) {
       event.preventDefault()
-      startRemove(current, event.target as HTMLElement)
+      startRemove(current, (event.target as HTMLElement).closest<HTMLElement>('[data-slot=tag]'))
     } else if ((event.key === ' ' || event.key === 'Enter') && selectable) {
       event.preventDefault()
       toggle(current)
@@ -232,7 +244,7 @@ export function TagGroup({
 
   if (loading) {
     return (
-      <div data-slot="tag-group" className={cn('flex flex-wrap gap-1.5', className)} {...props}>
+      <div data-slot="tag-group" className={cn('flex flex-wrap gap-1.5', className)} ref={ref} onKeyDown={onKeyDown} {...props}>
         <span role="status" className="sr-only">{labels?.loading ?? 'Loading tags'}</span>
         {[16, 24, 12].map((width) => <Skeleton key={width} className="h-6 rounded-sm" style={{ width: `${width * 4}px` }} />)}
       </div>
@@ -244,18 +256,21 @@ export function TagGroup({
       <TooltipProvider>
         <div
           className={cn('grid justify-items-start gap-1.5', className)}
-          {...(tags.length === 0 && { ...props, role: props['aria-label'] || props['aria-labelledby'] ? 'group' : undefined })}
+          {...(tags.length === 0 && { ...props, ref, onKeyDown, role: props['aria-label'] || props['aria-labelledby'] ? 'group' : undefined })}
         >
           {tags.length === 0 ? (
             <p ref={emptyRef} tabIndex={-1} className="text-small text-fg-muted outline-none">{labels?.empty ?? 'No tags'}</p>
           ) : (
             <div
-              ref={rootRef}
+              ref={setRoot}
               data-slot="tag-group"
               role={selectable ? 'listbox' : 'list'}
               aria-multiselectable={selectionMode === 'multiple' || undefined}
               aria-orientation={selectable ? 'horizontal' : undefined}
-              onKeyDown={keyDown}
+              onKeyDown={(event) => {
+                onKeyDown?.(event)
+                if (!event.defaultPrevented) keyDown(event)
+              }}
               className="relative flex flex-wrap gap-1.5 overflow-hidden"
               style={maxHeight === undefined ? undefined : { maxHeight }}
               {...props}
@@ -289,6 +304,7 @@ export function Tag({ id, children, disabled, className }: TagProps) {
   const hidden = group.overflow.has(id)
   const selected = group.selectable && group.isSelected(id)
   const removable = group.removable && !off
+  const Remove = group.selectable ? 'span' : 'button'
 
   useLayoutEffect(() => {
     const label = labelRef.current
@@ -329,18 +345,19 @@ export function Tag({ id, children, disabled, className }: TagProps) {
       {selected && <Check aria-hidden="true" className="size-3 shrink-0" />}
       <span ref={labelRef} className="max-w-50 truncate">{children}</span>
       {removable && (
-        <span
-          aria-hidden="true"
+        // An option may not hold a button, so a selectable tag keeps a pointer-only mark.
+        <Remove
+          {...(group.selectable ? { 'aria-hidden': true } : { type: 'button', tabIndex: -1, 'aria-label': group.removeLabel(children) })}
           title={group.removeLabel(children)}
           onPointerDown={(event) => event.preventDefault()}
           onClick={(event) => {
             event.stopPropagation()
             group.startRemove(id, event.currentTarget.closest<HTMLElement>('[data-slot=tag]'))
           }}
-          className="-me-1 grid size-4 cursor-pointer place-items-center rounded-sm text-fg-muted hover:bg-border hover:text-fg"
+          className={cn('relative -me-1 grid size-4 cursor-pointer place-items-center rounded-sm text-fg-muted before:absolute before:-inset-1 hover:bg-border hover:text-fg', focusRing)}
         >
-          <X className="size-3" />
-        </span>
+          <X aria-hidden="true" className="size-3" />
+        </Remove>
       )}
     </UndescribedDiv>
   )

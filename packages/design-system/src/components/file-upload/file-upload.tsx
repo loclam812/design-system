@@ -1,5 +1,5 @@
 import { CheckCircle2, FileText, TriangleAlert, Upload, X } from 'lucide-react'
-import { type ChangeEvent, type ComponentProps, type DragEvent, useId, useState } from 'react'
+import { type ChangeEvent, type ComponentProps, type DragEvent, useId, useLayoutEffect, useRef, useState } from 'react'
 import { cn } from '../../lib/cn.js'
 import { focusRing, focusWithinRing } from '../../lib/focus.js'
 import { Progress } from '../progress/progress.js'
@@ -137,6 +137,32 @@ export function FileUpload({ label, accept, maxSize, hint, multiple = true, inva
   )
 }
 
+const dropZoneInputs = (node: Element) => [...node.querySelectorAll<HTMLInputElement>('[data-slot=file-upload] input[type=file]')]
+
+function focusAfterRemoval(item: HTMLElement) {
+  if (!item.contains(document.activeElement)) return
+  const all = [...item.parentElement!.children]
+  const index = all.indexOf(item)
+  const neighbour = [...all.slice(index + 1), ...all.slice(0, index).reverse()].find((other) => other.querySelector('button'))
+  if (neighbour) return neighbour.querySelector('button')!.focus()
+  const list = item.parentElement!
+  const ancestors: Element[] = []
+  for (let node: Element | null = list; node; node = node.parentElement) ancestors.push(node)
+  // Picked now, while the list's position still says which of several drop zones is its own.
+  const near = ancestors.map(dropZoneInputs).find((inputs) => inputs.length > 0)
+  const own = near?.filter((input) => input.compareDocumentPosition(list) & Node.DOCUMENT_POSITION_FOLLOWING).at(-1) ?? near?.[0]
+  // After the commit: the drop zone may be mounted or enabled by the same update, and the list's wrappers may be gone.
+  queueMicrotask(() => {
+    // A focus trap (Sheet, Dialog) catches lost focus on its panel, which is one of these ancestors.
+    if (!ancestors.includes(document.activeElement!)) return
+    const scope = ancestors.find((node) => node.isConnected && dropZoneInputs(node).length > 0)
+    if (!scope) return
+    const inputs = dropZoneInputs(scope)
+    const next = own && inputs.includes(own) ? own : inputs[0]!
+    next.focus()
+  })
+}
+
 export function FileList({ className, ...props }: ComponentProps<'ul'>) {
   return <ul data-slot="file-list" className={cn('m-0 grid w-full list-none gap-2 p-0', className)} {...props} />
 }
@@ -167,10 +193,19 @@ export interface FileItemProps extends Omit<ComponentProps<'li'>, 'children'> {
 
 /**
  * Rules:
+ * - Removing the row that holds focus moves it to the next row's button, else the previous one's, else the input of the nearest drop zone on the page, preferring one before the list; the product only unmounts the row.
+ * - Give each row a stable `key`: a changed key remounts the row and moves focus to another file.
+ * - A removal confirmed in a dialog happens while the row does not hold focus: the product moves focus after the dialog closes.
  * - Words come in `labels` (uploading, cancelUpload, remove, done, failed). A finished or failed file also says so in text for screen readers.
- * - Accessibility: an `li` whose cancel or remove button is named for its file ("Cancel upload of x", "Remove x"); an uploading file shows a progress bar named "Uploading x"; a finished or failed file says "Done" or "Failed" in screen-reader text, so state is never colour or icon alone; file and state icons are hidden.
+ * - Accessibility: an `li` whose cancel or remove button is named for its file ("Cancel upload of x", "Remove x"); an uploading file shows a progress bar named "Uploading x"; a finished or failed file says "Done" or "Failed" in screen-reader text, so state is never colour or icon alone; file and state icons are hidden; removing the row that holds focus passes it to a neighbouring row's button or the drop zone.
  */
 export function FileItem({ name, state, progress = 0, meta, error, onCancel, onRemove, labels, className, ...props }: FileItemProps) {
+  const bodyRef = useRef<HTMLDivElement>(null)
+  // The cleanup of a layout effect runs while the removed row is still in the document.
+  useLayoutEffect(() => {
+    const item = bodyRef.current!.parentElement!
+    return () => focusAfterRemoval(item)
+  }, [])
   const Icon = state === 'done' ? CheckCircle2 : state === 'error' ? TriangleAlert : FileText
   const iconColor = state === 'done' ? 'text-success' : state === 'error' ? 'text-danger' : 'text-fg-muted'
   const action =
@@ -189,7 +224,7 @@ export function FileItem({ name, state, progress = 0, meta, error, onCancel, onR
       {...props}
     >
       <Icon className={cn('size-5 shrink-0', iconColor)} aria-hidden />
-      <div className="grid min-w-0 flex-1 gap-1.5">
+      <div ref={bodyRef} className="grid min-w-0 flex-1 gap-1.5">
         <div className="flex justify-between gap-2 text-body">
           <span className="truncate font-medium">{name}</span>
           {state !== 'uploading' && <span className="sr-only">{' '}{state === 'done' ? (labels?.done ?? 'Done') : (labels?.failed ?? 'Failed')}</span>}

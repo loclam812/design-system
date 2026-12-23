@@ -1,6 +1,6 @@
 import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { type ComponentProps, type MouseEvent, useEffect, useState } from 'react'
+import { type ComponentProps, createRef, type MouseEvent, useEffect, useState } from 'react'
 import { DropdownMenuItem } from '../dropdown-menu/dropdown-menu.js'
 import { List, ListItem } from './list.js'
 import { DirectionProvider } from '../../lib/direction.js'
@@ -349,5 +349,151 @@ describe('List pointer focus', () => {
     expect(screen.getByRole('button', { name: 'After' })).toHaveFocus()
     await user.tab({ shift: true })
     expect(screen.getByRole('link', { name: 'Refunds' })).toHaveFocus()
+  })
+})
+
+describe('List named by a heading', () => {
+  it('gives aria-labelledby to the listbox, not the wrapper', () => {
+    render(<><h2 id="h">Plans</h2><List aria-labelledby="h" selectionMode="single"><ListItem id="a" title="Starter" /></List></>)
+    expect(screen.getByRole('listbox', { name: 'Plans' })).toBeInTheDocument()
+    expect(document.querySelector('[data-slot=list]')).not.toHaveAttribute('aria-labelledby')
+  })
+})
+
+describe('List Show more focus', () => {
+  function Paged({ link = true, last = true, empty = false }: { link?: boolean; last?: boolean; empty?: boolean }) {
+    const [ids, setIds] = useState(['One'])
+    const [done, setDone] = useState(false)
+    const more = () => {
+      if (!empty) setIds((all) => [...all, `Item ${all.length + 1}`])
+      setDone(last)
+    }
+    return (
+      <List aria-label="Files" onShowMore={done ? undefined : more}>
+        {ids.map((id) => <ListItem key={id} id={id} title={id} href={link ? `#${id}` : undefined} />)}
+      </List>
+    )
+  }
+
+  it('moves focus to the first new item when the button leaves', async () => {
+    const user = userEvent.setup()
+    render(<Paged />)
+    screen.getByRole('button', { name: 'Show more' }).focus()
+    await user.keyboard('{Enter}')
+    expect(screen.queryByRole('button', { name: 'Show more' })).toBeNull()
+    expect(screen.getByRole('link', { name: 'Item 2' })).toHaveFocus()
+  })
+
+  it('moves focus to the first new row of a static list', async () => {
+    const user = userEvent.setup()
+    render(<Paged link={false} />)
+    await user.click(screen.getByRole('button', { name: 'Show more' }))
+    expect(screen.getAllByRole('listitem')[1]).toHaveFocus()
+  })
+
+  it('keeps focus in the list when the last page is empty', async () => {
+    const user = userEvent.setup()
+    render(<Paged empty />)
+    await user.click(screen.getByRole('button', { name: 'Show more' }))
+    expect(screen.getByRole('link', { name: 'One' })).toHaveFocus()
+  })
+
+  it('does not take focus from a control the person moved to while the page loaded', async () => {
+    const user = userEvent.setup()
+    const view = (ids: string[], done = false) => (
+      <>
+        <button type="button">Elsewhere</button>
+        <List aria-label="Files" onShowMore={done ? undefined : () => {}}>{ids.map((id) => <ListItem key={id} id={id} title={id} href={`#${id}`} />)}</List>
+      </>
+    )
+    const { rerender } = render(view(['One']))
+    await user.click(screen.getByRole('button', { name: 'Show more' }))
+    screen.getByRole('button', { name: 'Elsewhere' }).focus()
+    rerender(view(['One', 'Two'], true))
+    expect(screen.getByRole('button', { name: 'Elsewhere' })).toHaveFocus()
+  })
+})
+
+describe('List focus recovery edges', () => {
+  const view = (ids: string[], done = false, disabled: string[] = []) => (
+    <div tabIndex={-1} role="dialog" aria-label="Panel">
+      <List aria-label="Files" selectionMode="single" onShowMore={done ? undefined : () => {}}>
+        {ids.map((id) => <ListItem key={id} id={id} title={id} disabled={disabled.includes(id)} />)}
+      </List>
+    </div>
+  )
+
+  it('recovers focus that a dialog moved to itself when the button left', async () => {
+    const user = userEvent.setup()
+    const { rerender } = render(view(['One']))
+    await user.click(screen.getByRole('button', { name: 'Show more' }))
+    screen.getByRole('dialog').focus()
+    rerender(view(['One', 'Two'], true))
+    expect(screen.getByRole('option', { name: 'Two' })).toHaveFocus()
+  })
+
+  it('does not pull focus off a row the person moved to while the page loaded', async () => {
+    const user = userEvent.setup()
+    const { rerender } = render(view(['One']))
+    await user.click(screen.getByRole('button', { name: 'Show more' }))
+    screen.getByRole('option', { name: 'One' }).focus()
+    rerender(view(['One', 'Two'], true))
+    expect(screen.getByRole('option', { name: 'One' })).toHaveFocus()
+  })
+
+  it('goes to the last enabled item when the new page is all disabled', async () => {
+    const user = userEvent.setup()
+    const { rerender } = render(view(['One']))
+    await user.click(screen.getByRole('button', { name: 'Show more' }))
+    rerender(view(['One', 'Two'], true, ['Two']))
+    expect(screen.getByRole('option', { name: 'One' })).toHaveFocus()
+    expect(screen.getByRole('option', { name: 'Two' })).not.toHaveAttribute('tabindex')
+  })
+
+  it('keeps a disabled option that had to take focus out of the arrow keys', async () => {
+    const user = userEvent.setup()
+    const { rerender } = render(view(['One'], false, ['One']))
+    await user.click(screen.getByRole('button', { name: 'Show more' }))
+    rerender(view(['One', 'Two'], true, ['One', 'Two']))
+    rerender(view(['One', 'Two', 'Three'], true, ['One', 'Two']))
+    screen.getByRole('option', { name: 'Three' }).focus()
+    await user.keyboard('{Home}')
+    expect(screen.getByRole('option', { name: 'Three' })).toHaveFocus()
+  })
+
+  it('still picks with Space when the consumer passes a ref', async () => {
+    const user = userEvent.setup()
+    render(<List ref={() => {}} aria-label="People" selectionMode="multiple"><ListItem id="a" title="Lena" /></List>)
+    await user.tab()
+    await user.keyboard(' ')
+    expect(screen.getByRole('option', { name: 'Lena' })).toHaveAttribute('aria-selected', 'true')
+  })
+
+  it('shows the focus ring on a static row that takes focus', async () => {
+    const user = userEvent.setup()
+    const files = (ids: string[], done = false) => (
+      <List aria-label="Files" onShowMore={done ? undefined : () => {}}>{ids.map((id) => <ListItem key={id} id={id} title={id} />)}</List>
+    )
+    const { rerender } = render(files(['One']))
+    await user.click(screen.getByRole('button', { name: 'Show more' }))
+    rerender(files(['One', 'Two'], true))
+    expect(screen.getAllByRole('listitem')[1]).toHaveFocus()
+    expect(screen.getAllByRole('listitem')[1]).toHaveClass('focus-visible:ring-2')
+  })
+})
+
+describe('List with a ref from its parent', () => {
+  it.each([['an undefined ref', undefined], ['a ref object', createRef<HTMLDivElement>()]])('keeps its arrow keys with %s', async (_case, ref) => {
+    const user = userEvent.setup()
+    render(
+      <List ref={ref} aria-label="Queues">
+        <ListItem id="returns" title="Returns" href="#returns" />
+        <ListItem id="refunds" title="Refunds" href="#refunds" />
+      </List>,
+    )
+    await user.tab()
+    await user.keyboard('{ArrowDown}')
+    expect(screen.getAllByRole('link')[1]).toHaveFocus()
+    if (ref) expect(ref.current).toHaveAttribute('data-slot', 'list')
   })
 })

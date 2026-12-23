@@ -17,7 +17,7 @@ Requested by issue #15; states from its attached `motion-states.md` (Tag / TagGr
 
 - `Badge`: fits partly. It is a compact label, but its colour carries status meaning ("the same status has the same
   colour in every product"), it has no remove, no selection and no focus.
-- `MultiSelect` chips: fit partly. They are removable chips, but only inside a field, with a pointer-only ×.
+- `MultiSelect` chips: fit partly. They are removable chips, but only inside a field, with a × outside assistive tech (unpicking in the list is the other path).
 - `ToggleGroup`: fits partly for picking several short options, but it is a bar of buttons for 2-7 fixed options,
   not a wrapping set of labels.
 - `FilterBar`: wrong for this; it filters a list page by fields, not by free labels.
@@ -35,7 +35,7 @@ Badge and ToggleGroup fit partly, so the first hard cell is "a new piece or Badg
 | Change | a tag removed, a tag added | removing "Newsletter" |
 | Container width | wide, below 480px, 320px | the split view's pane |
 | Data | loading (skeleton), empty | a new customer |
-| Input method | pointer, keyboard, screen reader, touch | removing without a mouse |
+| Input method | pointer, keyboard, screen reader, touch | removing without a mouse or a Delete key |
 | Mode and theme | light, dark, tenants | tokens only |
 
 ## 4. States and transitions
@@ -44,7 +44,7 @@ Badge and ToggleGroup fit partly, so the first hard cell is "a new piece or Badg
 | --- | --- | --- |
 | group, no focus | Tab | focus on the first tag (or the selected one); the group is one Tab stop |
 | a tag focused | ← → (and Home, End) | focus moves to the previous or next tag |
-| removable tag focused | Delete or Backspace, or its × | the tag fades out (exit token) and is removed; focus moves to the next tag, else the previous, else the group's empty state |
+| removable tag focused | Delete or Backspace, or its × button | the tag fades out (exit token) and is removed; if focus was in the group, it moves to the next tag, else the previous, else the group's empty state |
 | selectable tag | click, Space or Enter | it toggles selected (single mode: the others clear) |
 | any tag | pointer over / press | hover and pressed fills |
 | disabled tag or group | any | no change; skipped by the arrow keys |
@@ -64,7 +64,7 @@ Badge and ToggleGroup fit partly, so the first hard cell is "a new piece or Badg
 ### removable
 
 ```
-[Wholesale ×] [Newsletter ×]           × is part of the tag, Delete removes
+[Wholesale ×] [Newsletter ×]           × is a button in the tag ("Remove <label>", not a Tab stop, 24px hit area), Delete removes
 ```
 
 ### selectable, two selected
@@ -110,6 +110,9 @@ Same as each state; the tags wrap, each keeps a 24px hit area.
 ```
 
 Other combinations:
+- selectable and removable: an option may not contain a button, so the × is for pointers and hidden from assistive
+  tech; Delete or Backspace removes. Touch screen readers, switch access and voice control cannot remove here; a
+  product offering both gives them another way.
 - disabled: same as read-only, faded, no hover; skipped by the arrow keys.
 - dark mode, tenants: same as each state; tokens only.
 
@@ -140,7 +143,8 @@ Recommendation: a.
 Why hard: one Tab stop per tag and per × makes a row of 20 tags 40 Tab stops.
 
 - a. The group is one Tab stop; arrow keys move between tags; Delete or Backspace removes the focused tag; focus then
-  goes to the next tag, else the previous, else the empty text. The × is for pointers.
+  goes to the next tag, else the previous, else the empty text. The × is not a Tab stop; where it is not inside an
+  option it is a named button, so people without a Delete key can reach it.
 - b. Each tag and each × is a Tab stop. Cost: Tab marathons; no arrow keys.
 
 Recommendation: a.

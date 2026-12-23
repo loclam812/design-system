@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { Toaster, toast } from './toast.js'
 
 describe('Toaster', () => {
@@ -47,6 +47,17 @@ describe('Toaster', () => {
     expect(screen.getByRole('button', { name: 'Undo' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /close toast/i })).toBeInTheDocument()
     expect(document.querySelector('[data-sonner-toast] svg.text-success')).toHaveAttribute('aria-hidden', 'true')
+  })
+
+  it('styles the action, cancel and close buttons with the button look and focus ring', async () => {
+    render(<Toaster toastOptions={{ classNames: { actionButton: 'custom-action' } }} />)
+    act(() => { toast('Archived', { action: { label: 'Undo', onClick: () => {} }, cancel: { label: 'Later', onClick: () => {} } }) })
+    const item = within((await screen.findByText('Archived')).closest('li')!)
+    for (const name of ['Undo', 'Later']) {
+      expect(item.getByRole('button', { name })).toHaveClass('border-border-strong', 'h-control-sm', 'focus-visible:ring-2')
+    }
+    expect(item.getByRole('button', { name: 'Undo' })).toHaveClass('custom-action')
+    expect(item.getByRole('button', { name: /close toast/i })).toHaveClass('order-last', 'ms-auto', 'w-control-sm', 'focus-visible:ring-2')
   })
 
   it('moves focus into the toast list with Alt+T', async () => {

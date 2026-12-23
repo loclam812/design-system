@@ -10,6 +10,7 @@ import { focusRingInset } from '../../lib/focus.js'
 import { Button } from '../button/button.js'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from '../dropdown-menu/dropdown-menu.js'
 import { Skeleton } from '../skeleton/skeleton.js'
+import { useMergedRef } from '../../lib/merged-ref.js'
 
 export interface ListItemProps {
   id: string
@@ -78,10 +79,10 @@ const itemsOf = (children: ReactNode) =>
  * - The list is one Tab stop: ↑ ↓, Home and End move between items; → moves into the ⋯ menu and ← back (swapped in right-to-left inside DirectionProvider). Enter opens; Space picks (Enter too in single mode).
  * - A row that opens something ends in an arrow, unless it has a ⋯ menu there.
  * - Several picks show a checkbox look and the whole row toggles; a single pick shows a fill and a check.
- * - Pass about 20 items, then `onShowMore`. A removed item fades out and focus moves to the next item, else the previous, else the empty state.
+ * - Pass about 20 items, then `onShowMore`; set `showingMore` while it loads. Focus moves to the first new item once it loads, unless it has moved on. A removed item fades out and focus moves to the next item, else the previous, else the empty state.
  * - Loading shows skeleton rows; with no items it shows `empty` (an EmptyState).
  * - It lays out by its own width (an `@container`), so give it a width: inside a shrink-to-fit parent (a centred grid cell) it would collapse.
- * - Accessibility: A list with selectable rows, links or actions is one Tab stop; ↑ ↓, Home and End move between rows; a static list has no Tab stop. A selectable list is a `listbox` named by `label` of `option`s with `aria-selected` (`aria-multiselectable` for several), and Space picks. The ⋯ menu button is named by `actionsLabel`; ← → move into and out of it. Loading is `status` text.
+ * - Accessibility: A list with selectable rows, links or actions is one Tab stop; ↑ ↓, Home and End move between rows; a static list has no Tab stop. A selectable list is a `listbox` named by `aria-label` or `aria-labelledby`, of `option`s with `aria-selected` (`aria-multiselectable` for several), and Space picks. The ⋯ menu button is named by `actionsLabel`; ← → move into and out of it. Show more is `loading` while it fetches and, when it brings items, focus moves to the first new one so it survives the button leaving (to the last item when the last page is empty), unless focus has left the list or sits on a row. Loading is `status` text.
  */
 export function List({
   children,
@@ -96,6 +97,8 @@ export function List({
   labels,
   className,
   'aria-label': label,
+  'aria-labelledby': labelledBy,
+  ref,
   ...props
 }: ListProps) {
   const items = itemsOf(children)
@@ -105,10 +108,13 @@ export function List({
   const [focusId, setFocusId] = useState<string>()
   const direction = useDirection()
   const rootRef = useRef<HTMLDivElement>(null)
+  const setRoot = useMergedRef(rootRef, ref)
   const emptyRef = useRef<HTMLDivElement>(null)
   const pendingFocus = useRef<string | null>(null)
   const landing = useRef<HTMLElement | null>(null)
   const lastItem = useRef<string | null>(null)
+  const shownBeforeMore = useRef<Set<string> | null>(null)
+  const wasShowingMore = useRef(false)
 
   // Removed items stay as fading ghosts for a moment; tracking them while rendering keeps their DOM, and focus, in place.
   const key = items.map((item) => item.props.id).join('\u0000')
@@ -152,6 +158,37 @@ export function List({
   const focusable = items.filter((item) => !item.props.disabled && (selectable || item.props.href || item.props.asChild || item.props.actions)).map((item) => item.props.id)
   const tabStop = focusId && focusable.includes(focusId) ? focusId : (selectable && focusable.find((id) => picked.includes(id))) || focusable[0]
 
+  // The Show more button may leave with the last page, so focus moves to what it brought in.
+  useEffect(() => {
+    const seen = shownBeforeMore.current
+    const loadEnded = wasShowingMore.current && !showingMore
+    wasShowingMore.current = !!showingMore
+    if (!seen) return
+    const added = items.slice(items.findLastIndex((item) => seen.has(item.props.id)) + 1)
+    if (added.length === 0 && (onShowMore || showingMore)) {
+      if (loadEnded) shownBeforeMore.current = null
+      return
+    }
+    shownBeforeMore.current = null
+    const active = document.activeElement
+    const root = rootRef.current
+    // A focus trap moves focus to an ancestor when the button leaves; that is not the person moving on.
+    if ((active && !active.contains(root) && !root?.contains(active)) || active?.closest('[data-item-id]')) return
+    const isFocusable = (item: ItemElement) => focusable.includes(item.props.id)
+    const id = (added.find(isFocusable) ?? items.findLast(isFocusable) ?? added[0] ?? items.at(-1))?.props.id
+    if (id === undefined) return
+    const item = rootRef.current?.querySelector<HTMLElement>(`[data-item-id="${CSS.escape(id)}"]`)
+    // A static row has no tabindex: its <li> takes focus, which keeps it out of the arrow keys' rows.
+    const target = item?.querySelector<HTMLElement>('[data-slot=list-row][tabindex]') ?? item
+    if (target && !target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1')
+    target?.focus()
+  })
+
+  function showMore() {
+    shownBeforeMore.current = new Set(items.map((item) => item.props.id))
+    onShowMore?.()
+  }
+
   function change(next: string[]) {
     setUncontrolled(next)
     onSelectedChange?.(next)
@@ -163,7 +200,7 @@ export function List({
   }
 
   function rows() {
-    return [...(rootRef.current?.querySelectorAll<HTMLElement>('[data-slot=list-row][tabindex]') ?? [])].filter((row) => !row.closest('[aria-hidden=true]'))
+    return [...(rootRef.current?.querySelectorAll<HTMLElement>('[data-slot=list-row][tabindex]') ?? [])].filter((row) => !row.closest('[aria-hidden=true]') && row.getAttribute('aria-disabled') !== 'true')
   }
 
   function focusRow(row: HTMLElement | undefined) {
@@ -177,7 +214,7 @@ export function List({
     const target = event.target as HTMLElement
     const item = target.closest<HTMLElement>('[data-item-id]')
     const row = item?.matches('[data-slot=list-row]') ? item : item?.querySelector<HTMLElement>('[data-slot=list-row]')
-    if (!item || !row) return
+    if (!item || !row?.hasAttribute('tabindex')) return
     const all = rows()
     const index = all.indexOf(row)
     const moves: Record<string, HTMLElement | undefined> = {
@@ -243,7 +280,7 @@ export function List({
   return (
     <ListContext value={context}>
       <div
-        ref={rootRef}
+        ref={setRoot}
         data-slot="list"
         onFocus={(event) => {
           const target = event.target as HTMLElement
@@ -257,6 +294,7 @@ export function List({
         <Group
           role={selectable ? 'listbox' : undefined}
           aria-label={label}
+          aria-labelledby={labelledBy}
           aria-multiselectable={selectionMode === 'multiple' || undefined}
           onKeyDown={keyDown}
           className="m-0 list-none divide-y divide-border p-0"
@@ -264,7 +302,7 @@ export function List({
           {shown}
         </Group>
         {onShowMore && (
-          <Button variant="outline" size="sm" className="justify-self-start" loading={showingMore} onClick={onShowMore}>
+          <Button variant="outline" size="sm" className="justify-self-start" loading={showingMore} onClick={showMore}>
             {labels?.showMore ?? 'Show more'}
           </Button>
         )}
@@ -334,7 +372,7 @@ export function ListItem({ id, title, description, leading, trailing, href, asCh
   }
 
   return (
-    <li data-item-id={id} aria-hidden={leaving || undefined} className={cn('flex items-center', motion, className)}>
+    <li data-item-id={id} aria-hidden={leaving || undefined} className={cn('flex items-center', focusRingInset, motion, className)}>
       {opens && asChild ? (
         <Slot.Root data-slot="list-row" tabIndex={tabIndex} className={rowClasses}>
           <Slot.Slottable>{children}</Slot.Slottable>

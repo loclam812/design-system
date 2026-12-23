@@ -91,6 +91,19 @@ describe('Button', () => {
     expect(link).not.toHaveAttribute('type')
   })
 
+  it('keeps the click, pointer and key handlers of a link rendered with asChild', async () => {
+    const onClick = vi.fn((event: React.MouseEvent) => event.preventDefault())
+    const onPointerDown = vi.fn()
+    const onKeyDown = vi.fn()
+    render(<Button asChild onClick={onClick} onPointerDown={onPointerDown} onKeyDown={onKeyDown}><a href="#patients">Patients</a></Button>)
+    const link = screen.getByRole('link', { name: 'Patients' })
+    await userEvent.click(link)
+    await userEvent.keyboard('a')
+    expect(onClick).toHaveBeenCalledOnce()
+    expect(onPointerDown).toHaveBeenCalledOnce()
+    expect(onKeyDown).toHaveBeenCalledOnce()
+  })
+
   it('rejects disabled and loading together with asChild at the type level', () => {
     // @ts-expect-error a link is never disabled
     void <Button asChild disabled><a href="/x">Go</a></Button>

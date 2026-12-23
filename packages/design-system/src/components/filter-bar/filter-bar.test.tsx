@@ -192,6 +192,46 @@ describe('FilterBar', () => {
     expect(screen.getByRole('option', { name: 'Ana' }).closest('[cmdk-root]')).toContainElement(document.activeElement as HTMLElement)
   })
 
+  it('keeps focus in a short filter on Tab, going between the options and Clear', async () => {
+    const user = userEvent.setup()
+    function Short() {
+      const [value, setValue] = useState<string[]>([])
+      return (
+        <FilterBar onClearAll={() => {}}>
+          <FilterMultiSelect label="Team" options={owners.slice(0, 3)} value={value} onValueChange={setValue} />
+        </FilterBar>
+      )
+    }
+    render(<Short />)
+    trigger(/^Team/).focus()
+    await user.keyboard('{Enter}')
+    const list = screen.getByRole('listbox', { name: 'Team' })
+    await user.tab()
+    expect(list).toHaveFocus()
+    await user.tab({ shift: true })
+    expect(list).toHaveFocus()
+    await user.keyboard('{Enter}')
+    await user.tab()
+    expect(screen.getByRole('button', { name: 'Clear' })).toHaveFocus()
+    await user.tab()
+    expect(list).toHaveFocus()
+    await user.tab({ shift: true })
+    expect(screen.getByRole('button', { name: 'Clear' })).toHaveFocus()
+    await user.tab({ shift: true })
+    expect(list).toHaveFocus()
+  })
+
+  it('keeps focus in the popover on Retry, then hands it to the options that arrive', async () => {
+    const user = userEvent.setup()
+    const { rerender } = render(<Orders ownersError onRetry={() => rerender(<Orders ownersLoading />)} />)
+    await user.click(trigger(/^Owner/))
+    screen.getByRole('button', { name: 'Retry' }).focus()
+    await user.keyboard('{Enter}')
+    expect(document.activeElement).not.toBe(document.body)
+    rerender(<Orders />)
+    expect(screen.getByRole('combobox', { name: 'Search Owner' })).toHaveFocus()
+  })
+
   it('waits 300ms after typing stops before searching', () => {
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
     try {
@@ -357,5 +397,46 @@ describe('FilterBar labels', () => {
     )
     expect(screen.getByRole('button', { name: 'Filter Datum entfernen' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Alle löschen' })).toBeInTheDocument()
+  })
+})
+
+describe('FilterBar popover opened from the keyboard', () => {
+  async function open(name: RegExp) {
+    const user = userEvent.setup()
+    trigger(name).focus()
+    await user.keyboard('{Enter}')
+    return user
+  }
+
+  it('picks an option of a short filter with the arrow keys and Enter', async () => {
+    render(<Orders />)
+    const user = await open(/^Status/)
+    expect(screen.getByRole('listbox', { name: 'Status' })).toHaveFocus()
+    await user.keyboard('{ArrowDown}{Enter}')
+    expect(screen.getByRole('button', { name: 'Status: Shipped' })).toBeInTheDocument()
+  })
+
+  it('adds a pick to a short any-of filter instead of landing on Clear', async () => {
+    render(<Orders />)
+    const user = userEvent.setup()
+    await user.click(trigger(/^Category/))
+    await user.click(screen.getByRole('option', { name: 'Shoes' }))
+    await user.keyboard('{Escape}')
+    await open(/^Category: Shoes$/)
+    await user.keyboard('{ArrowDown}{Enter}')
+    expect(screen.getByRole('button', { name: 'Category: Shoes +1' })).toBeInTheDocument()
+  })
+
+  it('focuses the search of a long filter', async () => {
+    render(<Orders />)
+    await open(/^Owner/)
+    expect(screen.getByRole('combobox')).toHaveFocus()
+  })
+
+  it('moves focus to the options once they arrive from a server', async () => {
+    const { rerender } = render(<Orders ownersLoading />)
+    await open(/^Owner/)
+    rerender(<Orders />)
+    expect(screen.getByRole('combobox')).toHaveFocus()
   })
 })

@@ -46,12 +46,14 @@ The toolbar fits partly, so the first hard cell is "a new piece or the ListLayou
 
 | from | event | to |
 | --- | --- | --- |
+| any | open a filter | focus moves to its search, or to its list of options when it has none; ↑ ↓ and Enter pick |
+| a filter open without a search | Tab | focus stays in the popover: on the list, or between the list and Clear |
 | no filters | open a filter, pick a value | that filter shows its value; the list updates; Clear all appears |
 | a filter on | open it again, change the value | the filter shows the new value; the list updates |
 | a filter on | its × | the filter is off; focus moves to its trigger; the list updates |
 | filters on | Clear all | every filter and the search are off; focus moves to the search |
 | filters on | the list has zero rows | the table shows TableEmpty "No … match these filters" with Clear filters |
-| options loading | options arrive | the list of options shows |
+| options loading | options arrive | the list of options shows and takes focus if it was waiting in the popover |
 | options loading | the request fails | the filter's list shows an inline error with Retry; other filters still work |
 | server results loading | results arrive | the table shows them; the bar never locks while it waits |
 | any | reload or open a shared link | the same filters are on (from the URL) |

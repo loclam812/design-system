@@ -1,6 +1,6 @@
 import { act, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { useState } from 'react'
+import { type ComponentProps, createRef, useState } from 'react'
 import { TreeView, type TreeViewItem } from './tree-view.js'
 import { DirectionProvider } from '../../lib/direction.js'
 
@@ -472,5 +472,63 @@ describe('TreeView name and state for assistive tech', () => {
     expect(item('Documents')).toHaveAttribute('aria-expanded', 'true')
     expect(item('2025')).toHaveAttribute('aria-level', '2')
     expect(item('Images')).not.toHaveAttribute('aria-expanded')
+  })
+})
+
+describe('TreeView consumer ref and handlers', () => {
+  async function arrowDown(props: Partial<Pick<ComponentProps<'div'>, 'ref' | 'onKeyDown' | 'onFocus'>>) {
+    const user = userEvent.setup()
+    render(<TreeView aria-label="Folders" items={documents} {...props} />)
+    await user.tab()
+    await user.keyboard('{ArrowDown}')
+  }
+
+  it('sets a consumer ref and keeps arrow-key navigation', async () => {
+    const ref = createRef<HTMLDivElement>()
+    await arrowDown({ ref })
+    expect(ref.current).toBe(screen.getByRole('tree', { name: 'Folders' }))
+    expect(item('Images')).toHaveFocus()
+  })
+
+  it('calls a consumer callback ref', async () => {
+    const ref = vi.fn()
+    await arrowDown({ ref })
+    expect(ref).toHaveBeenCalledWith(screen.getByRole('tree', { name: 'Folders' }))
+    expect(item('Images')).toHaveFocus()
+  })
+
+  it('runs a stable callback ref once across renders, and its cleanup on unmount', async () => {
+    const cleanup = vi.fn()
+    const ref = vi.fn(() => cleanup)
+    const user = userEvent.setup()
+    const { unmount } = render(<TreeView aria-label="Folders" items={documents} ref={ref} />)
+    await user.tab()
+    await user.keyboard('{ArrowDown}')
+    expect(item('Images')).toHaveFocus()
+    expect(ref).toHaveBeenCalledOnce()
+    expect(cleanup).not.toHaveBeenCalled()
+    unmount()
+    expect(cleanup).toHaveBeenCalledOnce()
+  })
+
+  it('calls a consumer onKeyDown and keeps arrow-key navigation', async () => {
+    const onKeyDown = vi.fn()
+    await arrowDown({ onKeyDown })
+    expect(onKeyDown).toHaveBeenCalledOnce()
+    expect(item('Images')).toHaveFocus()
+  })
+
+  it('leaves a key alone when the consumer onKeyDown prevents it', async () => {
+    await arrowDown({ onKeyDown: (event) => event.preventDefault() })
+    expect(item('Documents')).toHaveFocus()
+  })
+
+  it('calls a consumer onFocus and keeps the focused item as the Tab stop', () => {
+    const onFocus = vi.fn()
+    render(<TreeView aria-label="Folders" items={documents} onFocus={onFocus} />)
+    act(() => item('Images').focus())
+    expect(onFocus).toHaveBeenCalled()
+    expect(item('Images')).toHaveAttribute('tabindex', '0')
+    expect(item('Documents')).toHaveAttribute('tabindex', '-1')
   })
 })

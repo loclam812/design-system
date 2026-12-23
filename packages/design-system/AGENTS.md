@@ -158,7 +158,7 @@ An exact number in the person's own format: raw while typing, formatted on blur,
 `dist/components/number-input/number-input.d.ts`
 
 - Use it for exact numbers: prices, quantities, measurements, days. For an approximate value, a Slider; for 2-5 fixed values, a SegmentedControl.
-- Shown raw while focused and formatted in the locale on blur ("1.234,50"); it accepts the locale's decimal separator. Pass `decimals` for money (2) and whole numbers (0).
+- Shown raw while focused and formatted in the locale on blur ("1.234,50"); it accepts the locale's decimal separator. Pass `decimals` for money (2) and whole numbers (0): blur and Enter round the value to them and reports it through `onValueChange` before `onValueCommit`, so the shown and submitted numbers agree.
 - The value is a number, `null` when empty (never 0), or `NaN` when the text is not a number. What people typed stays; the Field shows the error on submit ("Enter a number", "Enter 1 to 365").
 - ↑ ↓ step by `step`, Shift ten steps, and never pass `min` or `max`; the scroll wheel never changes the value.
 - `stepper` adds − and + for counts with a small range, such as seats; never for prices or measurements.
@@ -367,8 +367,11 @@ A drop zone with per-file progress rows for uploads.
 - Words come in `labels` (browse, onlyOneFile, typeNotAllowed, largerThan); `FileItem` takes its own `labels`.
 - Presentational: the product owns the upload and feeds `FileItem` the state.
 - Accessibility: a real, visually hidden `input[type=file]` inside the `<label>` that is the drop zone, so Tab focuses it and Enter or Space opens the picker (dropping is a pointer extra, the picker is the keyboard path); it is named by the headline, described by `hint` and `aria-describedby`, and marks `aria-invalid` from `invalid` or Field; the upload icon is hidden.
+- **FileItem**: Removing the row that holds focus moves it to the next row's button, else the previous one's, else the input of the nearest drop zone on the page, preferring one before the list; the product only unmounts the row.
+- **FileItem**: Give each row a stable `key`: a changed key remounts the row and moves focus to another file.
+- **FileItem**: A removal confirmed in a dialog happens while the row does not hold focus: the product moves focus after the dialog closes.
 - **FileItem**: Words come in `labels` (uploading, cancelUpload, remove, done, failed). A finished or failed file also says so in text for screen readers.
-- **FileItem**: Accessibility: an `li` whose cancel or remove button is named for its file ("Cancel upload of x", "Remove x"); an uploading file shows a progress bar named "Uploading x"; a finished or failed file says "Done" or "Failed" in screen-reader text, so state is never colour or icon alone; file and state icons are hidden.
+- **FileItem**: Accessibility: an `li` whose cancel or remove button is named for its file ("Cancel upload of x", "Remove x"); an uploading file shows a progress bar named "Uploading x"; a finished or failed file says "Done" or "Failed" in screen-reader text, so state is never colour or icon alone; file and state icons are hidden; removing the row that holds focus passes it to a neighbouring row's button or the drop zone.
 
 ### Stepper
 
@@ -426,7 +429,7 @@ A modal window for forms and details. Esc, X and the scrim only close it.
 - For a decision that needs an answer (destructive or irreversible), use AlertDialog.
 - Words come in `labels` (close).
 - When Save sends a request, keep the dialog open until it ends: control `open`, set `loading` on Save and `disabled` on Cancel and the fields, and ignore `onOpenChange` while it runs. Close on success; on failure stay open and show the error.
-- Accessibility: `role="dialog"` named by DialogTitle and described by DialogDescription, modal so Tab stays inside; focus moves into it on open and returns to the trigger on close; Escape, the X and the scrim close it; the X is an icon button named "Close" (`labels.close`) with its icon hidden.
+- Accessibility: `role="dialog"` named by DialogTitle and described by DialogDescription, modal so Tab stays inside; focus moves into it on open and returns to the trigger on close (without a Trigger, send it back with `onCloseAutoFocus`); Escape, the X and the scrim close it; the X is an icon button named "Close" (`labels.close`) with its icon hidden.
 
 ### CommandPalette
 
@@ -439,10 +442,11 @@ Jump to a page, open a record or run an action by typing, from anywhere with ⌘
 - Groups in this order: Recent, Pages, Records, Actions. With an empty query, show up to 5 Recent items and a few suggested Actions; give a group at most 8 items and let the list scroll.
 - Records from a server go in a `remote` group, which the palette does not filter: fetch on `onQueryChange`, set `loading` while it runs, and show CommandLoading, then the items or a CommandError with Retry.
 - Choosing an item closes the palette, then runs it. An action that needs a confirm or more input opens the product's AlertDialog or Dialog after the palette closes; there are no nested pages.
+- A dialog opened from here has no Trigger of its own: send focus back with `onCloseAutoFocus` on its content.
 - Below 640px the palette fills the width at the top of the screen, with Cancel.
 - A `shortcut` on an item is a hint only; the product binds the key itself.
 - Words come in `labels` (tryAnother, cancel, noResults).
-- Accessibility: A modal dialog named by `label` (a visually hidden title); focus lands in the search field on open and Esc closes it. The trigger is named by its visible text and names its shortcut with `aria-keyshortcuts`, the ⌘K hint hidden from assistive tech; arrow keys and typing move the highlight, which the search names through `aria-activedescendant`, and Enter runs the item. Loading and error rows of a remote group are `status` text.
+- Accessibility: A modal dialog named by `label` (a visually hidden title); focus lands in the search field on open; Esc closes it and focus returns to where it was, unless a dialog the chosen item opened has taken it, or the item moved it from an effect or a timeout; `autoFocus` and a `focus()` call directly in `onSelect` are pulled back, because focus is still trapped then. The trigger is named by its visible text and names its shortcut with `aria-keyshortcuts`, the ⌘K hint hidden from assistive tech; arrow keys and typing move the highlight, which the search names through `aria-activedescendant`, and Enter runs the item. Loading and error rows of a remote group are `status` text.
 - **CommandError**: Words come in `labels` (retry).
 
 ### AlertDialog
@@ -458,7 +462,7 @@ A modal that needs an answer: destructive or irreversible decisions.
 - Bold only the facts that decide the click, with AlertDialogFacts inside AlertDialogDescription: who, when, and what can't be undone.
 - One button only acknowledges. If the user need not stop, use a toast instead.
 - When the action sends a request, keep the dialog open until it ends: control `open`, call `event.preventDefault()` in the action's `onClick` (it closes the dialog otherwise), set `loading` on it and `disabled` on Cancel, and ignore `onOpenChange` while it runs. Close on success; on failure stay open and show the error.
-- Accessibility: role `alertdialog` named by AlertDialogTitle and described by AlertDialogDescription; focus is trapped inside, lands on Cancel (or the `autoFocus` action) on open and returns to the trigger on close; Esc cancels and the scrim does nothing; the optional X is named from `labels`.
+- Accessibility: role `alertdialog` named by AlertDialogTitle and described by AlertDialogDescription; focus is trapped inside, lands on Cancel (or the `autoFocus` action) on open and returns to the trigger on close (without a Trigger, send it back with `onCloseAutoFocus`); Esc cancels and the scrim does nothing; the optional X is named from `labels`.
 
 ### Sheet
 
@@ -470,6 +474,7 @@ A side panel for a record or a filter set, without leaving the page.
 - Opens from the right, 400px wide (640px for long forms), full width below 480px.
 - Always has an X (in SheetHeader), named from SheetHeader's `labels` (close). Primary action on the right in the footer.
 - Closing with unsaved changes asks first, using the "Save changes?" AlertDialog.
+- A sheet or dialog opened without its own Trigger must send focus back with `onCloseAutoFocus` on its content.
 - One level only. A sheet never opens another sheet.
 - Accessibility: A modal `dialog` named by SheetTitle; focus is trapped inside and returns to the trigger on close; Esc, a scrim click and the X (named from `labels`) close it.
 
@@ -514,6 +519,7 @@ A menu of actions or view options opened from a button.
 
 - For actions. Choosing a value is a Select.
 - The destructive item comes last, after a separator, in red (`variant="danger"`). It opens a confirm dialog.
+- A dialog opened from a menu item has no Trigger of its own: keep a ref on the menu button and focus it in `onCloseAutoFocus` on the dialog content (after `preventDefault()`).
 - Row actions: leave out an action that does not apply to the row, rather than disabling it, since keyboard users skip disabled items without knowing why. When no action applies, leave out the menu button.
 - Accessibility: Radix `menu` opened from its trigger button: Enter opens, arrow keys move, Enter selects, Esc closes and returns focus to the trigger; checkbox items are `menuitemcheckbox`. Name an icon-only trigger with `aria-label`.
 
@@ -577,7 +583,7 @@ Moves through long lists page by page, collapsing distant pages.
 - Expects 1 <= page <= pageCount.
 - In right-to-left (inside DirectionProvider) the previous and next chevrons mirror.
 - Words come in `labels` (navigation, previousPage, nextPage, page, count).
-- Focus stays on the clicked control after re-render; if that control becomes disabled, focus moves to the current page.
+- Focus stays on the clicked control after re-render; if that control becomes disabled or goes away, focus moves to the current page. A page that arrives after focus moved to another control leaves it there.
 - Accessibility: a `nav` named "Pagination" (`labels.navigation`) of buttons named "Previous page", "Next page" and "Page n", each a Tab stop; the current page is `aria-current="page"`; an unavailable Previous or Next is `disabled`; the "…" gaps are hidden; focus stays on the clicked control after a page change, or moves to the current page when that control becomes disabled; the page count (`showCount`) is a polite live region, so a page change is announced.
 
 ### NotificationCenter
@@ -647,6 +653,7 @@ Dense rows with sorting, selection and a bulk-action toolbar.
 - Selecting rows swaps the toolbar for bulk actions in the same slot (TableToolbar), so the table never moves.
 - The header stays visible while the body scrolls (`stickyHeader` with `maxHeight`).
 - Row actions sit in the last column behind a ⋯ menu.
+- After a row is removed, the page moves focus to the next row's first control, else the previous row's, else the TableEmpty action or the table region; the menu or dialog trigger it would return to left with the row.
 - Amounts, counts and other numbers: `numeric` on the TableHead and on its TableCells, so the column and its header align right.
 - Filters above the table: a FilterBar in ListLayout's `toolbar`; it folds its filters into "Filters (n)" below 480px.
 - The wrapper scrolls, so it is a focusable region that needs an accessible name (`aria-label` or `aria-labelledby`).
@@ -671,7 +678,7 @@ Narrows a list: a search, filters that show their value and a ×, and Clear all;
 - The count stays in ListLayout's `summary`; pass `results` for the Sheet's "Show n results". No match: a TableEmpty with Clear filters.
 - A filter whose options come from a server takes `loading`, and `error` with `onRetry`.
 - Words come in `labels` (filters, clearAll, close, showResults); each filter takes its own `labels` (remove, search, loading, error, retry, noResults, selected, selectedOption, clear, chooseEndDate).
-- Accessibility: the search is a `searchbox` named by `searchLabel`; each filter is a button that opens a popover and carries its value in its name ("Status: Shipped"), followed by a button named "Remove <label> filter" that returns focus to that trigger; Escape closes a popover; picked options are `aria-checked` and add "selected" for screen readers; loading and error rows are `role="status"`; Clear all moves focus to the search, or to the first filter or "Filters (n)" when there is none; below 480px the filters fold into a "Filters (n)" button that opens a Sheet dialog.
+- Accessibility: the search is a `searchbox` named by `searchLabel`; each filter is a button that opens a popover and carries its value in its name ("Status: Shipped"), followed by a button named "Remove <label> filter" that returns focus to that trigger; opening one focuses its search, or its list of options (named by the filter) when it has none, so ↑ ↓ and Enter pick; in a filter without a search, Tab moves only between the list and Clear and never leaves the popover; Escape closes a popover; picked options are `aria-checked` and add "selected" for screen readers; loading and error rows are `role="status"`; Clear all moves focus to the search, or to the first filter or "Filters (n)" when there is none; below 480px the filters fold into a "Filters (n)" button that opens a Sheet dialog.
 
 ### Timeline
 
@@ -683,10 +690,10 @@ What happened to one record, who did it and when: newest first, grouped by day.
 - Newest first, always; the timeline sorts what it is given. Day headings say Today, Yesterday, then the date; each event shows its time of day.
 - Each event is one sentence in `title`, with the person who did it first in `<strong>`; a system event names no person. Add `change` (from → to), `badge` (the status it set) or `note`, never more than one.
 - Notes show three lines, then Show more.
-- Pass about 20 events, then `onShowOlder` appends the next page; set `showingOlder` while it loads and `olderError` when it fails. Focus moves to the first older event once it loads.
+- Pass about 20 events, then `onShowOlder` appends the next page; set `showingOlder` while it loads and `olderError` when it fails. Focus moves to the first older event once it loads, unless focus has left the timeline.
 - Loading, error and empty are built in (`loading`, `error` with `onRetry`, no events); do not wrap it in another EmptyState.
 - Words come in `labels` (loading, error, retry, emptyTitle, emptyDescription, showOlder, olderError, showMore, showLess).
-- Accessibility: An `ol` named by `aria-label` of day groups, each with a nested `ol` of events; an event is an `article` with a `time` element (`dateTime`), and its marker is hidden from assistive tech; a long note's Show more is a button with `aria-expanded` and `aria-controls`; Show older is `loading` while it fetches and, when it brings events, focus moves to the first new one so it survives the button leaving; loading, error and a failed older page are `role="status"`, and the error has a Retry button.
+- Accessibility: An `ol` named by `aria-label` or `aria-labelledby`, of day groups, each with a nested `ol` of events; an event is an `article` with a `time` element (`dateTime`), and its marker is hidden from assistive tech; a long note's Show more is a button with `aria-expanded` and `aria-controls`; Show older is `loading` while it fetches and, when it brings events, focus moves to the first new one so it survives the button leaving, unless focus has left the timeline; loading, error and a failed older page are `role="status"`, and the error has a Retry button.
 
 ### CommentThread
 
@@ -703,7 +710,7 @@ A conversation about one record: oldest first, one level of replies, edit and de
 - Only my comments get Edit and Delete. An edit marks the comment "(edited)"; a deleted comment with replies stays as "Comment deleted", without one it is removed.
 - Show a sent comment at once with `status: 'sending'`; on failure set `status: 'failed'`, which offers Retry and Delete. Never drop what people typed.
 - ⌘/Ctrl + Enter sends, Enter adds a line. Loading, error and empty are built in; do not wrap it in another EmptyState.
-- Accessibility: Comments are an `ol` named by `aria-label`, each an `article` with the author and a `time`, replies in a nested list, avatars hidden from assistive tech; the composer is a textarea named "Write a comment", "Reply to <name>" or the edit label (all from `labels`), where ⌘/Ctrl + Enter sends and Escape cancels a reply or edit; focus moves into the box when a reply or edit opens, back to the Reply link or actions button when it closes, and to the composer after a send or a confirmed or cancelled delete; delete and discard ask in an `alertdialog`; loading and error are `role="status"`. A failed send is announced politely: the sending text and the "Not sent" text share one `role="status"`; a sent comment is not announced.
+- Accessibility: Comments are an `ol` named by `aria-label` or `aria-labelledby`, each an `article` with the author and a `time`, replies in a nested list, avatars hidden from assistive tech; the composer is a textarea named "Write a comment", "Reply to <name>" or the edit label (all from `labels`), where ⌘/Ctrl + Enter sends and Escape cancels a reply or edit; focus moves into the box when a reply or edit opens, back to the Reply link or actions button when it closes, and to the composer after a send or a confirmed or cancelled delete; when a pressed button leaves, focus moves to a comment ("Show n more replies": the first reply it showed; Retry: that comment; the last Show earlier: the first comment), unless it has moved elsewhere; delete and discard ask in an `alertdialog`; loading and error are `role="status"`. A failed send is announced politely: the sending text and the "Not sent" text share one `role="status"`; a sent comment is not announced.
 
 ### List
 
@@ -716,10 +723,10 @@ A short stack of items to open, act on or pick: one Tab stop, arrow keys, and �
 - The list is one Tab stop: ↑ ↓, Home and End move between items; → moves into the ⋯ menu and ← back (swapped in right-to-left inside DirectionProvider). Enter opens; Space picks (Enter too in single mode).
 - A row that opens something ends in an arrow, unless it has a ⋯ menu there.
 - Several picks show a checkbox look and the whole row toggles; a single pick shows a fill and a check.
-- Pass about 20 items, then `onShowMore`. A removed item fades out and focus moves to the next item, else the previous, else the empty state.
+- Pass about 20 items, then `onShowMore`; set `showingMore` while it loads. Focus moves to the first new item once it loads, unless it has moved on. A removed item fades out and focus moves to the next item, else the previous, else the empty state.
 - Loading shows skeleton rows; with no items it shows `empty` (an EmptyState).
 - It lays out by its own width (an `@container`), so give it a width: inside a shrink-to-fit parent (a centred grid cell) it would collapse.
-- Accessibility: A list with selectable rows, links or actions is one Tab stop; ↑ ↓, Home and End move between rows; a static list has no Tab stop. A selectable list is a `listbox` named by `label` of `option`s with `aria-selected` (`aria-multiselectable` for several), and Space picks. The ⋯ menu button is named by `actionsLabel`; ← → move into and out of it. Loading is `status` text.
+- Accessibility: A list with selectable rows, links or actions is one Tab stop; ↑ ↓, Home and End move between rows; a static list has no Tab stop. A selectable list is a `listbox` named by `aria-label` or `aria-labelledby`, of `option`s with `aria-selected` (`aria-multiselectable` for several), and Space picks. The ⋯ menu button is named by `actionsLabel`; ← → move into and out of it. Show more is `loading` while it fetches and, when it brings items, focus moves to the first new one so it survives the button leaving (to the last item when the last page is empty), unless focus has left the list or sits on a row. Loading is `status` text.
 
 ### TreeView
 
@@ -754,11 +761,12 @@ Short, user-defined labels on a record that people may remove or pick; one Tab s
 
 - Use tags for free labels; a status is a Badge, whose colour carries meaning. Tags are neutral and take no colours.
 - `onRemove` makes tags removable; `selectionMode` lets people pick among many short labels (up to about 20). 2-7 fixed options in a toolbar are a ToggleGroup; filtering a list page by fields is a FilterBar.
-- The group is one Tab stop: the arrow keys (← → swapped in right-to-left inside DirectionProvider), Home and End move between tags, Delete or Backspace removes the focused tag, and focus moves to the next tag, else the previous, else the empty text. The × is for pointers.
+- The group is one Tab stop: the arrow keys (← → swapped in right-to-left inside DirectionProvider), Home and End move between tags, Delete or Backspace removes the focused tag, and focus moves to the next tag, else the previous, else the empty text.
+- Each removable tag has a × button named "Remove <label>", outside the Tab order with a 24px hit area, for touch, screen readers, switch and voice control. With `selectionMode` too, the × is for pointers only: give those people another way to remove.
 - A removed tag fades out before `onRemove` runs; a tag added later fades in.
 - Tags wrap; `maxRows` collapses them with "Show all (n)". Labels over 200px truncate and show the full text in a Tooltip.
 - All words come in `labels` (remove, showAll, showLess, empty, loading).
-- Accessibility: Read-only tags are a `list` of `listitem`s with no focus; with `selectionMode` the group is a horizontal `listbox` (`aria-multiselectable` for several) of `option`s named by their text, with `aria-selected`; with only `onRemove` it stays a `list` of focusable `listitem`s; removable tags carry `aria-keyshortcuts="Delete"` and `aria-disabled` when disabled; when focusable it is one Tab stop, where ← → (swapped in right-to-left) Home End move, Space or Enter selects (with `selectionMode`), and Delete or Backspace removes and moves focus to the next tag, else the previous, else the empty text; the × is a pointer shortcut hidden from assistive tech; tags beyond `maxRows` are `aria-hidden`; loading is a `role="status"` text; the Tooltip of a truncated label is not linked as a description, so the label is read once.
+- Accessibility: Read-only tags are a `list` of `listitem`s with no focus; with `selectionMode` the group is a horizontal `listbox` (`aria-multiselectable` for several) of `option`s named by their text, with `aria-selected`; with only `onRemove` it stays a `list` of focusable `listitem`s; removable tags carry `aria-keyshortcuts="Delete"` and `aria-disabled` when disabled; when focusable it is one Tab stop, where ← → (swapped in right-to-left) Home End move, Space or Enter selects (with `selectionMode`), and Delete or Backspace removes and moves focus to the next tag, else the previous, else the empty text; with only `onRemove` the × is a `button` named by `labels.remove` with `tabindex="-1"`, and with `selectionMode` it is hidden from assistive tech, as an option may not contain a button; tags beyond `maxRows` are `aria-hidden`; loading is a `role="status"` text; the Tooltip of a truncated label is not linked as a description, so the label is read once.
 
 ### Badge
 

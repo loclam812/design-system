@@ -222,3 +222,49 @@ describe('NumberInput accessibility', () => {
     expect(box()).toHaveFocus()
   })
 })
+
+describe('NumberInput rounding on blur', () => {
+  it.each([['12.345', '12.35'], ['1.005', '1.01']])('submits and reports %s as the %s it shows', async (typed, rounded) => {
+    const user = userEvent.setup()
+    const onValueChange = vi.fn()
+    const onValueCommit = vi.fn()
+    const { container } = render(
+      <>
+        <NumberInput aria-label="Amount" name="price" locale="en-US" decimals={2} onValueChange={onValueChange} onValueCommit={onValueCommit} />
+        <button type="button">after</button>
+      </>,
+    )
+    await user.type(box(), typed)
+    await user.tab()
+    expect(box()).toHaveValue(rounded)
+    expect(box()).toHaveAttribute('aria-valuenow', rounded)
+    expect(container.querySelector('input[name=price]')).toHaveValue(rounded)
+    expect(onValueChange).toHaveBeenLastCalledWith(Number(rounded))
+    expect(onValueCommit.mock.calls).toEqual([[Number(rounded)]])
+  })
+
+  it('leaves a read-only value alone', async () => {
+    const user = userEvent.setup()
+    const onValueChange = vi.fn()
+    render(<NumberInput aria-label="Amount" decimals={2} readOnly defaultValue={12.345} onValueChange={onValueChange} />)
+    await user.tab()
+    await user.tab()
+    expect(onValueChange).not.toHaveBeenCalled()
+  })
+
+  it('rounds on Enter too, so a form submitted from the field sends the number it shows', async () => {
+    const user = userEvent.setup()
+    const onValueCommit = vi.fn()
+    const submitted = vi.fn()
+    render(
+      <form onSubmit={(event) => { event.preventDefault(); submitted(new FormData(event.currentTarget).get('price')) }}>
+        <NumberInput aria-label="Amount" name="price" locale="en-US" decimals={2} onValueCommit={onValueCommit} />
+        <button type="submit">Save</button>
+      </form>,
+    )
+    await user.type(box(), '12.345{Enter}')
+    expect(onValueCommit.mock.calls).toEqual([[12.35]])
+    expect(submitted).toHaveBeenCalledWith('12.35')
+    expect(box()).toHaveValue('12.35')
+  })
+})

@@ -46,7 +46,8 @@ Input fits partly, so the first hard cell is "a new piece or Input with rules".
 | from | event | to |
 | --- | --- | --- |
 | empty | type digits | the typed text shows as typed; no formatting while focused |
-| typed | blur or Enter | the value is parsed in the locale and shown formatted ("1.234,50") |
+| typed | blur | the value is shown formatted ("1.234,50"); with fixed decimals it is first rounded to them, so the shown, reported and submitted numbers agree |
+| typed | Enter, with fixed decimals | the value is rounded to them before the commit and before the form submits |
 | typed | text that is not a number ("12a") | the text stays; on submit the Field shows "Enter a number" |
 | typed | a number outside min or max | the text stays; on submit the Field shows the range ("Enter 1 to 365") |
 | any | ↑ / ↓ | one step up or down, stopping at min and max |
@@ -186,3 +187,5 @@ Confirmed by the owner on 2026-12-02: every recommendation and assumption below,
    error and keeps the last saved value. Assumed.
 8. Demos: price and stock in the New product form, "Book up to" days in Settings, seats in the Team invite.
    Assumed.
+9. With fixed decimals, blur and Enter round the value (12.345 becomes 12.35) and report it before the commit. Decided by
+   the owner on 2026-12-23.

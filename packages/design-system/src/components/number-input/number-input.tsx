@@ -16,7 +16,7 @@ export interface NumberInputProps extends Omit<ComponentProps<'input'>, 'value' 
   min?: number
   max?: number
   step?: number
-  /** Fixed decimals when shown: 2 for money, 0 for whole numbers (which also asks for the numeric keypad). */
+  /** Fixed decimals: 2 for money, 0 for whole numbers (which also asks for the numeric keypad). Blur and Enter round the value to them. */
   decimals?: number
   /** BCP 47 tag for parsing and formatting. Defaults to the runtime locale. */
   locale?: string
@@ -66,7 +66,7 @@ const decimalsOf = (number: number) => {
  *
  * Rules:
  * - Use it for exact numbers: prices, quantities, measurements, days. For an approximate value, a Slider; for 2-5 fixed values, a SegmentedControl.
- * - Shown raw while focused and formatted in the locale on blur ("1.234,50"); it accepts the locale's decimal separator. Pass `decimals` for money (2) and whole numbers (0).
+ * - Shown raw while focused and formatted in the locale on blur ("1.234,50"); it accepts the locale's decimal separator. Pass `decimals` for money (2) and whole numbers (0): blur and Enter round the value to them and reports it through `onValueChange` before `onValueCommit`, so the shown and submitted numbers agree.
  * - The value is a number, `null` when empty (never 0), or `NaN` when the text is not a number. What people typed stays; the Field shows the error on submit ("Enter a number", "Enter 1 to 365").
  * - ↑ ↓ step by `step`, Shift ten steps, and never pass `min` or `max`; the scroll wheel never changes the value.
  * - `stepper` adds − and + for counts with a small range, such as seats; never for prices or measurements.
@@ -122,6 +122,16 @@ export function NumberInput({
     if (commit) onValueCommit?.(next)
   }
 
+  function commitRounded() {
+    let committed = current
+    if (valid && decimals !== undefined && !readOnly) {
+      // Rounded by Intl, not toFixed, so 1.005 becomes the 1.01 the field shows.
+      committed = Number(new Intl.NumberFormat('en-US', { useGrouping: false, maximumFractionDigits: decimals }).format(current))
+      if (committed !== current) change(committed, format(committed, false))
+    }
+    onValueCommit?.(committed)
+  }
+
   function keyDown(event: KeyboardEvent<HTMLInputElement>) {
     onKeyDown?.(event)
     if (event.defaultPrevented || readOnly) return
@@ -129,7 +139,7 @@ export function NumberInput({
       event.preventDefault()
       stepBy((event.key === 'ArrowUp' ? 1 : -1) * (event.shiftKey ? 10 : 1), false)
     } else if (event.key === 'Enter') {
-      onValueCommit?.(current)
+      commitRounded()
     }
   }
 
@@ -155,7 +165,7 @@ export function NumberInput({
       }}
       onBlur={(event) => {
         setFocused(false)
-        onValueCommit?.(current)
+        commitRounded()
         onBlur?.(event)
       }}
       onKeyDown={keyDown}

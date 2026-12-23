@@ -10,7 +10,7 @@ export default function Removable() {
       <TagGroup aria-label="Customer tags" onRemove={(id) => setTags((all) => all.filter((tag) => tag !== id))} labels={{ empty: 'No tags yet' }}>
         {tags.map((tag) => <Tag key={tag} id={tag}>{tag}</Tag>)}
       </TagGroup>
-      <p className="text-small text-fg-muted">Tab in, use ← → and Delete; or click a ×.</p>
+      <p className="text-small text-fg-muted">Tab in, use ← → and Delete; or press a ×.</p>
       {tags.length < start.length && <Button variant="outline" size="sm" onClick={() => setTags(start)}>Reset</Button>}
     </div>
   )

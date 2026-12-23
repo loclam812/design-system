@@ -43,7 +43,7 @@ Table fits partly, so the first hard cell is "a new piece or a Table".
 | loading | events arrive | the latest page of events, grouped by day, newest first |
 | loading | the request fails | an inline error with Retry in place of the list |
 | loaded | nothing has happened yet | EmptyState "No activity yet" |
-| loaded, more exist | Show older | older events load below; the button shows loading, then moves down or disappears |
+| loaded, more exist | Show older | older events load below; the button shows loading, then moves down or disappears; focus moves to the first older event, unless it has left the timeline |
 | loaded | Show older fails | the loaded events stay; the button turns into an inline error with Retry |
 | a long note | Show more | the note expands in place; Show less collapses it |
 | loaded | a new event happens (the person saves a change) | it appears at the top under Today |

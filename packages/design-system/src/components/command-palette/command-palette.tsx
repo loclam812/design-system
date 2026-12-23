@@ -1,7 +1,7 @@
 import { Command, defaultFilter, useCommandState } from 'cmdk'
 import { Search } from 'lucide-react'
 import { Dialog as DialogPrimitive } from 'radix-ui'
-import { type ComponentProps, createContext, type KeyboardEvent as ReactKeyboardEvent, type ReactNode, useCallback, useContext, useEffect, useState } from 'react'
+import { type ComponentProps, createContext, type KeyboardEvent as ReactKeyboardEvent, type ReactNode, useCallback, useContext, useEffect, useRef, useState } from 'react'
 import { cn } from '../../lib/cn.js'
 import { focusRing } from '../../lib/focus.js'
 import { dialogMotion } from '../../lib/motion.js'
@@ -63,15 +63,17 @@ function Empty({ tryAnother, noResults }: { tryAnother?: string; noResults?: (qu
  * - Groups in this order: Recent, Pages, Records, Actions. With an empty query, show up to 5 Recent items and a few suggested Actions; give a group at most 8 items and let the list scroll.
  * - Records from a server go in a `remote` group, which the palette does not filter: fetch on `onQueryChange`, set `loading` while it runs, and show CommandLoading, then the items or a CommandError with Retry.
  * - Choosing an item closes the palette, then runs it. An action that needs a confirm or more input opens the product's AlertDialog or Dialog after the palette closes; there are no nested pages.
+ * - A dialog opened from here has no Trigger of its own: send focus back with `onCloseAutoFocus` on its content.
  * - Below 640px the palette fills the width at the top of the screen, with Cancel.
  * - A `shortcut` on an item is a hint only; the product binds the key itself.
  * - Words come in `labels` (tryAnother, cancel, noResults).
- * - Accessibility: A modal dialog named by `label` (a visually hidden title); focus lands in the search field on open and Esc closes it. The trigger is named by its visible text and names its shortcut with `aria-keyshortcuts`, the ⌘K hint hidden from assistive tech; arrow keys and typing move the highlight, which the search names through `aria-activedescendant`, and Enter runs the item. Loading and error rows of a remote group are `status` text.
+ * - Accessibility: A modal dialog named by `label` (a visually hidden title); focus lands in the search field on open; Esc closes it and focus returns to where it was, unless a dialog the chosen item opened has taken it, or the item moved it from an effect or a timeout; `autoFocus` and a `focus()` call directly in `onSelect` are pulled back, because focus is still trapped then. The trigger is named by its visible text and names its shortcut with `aria-keyshortcuts`, the ⌘K hint hidden from assistive tech; arrow keys and typing move the highlight, which the search names through `aria-activedescendant`, and Enter runs the item. Loading and error rows of a remote group are `status` text.
  */
 export function CommandPalette({ open, onOpenChange, onQueryChange, loading = false, shortcut = true, placeholder = 'Search pages, records and actions', label = 'Command palette', labels, children }: CommandPaletteProps) {
   const [search, setSearch] = useState('')
   const [remoteItems, setRemoteItems] = useState(0)
   const container = usePortalContainer()
+  const opener = useRef<HTMLElement | null>(null)
   const countRemote = useCallback((change: number) => setRemoteItems((count) => count + change), [])
 
   useEffect(() => {
@@ -108,6 +110,12 @@ export function CommandPalette({ open, onOpenChange, onQueryChange, loading = fa
         <DialogPrimitive.Content
           data-slot="command-palette"
           aria-describedby={undefined}
+          // No Dialog.Trigger here, so Radix has nowhere to send focus back to.
+          onOpenAutoFocus={() => { opener.current = document.activeElement as HTMLElement | null }}
+          onCloseAutoFocus={(event) => {
+            event.preventDefault()
+            if (!document.activeElement || document.activeElement === document.body) opener.current?.focus()
+          }}
           className={cn(
             'fixed left-1/2 top-[12vh] z-50 flex max-h-[76vh] w-[calc(100%-2rem)] max-w-[560px] -translate-x-1/2 flex-col overflow-hidden rounded-lg border border-border bg-surface text-fg shadow-lg',
             dialogMotion,
@@ -172,7 +180,7 @@ export interface CommandItemProps extends Omit<ComponentProps<typeof Command.Ite
   meta?: ReactNode
   /** A hint such as "⌘N"; the product binds the key itself. */
   shortcut?: string
-  /** Runs after the palette has closed. */
+  /** Runs as the palette closes, while focus is still trapped: to focus anything but a dialog, do it in an effect or a timeout, not with `autoFocus` or directly here. */
   onSelect?: () => void
 }
 
@@ -240,11 +248,15 @@ export interface CommandPaletteTriggerProps extends Omit<ComponentProps<'button'
 }
 
 /** The search field in the AppBar: a button that opens the palette and shows the platform's shortcut. */
-export function CommandPaletteTrigger({ placeholder = 'Search', controlKey = 'Ctrl', className, ...props }: CommandPaletteTriggerProps) {
+export function CommandPaletteTrigger({ placeholder = 'Search', controlKey = 'Ctrl', className, onClick, ...props }: CommandPaletteTriggerProps) {
   const [keys, setKeys] = useState(`${controlKey} K`)
   useEffect(() => setKeys(isMac() ? '⌘K' : `${controlKey} K`), [controlKey])
   return (
-    <button type="button" data-slot="command-palette-trigger" aria-keyshortcuts={keys === '⌘K' ? 'Meta+K' : 'Control+K'} className={cn(selectTriggerClasses, focusRing, 'w-full max-w-80 text-fg-muted', className)} {...props}>
+    <button type="button" data-slot="command-palette-trigger" aria-keyshortcuts={keys === '⌘K' ? 'Meta+K' : 'Control+K'} className={cn(selectTriggerClasses, focusRing, 'w-full max-w-80 text-fg-muted', className)} onClick={(event) => {
+      // Safari does not focus a clicked button, and the palette returns focus to whatever had it.
+      event.currentTarget.focus()
+      onClick?.(event)
+    }} {...props}>
       <span className="flex min-w-0 items-center gap-2">
         <Search className="size-4 shrink-0" aria-hidden />
         <span className="truncate">{placeholder}…</span>

@@ -7,6 +7,7 @@ import { UndescribedDiv } from '../../lib/undescribed-div.js'
 import { Button } from '../button/button.js'
 import { Spinner } from '../spinner/spinner.js'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '../tooltip/tooltip.js'
+import { useMergedRef } from '../../lib/merged-ref.js'
 
 export interface TreeViewItem {
   id: string
@@ -112,6 +113,9 @@ export function TreeView({
   empty,
   labels,
   className,
+  ref,
+  onKeyDown,
+  onFocus,
   ...props
 }: TreeViewProps) {
   const direction = useDirection()
@@ -257,6 +261,9 @@ export function TreeView({
     }
   }
 
+  // Stable, so React does not re-attach a consumer's callback ref on every render; its cleanup is passed back.
+  const setRoot = useMergedRef(rootRef, ref)
+
   if (items.length === 0) return <div data-slot="tree-view-empty" className={className}>{empty}</div>
 
   const loadingRow = rows.some((row) => row.kind === 'loading')
@@ -264,12 +271,16 @@ export function TreeView({
   return (
     <TooltipProvider>
       <div
-        ref={rootRef}
+        ref={setRoot}
         role="tree"
         data-slot="tree-view"
         aria-multiselectable={multiple || undefined}
-        onKeyDown={keyDown}
+        onKeyDown={(event) => {
+          onKeyDown?.(event)
+          if (!event.defaultPrevented) keyDown(event)
+        }}
         onFocus={(event) => {
+          onFocus?.(event)
           const id = (event.target as HTMLElement).dataset.rowId
           if (id) setFocusId(id)
         }}

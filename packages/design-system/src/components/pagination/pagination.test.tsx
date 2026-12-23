@@ -95,6 +95,20 @@ describe('Pagination', () => {
     expect(screen.getByLabelText('search')).toHaveFocus()
   })
 
+  it('leaves focus alone when a clicked page arrives after people moved on', async () => {
+    const tree = (page: number) => (
+      <>
+        <input aria-label="search" />
+        <Pagination page={page} pageCount={12} onPageChange={() => {}} />
+      </>
+    )
+    const { rerender } = render(tree(3))
+    await userEvent.click(screen.getByRole('button', { name: 'Next page' }))
+    await userEvent.click(screen.getByRole('textbox', { name: 'search' }))
+    rerender(tree(4))
+    expect(screen.getByRole('textbox', { name: 'search' })).toHaveFocus()
+  })
+
   it('keeps focus management when the consumer passes a ref', async () => {
     const ref = { current: null as HTMLElement | null }
     function WithRef() {

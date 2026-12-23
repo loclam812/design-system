@@ -1,6 +1,6 @@
 import { act, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { useState } from 'react'
+import { createRef, useState } from 'react'
 import { Timeline, type TimelineEvent } from './timeline.js'
 
 const now = new Date(2026, 11, 1, 15, 0)
@@ -231,5 +231,57 @@ describe('Timeline labels', () => {
     await user.click(screen.getByRole('button', { name: 'Mehr anzeigen' }))
     expect(screen.getByRole('button', { name: 'Weniger anzeigen' })).toBeInTheDocument()
     scrollHeight.mockRestore()
+  })
+})
+
+describe('Timeline focus and name', () => {
+  it('does not take focus from a control the person moved to while older events loaded', async () => {
+    const user = userEvent.setup()
+    const view = (shown: TimelineEvent[]) => (
+      <><button type="button">Elsewhere</button><Timeline aria-label="Activity" events={shown} now={now} onShowOlder={() => {}} /></>
+    )
+    const { rerender } = render(view(events.slice(1)))
+    await user.click(screen.getByRole('button', { name: 'Show older' }))
+    screen.getByRole('button', { name: 'Elsewhere' }).focus()
+    rerender(view(events))
+    expect(screen.getByRole('button', { name: 'Elsewhere' })).toHaveFocus()
+  })
+
+  it('gives aria-labelledby to the list, not the wrapper', () => {
+    render(<><h2 id="h">Activity</h2><Timeline aria-labelledby="h" events={events} now={now} /></>)
+    expect(screen.getByRole('list', { name: 'Activity' })).toBeInTheDocument()
+    expect(document.querySelector('[data-slot=timeline]')).not.toHaveAttribute('aria-labelledby')
+  })
+})
+
+describe('Timeline focus in a dialog', () => {
+  it('recovers focus that a dialog moved to itself when the button left', async () => {
+    const user = userEvent.setup()
+    const view = (shown: TimelineEvent[], done = false) => (
+      <div tabIndex={-1} role="dialog" aria-label="Panel"><Timeline aria-label="Activity" events={shown} now={now} onShowOlder={done ? undefined : () => {}} /></div>
+    )
+    const { rerender } = render(view(events.slice(1)))
+    await user.click(screen.getByRole('button', { name: 'Show older' }))
+    screen.getByRole('dialog').focus()
+    rerender(view(events, true))
+    expect(document.activeElement).toHaveAttribute('data-slot', 'timeline-event')
+    expect(document.activeElement).toHaveClass('focus-visible:ring-2')
+  })
+})
+
+describe('Timeline with a ref from its parent', () => {
+  it('still moves focus to the first older event, and fills the ref', async () => {
+    const user = userEvent.setup()
+    const ref = createRef<HTMLDivElement>()
+    const latest = events.slice(1)
+    function Paged() {
+      const [shown, setShown] = useState(latest)
+      const done = shown.length > latest.length
+      return <Timeline ref={ref} aria-label="Activity" events={shown} now={now} onShowOlder={done ? undefined : () => setShown([...latest, ...events.slice(0, 1)])} />
+    }
+    render(<Paged />)
+    await user.click(screen.getByRole('button', { name: 'Show older' }))
+    expect(document.activeElement).toHaveAttribute('data-slot', 'timeline-event')
+    expect(ref.current).toHaveAttribute('data-slot', 'timeline')
   })
 })

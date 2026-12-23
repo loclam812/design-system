@@ -6,6 +6,7 @@ import { dayLabel, timeOfDay } from '../../lib/time-labels.js'
 import { Button } from '../button/button.js'
 import { EmptyState } from '../empty-state/empty-state.js'
 import { Skeleton } from '../skeleton/skeleton.js'
+import { useMergedRef } from '../../lib/merged-ref.js'
 
 export interface TimelineEvent {
   id: string
@@ -90,14 +91,15 @@ function Note({ children, labels }: { children: ReactNode; labels?: TimelineLabe
  * - Newest first, always; the timeline sorts what it is given. Day headings say Today, Yesterday, then the date; each event shows its time of day.
  * - Each event is one sentence in `title`, with the person who did it first in `<strong>`; a system event names no person. Add `change` (from → to), `badge` (the status it set) or `note`, never more than one.
  * - Notes show three lines, then Show more.
- * - Pass about 20 events, then `onShowOlder` appends the next page; set `showingOlder` while it loads and `olderError` when it fails. Focus moves to the first older event once it loads.
+ * - Pass about 20 events, then `onShowOlder` appends the next page; set `showingOlder` while it loads and `olderError` when it fails. Focus moves to the first older event once it loads, unless focus has left the timeline.
  * - Loading, error and empty are built in (`loading`, `error` with `onRetry`, no events); do not wrap it in another EmptyState.
  * - Words come in `labels` (loading, error, retry, emptyTitle, emptyDescription, showOlder, olderError, showMore, showLess).
- * - Accessibility: An `ol` named by `aria-label` of day groups, each with a nested `ol` of events; an event is an `article` with a `time` element (`dateTime`), and its marker is hidden from assistive tech; a long note's Show more is a button with `aria-expanded` and `aria-controls`; Show older is `loading` while it fetches and, when it brings events, focus moves to the first new one so it survives the button leaving; loading, error and a failed older page are `role="status"`, and the error has a Retry button.
+ * - Accessibility: An `ol` named by `aria-label` or `aria-labelledby`, of day groups, each with a nested `ol` of events; an event is an `article` with a `time` element (`dateTime`), and its marker is hidden from assistive tech; a long note's Show more is a button with `aria-expanded` and `aria-controls`; Show older is `loading` while it fetches and, when it brings events, focus moves to the first new one so it survives the button leaving, unless focus has left the timeline; loading, error and a failed older page are `role="status"`, and the error has a Retry button.
  */
-export function Timeline({ events, loading, error, onRetry, onShowOlder, showingOlder, olderError, locale, now = new Date(), labels, className, 'aria-label': label, ...props }: TimelineProps) {
+export function Timeline({ events, loading, error, onRetry, onShowOlder, showingOlder, olderError, locale, now = new Date(), labels, className, 'aria-label': label, 'aria-labelledby': labelledBy, ref, ...props }: TimelineProps) {
   const time = timeOfDay(locale)
   const rootRef = useRef<HTMLDivElement>(null)
+  const setRoot = useMergedRef(rootRef, ref)
   const loadedBefore = useRef<Set<string> | null>(null)
   const wasLoadingOlder = useRef(false)
   const sorted = [...events].sort((a, b) => b.at.getTime() - a.at.getTime())
@@ -114,6 +116,10 @@ export function Timeline({ events, loading, error, onRetry, onShowOlder, showing
       return
     }
     loadedBefore.current = null
+    const active = document.activeElement
+    const root = rootRef.current
+    // A focus trap moves focus to an ancestor when the button leaves; that is not the person moving on.
+    if (active && !active.contains(root) && !root?.contains(active)) return
     const target = rootRef.current?.querySelectorAll<HTMLElement>('[data-slot=timeline-event]')[index]
     target?.setAttribute('tabindex', '-1')
     target?.focus()
@@ -155,8 +161,8 @@ export function Timeline({ events, loading, error, onRetry, onShowOlder, showing
   }, [])
 
   return (
-    <div ref={rootRef} data-slot="timeline" className={cn('@container grid w-full gap-4', className)} {...props}>
-      <ol aria-label={label} className="grid list-none gap-4 p-0">
+    <div ref={setRoot} data-slot="timeline" className={cn('@container grid w-full gap-4', className)} {...props}>
+      <ol aria-label={label} aria-labelledby={labelledBy} className="grid list-none gap-4 p-0">
         {groups.map((group) => (
           <li key={group.key} className="grid gap-2">
             <p data-slot="timeline-day" className="text-caption font-medium text-fg-muted">{group.label}</p>
@@ -172,7 +178,7 @@ export function Timeline({ events, loading, error, onRetry, onShowOlder, showing
                       </span>
                       {!last && <span className="absolute inset-y-0 top-6 w-px bg-border" />}
                     </span>
-                    <article data-slot="timeline-event" className={cn('flex min-w-0 justify-between gap-x-4 gap-y-0.5 text-body @max-[480px]:flex-col', !last && 'pb-4')}>
+                    <article data-slot="timeline-event" className={cn('flex min-w-0 justify-between gap-x-4 gap-y-0.5 text-body @max-[480px]:flex-col', focusRing, !last && 'pb-4')}>
                       <div className="min-w-0">
                         <p className="[&_strong]:font-semibold">{event.title}</p>
                         {event.change && (

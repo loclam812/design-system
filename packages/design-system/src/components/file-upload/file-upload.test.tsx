@@ -1,6 +1,8 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { useState } from 'react'
 import { FileItem, FileList, FileUpload } from './file-upload.js'
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '../sheet/sheet.js'
 
 const file = (name: string, type: string, size = 10) => new File([new Uint8Array(size)], name, { type })
 
@@ -185,5 +187,154 @@ describe('FileUpload labels', () => {
     expect(onFiles).toHaveBeenLastCalledWith([], [{ file: exe, reason: 'Typ nicht erlaubt' }])
     fireEvent.drop(input.closest('label')!, { dataTransfer: { files: [big] } })
     expect(onFiles).toHaveBeenLastCalledWith([], [{ file: big, reason: 'Größer als 100 B' }])
+  })
+})
+
+describe('FileItem focus after removal', () => {
+  function Files({ names, state = 'done' }: { names: string[]; state?: 'done' | 'uploading' }) {
+    const [files, setFiles] = useState(names)
+    const drop = (name: string) => () => setFiles((all) => all.filter((item) => item !== name))
+    return (
+      <>
+        <FileUpload label="Upload scans" onFiles={() => {}} />
+        {files.length > 0 && (
+          <FileList>
+            {files.map((name) => <FileItem key={name} name={name} state={state} onRemove={drop(name)} onCancel={drop(name)} />)}
+          </FileList>
+        )}
+      </>
+    )
+  }
+
+  async function press(name: string) {
+    screen.getByRole('button', { name }).focus()
+    await userEvent.keyboard('{Enter}')
+  }
+
+  it('moves to the next file', async () => {
+    render(<Files names={['a.pdf', 'b.pdf', 'c.pdf']} />)
+    await press('Remove b.pdf')
+    expect(screen.getByRole('button', { name: 'Remove c.pdf' })).toHaveFocus()
+  })
+
+  it('moves to the previous file when the last one goes', async () => {
+    render(<Files names={['a.pdf', 'b.pdf']} />)
+    await press('Remove b.pdf')
+    expect(screen.getByRole('button', { name: 'Remove a.pdf' })).toHaveFocus()
+  })
+
+  it('moves to the drop zone when no file is left', async () => {
+    render(<Files names={['a.pdf']} state="uploading" />)
+    await press('Cancel upload of a.pdf')
+    expect(screen.getByLabelText('Upload scans browse')).toHaveFocus()
+  })
+
+  it('moves to a drop zone that replaces the list', async () => {
+    function Single() {
+      const [file, setFile] = useState(true)
+      return (
+        <div>
+          {file
+            ? <FileList><FileItem name="a.pdf" state="done" onRemove={() => setFile(false)} /></FileList>
+            : <FileUpload label="Upload scans" onFiles={() => {}} />}
+        </div>
+      )
+    }
+    render(<Single />)
+    await press('Remove a.pdf')
+    expect(screen.getByLabelText('Upload scans browse')).toHaveFocus()
+  })
+
+  it('moves to a drop zone that the removal enables', async () => {
+    function Limited() {
+      const [files, setFiles] = useState(['a.pdf'])
+      return (
+        <>
+          <FileUpload label="Upload scans" disabled={files.length >= 1} onFiles={() => {}} />
+          {files.length > 0 && <FileList><FileItem name="a.pdf" state="done" onRemove={() => setFiles([])} /></FileList>}
+        </>
+      )
+    }
+    render(<Limited />)
+    await press('Remove a.pdf')
+    expect(screen.getByLabelText('Upload scans browse')).toHaveFocus()
+  })
+
+  function TwoFields({ wrapped }: { wrapped: boolean }) {
+    const [file, setFile] = useState(true)
+    const list = <FileList><FileItem name="a.pdf" state="done" onRemove={() => setFile(false)} /></FileList>
+    return (
+      <div>
+        <FileUpload label="Upload photos" onFiles={() => {}} />
+        <FileUpload label="Upload scans" onFiles={() => {}} />
+        {file && (wrapped ? <section>{list}</section> : list)}
+      </div>
+    )
+  }
+
+  it.each([['on its own', false], ['inside a wrapper that leaves with it', true]])('moves to the drop zone before a list %s', async (_case, wrapped) => {
+    render(<TwoFields wrapped={wrapped} />)
+    await press('Remove a.pdf')
+    expect(screen.getByLabelText('Upload scans browse')).toHaveFocus()
+  })
+
+  it('moves to the replacing drop zone, not to another field', async () => {
+    function IdCard() {
+      const [back, setBack] = useState(true)
+      return (
+        <>
+          <div><FileUpload label="Upload front" onFiles={() => {}} /></div>
+          <div>
+            {back
+              ? <FileList><FileItem name="back.pdf" state="done" onRemove={() => setBack(false)} /></FileList>
+              : <FileUpload label="Upload back" onFiles={() => {}} />}
+          </div>
+        </>
+      )
+    }
+    render(<IdCard />)
+    await press('Remove back.pdf')
+    expect(screen.getByLabelText('Upload back browse')).toHaveFocus()
+  })
+
+  it('leaves focus alone when the removed file did not hold it', () => {
+    const view = (names: string[]) => (
+      <>
+        <FileList>{names.map((name) => <FileItem key={name} name={name} state="done" onRemove={() => {}} />)}</FileList>
+      </>
+    )
+    const { rerender } = render(view(['a.pdf', 'b.pdf']))
+    // From the body: React itself restores any other focused element after a commit.
+    rerender(view(['b.pdf']))
+    expect(document.body).toHaveFocus()
+  })
+})
+
+describe('FileItem focus after removal inside a focus trap', () => {
+  it('moves to the drop zone when the last file leaves a Sheet whose content changes with it', async () => {
+    function InSheet() {
+      const [files, setFiles] = useState(['a.pdf'])
+      return (
+        <Sheet open>
+          <SheetContent>
+            <SheetHeader>
+              <SheetTitle>Scans</SheetTitle>
+              <SheetDescription>Add the scans to send.</SheetDescription>
+            </SheetHeader>
+            {files.length > 0 && <p>Ready to send</p>}
+            <FileUpload label="Upload scans" onFiles={() => {}} />
+            {files.length > 0 && (
+              <FileList>
+                {files.map((name) => <FileItem key={name} name={name} state="done" onRemove={() => setFiles([])} />)}
+              </FileList>
+            )}
+          </SheetContent>
+        </Sheet>
+      )
+    }
+    render(<InSheet />)
+    screen.getByRole('button', { name: 'Remove a.pdf' }).focus()
+    await userEvent.keyboard('{Enter}')
+    expect(screen.getByLabelText('Upload scans browse')).toHaveFocus()
   })
 })

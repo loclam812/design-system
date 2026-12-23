@@ -1,6 +1,7 @@
 import { MoreHorizontal } from 'lucide-react'
-import { type ComponentProps, type KeyboardEvent, type RefObject, useRef, useState, useSyncExternalStore } from 'react'
+import { type ComponentProps, type KeyboardEvent, type RefObject, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { cn } from '../../lib/cn.js'
+import { focusRing } from '../../lib/focus.js'
 import { mergeLabels } from '../../lib/merge-labels.js'
 import { dayLabel, timeOfDay } from '../../lib/time-labels.js'
 import {
@@ -13,6 +14,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSepara
 import { EmptyState } from '../empty-state/empty-state.js'
 import { Textarea } from '../input/input.js'
 import { Skeleton } from '../skeleton/skeleton.js'
+import { useMergedRef } from '../../lib/merged-ref.js'
 
 export interface CommentAuthor {
   name: string
@@ -203,7 +205,7 @@ function Composer({ label, submitLabel, onSubmit, onCancel, autoFocus, inputRef,
  * - Only my comments get Edit and Delete. An edit marks the comment "(edited)"; a deleted comment with replies stays as "Comment deleted", without one it is removed.
  * - Show a sent comment at once with `status: 'sending'`; on failure set `status: 'failed'`, which offers Retry and Delete. Never drop what people typed.
  * - ⌘/Ctrl + Enter sends, Enter adds a line. Loading, error and empty are built in; do not wrap it in another EmptyState.
- * - Accessibility: Comments are an `ol` named by `aria-label`, each an `article` with the author and a `time`, replies in a nested list, avatars hidden from assistive tech; the composer is a textarea named "Write a comment", "Reply to <name>" or the edit label (all from `labels`), where ⌘/Ctrl + Enter sends and Escape cancels a reply or edit; focus moves into the box when a reply or edit opens, back to the Reply link or actions button when it closes, and to the composer after a send or a confirmed or cancelled delete; delete and discard ask in an `alertdialog`; loading and error are `role="status"`. A failed send is announced politely: the sending text and the "Not sent" text share one `role="status"`; a sent comment is not announced.
+ * - Accessibility: Comments are an `ol` named by `aria-label` or `aria-labelledby`, each an `article` with the author and a `time`, replies in a nested list, avatars hidden from assistive tech; the composer is a textarea named "Write a comment", "Reply to <name>" or the edit label (all from `labels`), where ⌘/Ctrl + Enter sends and Escape cancels a reply or edit; focus moves into the box when a reply or edit opens, back to the Reply link or actions button when it closes, and to the composer after a send or a confirmed or cancelled delete; when a pressed button leaves, focus moves to a comment ("Show n more replies": the first reply it showed; Retry: that comment; the last Show earlier: the first comment), unless it has moved elsewhere; delete and discard ask in an `alertdialog`; loading and error are `role="status"`. A failed send is announced politely: the sending text and the "Not sent" text share one `role="status"`; a sent comment is not announced.
  */
 export function CommentThread({
   comments,
@@ -221,6 +223,8 @@ export function CommentThread({
   labels,
   className,
   'aria-label': label,
+  'aria-labelledby': labelledBy,
+  ref,
   ...props
 }: CommentThreadProps) {
   const [replyingTo, setReplyingTo] = useState<string>()
@@ -229,17 +233,33 @@ export function CommentThread({
   const [deletingId, setDeletingId] = useState<string>()
   const [expanded, setExpanded] = useState<string[]>([])
   const rootRef = useRef<HTMLDivElement>(null)
+  const setRoot = useMergedRef(rootRef, ref)
   const composerRef = useRef<HTMLTextAreaElement>(null)
   const replyRef = useRef<HTMLTextAreaElement>(null)
   const menuChosen = useRef(false)
   const drafts = useRef<Record<string, string>>({})
   const lastReplyTo = useRef<string | undefined>(undefined)
+  const leaving = useRef<{ button: Element; next: string } | null>(null)
   const time = timeOfDay(locale)
   const words = mergeLabels(defaultLabels, labels)
   const mac = useSyncExternalStore(subscribeNever, isMac, () => false)
   const sendHint = words.sendHint(mac ? '⌘' : words.ctrl)
 
   const focusIn = (selector: string) => rootRef.current?.querySelector<HTMLElement>(selector)?.focus()
+
+  // A pressed button that leaves (more replies, Retry, the last Show earlier) drops focus to the body; the comment takes it.
+  useEffect(() => {
+    const pending = leaving.current
+    if (!pending || pending.button.isConnected) return
+    leaving.current = null
+    // The body, or a focus trap's container: anything that does not hold the thread was not the person moving on.
+    if (!document.activeElement?.contains(rootRef.current)) return
+    const comment = rootRef.current?.querySelector<HTMLElement>(pending.next)
+    comment?.setAttribute('tabindex', '-1')
+    comment?.focus()
+  })
+
+  const commentSelector = (id: string) => `[data-comment-id="${CSS.escape(id)}"]`
 
   function closeReply() {
     const id = replyingTo ?? lastReplyTo.current
@@ -281,7 +301,7 @@ export function CommentThread({
     const shown = open ? replies : replies.slice(0, repliesShown)
     return (
       <li key={comment.id}>
-        <article data-slot="comment" className="grid gap-1">
+        <article data-slot="comment" data-comment-id={comment.id} className={cn('grid gap-1', focusRing)}>
           <div className="flex min-h-7 items-center gap-2">
             {comment.deleted ? (
               <span className="text-small italic text-fg-muted">{words.deleted}</span>
@@ -353,7 +373,7 @@ export function CommentThread({
               )}
               {comment.status === 'failed' && (
                 <div className="flex gap-2">
-                  {onRetry && <Button variant="outline" size="sm" onClick={() => onRetry(comment.id)}>{words.retry}</Button>}
+                  {onRetry && <Button variant="outline" size="sm" onClick={(event) => { leaving.current = { button: event.currentTarget, next: commentSelector(comment.id) }; onRetry(comment.id) }}>{words.retry}</Button>}
                   {onDelete && <Button variant="ghost" size="sm" onClick={() => setDeletingId(comment.id)}>{words.delete}</Button>}
                 </div>
               )}
@@ -367,7 +387,14 @@ export function CommentThread({
               {shown.map((reply) => renderComment(reply, true))}
               {replies.length > shown.length && (
                 <li>
-                  <Button variant="link" onClick={() => setExpanded([...expanded, comment.id])} className="text-small">
+                  <Button
+                    variant="link"
+                    onClick={(event) => {
+                      leaving.current = { button: event.currentTarget, next: commentSelector(replies[shown.length]!.id) }
+                      setExpanded([...expanded, comment.id])
+                    }}
+                    className="text-small"
+                  >
                     {words.showMoreReplies(replies.length - shown.length)}
                   </Button>
                 </li>
@@ -399,14 +426,14 @@ export function CommentThread({
   }
 
   return (
-    <div ref={rootRef} data-slot="comment-thread" className={cn('@container grid w-full gap-4', className)} {...props}>
+    <div ref={setRoot} data-slot="comment-thread" className={cn('@container grid w-full gap-4', className)} {...props}>
       {onShowEarlier && comments.length > 0 && (
-        <Button variant="outline" size="sm" className="justify-self-start" loading={showingEarlier} onClick={onShowEarlier}>{words.showEarlier}</Button>
+        <Button variant="outline" size="sm" className="justify-self-start" loading={showingEarlier} onClick={(event) => { leaving.current = { button: event.currentTarget, next: '[data-slot=comment]' }; onShowEarlier() }}>{words.showEarlier}</Button>
       )}
       {comments.length === 0 ? (
         <EmptyState title={words.emptyTitle} description={words.emptyDescription} />
       ) : (
-        <ol aria-label={label} className="grid list-none gap-5 p-0">{comments.map((comment) => renderComment(comment, false))}</ol>
+        <ol aria-label={label} aria-labelledby={labelledBy} className="grid list-none gap-5 p-0">{comments.map((comment) => renderComment(comment, false))}</ol>
       )}
       <Composer label={words.writeComment} submitLabel={words.send} cancelLabel={words.cancel} sendHint={sendHint} inputRef={composerRef} onSubmit={(body) => onSend(body)} />
 

@@ -83,7 +83,7 @@ export function Button({ className, variant, size, iconOnly, asChild = false, lo
   const showSpinner = loading && variant !== 'link'
   const classes = cn(buttonVariants({ variant, size, iconOnly }), showSpinner && 'relative', className)
   if (asChild) {
-    return <Slot.Root data-slot="button" className={classes} {...props}>{children}</Slot.Root>
+    return <Slot.Root data-slot="button" className={classes} onClick={onClick} onPointerDown={onPointerDown} onKeyDown={onKeyDown} {...props}>{children}</Slot.Root>
   }
   return (
     <button

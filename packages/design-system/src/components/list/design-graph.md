@@ -51,7 +51,7 @@ SplitList fits partly, so the first hard cell is "a new piece or SplitList".
 | any item | pointer over / press | hover and pressed fills; a selected item keeps its fill on hover |
 | an item | removed by the product | fades out (exit token); focus moves to the next item, else the previous, else the empty state |
 | loading | items arrive | skeleton rows give way to the items |
-| more exist | Show more | the next items append; the button shows loading |
+| more exist | Show more | the next items append; the button shows loading; focus moves to the first new item, unless it has left the list or sits on a row |
 | list | no items | EmptyState |
 | disabled item | any | no change; skipped by the arrow keys |
 

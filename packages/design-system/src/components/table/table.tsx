@@ -19,6 +19,7 @@ export type TableProps = ComponentProps<'div'> & {
  * - Selecting rows swaps the toolbar for bulk actions in the same slot (TableToolbar), so the table never moves.
  * - The header stays visible while the body scrolls (`stickyHeader` with `maxHeight`).
  * - Row actions sit in the last column behind a ⋯ menu.
+ * - After a row is removed, the page moves focus to the next row's first control, else the previous row's, else the TableEmpty action or the table region; the menu or dialog trigger it would return to left with the row.
  * - Amounts, counts and other numbers: `numeric` on the TableHead and on its TableCells, so the column and its header align right.
  * - Filters above the table: a FilterBar in ListLayout's `toolbar`; it folds its filters into "Filters (n)" below 480px.
  * - The wrapper scrolls, so it is a focusable region that needs an accessible name (`aria-label` or `aria-labelledby`).

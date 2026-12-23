@@ -125,7 +125,7 @@ export interface FilterBarProps extends Omit<ComponentProps<'div'>, 'children'> 
  * - The count stays in ListLayout's `summary`; pass `results` for the Sheet's "Show n results". No match: a TableEmpty with Clear filters.
  * - A filter whose options come from a server takes `loading`, and `error` with `onRetry`.
  * - Words come in `labels` (filters, clearAll, close, showResults); each filter takes its own `labels` (remove, search, loading, error, retry, noResults, selected, selectedOption, clear, chooseEndDate).
- * - Accessibility: the search is a `searchbox` named by `searchLabel`; each filter is a button that opens a popover and carries its value in its name ("Status: Shipped"), followed by a button named "Remove <label> filter" that returns focus to that trigger; Escape closes a popover; picked options are `aria-checked` and add "selected" for screen readers; loading and error rows are `role="status"`; Clear all moves focus to the search, or to the first filter or "Filters (n)" when there is none; below 480px the filters fold into a "Filters (n)" button that opens a Sheet dialog.
+ * - Accessibility: the search is a `searchbox` named by `searchLabel`; each filter is a button that opens a popover and carries its value in its name ("Status: Shipped"), followed by a button named "Remove <label> filter" that returns focus to that trigger; opening one focuses its search, or its list of options (named by the filter) when it has none, so ↑ ↓ and Enter pick; in a filter without a search, Tab moves only between the list and Clear and never leaves the popover; Escape closes a popover; picked options are `aria-checked` and add "selected" for screen readers; loading and error rows are `role="status"`; Clear all moves focus to the search, or to the first filter or "Filters (n)" when there is none; below 480px the filters fold into a "Filters (n)" button that opens a Sheet dialog.
  */
 export function FilterBar({
   children,
@@ -207,6 +207,9 @@ export function FilterBar({
   )
 }
 
+// cmdk only sees keys from inside its root, and a list without a search holds nothing Radix would focus by itself.
+const optionsTarget = (within: HTMLElement) => within.querySelector<HTMLElement>('[cmdk-input]') ?? within.querySelector<HTMLElement>('[cmdk-list]')
+
 interface FilterTriggerProps {
   label: string
   summary: string
@@ -257,7 +260,18 @@ function FilterTrigger({ label, summary, open, onOpenChange, onRemove, removeLab
           </button>
         )}
       </span>
-      <PopoverContent align="start" className={contentClassName}>{children}</PopoverContent>
+      <PopoverContent
+        align="start"
+        className={contentClassName}
+        onOpenAutoFocus={(event) => {
+          const target = optionsTarget(event.currentTarget as HTMLElement)
+          if (!target) return
+          event.preventDefault()
+          target.focus()
+        }}
+      >
+        {children}
+      </PopoverContent>
     </Popover>
   )
 }
@@ -267,7 +281,19 @@ function OptionsStatus({ loading, error, onRetry, words }: { loading?: boolean; 
   return (
     <div role="status" className="flex flex-wrap items-center gap-2 px-2 py-2 text-small text-fg-muted">
       {words.error}
-      {error && onRetry && <Button variant="outline" size="sm" onClick={onRetry}>{words.retry}</Button>}
+      {error && onRetry && (
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={(event) => {
+            // Retry unmounts; the popover holds focus until the options arrive.
+            event.currentTarget.closest<HTMLElement>('[data-slot=popover-content]')?.focus()
+            onRetry()
+          }}
+        >
+          {words.retry}
+        </Button>
+      )}
     </div>
   )
 }
@@ -292,8 +318,25 @@ function OptionList({ label, options, picked, multiple, onToggle, onClear, words
   const searchable = options.length >= searchFrom
   const searchRef = useRef<HTMLInputElement>(null)
   const rootRef = useRef<HTMLDivElement>(null)
+  // Options that arrive after the popover opened: focus still waits on the popover itself.
+  useEffect(() => {
+    const popover = rootRef.current?.parentElement
+    if (popover && document.activeElement === popover) optionsTarget(popover)?.focus()
+  }, [])
   return (
-    <Command ref={rootRef} label={words.search(label)} filter={scoreLabel}>
+    <Command
+      ref={rootRef}
+      label={words.search(label)}
+      filter={scoreLabel}
+      onKeyDown={(event) => {
+        // A short list has nothing tabbable, so Tab would leave and close the popover.
+        if (searchable || event.key !== 'Tab') return
+        event.preventDefault()
+        const clear = event.currentTarget.querySelector('button')
+        const next = event.target === clear ? optionsTarget(event.currentTarget) : clear
+        next?.focus()
+      }}
+    >
       {searchable && (
         <Command.Input
           ref={searchRef}
@@ -303,7 +346,7 @@ function OptionList({ label, options, picked, multiple, onToggle, onClear, words
           className={cn('mb-1 h-control-sm w-full rounded-sm border border-border-strong bg-surface px-2 text-body placeholder:text-fg-muted', focusRing)}
         />
       )}
-      <Command.List className="max-h-60 overflow-y-auto">
+      <Command.List label={label} className={cn('max-h-60 overflow-y-auto rounded-sm', focusRing)}>
         <Command.Empty className="px-2 py-3 text-center text-small text-fg-muted">{words.noResults(query.trim())}</Command.Empty>
         {options.map((option) => {
           const isPicked = picked.includes(option.value)
@@ -327,7 +370,9 @@ function OptionList({ label, options, picked, multiple, onToggle, onClear, words
           <span>{words.selected(picked.length)}</span>
           <button
             type="button"
-            onKeyDown={(event) => event.stopPropagation()}
+            onKeyDown={(event) => {
+              if (event.key !== 'Tab') event.stopPropagation()
+            }}
             onClick={() => {
               // A short list has no search; the list itself takes the arrow keys.
               const target = searchRef.current ?? rootRef.current

@@ -1,4 +1,5 @@
 import { render, screen, within } from '@testing-library/react'
+import { createRef } from 'react'
 import { renderToString } from 'react-dom/server'
 import userEvent from '@testing-library/user-event'
 import { type Comment, CommentThread, type CommentThreadLabels } from './comment-thread.js'
@@ -311,5 +312,77 @@ describe('CommentThread', () => {
     setup({ comments: [] })
     platform.mockRestore()
     expect(screen.getByText('⌘ Enter to send')).toBeInTheDocument()
+  })
+})
+
+describe('CommentThread focus and name', () => {
+  it('gives aria-labelledby to the list, not the wrapper', () => {
+    render(<><h2 id="h">Discussion</h2><CommentThread aria-labelledby="h" comments={thread} onSend={() => {}} now={now} /></>)
+    expect(screen.getByRole('list', { name: 'Discussion' })).toBeInTheDocument()
+    expect(document.querySelector('[data-slot=comment-thread]')).not.toHaveAttribute('aria-labelledby')
+  })
+
+  it('moves focus to the first newly shown reply after "Show n more replies"', async () => {
+    const { user } = setup({ comments: [{ ...thread[0]!, replies: replies(4) }] })
+    screen.getByRole('button', { name: 'Show 2 more replies' }).focus()
+    await user.keyboard('{Enter}')
+    expect(screen.getByText('Reply 3').closest('article')).toHaveFocus()
+  })
+
+  const failed: Comment = { id: 's2', author: me, mine: true, at: now, body: 'Lost', status: 'failed' }
+  const view = (comments: Comment[], onShowEarlier?: () => void) => (
+    <><button type="button">Elsewhere</button><CommentThread aria-label="Discussion" comments={comments} now={now} onSend={() => {}} onRetry={() => {}} onShowEarlier={onShowEarlier} /></>
+  )
+
+  it('moves focus to the comment when Retry leaves', async () => {
+    const user = userEvent.setup()
+    const { rerender } = render(view([...thread, failed]))
+    await user.click(screen.getByRole('button', { name: 'Retry' }))
+    rerender(view([...thread, { ...failed, status: 'sending' }]))
+    expect(screen.getByText('Lost').closest('article')).toHaveFocus()
+  })
+
+  it('moves focus to the first comment when Show earlier leaves after the last page', async () => {
+    const user = userEvent.setup()
+    const { rerender } = render(view([thread[1]!], () => {}))
+    await user.click(screen.getByRole('button', { name: 'Show earlier comments' }))
+    rerender(view(thread))
+    expect(screen.getByText('The refund needs the order number.').closest('article')).toHaveFocus()
+  })
+
+  it('does not take focus from a control the person moved to before Show earlier left', async () => {
+    const user = userEvent.setup()
+    const { rerender } = render(view([thread[1]!], () => {}))
+    await user.click(screen.getByRole('button', { name: 'Show earlier comments' }))
+    screen.getByRole('button', { name: 'Elsewhere' }).focus()
+    rerender(view(thread))
+    expect(screen.getByRole('button', { name: 'Elsewhere' })).toHaveFocus()
+  })
+})
+
+describe('CommentThread focus in a dialog', () => {
+  it('recovers focus that a dialog moved to itself when Show earlier left', async () => {
+    const user = userEvent.setup()
+    const view = (comments: Comment[], onShowEarlier?: () => void) => (
+      <div tabIndex={-1} role="dialog" aria-label="Panel"><CommentThread aria-label="Discussion" comments={comments} now={now} onSend={() => {}} onShowEarlier={onShowEarlier} /></div>
+    )
+    const { rerender } = render(view([thread[1]!], () => {}))
+    await user.click(screen.getByRole('button', { name: 'Show earlier comments' }))
+    screen.getByRole('dialog').focus()
+    rerender(view(thread))
+    const first = screen.getByText('The refund needs the order number.').closest('article')
+    expect(first).toHaveFocus()
+    expect(first).toHaveClass('focus-visible:ring-2')
+  })
+})
+
+describe('CommentThread with a ref from its parent', () => {
+  it('still moves focus to the first newly shown reply, and fills the ref', async () => {
+    const ref = createRef<HTMLDivElement>()
+    const { user } = setup({ ref, comments: [{ ...thread[0]!, replies: replies(4) }] })
+    screen.getByRole('button', { name: 'Show 2 more replies' }).focus()
+    await user.keyboard('{Enter}')
+    expect(screen.getByText('Reply 3').closest('article')).toHaveFocus()
+    expect(ref.current).toHaveAttribute('data-slot', 'comment-thread')
   })
 })

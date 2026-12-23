@@ -37,7 +37,7 @@ export interface PaginationProps extends Omit<ComponentProps<'nav'>, 'onChange'>
  * - Expects 1 <= page <= pageCount.
  * - In right-to-left (inside DirectionProvider) the previous and next chevrons mirror.
  * - Words come in `labels` (navigation, previousPage, nextPage, page, count).
- * - Focus stays on the clicked control after re-render; if that control becomes disabled, focus moves to the current page.
+ * - Focus stays on the clicked control after re-render; if that control becomes disabled or goes away, focus moves to the current page. A page that arrives after focus moved to another control leaves it there.
  * - Accessibility: a `nav` named "Pagination" (`labels.navigation`) of buttons named "Previous page", "Next page" and "Page n", each a Tab stop; the current page is `aria-current="page"`; an unavailable Previous or Next is `disabled`; the "…" gaps are hidden; focus stays on the clicked control after a page change, or moves to the current page when that control becomes disabled; the page count (`showCount`) is a polite live region, so a page change is announced.
  */
 export function Pagination({ ref, page, pageCount, onPageChange, showCount = false, labels, className, ...props }: PaginationProps) {
@@ -50,7 +50,9 @@ export function Pagination({ ref, page, pageCount, onPageChange, showCount = fal
     if (wanted !== page) return
     const active = document.activeElement as HTMLButtonElement | null
     const nav = navRef.current
-    if (nav && !(nav.contains(active) && !active?.disabled)) {
+    // The page can arrive late, after people have moved on: only rescue focus that was lost.
+    const lost = !active || active === document.body || (nav?.contains(active) && active.disabled)
+    if (nav && lost) {
       nav.querySelector<HTMLElement>('[aria-current="page"]')?.focus()
     }
   }, [page])

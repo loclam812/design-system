@@ -4,15 +4,16 @@ import {
   DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuTrigger,
 } from 'baseplate-ui'
 import { MoreHorizontal, Pencil, Trash2 } from 'lucide-react'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 
 export default function Actions() {
   const [confirming, setConfirming] = useState(false)
+  const menuButton = useRef<HTMLButtonElement>(null)
   return (
     <>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button variant="ghost" iconOnly aria-label="Appointment actions"><MoreHorizontal aria-hidden /></Button>
+          <Button ref={menuButton} variant="ghost" iconOnly aria-label="Appointment actions"><MoreHorizontal aria-hidden /></Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent>
           <DropdownMenuLabel>Appointment</DropdownMenuLabel>
@@ -23,7 +24,8 @@ export default function Actions() {
         </DropdownMenuContent>
       </DropdownMenu>
       <AlertDialog open={confirming} onOpenChange={setConfirming}>
-        <AlertDialogContent>
+        {/* No AlertDialogTrigger, so send focus back to the menu button ourselves. */}
+        <AlertDialogContent onCloseAutoFocus={(event) => { event.preventDefault(); menuButton.current?.focus() }}>
           <AlertDialogHeader>
             <AlertDialogTitle>Cancel appointment?</AlertDialogTitle>
             <AlertDialogDescription>The patient will get a cancellation email. <strong>This can't be undone.</strong></AlertDialogDescription>

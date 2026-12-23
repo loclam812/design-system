@@ -10,6 +10,7 @@ const GOLDEN_RULES = [
   'No raw `button`, `input`, `select`, `textarea` or `table`; use the library components.',
   'Colours, spacing, radius and type come from the theme tokens below, never arbitrary values or hex.',
   'One primary action per view.',
+  'State is never carried by a fill or a shadow alone (forced colors removes both): a custom part gets a real border and `focusRing`, not a system colour.',
   'Signed-in pages render inside `AppShell`, whose main area is the `@container` the layouts respond to. The Auth layout sits outside it.',
   'Each page starts from a layout below.',
   'When no component fits, ask before building one.',

@@ -97,6 +97,8 @@ function normalize(items: TreeViewItem[], picked: Set<string>) {
  * - Opening turns the chevron and fades the children in; closing is instant.
  * - Each level indents 16px, 12px below 480px of the tree's own width (an `@container`, so give it a width). Long labels truncate and show the full label in a Tooltip.
  * - All words come in `labels` (loading, error, retry, expand, collapse). No drag and drop.
+ * - In forced colors (Windows contrast themes) the focus outline is drawn inside the row, so nothing clips or covers it.
+ * - In forced colors (Windows contrast themes) the selected row in single selection shows a Highlight bar at its start, GrayText when the row is disabled.
  * - Accessibility: `role="tree"` of `treeitem`s with `aria-level`, `aria-setsize`, `aria-posinset`, `aria-expanded` on parents, `aria-selected` (single) or `aria-checked` with `mixed` (multiple), and `aria-disabled`; name the tree with `aria-label` or `aria-labelledby` (required); one Tab stop, keys as above; the chevron, check box and icon are hidden from assistive tech; a loading row is a disabled treeitem, also announced by a polite `role="status"` beside the tree, and an error row is focusable with Retry on Enter; a truncated label also shows in a Tooltip on focus, which is not linked as a description, so the label is read once.
  */
 export function TreeView({

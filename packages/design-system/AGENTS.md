@@ -8,6 +8,7 @@ Build screens by composing these components and layouts. Never re-create them.
 - No raw `button`, `input`, `select`, `textarea` or `table`; use the library components.
 - Colours, spacing, radius and type come from the theme tokens below, never arbitrary values or hex.
 - One primary action per view.
+- State is never carried by a fill or a shadow alone (forced colors removes both): a custom part gets a real border and `focusRing`, not a system colour.
 - Signed-in pages render inside `AppShell`, whose main area is the `@container` the layouts respond to. The Auth layout sits outside it.
 - Each page starts from a layout below.
 - When no component fits, ask before building one.
@@ -79,6 +80,7 @@ Triggers an action. One primary per view; the rest secondary, outline or ghost.
 - A link (asChild) is never disabled or loading; render a Button without asChild for those states.
 - `variant="link"` is a text action inside a sentence or beside a field label ("Forgot password?"). To go to another page, use Link. It takes the sentence's size; `size` and `iconOnly` do not change it. Its hit area is 24px high.
 - The link variant never shows a spinner: `loading` only disables it. Confirm the action with a toast.
+- In forced colors (Windows contrast themes) primary and danger buttons have a 2px border; secondary, outline and ghost 1px.
 - Accessibility: A native `button`, so Tab reaches it and Enter or Space activates it; its text is its name, and an icon-only button needs an `aria-label`. While loading it stays focusable with `aria-busy` and `aria-disabled`, keeps its label as the name and hides the spinner from assistive tech.
 
 ### ButtonGroup
@@ -223,6 +225,7 @@ Pick exactly one option from a short, always-visible list.
 - The group needs a name: inside Field it is labelled by the field label, otherwise pass `aria-label` or `aria-labelledby`.
 - Accessibility: `role="radiogroup"` named by `aria-label`, `aria-labelledby` or the Field label; each item is a `radio` named by its `label` (a real `<label>`, so a click on it selects) and described by `description`; the arrow keys move focus and select, skipping disabled items.
 - **RadioGroupItem**: Pass `label` so the whole label is clickable, not only the dot. An optional muted `description` sits under the label, outside the `<label>`: clicking it does not select the item. With `label`, `className` styles the whole row; without it, the dot. Without `label`, name the item with `aria-label`.
+- **RadioGroupItem**: In forced colors (Windows contrast themes) the chosen item shows a filled dot, grey when disabled.
 
 ### Switch
 
@@ -234,6 +237,7 @@ Turns a setting on or off immediately.
 - If the change waits for Save, use a Checkbox instead.
 - While the change saves, set `loading`: the switch keeps focus but takes no input until it ends.
 - Mirrors in right-to-left when wrapped in DirectionProvider: the thumb travels toward the end of the line.
+- In forced colors (Windows contrast themes) an on switch fills its track; a disabled one is grey.
 - Accessibility: `role="switch"` with `aria-checked`, named by its label or `aria-label`; one Tab stop, and Space toggles it; `loading` sets `aria-busy` and `aria-disabled`, keeps focus, and ignores Space and clicks; the spinner is hidden from assistive tech; `disabled` takes it out of the Tab order.
 
 ### SegmentedControl
@@ -245,6 +249,7 @@ Switches between 2 to 5 views of the same content, with one always active.
 - SegmentedControl switches between 2 to 5 views of the same content (Day / Week / Month). It acts at once, with no Save.
 - More than 5 options, or a choice inside a form: use RadioGroup or Select.
 - It always has one active item: pass `value` or `defaultValue` (required by the type); clicking the active item does nothing.
+- In forced colors (Windows contrast themes) the active item is filled; when disabled it has a grey edge.
 - Accessibility: a `radiogroup` of `radio` items, one always checked, named by the `aria-label` or `aria-labelledby` you pass; the group is one Tab stop, the arrow keys move focus between items, and Space or Enter selects the focused one at once; a disabled item is skipped; the sliding thumb is hidden from assistive tech.
 
 ### ToggleGroup
@@ -254,6 +259,7 @@ A row of toggles where any number can be on, such as opening days.
 `dist/components/segmented-control/segmented-control.d.ts`
 
 - ToggleGroup turns several options on or off (opening days). Each button is independent.
+- In forced colors (Windows contrast themes) a pressed button is filled; when disabled it has a grey edge.
 - Accessibility: a `toolbar` (Radix renders `type="multiple"` as one) named by the `aria-label` you pass, of buttons each with `aria-pressed`; the group is one Tab stop, the arrow keys move focus between buttons, and Space or Enter toggles the focused one on its own.
 
 ### Select
@@ -264,6 +270,8 @@ Choose one option from a list that opens on demand.
 
 - Select for more than 5 options, RadioGroup for fewer.
 - The open list marks the current value with a check. Unavailable options stay in the list, disabled, with the reason.
+- In forced colors (Windows contrast themes) the open trigger keeps a focus outline while the list is open.
+- In forced colors (Windows contrast themes) the highlighted option has a Highlight outline inside; the check stays the mark for a chosen one.
 - Accessibility: A Radix `combobox` trigger opening a `listbox` of `option`s: Enter, Space or ↓ opens it, arrow keys move, Enter picks; disabled options stay listed and cannot be picked. `aria-invalid` and `aria-required` reach the trigger, which a Field label names.
 
 ### Slider
@@ -273,6 +281,7 @@ Pick a number or range by dragging, with keyboard steps.
 `dist/components/slider/slider.d.ts`
 
 - Slider only when an approximate value is fine, and the current value is always shown.
+- In forced colors (Windows contrast themes) the rail is outlined, the range is solid and a pressed thumb is filled.
 - Accessibility: each thumb is a `slider` with `aria-valuenow`, `aria-valuemin` and `aria-valuemax`, named by `thumbLabels`, `aria-label`, `aria-labelledby` or the Field label, and is its own Tab stop; the arrow keys change the value by `step`, and Home and End jump to the ends; `id`, `aria-describedby`, `aria-invalid` and `aria-required` sit on the thumb.
 
 ### Combobox
@@ -284,6 +293,8 @@ A searchable select for long or grouped lists.
 - Use when the list is long (more than about 10) or needs search. It holds one value; for several, use MultiSelect.
 - Controlled: once `value` has held a string, `undefined` means no pick and shows the placeholder.
 - Group headers for categories; ↑ ↓ and Enter work without a mouse.
+- In forced colors (Windows contrast themes) the open trigger keeps a focus outline until a part inside the popup shows keyboard focus.
+- In forced colors (Windows contrast themes) the highlighted option has a Highlight outline inside; the check stays the mark for a chosen one.
 - Accessibility: The trigger is a button with `role="combobox"` and `aria-expanded`, named by `aria-label` or a Field label; Enter or Space opens a popover (a `dialog` named like the search input) with a search input named by `searchLabel` and a `listbox` of `option`s; focus goes to the search on open and back to the trigger on close; ↑ ↓ and typing move the highlight, which the search names through `aria-activedescendant`, Enter picks it and Escape closes; while `loading` the trigger keeps focus, is `aria-busy` and `aria-disabled` and does not open; icons are hidden from assistive tech. The empty text is announced politely: it appears inside a `role="status"` that is already mounted.
 
 ### MultiSelect
@@ -299,6 +310,8 @@ Pick several values from a searchable list; the picks show as removable chips.
 - Free text only with `creatable` (tags): an "Add "…"" row appears when nothing matches exactly. Without it, values come only from `options`.
 - Words come in `labels` (remove, noResults, selectedOption, selected, more, upTo, add, clear).
 - Wrap it in FieldControl like any field; errors show under it (form validation rule).
+- In forced colors (Windows contrast themes) the open trigger keeps a focus outline until a part inside the popup shows keyboard focus.
+- In forced colors (Windows contrast themes) the highlighted option has a Highlight outline inside; the check stays the mark for a chosen one.
 - Accessibility: The trigger is a button with `role="combobox"` and `aria-expanded`, named by `aria-label` or a Field label; the chip × is a pointer shortcut hidden from assistive tech, so keyboard users remove with Backspace on the closed trigger or by unpicking in the list; Enter or Space opens a popover (a `dialog` named like the search input) with a search input and a `listbox` whose options carry `aria-checked` and the hidden text "selected" (`labels.selectedOption`); ↑ ↓ and typing move the highlight, which the search names through `aria-activedescendant`, Enter toggles it and the list stays open, Escape closes; focus goes to the search on open, back to the trigger on close and to the search after Clear; while `loading` the trigger keeps focus, is `aria-busy` and `aria-disabled` and does not open. "No results" is announced politely: it appears inside a `role="status"` that is already mounted; the selected count is not announced.
 
 ### DatePicker
@@ -313,6 +326,7 @@ Pick a single date from a popover calendar.
 - Clicking the selected day keeps it; there is no clear action. A product that needs one controls the picker and renders its own clear button that sets `value={null}` (the placeholder shows). `value={undefined}` means uncontrolled.
 - Uncontrolled use: pass `defaultValue`. Pass `name` to submit the value with a form.
 - For dates far from today (date of birth), pass `calendarProps={{ captionLayout: 'dropdown', startMonth, endMonth }}`.
+- In forced colors (Windows contrast themes) the open trigger keeps a focus outline until a part inside the popup shows keyboard focus.
 - Accessibility: The trigger is a `combobox` with `aria-haspopup="dialog"` and `aria-expanded`, named by its Field label and reading the chosen date; Enter opens the calendar, a dialog named by `placeholder`, with focus on the selected day, arrow keys move between days, and Esc or a pick closes it and returns focus to the trigger.
 
 ### DateRangePicker
@@ -326,6 +340,8 @@ Pick a start and end date, with quick presets.
 - The input shows the range in words, and asks for the end date while it is missing.
 - Values are local calendar dates; never serialise them with `toISOString()` (use `toLocalDateString`).
 - Closing the popover after only the start click leaves `{ from }` as the value; treat a missing `to` as incomplete.
+- In forced colors (Windows contrast themes) the open trigger keeps a focus outline until a part inside the popup shows keyboard focus.
+- In forced colors (Windows contrast themes) the preset that matches the range is filled.
 - Accessibility: the trigger is a `combobox` with `aria-haspopup="dialog"` and `aria-expanded`, named by `aria-label`, `aria-labelledby` or the Field label, and its text is the range in words; Enter or Space opens a popover with focus in the calendar, and Escape closes it and returns focus to the trigger; presets are buttons whose `aria-pressed` marks the matching range; the calendar icon is hidden.
 
 ### TimePicker
@@ -338,6 +354,8 @@ Pick a time from a list of slots, some of which can be unavailable.
 - Slot length comes from what is being booked (15 minutes in the demo).
 - Times use 24-hour format, tabular figures.
 - Arrow keys move between free slots (left and right by one, up and down by a row; ← → swap in right-to-left inside DirectionProvider), Home and End jump to the first and last free slot.
+- In forced colors (Windows contrast themes) the open trigger keeps a focus outline until a part inside the popup shows keyboard focus.
+- In forced colors (Windows contrast themes) the chosen slot is filled; a booked chosen one has a grey edge.
 - Accessibility: the trigger is a `combobox` with `aria-haspopup="dialog"` and `aria-expanded`, named by `aria-label`, `aria-labelledby` or the Field label; opening puts focus on the selected slot, else the first free one; the slots are a `listbox` named "Time slots" (`labels.slots`) of `option` buttons with `aria-selected`, one Tab stop; the arrow keys, Home and End move between free slots; a booked slot is `disabled`, named "09:00 booked" (`labels.booked`) and struck through, so it is not colour alone; Escape closes and returns focus to the trigger; the clock icon is hidden.
 
 ### Calendar
@@ -351,6 +369,8 @@ The month grid behind the date pickers, for single dates or ranges.
 - Selected values are local calendar dates (midnight in the user's time zone). Never serialise them with `toISOString()`; use `toLocalDateString` from date-picker.
 - Inside DirectionProvider in right-to-left, the grid, the arrow keys and the month chevrons mirror.
 - Today has a dot under the number (light on a filled day, dark inside a range), the selected day a primary fill, and days outside the month are muted.
+- In forced colors (Windows contrast themes) today keeps its dot, and the month and year dropdowns keep a focus outline.
+- In forced colors (Windows contrast themes) selected days are filled, a range as one band; an unavailable selected day has a grey edge.
 - Accessibility: A `grid` named by its month and year, each day a button named by its full date in the locale, with the visible number as a word ("Monday, October 26, 2026") so voice control can say it; the grid is one Tab stop, arrow keys move by day and week, Home moves to the start of the week and PageUp or PageDown to another month (arrows mirror in right-to-left); the previous and next month buttons are named and their chevrons are hidden from assistive tech.
 
 ### FileUpload
@@ -366,6 +386,7 @@ A drop zone with per-file progress rows for uploads.
 - Pass `multiple={false}` for a single file; extra dropped files are rejected with "Only one file".
 - Words come in `labels` (browse, onlyOneFile, typeNotAllowed, largerThan); `FileItem` takes its own `labels`.
 - Presentational: the product owns the upload and feeds `FileItem` the state.
+- In forced colors (Windows contrast themes) the drop zone keeps a focus outline.
 - Accessibility: a real, visually hidden `input[type=file]` inside the `<label>` that is the drop zone, so Tab focuses it and Enter or Space opens the picker (dropping is a pointer extra, the picker is the keyboard path); it is named by the headline, described by `hint` and `aria-describedby`, and marks `aria-invalid` from `invalid` or Field; the upload icon is hidden.
 - **FileItem**: Removing the row that holds focus moves it to the next row's button, else the previous one's, else the input of the nearest drop zone on the page, preferring one before the list; the product only unmounts the row.
 - **FileItem**: Give each row a stable `key`: a changed key remounts the row and moves focus to another file.
@@ -386,6 +407,7 @@ Where a person is in a flow of several screens: the full step list, or "Step n o
 - Only done steps can be chosen, through `onStepSelect`; values the person typed are kept when they go back.
 - A server error on the last step shows an Alert above its fields and keeps every value.
 - In another language, pass `labels` with its `nav`, `step` and `done` words (for example "Schritt 2 von 3"); never rebuild the text around it.
+- In forced colors (Windows contrast themes) a done connector looks like an open one, so only the markers show which steps are done.
 - Accessibility: A `nav` named by `labels.nav` holding an ordered list; the current step has `aria-current="step"`, done steps are buttons named "<step>, done" only with `onStepSelect`, and upcoming steps are plain text. Markers and connectors are hidden; the compact bar is a progress named "Step n of N"; a polite live region announces a step change after the first render.
 
 ### Progress
@@ -396,7 +418,9 @@ A bar for known progress, plus a Spinner for unknown waits.
 
 - Pass a value whenever the work can be measured (an upload, the steps of an import); `null` only while it cannot.
 - Under reduced motion an unknown amount shows a still bar in the middle.
+- In forced colors (Windows contrast themes) the bar has an outlined rail and a solid fill.
 - Accessibility: `role="progressbar"` with `aria-valuemin` 0, `aria-valuemax` and `aria-valuenow` (clamped to that range); `null` leaves `aria-valuenow` out, which reads as indeterminate; name it with `aria-label` or `aria-labelledby` (what is progressing); no keys and no focus, and changes are not announced, so the result goes to a Toast or a `role="status"` text.
+- **Spinner**: In forced colors (Windows contrast themes) the ring keeps its gap, so the turn can be seen.
 - **Spinner**: Accessibility: Decorative: `aria-hidden`, no role and no live region, so the caller announces the wait (`aria-busy` on the control, or a `role="status"` text).
 
 ### Form validation
@@ -446,6 +470,7 @@ Jump to a page, open a record or run an action by typing, from anywhere with ⌘
 - Below 640px the palette fills the width at the top of the screen, with Cancel.
 - A `shortcut` on an item is a hint only; the product binds the key itself.
 - Words come in `labels` (tryAnother, cancel, noResults).
+- In forced colors (Windows contrast themes) the highlighted command has a Highlight outline inside.
 - Accessibility: A modal dialog named by `label` (a visually hidden title); focus lands in the search field on open; Esc closes it and focus returns to where it was, unless a dialog the chosen item opened has taken it, or the item moved it from an effect or a timeout; `autoFocus` and a `focus()` call directly in `onSelect` are pulled back, because focus is still trapped then. The trigger is named by its visible text and names its shortcut with `aria-keyshortcuts`, the ⌘K hint hidden from assistive tech; arrow keys and typing move the highlight, which the search names through `aria-activedescendant`, and Enter runs the item. Loading and error rows of a remote group are `status` text.
 - **CommandError**: Words come in `labels` (retry).
 
@@ -521,6 +546,7 @@ A menu of actions or view options opened from a button.
 - The destructive item comes last, after a separator, in red (`variant="danger"`). It opens a confirm dialog.
 - A dialog opened from a menu item has no Trigger of its own: keep a ref on the menu button and focus it in `onCloseAutoFocus` on the dialog content (after `preventDefault()`).
 - Row actions: leave out an action that does not apply to the row, rather than disabling it, since keyboard users skip disabled items without knowing why. When no action applies, leave out the menu button.
+- In forced colors (Windows contrast themes) the highlighted item, the destructive one too, has a Highlight outline inside.
 - Accessibility: Radix `menu` opened from its trigger button: Enter opens, arrow keys move, Enter selects, Esc closes and returns focus to the trigger; checkbox items are `menuitemcheckbox`. Name an icon-only trigger with `aria-label`.
 
 ### Toaster
@@ -544,6 +570,8 @@ Switches between views of one object without leaving the page.
 
 - Switch between views of the same object. Never for the steps of a flow.
 - ← → move between tabs; Tab moves into the panel.
+- In forced colors (Windows contrast themes) the focus outline is drawn inside the tab, so nothing clips or covers it.
+- In forced colors (Windows contrast themes) only the active tab is underlined (in the disabled colour when it is disabled), over a line under the whole list.
 - Accessibility: Radix `tablist`, `tab` and `tabpanel`; the list is one Tab stop, ← → move between tabs (disabled ones are skipped) and Tab moves into the panel; the active tab has `aria-selected`.
 
 ### Link
@@ -584,6 +612,7 @@ Moves through long lists page by page, collapsing distant pages.
 - In right-to-left (inside DirectionProvider) the previous and next chevrons mirror.
 - Words come in `labels` (navigation, previousPage, nextPage, page, count).
 - Focus stays on the clicked control after re-render; if that control becomes disabled or goes away, focus moves to the current page. A page that arrives after focus moved to another control leaves it there.
+- In forced colors (Windows contrast themes) the current page is filled.
 - Accessibility: a `nav` named "Pagination" (`labels.navigation`) of buttons named "Previous page", "Next page" and "Page n", each a Tab stop; the current page is `aria-current="page"`; an unavailable Previous or Next is `disabled`; the "…" gaps are hidden; focus stays on the clicked control after a page change, or moves to the current page when that control becomes disabled; the page count (`showCount`) is a polite live region, so a page change is announced.
 
 ### NotificationCenter
@@ -599,6 +628,7 @@ A bell in the app bar with the unread count, opening a panel of notifications th
 - Newest first under day headings, with times like Timeline. Pass about 20, then `onShowOlder`.
 - Loading, error and "You're all caught up" are built in. New notifications update the counter; this piece shows no toast.
 - Words come in `labels` (bell, unread, markAllRead, loading, error, retry, emptyTitle, emptyDescription, showOlder).
+- In forced colors (Windows contrast themes) the unread dot is drawn in the text colour.
 - Accessibility: The bell is a button named "Notifications, N unread" with the exact count (the badge is hidden); the panel is a `dialog` labelled by its heading. Focus moves to the first notification on open and back to the bell on Esc; unread items start with hidden "Unread:" text; loading and error are `status` text.
 
 ### DescriptionList
@@ -661,6 +691,7 @@ Dense rows with sorting, selection and a bulk-action toolbar.
 - No results after a search or filter: a TableEmpty row holding an EmptyState, so the headers stay. Nothing yet (first use): an EmptyState in place of the table.
 - Row selection is the first column: TableSelectHead and TableSelectCell. The product keeps the selection; filtering to zero rows clears it.
 - A row that holds more (an order's line items) opens a TableDetailRow under it with a TableExpandCell; the detail spans every column. Child rows in the same columns (a tree table) are not supported.
+- In forced colors (Windows contrast themes) a selected row shows a Highlight bar at its start.
 - Accessibility: the wrapper is a focusable `region` named by `aria-label` or `aria-labelledby`, so Tab reaches it and the arrow keys scroll it, and the `table` inside has the same name; headers are `th scope="col"`, a sortable one holds a button and sets `aria-sort`; a selected row sets `aria-selected`; the select checkboxes are named ("Select all rows", "Select <row>"); the expand button names its row and sets `aria-expanded` and `aria-controls`, and a closed detail row is `hidden`; TableLoading adds a `role="status"` text; TableToolbar announces the selected count in a polite live region; sort and chevron icons are hidden.
 - **TableToolbar**: Words come in `labels` (selected: the count shown while rows are selected).
 
@@ -678,6 +709,7 @@ Narrows a list: a search, filters that show their value and a ×, and Clear all;
 - The count stays in ListLayout's `summary`; pass `results` for the Sheet's "Show n results". No match: a TableEmpty with Clear filters.
 - A filter whose options come from a server takes `loading`, and `error` with `onRetry`.
 - Words come in `labels` (filters, clearAll, close, showResults); each filter takes its own `labels` (remove, search, loading, error, retry, noResults, selected, selectedOption, clear, chooseEndDate).
+- In forced colors (Windows contrast themes) the highlighted option has a Highlight outline inside; the check stays the mark for a chosen one.
 - Accessibility: the search is a `searchbox` named by `searchLabel`; each filter is a button that opens a popover and carries its value in its name ("Status: Shipped"), followed by a button named "Remove <label> filter" that returns focus to that trigger; opening one focuses its search, or its list of options (named by the filter) when it has none, so ↑ ↓ and Enter pick; in a filter without a search, Tab moves only between the list and Clear and never leaves the popover; Escape closes a popover; picked options are `aria-checked` and add "selected" for screen readers; loading and error rows are `role="status"`; Clear all moves focus to the search, or to the first filter or "Filters (n)" when there is none; below 480px the filters fold into a "Filters (n)" button that opens a Sheet dialog.
 
 ### Timeline
@@ -726,6 +758,7 @@ A short stack of items to open, act on or pick: one Tab stop, arrow keys, and �
 - Pass about 20 items, then `onShowMore`; set `showingMore` while it loads. Focus moves to the first new item once it loads, unless it has moved on. A removed item fades out and focus moves to the next item, else the previous, else the empty state.
 - Loading shows skeleton rows; with no items it shows `empty` (an EmptyState).
 - It lays out by its own width (an `@container`), so give it a width: inside a shrink-to-fit parent (a centred grid cell) it would collapse.
+- In forced colors (Windows contrast themes) the selected row in single selection shows a Highlight bar at its start, GrayText when the row is disabled.
 - Accessibility: A list with selectable rows, links or actions is one Tab stop; ↑ ↓, Home and End move between rows; a static list has no Tab stop. A selectable list is a `listbox` named by `aria-label` or `aria-labelledby`, of `option`s with `aria-selected` (`aria-multiselectable` for several), and Space picks. The ⋯ menu button is named by `actionsLabel`; ← → move into and out of it. Show more is `loading` while it fetches and, when it brings items, focus moves to the first new one so it survives the button leaving (to the last item when the last page is empty), unless focus has left the list or sits on a row. Loading is `status` text.
 
 ### TreeView
@@ -741,6 +774,8 @@ Things that nest, to open, act on or pick: one Tab stop, arrow keys, children lo
 - Opening turns the chevron and fades the children in; closing is instant.
 - Each level indents 16px, 12px below 480px of the tree's own width (an `@container`, so give it a width). Long labels truncate and show the full label in a Tooltip.
 - All words come in `labels` (loading, error, retry, expand, collapse). No drag and drop.
+- In forced colors (Windows contrast themes) the focus outline is drawn inside the row, so nothing clips or covers it.
+- In forced colors (Windows contrast themes) the selected row in single selection shows a Highlight bar at its start, GrayText when the row is disabled.
 - Accessibility: `role="tree"` of `treeitem`s with `aria-level`, `aria-setsize`, `aria-posinset`, `aria-expanded` on parents, `aria-selected` (single) or `aria-checked` with `mixed` (multiple), and `aria-disabled`; name the tree with `aria-label` or `aria-labelledby` (required); one Tab stop, keys as above; the chevron, check box and icon are hidden from assistive tech; a loading row is a disabled treeitem, also announced by a polite `role="status"` beside the tree, and an error row is focusable with Retry on Enter; a truncated label also shows in a Tooltip on focus, which is not linked as a description, so the label is read once.
 
 ### Card
@@ -819,6 +854,7 @@ Collapsible sections for secondary detail.
 - For long, secondary content the user opens when needed.
 - Information people must not miss (a safety warning, a contract term) starts open and is never hidden behind a closed section: use `type="multiple"` and list it in `defaultValue`.
 - Several sections can be open at once: use `type="multiple"`.
+- In forced colors (Windows contrast themes) the focus outline is drawn inside the title, so nothing clips or covers it.
 - Accessibility: each title is a button inside a heading, with `aria-expanded` and `aria-controls`, and its open panel is a region named by the title; Tab reaches each title, Enter and Space open or close it, and the arrow keys, Home and End move focus between titles, skipping disabled ones; focus stays on the title; the chevron is hidden from assistive tech.
 
 ### Separator
@@ -840,6 +876,7 @@ A bounded region that scrolls and stays keyboard reachable.
 - A ScrollArea bounds a list inside a panel. The main page content never gets a second scrollbar.
 - A scrollable region is focusable, so it scrolls with the keyboard; give it an accessible name.
 - Set the height on the root (for example `className="max-h-42"`).
+- In forced colors (Windows contrast themes) the scrollbar thumb stays visible.
 - Accessibility: The viewport is a focusable `region` (a Tab stop, so the keyboard can scroll it) named by the required `aria-label` or `aria-labelledby`.
 
 ### Skeleton
@@ -884,6 +921,8 @@ The application frame: side navigation, app bar and a responsive drawer.
 - **SideNav**: Words come in `labels` (main).
 - **SideNavItem**: One item per main section, with an icon. The item of the current section is `active`.
 - **SideNavItem**: Pass `asChild` with the router's link so navigation stays client-side.
+- **SideNavItem**: In forced colors (Windows contrast themes) the current item shows a Highlight bar at its start.
+- **SideNavItem**: In forced colors (Windows contrast themes) the focus outline is drawn inside the item, so nothing clips or covers it.
 - **AppBar**: 56px high. Slots: menu button (automatic below 640px), search, right actions.
 - **AppBar**: The menu button opens the AppShell drawer and only appears below 640px.
 - **AppBar**: Words come in `labels` (openNavigation).
@@ -954,6 +993,7 @@ A review queue beside the open record: a list pane and a detail pane that scroll
 - Below 768px one pane shows: the list, or the record when `detailOpen`. Pass the "Back to …" link in `back`, for example `<Link href="#inbox">Back to inbox</Link>`; the frame shows it only then.
 - An action that removes the record from the list opens the next one, moves focus to its heading and shows a toast; after the last one, the list shows its EmptyState.
 - The record pane reads and acts; editing opens a Dialog or the form page, so moving to another row never loses input.
+- In forced colors (Windows contrast themes) the open SplitListItem shows a Highlight bar at its start.
 - Accessibility: The list pane is a `section` (region) named by `listLabel`; SplitList is a `ul` of links, one Tab stop (the open row, else the first), where ↑ ↓ Home End move between rows and the open row has `aria-current="page"`; below 768px the pane that is not shown is `display: none`, so it leaves the tab order and the accessibility tree; the component does not move focus to the record heading or back to the row, the page does.
 - **SplitListItem**: One title, one meta line and at most one Badge; the title truncates, never wraps the row taller.
 - **SplitListItem**: Mark the open record with `current`; keep the row a link so every record has a URL.

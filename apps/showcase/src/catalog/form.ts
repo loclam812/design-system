@@ -162,7 +162,7 @@ export const formEntries: CatalogEntry[] = [
     exports: ['RadioGroup', 'RadioGroupItem'],
     ruleKeys: ['RadioGroup', 'RadioGroupItem'],
     Thumbnail: T.RadioGroupThumb,
-    demos: demosOf('radio-group', [['visit-type', 'Visit type with descriptions']]),
+    demos: demosOf('radio-group', [['visit-type', 'Visit type with descriptions'], ['disabled-selected', 'Disabled with a choice']]),
   },
   {
     slug: 'switch',
@@ -196,7 +196,7 @@ export const formEntries: CatalogEntry[] = [
     summary: 'Switches between 2 to 5 views of the same content, with one always active.',
     exports: ['SegmentedControl', 'SegmentedControlItem'],
     Thumbnail: T.SegmentedControlThumb,
-    demos: demosOf('segmented-control', [['calendar-view', 'Calendar view']]),
+    demos: demosOf('segmented-control', [['calendar-view', 'Calendar view'], ['disabled-selected', 'Disabled with a selection']]),
   },
   {
     slug: 'toggle-group',
@@ -205,7 +205,7 @@ export const formEntries: CatalogEntry[] = [
     summary: 'A row of toggles where any number can be on, such as opening days.',
     exports: ['ToggleGroup', 'ToggleGroupItem'],
     Thumbnail: T.ToggleGroupThumb,
-    demos: demosOf('toggle-group', [['opening-days', 'Opening days']]),
+    demos: demosOf('toggle-group', [['opening-days', 'Opening days'], ['disabled-selected', 'Disabled with a selection']]),
   },
   {
     slug: 'select',
@@ -285,7 +285,7 @@ export const formEntries: CatalogEntry[] = [
     summary: 'Pick a time from a list of slots, some of which can be unavailable.',
     exports: ['TimePicker'],
     Thumbnail: T.TimePickerThumb,
-    demos: demosOf('time-picker', [['slots', 'Slots with unavailable times']]),
+    demos: demosOf('time-picker', [['slots', 'Slots with unavailable times'], ['disabled-selected', 'Selected time that is booked']]),
   },
   {
     slug: 'calendar',
@@ -297,6 +297,7 @@ export const formEntries: CatalogEntry[] = [
     demos: demosOf('calendar', [
       ['single', 'Single date'],
       ['range', 'Date range'],
+      ['disabled-selected', 'Unavailable selected day'],
     ]),
   },
   {

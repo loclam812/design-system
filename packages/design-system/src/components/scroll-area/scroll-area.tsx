@@ -11,6 +11,7 @@ export type ScrollAreaProps = Omit<ComponentProps<typeof ScrollAreaPrimitive.Roo
  * - A ScrollArea bounds a list inside a panel. The main page content never gets a second scrollbar.
  * - A scrollable region is focusable, so it scrolls with the keyboard; give it an accessible name.
  * - Set the height on the root (for example `className="max-h-42"`).
+ * - In forced colors (Windows contrast themes) the scrollbar thumb stays visible.
  * - Accessibility: The viewport is a focusable `region` (a Tab stop, so the keyboard can scroll it) named by the required `aria-label` or `aria-labelledby`.
  */
 export function ScrollArea({ className, children, 'aria-label': ariaLabel, 'aria-labelledby': ariaLabelledBy, ...props }: ScrollAreaProps) {
@@ -47,7 +48,7 @@ function ScrollBar({ orientation }: { orientation: 'vertical' | 'horizontal' }) 
         orientation === 'vertical' ? 'h-full w-2.5' : 'h-2.5 flex-col',
       )}
     >
-      <ScrollAreaPrimitive.Thumb className="relative flex-1 rounded-full bg-border-strong" />
+      <ScrollAreaPrimitive.Thumb data-slot="scroll-area-thumb" className="relative flex-1 rounded-full bg-border-strong" />
     </ScrollAreaPrimitive.Scrollbar>
   )
 }

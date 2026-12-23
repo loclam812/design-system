@@ -41,6 +41,8 @@ const itemClasses = [listRowClasses, 'data-[selected=true]:bg-surface-2']
  * - Use when the list is long (more than about 10) or needs search. It holds one value; for several, use MultiSelect.
  * - Controlled: once `value` has held a string, `undefined` means no pick and shows the placeholder.
  * - Group headers for categories; ↑ ↓ and Enter work without a mouse.
+ * - In forced colors (Windows contrast themes) the open trigger keeps a focus outline until a part inside the popup shows keyboard focus.
+ * - In forced colors (Windows contrast themes) the highlighted option has a Highlight outline inside; the check stays the mark for a chosen one.
  * - Accessibility: The trigger is a button with `role="combobox"` and `aria-expanded`, named by `aria-label` or a Field label; Enter or Space opens a popover (a `dialog` named like the search input) with a search input named by `searchLabel` and a `listbox` of `option`s; focus goes to the search on open and back to the trigger on close; ↑ ↓ and typing move the highlight, which the search names through `aria-activedescendant`, Enter picks it and Escape closes; while `loading` the trigger keeps focus, is `aria-busy` and `aria-disabled` and does not open; icons are hidden from assistive tech. The empty text is announced politely: it appears inside a `role="status"` that is already mounted.
  */
 export function Combobox({
@@ -102,6 +104,7 @@ export function Combobox({
                   .filter((option) => option.group === group)
                   .map((option) => (
                     <Command.Item
+                      data-slot="combobox-option"
                       key={option.value}
                       value={option.value}
                       keywords={[option.label, option.group].filter((k): k is string => Boolean(k))}

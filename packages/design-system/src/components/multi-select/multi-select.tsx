@@ -64,6 +64,8 @@ const rowClasses = cn(listRowClasses, 'data-[selected=true]:bg-surface-2 data-[d
  * - Free text only with `creatable` (tags): an "Add "…"" row appears when nothing matches exactly. Without it, values come only from `options`.
  * - Words come in `labels` (remove, noResults, selectedOption, selected, more, upTo, add, clear).
  * - Wrap it in FieldControl like any field; errors show under it (form validation rule).
+ * - In forced colors (Windows contrast themes) the open trigger keeps a focus outline until a part inside the popup shows keyboard focus.
+ * - In forced colors (Windows contrast themes) the highlighted option has a Highlight outline inside; the check stays the mark for a chosen one.
  * - Accessibility: The trigger is a button with `role="combobox"` and `aria-expanded`, named by `aria-label` or a Field label; the chip × is a pointer shortcut hidden from assistive tech, so keyboard users remove with Backspace on the closed trigger or by unpicking in the list; Enter or Space opens a popover (a `dialog` named like the search input) with a search input and a `listbox` whose options carry `aria-checked` and the hidden text "selected" (`labels.selectedOption`); ↑ ↓ and typing move the highlight, which the search names through `aria-activedescendant`, Enter toggles it and the list stays open, Escape closes; focus goes to the search on open, back to the trigger on close and to the search after Clear; while `loading` the trigger keeps focus, is `aria-busy` and `aria-disabled` and does not open. "No results" is announced politely: it appears inside a `role="status"` that is already mounted; the selected count is not announced.
  */
 export function MultiSelect({
@@ -172,7 +174,7 @@ export function MultiSelect({
           />
           <Command.List className="max-h-60 overflow-y-auto">
             {canAdd && (
-              <Command.Item value={`create:${typed}`} forceMount onSelect={() => toggle(typed)} disabled={full} className={rowClasses}>
+              <Command.Item data-slot="multi-select-option" value={`create:${typed}`} forceMount onSelect={() => toggle(typed)} disabled={full} className={rowClasses}>
                 <Plus className="size-4 text-fg-muted" aria-hidden />
                 {labels?.add?.(typed) ?? `Add "${typed}"`}
               </Command.Item>
@@ -185,6 +187,7 @@ export function MultiSelect({
                     const isPicked = picked.includes(option.value)
                     return (
                       <Command.Item
+                        data-slot="multi-select-option"
                         key={option.value}
                         value={option.value}
                         keywords={[option.label]}

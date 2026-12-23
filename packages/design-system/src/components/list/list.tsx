@@ -82,6 +82,7 @@ const itemsOf = (children: ReactNode) =>
  * - Pass about 20 items, then `onShowMore`; set `showingMore` while it loads. Focus moves to the first new item once it loads, unless it has moved on. A removed item fades out and focus moves to the next item, else the previous, else the empty state.
  * - Loading shows skeleton rows; with no items it shows `empty` (an EmptyState).
  * - It lays out by its own width (an `@container`), so give it a width: inside a shrink-to-fit parent (a centred grid cell) it would collapse.
+ * - In forced colors (Windows contrast themes) the selected row in single selection shows a Highlight bar at its start, GrayText when the row is disabled.
  * - Accessibility: A list with selectable rows, links or actions is one Tab stop; ↑ ↓, Home and End move between rows; a static list has no Tab stop. A selectable list is a `listbox` named by `aria-label` or `aria-labelledby`, of `option`s with `aria-selected` (`aria-multiselectable` for several), and Space picks. The ⋯ menu button is named by `actionsLabel`; ← → move into and out of it. Show more is `loading` while it fetches and, when it brings items, focus moves to the first new one so it survives the button leaving (to the last item when the last page is empty), unless focus has left the list or sits on a row. Loading is `status` text.
  */
 export function List({
@@ -359,6 +360,7 @@ export function ListItem({ id, title, description, leading, trailing, href, asCh
         role="option"
         data-slot="list-row"
         data-item-id={id}
+        data-current={(selected && !list.multiple) || undefined}
         aria-selected={selected}
         aria-disabled={disabled || undefined}
         aria-hidden={leaving || undefined}

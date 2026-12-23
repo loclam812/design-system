@@ -5,6 +5,53 @@ code and a patch (0.4.0 to 0.4.1) does not. Every entry under "Breaking" says wh
 
 A change to `theme.css` can move screens that do not use a component, so it is listed too.
 
+## 0.6.0
+
+Windows contrast themes (forced colors), first of three changes: the selected, current, highlighted, focused and filled
+states of a control stay visible. A contrast theme replaces every fill and removes every shadow, which is how these
+states were drawn. Invalid fields, a file dragged over the drop zone, disabled and placeholder text, tones, edges,
+`Skeleton`, icons and `Chart` follow in later releases, so keep any workaround you have for those. Checked in Chromium's
+emulation of forced colors, light and dark palette; not yet on a real Windows theme, Edge or Firefox.
+
+### Breaking
+
+- The lint rule `no-raw-color` also reports CSS system colours (`Canvas`, `Highlight`, `GrayText` and the others) in
+  the colour properties of a `style` object. Outside forced colors they are raw colours that ignore the theme, and the
+  preset runs the rule as an error, so unchanged code can fail lint. Use a token; to keep a state visible in forced
+  colors give the part a real border or `focusRing`.
+
+### Added
+
+- `theme.css` has a `@media (forced-colors: active)` block that draws lost states in the user's system colours. Nothing
+  in it applies outside forced colors.
+  - Chosen: the `RadioGroup` dot, an on `Switch`, the active `SegmentedControl` item, a pressed `ToggleGroup` button, the
+    current `Pagination` page, selected `Calendar` days (a range as one band), the chosen `TimePicker` slot and the
+    `DateRangePicker` preset that matches the range are filled. A disabled chosen part is grey.
+  - Current row: a selected `Table` row, the selected row of a single-selection `List` or `TreeView`, the current
+    `SideNavItem` and the open `SplitListItem` show a bar at their start.
+  - Highlighted option: `Select`, `Combobox`, `MultiSelect`, `FilterBar`, `CommandPalette` and `DropdownMenu` outline the
+    highlighted item inside its row. The check stays the mark for a chosen option.
+  - Bars: `Progress` and `Slider` have an outlined rail and a solid fill, and a pressed `Slider` thumb is filled; the
+    `ScrollArea` thumb, the gap in the `Spinner` ring, the `Calendar` today dot and the `NotificationCenter` unread dot
+    stay visible.
+  - `Tabs` underlines only the active tab, over a line under the whole list. A done `Stepper` connector looks like an
+    open one, so the markers alone show which steps are done.
+  - `Button` primary and danger have a 2px border; secondary, outline and ghost 1px.
+- Keyboard focus in forced colors: the trigger of an open `Select`, `Combobox`, `MultiSelect`, `DatePicker`,
+  `DateRangePicker` or `TimePicker`, the `FileUpload` drop zone and the `Calendar` month and year dropdowns keep a focus
+  outline. In `Tabs`, `TreeView`, `Accordion`, `SideNavItem`, `List`, `SplitListItem`, `ScrollArea` and
+  `NotificationCenter` rows the outline is drawn inside the part, so nothing clips it.
+- Attributes for the rules above, which a snapshot test will show: `data-variant` on `Button`; `data-current` on the
+  selected row of a single-selection `List`; `data-unread` on the `NotificationCenter` dot; `data-preset` on
+  `DateRangePicker` presets; `data-slot` on parts of `Slider`, `Stepper`, `ScrollArea`, `RadioGroup`, `TimePicker`,
+  `NotificationCenter` and the option rows of `Combobox`, `MultiSelect`, `FilterBar` and `CommandPalette`; the class
+  `ds-range-middle` on `Calendar` days in the middle of a range.
+
+### Documentation
+
+- `AGENTS.md`: state is never carried by a fill or a shadow alone, since forced colors removes both; each component above
+  has a rule line for its forced-colors look.
+
 ## 0.5.1
 
 ### Changed

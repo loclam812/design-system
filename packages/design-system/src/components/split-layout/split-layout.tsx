@@ -30,6 +30,7 @@ export interface SplitLayoutProps extends Omit<ComponentProps<'div'>, 'title'> {
  * - Below 768px one pane shows: the list, or the record when `detailOpen`. Pass the "Back to …" link in `back`, for example `<Link href="#inbox">Back to inbox</Link>`; the frame shows it only then.
  * - An action that removes the record from the list opens the next one, moves focus to its heading and shows a toast; after the last one, the list shows its EmptyState.
  * - The record pane reads and acts; editing opens a Dialog or the form page, so moving to another row never loses input.
+ * - In forced colors (Windows contrast themes) the open SplitListItem shows a Highlight bar at its start.
  * - Accessibility: The list pane is a `section` (region) named by `listLabel`; SplitList is a `ul` of links, one Tab stop (the open row, else the first), where ↑ ↓ Home End move between rows and the open row has `aria-current="page"`; below 768px the pane that is not shown is `display: none`, so it leaves the tab order and the accessibility tree; the component does not move focus to the record heading or back to the row, the page does.
  */
 export function SplitLayout({ listLabel, listHeader, list, detailOpen, back, className, children, ...props }: SplitLayoutProps) {

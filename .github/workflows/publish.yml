@@ -1,0 +1,53 @@
+name: Publish
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: read
+  # npm trusted publishing signs in with a GitHub OIDC token, so the repository holds no npm token.
+  id-token: write
+
+jobs:
+  publish:
+    name: Publish baseplate-ui to npm
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.17.0
+
+      # Trusted publishing needs npm 11.5.1 or later; Node 22 brings npm 10.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+
+      - name: Tag matches the package version and is on main
+        run: |
+          version=$(node -p "require('./packages/design-system/package.json').version")
+          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match version $version in packages/design-system/package.json."
+            exit 1
+          fi
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
+            echo "::error::Tag $GITHUB_REF_NAME is not on main."
+            exit 1
+          fi
+
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm build
+      - run: pnpm lint
+
+      # Packed by pnpm, which adds the root LICENSE; published by npm, which is what trusted publishing supports.
+      - run: pnpm pack --pack-destination "$RUNNER_TEMP"
+        working-directory: packages/design-system
+      - run: npm publish "$RUNNER_TEMP/baseplate-ui-${GITHUB_REF_NAME#v}.tgz"

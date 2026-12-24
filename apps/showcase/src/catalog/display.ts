@@ -21,7 +21,7 @@ export const displayEntries: CatalogEntry[] = [
     exports: ['BarChart', 'LineChart', 'Sparkline'],
     ruleKeys: ['LineChart', 'BarChart', 'Sparkline'],
     Thumbnail: T.ChartThumb,
-    demos: demosOf('chart', [['line', 'Line: two series, a gap, keyboard and table', { frame: true }], ['bar', 'Bar: categories from zero', { frame: true }], ['sparkline', 'Sparklines in key figures', { frame: true }], ['states', 'Loading, error and empty', { frame: true }]]),
+    demos: demosOf('chart', [['line', 'Line: two series, a gap, keyboard and table', { frame: true }], ['bar', 'Bar: categories from zero', { frame: true }], ['sparkline', 'Sparklines in key figures', { frame: true }], ['states', 'Loading, error and empty', { frame: true }], ['series', 'Values below zero, and four series with gaps', { frame: true }]]),
   },
   {
     slug: 'table',

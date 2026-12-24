@@ -709,6 +709,7 @@ Sparkline, BarChart and LineChart: the shape of a figure, a comparison and a tre
 
 - **LineChart**: Use it for change over time, up to 4 series. More: fold into "Other" or split into small multiples. Never two y-axes.
 - **LineChart**: One series uses the brand colour and needs no legend. Two to four take the chart palette in order, with a legend and, from 480px wide, a label at each line's end; colour follows the series, never its rank.
+- **LineChart**: In forced colors (Windows contrast themes) hues are given up: lines and text take the text colour, the grid is grey, and each of two to four series has its own dash pattern, shown in the legend and tooltip too.
 - **LineChart**: Missing values are `null`: the line breaks there instead of dropping to zero.
 - **LineChart**: Hover or ← → reads every series at a point; Chart | Table shows the data as a table. Loading, error with `onRetry`, and empty are built in.
 - **LineChart**: In right-to-left the plot stays left to right; ← → follow the plot, not the reading direction.
@@ -717,12 +718,14 @@ Sparkline, BarChart and LineChart: the shape of a figure, a comparison and a tre
 - **BarChart**: Use it to compare up to about 12 categories or buckets; fold the rest into "Other". Part of a whole is a bar too, never a pie.
 - **BarChart**: Bars start at zero; each row ends with its value. Sort by value unless the order means something (days, steps).
 - **BarChart**: One series, in the brand colour. Hover or ← → reads a bar; Chart | Table shows the data as a table.
+- **BarChart**: In forced colors (Windows contrast themes) bars take the text colour, the zero line is grey and the row being read gets a Highlight outline.
 - **BarChart**: Loading, error with `onRetry`, and empty are built in.
 - **BarChart**: In right-to-left the plot stays left to right; ← → follow the plot, not the reading direction.
 - **BarChart**: Words come in `chartLabels` (loading, error, retry, emptyTitle, emptyDescription, chart, table, view, barSummary).
 - **BarChart**: Accessibility: The plot is a focusable `group` named by the title and a summary; ← → ↑ ↓, Home and End step through the bars and Esc clears. The bar reached is read from a polite live region and as the group's description. Chart | Table shows the same data as a table; loading and error are `status` text.
 - **Sparkline**: Put it under a key figure (DescriptionItem `chart`); the figure and its change text carry the numbers, the sparkline only the shape.
 - **Sparkline**: One series, in the brand colour. `label` names the figure for screen readers.
+- **Sparkline**: In forced colors (Windows contrast themes) the line takes the text colour.
 - **Sparkline**: Words come in `chartLabels` (sparklineSummary).
 - **Sparkline**: Accessibility: `role="img"` named by a spoken summary of the shape (`label`, first and last value, high and low); the numbers themselves live in the figure beside it.
 

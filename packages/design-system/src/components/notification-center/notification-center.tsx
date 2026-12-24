@@ -67,6 +67,7 @@ const dayKey = (date: Date) => `${date.getFullYear()}-${date.getMonth()}-${date.
  * - Loading, error and "You're all caught up" are built in. New notifications update the counter; this piece shows no toast.
  * - Words come in `labels` (bell, unread, markAllRead, loading, error, retry, emptyTitle, emptyDescription, showOlder).
  * - In forced colors (Windows contrast themes) the unread dot is drawn in the text colour.
+ * - In forced colors (Windows contrast themes) the bell count has an edge in place of its fill.
  * - Accessibility: The bell is a button named "Notifications, N unread" with the exact count (the badge is hidden); the panel is a `dialog` labelled by its heading. Focus moves to the first notification on open and back to the bell on Esc; unread items start with hidden "Unread:" text; loading and error are `status` text.
  */
 export function NotificationCenter({
@@ -183,7 +184,7 @@ export function NotificationCenter({
         <Button variant="ghost" size="sm" iconOnly aria-label={unreadCount > 0 ? (labels?.bell ?? ((name, count) => `${name}, ${count} unread`))(label, unreadCount) : label} className="relative">
           <Bell />
           {unreadCount > 0 && (
-            <span aria-hidden="true" className="absolute -end-0.5 -top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-danger px-1 text-micro font-semibold leading-none text-danger-fg">
+            <span aria-hidden="true" data-slot="notification-count" className="absolute -end-0.5 -top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-danger px-1 text-micro font-semibold leading-none text-danger-fg">
               {unreadCount > 9 ? '9+' : unreadCount}
             </span>
           )}

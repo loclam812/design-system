@@ -5,6 +5,49 @@ code and a patch (0.4.0 to 0.4.1) does not. Every entry under "Breaking" says wh
 
 A change to `theme.css` can move screens that do not use a component, so it is listed too.
 
+## 0.7.0
+
+Windows contrast themes (forced colors), second of three changes: parts that lost their shape, text whose colour was its
+meaning, invalid fields and icons. A workaround kept since 0.6.0 for one of these can go; `Chart` follows in a later
+release. In this mode the rules below win over a product's own opacity on a disabled control, and over its border width
+and responsive padding on an invalid one. Checked in Chromium's emulation of forced colors, light and dark palette; not
+yet on a real Windows theme, Edge or Firefox.
+
+### Added
+
+- `theme.css`, in the `@media (forced-colors: active)` block. Nothing in it applies outside forced colors.
+  - Status: `Badge` and the `NotificationCenter` bell count have an edge and no tone colour, so their words tell the
+    status. `DescriptionList` shows "better" or "worse" after a change that has a `tone`, which makes that line longer.
+    A destructive `DropdownMenu` item loses its red: its words and its place after the separator tell it.
+  - Lines and surfaces: `Separator`, the `DropdownMenu` and `Select` separators and the `Timeline` connectors are drawn
+    in the text colour. `Tooltip`, each `MultiSelect` chip, the `TableToolbar` band, a `Timeline` note block and the `AuthLayout`
+    brand panel have an edge. A done `Stepper` step is a check in a ring. `Skeleton` is an outlined box; with reduced
+    motion the outline is its only mark.
+  - Not a value: the placeholder of a `Select`, `Combobox`, `MultiSelect`, `DatePicker`, `DateRangePicker` or
+    `TimePicker` trigger and the text of the `CommandPalette` trigger are in the disabled colour, so they do not read as
+    a picked value.
+  - Disabled: a disabled `Button`, `Checkbox`, `RadioGroupItem`, `Switch`, `SegmentedControl` item, `ToggleGroup`
+    button, `Tabs` tab, `Tag`, `Accordion` title, the show and hide button of a password field and an unavailable
+    `Calendar` day are at full strength, not dimmed. Disabled `OtpInput` boxes, unavailable options of `Select` and
+    `MultiSelect`, disabled `DropdownMenu` items and disabled `CommandPalette` commands are grey. A day outside the
+    month keeps the text colour, since it can be picked.
+  - Invalid: an `aria-invalid` `Input`, `SearchField`, `NumberInput`, `OtpInput` box, `Checkbox`, `RadioGroupItem`,
+    `Switch` and the trigger of `Select`, `Combobox`, `MultiSelect`, `DatePicker`, `DateRangePicker` and `TimePicker`
+    have a 2px border; a valid one has 1px. A `FileUpload` drop zone with a file over it has a solid 2px border, an
+    invalid one a dashed 2px border.
+  - Icons inside the components take the text colour around them, a product's own icon colour included, so they are
+    grey where the text is grey. An icon in a product's own content, such as a `Card` or a `Table` cell, keeps its
+    colour. In `Toaster` and `FileUpload` the tone is told by the icon's shape and the words, not by hue.
+  - A `link` `Button` is underlined at rest, so it reads as an action.
+- Attributes for the rules above, which a snapshot test will show: `data-slot` on the `DescriptionList` tone words, the
+  `NotificationCenter` bell count, the `Stepper` marker (with `data-done` on a done one), the `Timeline` connector and
+  note block and the `Toaster` icons; `type="text"` on `OtpInput` boxes. The `DescriptionList` tone words moved inside
+  the element that holds the change.
+
+### Documentation
+
+- `AGENTS.md`: each component above has a rule line for its forced-colors look.
+
 ## 0.6.0
 
 Windows contrast themes (forced colors), first of three changes: the selected, current, highlighted, focused and filled

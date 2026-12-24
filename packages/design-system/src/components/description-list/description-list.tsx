@@ -39,6 +39,7 @@ export interface DescriptionListProps extends ComponentProps<'dl'> {
  * - Words come in `labels` on DescriptionItem (up, down, better, worse), each holding its own punctuation and spacing.
  * - `action` is one link to the list behind the figure, such as `<Link href="/queue">Open the queue</Link>`.
  * - `chart` holds a Sparkline under the value: the figure's shape over time, never a second number.
+ * - In forced colors (Windows contrast themes) `tone` has no colour, so "better" or "worse" is shown after the change, which makes the line longer.
  * - Accessibility: A native `dl` with a `dt` and a `dd` per item, grouped in `div`s, so a screen reader reads each term with its definition; the trend arrow is hidden and replaced by the words "up" or "down", and `tone` adds "better" or "worse" (all from `labels`), so colour never carries the change alone; it takes no focus of its own, and an `action` link is the caller's.
  */
 export function DescriptionList({ columns = 1, layout = 'inline', className, ...props }: DescriptionListProps) {
@@ -98,8 +99,10 @@ export function DescriptionItem({ label, unit, change, trend, tone = 'neutral', 
         {change != null && change !== '' && (
           <span data-slot="description-change" className={cn('flex items-center gap-1 text-small font-normal', !stacked && 'justify-end', toneClasses[tone])}>
             {trend && <><Arrow aria-hidden="true" className="size-3.5 shrink-0" /><span className="sr-only">{trend === 'up' ? (labels?.up ?? 'up ') : (labels?.down ?? 'down ')}</span></>}
-            <span>{change}</span>
-            {tone !== 'neutral' && <span className="sr-only">{tone === 'good' ? (labels?.better ?? ', better') : (labels?.worse ?? ', worse')}</span>}
+            <span>
+              {change}
+              {tone !== 'neutral' && <span data-slot="description-tone" className="sr-only">{tone === 'good' ? (labels?.better ?? ', better') : (labels?.worse ?? ', worse')}</span>}
+            </span>
           </span>
         )}
         {chart && <span data-slot="description-chart" className="mt-2 block">{chart}</span>}

@@ -144,7 +144,7 @@ export const displayEntries: CatalogEntry[] = [
     summary: 'Collapsible sections for secondary detail.',
     exports: ['Accordion', 'AccordionContent', 'AccordionItem', 'AccordionTrigger'],
     Thumbnail: T.AccordionThumb,
-    demos: demosOf('accordion', [['patient-info', 'Patient information']]),
+    demos: demosOf('accordion', [['patient-info', 'Patient information, with a disabled item']]),
   },
   {
     slug: 'separator',

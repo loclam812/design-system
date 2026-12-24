@@ -1,4 +1,6 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
+import { readdirSync } from 'node:fs'
+import { join } from 'node:path'
 
 // Forced colors (Windows contrast themes): each assertion names the system colour that must carry the state.
 // Emulation gives one light and one dark palette; a real theme is checked by a person.
@@ -87,12 +89,12 @@ async function focusByKeyboard(page: Page, target: Locator) {
 }
 
 /** Samples the painted pixels just inside each edge of a part, where computed styles cannot see clipping or cover. */
-async function edgesPainted(page: Page, target: Locator, color: string) {
+async function edgesPainted(page: Page, target: Locator, color: string, tolerance = 12) {
   await target.evaluate((element) => element.scrollIntoView({ block: 'center', inline: 'nearest' }))
-  const box = (await target.boundingBox())!
-  const shot = (await page.screenshot({ clip: box, animations: 'disabled' })).toString('base64')
+  // An element screenshot rounds a fractional box outwards; a clip rounds it down and loses the last column.
+  const shot = (await target.screenshot({ animations: 'disabled' })).toString('base64')
   return page.evaluate(
-    async ([data, expected]) => {
+    async ([data, expected, limit]) => {
       const image = await createImageBitmap(await (await fetch(`data:image/png;base64,${data}`)).blob())
       const canvas = new OffscreenCanvas(image.width, image.height)
       const context = canvas.getContext('2d')!
@@ -116,7 +118,7 @@ async function edgesPainted(page: Page, target: Locator, color: string) {
       context.drawImage(image, 0, 0)
       const near = (x: number, y: number) => {
         const got = context.getImageData(x, y, 1, 1).data
-        return wanted.some((want) => [0, 1, 2].every((i) => Math.abs(got[i]! - want[i]!) <= 12))
+        return wanted.some((want) => [0, 1, 2].every((i) => Math.abs(got[i]! - want[i]!) <= Number(limit)))
       }
       const w = image.width
       const h = image.height
@@ -130,7 +132,7 @@ async function edgesPainted(page: Page, target: Locator, color: string) {
         right: strip((d) => [w - 1 - d, midY]),
       }
     },
-    [shot, color],
+    [shot, color, String(tolerance)],
   )
 }
 
@@ -195,8 +197,8 @@ async function expectDisabledSelected(page: Page, target: Locator, colors: Palet
   expect(await css(target, 'outline-offset')).toBe(offset)
   expect(await css(target, 'forced-color-adjust')).toBe('auto')
   expect(await background(target)).not.toBe(colors.Highlight)
-  // The label keeps the part's own opacity, so its pixels are a blend; the colour is read, not sampled.
   expect(await css(target, 'color')).toBe(colors.GrayText)
+  expect(await css(target, 'opacity')).toBe('1')
 }
 
 /** A current or selected row: a Highlight bar at the start, and no fill to cover the neighbours' focus outlines. */
@@ -249,6 +251,30 @@ async function expectBarFill(page: Page, rail: Locator, fill: Locator, colors: P
 async function expectSpinnerGap(spinner: Locator, colors: Palette) {
   await expect.poll(() => css(spinner, 'border-inline-end-color')).toBe(colors.Canvas)
   expect(await css(spinner, 'border-top-color')).toBe(await css(spinner, 'color'))
+}
+
+/** A 1px edge drawn inside a part, so it takes no space and a clipping parent cannot cut it. */
+async function expectEdge(page: Page, target: Locator, color: string) {
+  await expectOutline(target, color)
+  expect(await css(target, 'outline-width')).toBe('1px')
+  expect(await css(target, 'outline-offset')).toBe('-1px')
+  // A 1px edge on a curve or a fractional position is antialiased, so a pixel counts when it is nearer the colour than Canvas.
+  const half = Math.floor(distance(await onCanvas(page, color), await onCanvas(page, (await palette(page)).Canvas)) / 2)
+  expect(await edgesPainted(page, target, color, half)).toEqual(allEdges)
+}
+
+/** A line: a part 1px thick, painted by its fill alone. */
+async function expectLine(page: Page, target: Locator, color: string) {
+  expect(await background(target)).toBe(color)
+  const box = await boxInView(target)
+  const x = box.width > box.height ? box.x + box.width / 2 : box.x
+  const y = box.width > box.height ? box.y : box.y + box.height / 2
+  expect(distance(await pixel(page, x, y), await onCanvas(page, color))).toBeLessThanOrEqual(12)
+}
+
+/** "Not available": GrayText, from the part itself. */
+async function expectUnavailable(target: Locator, colors: Palette) {
+  await expect.poll(() => css(target, 'color')).toBe(colors.GrayText)
 }
 
 for (const scheme of ['light', 'dark'] as const) {
@@ -833,6 +859,457 @@ for (const scheme of ['light', 'dark'] as const) {
         const spinner = page.getByRole('switch', { name }).locator('[data-slot=spinner]')
         await expect.poll(() => css(spinner, 'border-inline-end-color'), { message: name }).toMatch(/^rgba\(.*, 0\)$/)
       }
+    })
+
+    test('a badge has a CanvasText edge that keyboard focus replaces', async ({ page }) => {
+      const colors = await open(page, '/components/badge')
+      for (const name of ['Draft', 'Rejected', 'No dot']) {
+        await expectEdge(page, page.locator('main [data-slot=badge]', { hasText: name }).first(), colors.CanvasText)
+      }
+      // A product may make a Badge a tooltip trigger; its focus outline must not be replaced by the edge.
+      const badge = page.locator('main [data-slot=badge]', { hasText: 'Draft' }).first()
+      await badge.evaluate((element) => element.setAttribute('tabindex', '0'))
+      await focusByKeyboard(page, badge)
+      await expect.poll(() => css(badge, 'outline-offset')).not.toBe('-1px')
+      expect(await css(badge, 'outline-style')).not.toBe('none')
+      expect(await css(badge, 'outline-color')).toBe(colors.Highlight)
+    })
+
+    test('the bell count has a CanvasText edge', async ({ page }) => {
+      const colors = await open(page, '/components/notification-center')
+      const count = page.getByRole('button', { name: 'Notifications, 3 unread' }).locator('[data-slot=notification-count]')
+      await expectEdge(page, count, colors.CanvasText)
+    })
+
+    test('a change shows whether it is better or worse', async ({ page }) => {
+      await open(page, '/components/description-list')
+      for (const words of [', worse', ', better']) {
+        const tone = page.locator('main [data-slot=description-tone]', { hasText: words }).first()
+        expect(await css(tone, 'position')).toBe('static')
+        expect(await css(tone, 'clip-path')).toBe('none')
+        expect(await css(tone, 'margin-left')).toBe('0px')
+        expect(await css(tone, 'white-space')).toBe('normal')
+        const box = await boxInView(tone)
+        expect(box.width).toBeGreaterThan(20)
+        expect(box.height).toBeGreaterThan(10)
+      }
+    })
+
+    test('separators are painted CanvasText', async ({ page }) => {
+      const colors = await open(page, '/components/separator')
+      const lines = page.locator('main [data-slot=separator]')
+      await expectLine(page, lines.and(page.locator('[data-orientation=horizontal]')).first(), colors.CanvasText)
+      await expectLine(page, lines.and(page.locator('[data-orientation=vertical]')).first(), colors.CanvasText)
+    })
+
+    test('the menu separator is painted CanvasText', async ({ page }) => {
+      const colors = await open(page, '/components/dropdown-menu')
+      await page.locator('main [aria-haspopup=menu]').first().click()
+      await expect(page.locator('[data-slot=dropdown-menu-separator]')).toBeInViewport()
+      await expectLine(page, page.locator('[data-slot=dropdown-menu-separator]'), colors.CanvasText)
+    })
+
+    test('the select separator is painted CanvasText', async ({ page }) => {
+      const colors = await open(page, '/components/select')
+      await page.getByRole('combobox', { name: 'Appointment type' }).click()
+      const line = page.locator('[data-slot=select-separator]').first()
+      await expect(line).toBeInViewport()
+      await expectLine(page, line, colors.CanvasText)
+    })
+
+    test('timeline connectors are painted CanvasText', async ({ page }) => {
+      const colors = await open(page, '/components/timeline')
+      await expectLine(page, page.locator('main [data-slot=timeline-connector]').first(), colors.CanvasText)
+    })
+
+    test('a timeline note block has a CanvasText edge', async ({ page }) => {
+      const colors = await open(page, '/components/timeline')
+      await expectEdge(page, page.locator('main [data-slot=timeline-note-block]').first(), colors.CanvasText)
+    })
+
+    test('a tooltip has a CanvasText edge', async ({ page }) => {
+      const colors = await open(page, '/components/tooltip')
+      await focusByKeyboard(page, page.locator('main').getByRole('button', { name: 'Edit' }).first())
+      await expectEdge(page, page.locator('[data-slot=tooltip-content]'), colors.CanvasText)
+    })
+
+    test('a picked chip has a CanvasText edge', async ({ page }) => {
+      const colors = await open(page, '/components/multi-select')
+      await expectEdge(page, page.locator('main [data-slot=multi-select-chip]').first(), colors.CanvasText)
+    })
+
+    test('the table toolbar band has a CanvasText edge, with and without a selection', async ({ page }) => {
+      const colors = await open(page, '/components/table')
+      const toolbar = page.locator('main [data-slot=table-toolbar]').first()
+      await expectEdge(page, toolbar, colors.CanvasText)
+      await page.locator('main [data-slot=table-row] [role=checkbox]').first().click()
+      await expect(toolbar).toContainText('selected')
+      await expectEdge(page, toolbar, colors.CanvasText)
+    })
+
+    test('the auth brand panel has a CanvasText edge', async ({ page }) => {
+      await page.setViewportSize({ width: 1600, height: 900 })
+      const colors = await open(page, '/components/auth-layout')
+      await expectEdge(page, page.locator('main [data-slot=auth-layout-brand]').first(), colors.CanvasText)
+    })
+
+    test('only a done step marker gets a ring', async ({ page }) => {
+      const colors = await open(page, '/components/stepper')
+      const markers = page.locator('main [data-slot=stepper]').first().locator('[data-slot=stepper-marker]')
+      await expectEdge(page, markers.first(), colors.CanvasText)
+      expect(await background(markers.first())).toBe(colors.Canvas)
+      for (const other of [markers.nth(1), markers.last()]) expect(await css(other, 'outline-style')).toBe('none')
+    })
+
+    test('a skeleton has a GrayText outline and keeps its pulse', async ({ page }) => {
+      const colors = await open(page, '/components/skeleton')
+      const skeleton = page.locator('main [data-slot=skeleton]').first()
+      await expectEdge(page, skeleton, colors.GrayText)
+      await page.emulateMedia({ reducedMotion: 'no-preference' })
+      expect(await css(skeleton, 'animation-name')).toBe('pulse')
+    })
+
+    for (const [part, route] of [
+      ['select', '/components/select'],
+      ['combobox', '/components/combobox'],
+      ['multi-select', '/components/multi-select'],
+      ['date-picker', '/components/date-picker'],
+      ['date-range-picker', '/components/date-range-picker'],
+      ['time-picker', '/components/time-picker'],
+    ] as const) {
+      test(`the ${part} placeholder is GrayText`, async ({ page }) => {
+        const colors = await open(page, route)
+        if (part === 'multi-select') {
+          // Every demo starts with picks: clear one.
+          await page.locator('main').getByRole('combobox', { name: 'Regions' }).click()
+          await page.getByRole('button', { name: 'Clear' }).click()
+          await page.keyboard.press('Escape')
+          await expect(page.getByRole('dialog')).toBeHidden()
+        }
+        const trigger = page.locator(`main [data-slot=${part}-trigger][data-placeholder]:not(:disabled)`).first()
+        await expect.poll(() => css(trigger, 'color')).toBe(colors.GrayText)
+        await focusByKeyboard(page, trigger)
+        await expectOutline(trigger, colors.Highlight)
+      })
+    }
+
+    test('a trigger with a value is not GrayText', async ({ page }) => {
+      const colors = await open(page, '/components/time-picker')
+      const trigger = page.locator('main [data-slot=time-picker-trigger]:not([data-placeholder]):not(:disabled)').first()
+      expect(await css(trigger, 'color')).not.toBe(colors.GrayText)
+    })
+
+    test('the command palette trigger placeholder is GrayText', async ({ page }) => {
+      const colors = await open(page, '/components/command-palette')
+      const trigger = page.locator('main [data-slot=command-palette-trigger]').first()
+      expect(await css(trigger.locator('span').first(), 'color')).toBe(colors.GrayText)
+      await focusByKeyboard(page, trigger)
+      await expectOutline(trigger, colors.Highlight)
+    })
+
+    test('a disabled select option is GrayText', async ({ page }) => {
+      const colors = await open(page, '/components/select')
+      await page.getByRole('combobox', { name: 'Doctor', exact: true }).first().click()
+      const option = page.getByRole('option', { name: /on leave/ })
+      await expectUnavailable(option, colors)
+      // No demo option has secondary words: add them, coloured as a product would.
+      await option.evaluate((el) => el.insertAdjacentHTML('beforeend', '<span class="text-fg-muted" data-testid="secondary">Back Monday</span>'))
+      expect(await css(option.getByTestId('secondary'), 'color')).toBe(colors.GrayText)
+      expect(await css(page.getByRole('option').first(), 'color')).not.toBe(colors.GrayText)
+    })
+
+    for (const [role, name] of [['menuitem', 'Reset columns'], ['menuitemcheckbox', 'Email'], ['menuitemradio', 'Spacious']] as const) {
+      test(`a disabled ${role} is GrayText`, async ({ page }) => {
+        const colors = await open(page, '/components/dropdown-menu')
+        await page.getByRole('button', { name: 'View', exact: true }).click()
+        const item = page.getByRole(role, { name })
+        await expectUnavailable(item, colors)
+        if (role === 'menuitem') expect(await css(item.locator('[data-slot=dropdown-menu-shortcut]'), 'color')).toBe(colors.GrayText)
+      })
+    }
+
+    test('a disabled command palette item is GrayText, its secondary words too', async ({ page }) => {
+      const colors = await open(page, '/components/command-palette')
+      await page.locator('main [data-slot=command-palette-trigger]').first().click()
+      const item = page.getByRole('option', { name: /Export orders/ })
+      await expectUnavailable(item, colors)
+      for (const part of [item.locator('span span'), item.locator('kbd'), item.locator('svg')]) expect(await css(part, 'color')).toBe(colors.GrayText)
+    })
+
+    test('an option past the maximum is GrayText at full opacity, box included', async ({ page }) => {
+      const colors = await open(page, '/components/multi-select')
+      await page.locator('main').getByRole('combobox', { name: 'Regions' }).click()
+      await page.getByRole('option', { name: 'Hamburg' }).click()
+      const option = page.getByRole('option', { name: 'Hesse' })
+      await expectUnavailable(option, colors)
+      expect(await css(option, 'opacity')).toBe('1')
+      expect(await css(option.locator('[aria-hidden]').first(), 'border-top-color')).toBe(colors.GrayText)
+    })
+
+    test('a disabled tag is GrayText at full opacity', async ({ page }) => {
+      const colors = await open(page, '/components/tag')
+      const tag = page.locator('main [data-slot=tag][aria-disabled=true]').first()
+      await expectUnavailable(tag, colors)
+      expect(await css(tag, 'opacity')).toBe('1')
+    })
+
+    test('a disabled code box is GrayText', async ({ page }) => {
+      const colors = await open(page, '/components/otp-input')
+      const box = page.getByRole('group', { name: 'Locked code' }).locator('input').first()
+      await expectUnavailable(box, colors)
+      expect(await css(page.getByRole('group', { name: 'Wrong code' }).locator('input').first(), 'color')).not.toBe(colors.GrayText)
+    })
+
+    for (const [part, route, selector] of [
+      ['button', '/components/button', 'main button[data-slot=button][data-variant=primary]:disabled'],
+      ['checkbox', '/components/checkbox', 'main [data-slot=checkbox]:disabled'],
+      ['radio', '/components/radio-group', 'main [data-slot=radio-group-item]:disabled'],
+      ['switch', '/components/switch', 'main [data-slot=switch]:disabled'],
+      ['segment', '/components/segmented-control', 'main [data-slot=segmented-control-item][data-state=on]:disabled'],
+      ['toggle', '/components/toggle-group', 'main [data-slot=toggle-group-item]:disabled'],
+      ['tab', '/components/tabs', 'main [data-slot=tabs-trigger]:disabled'],
+      ['accordion title', '/components/accordion', 'main [data-slot=accordion-trigger]:disabled'],
+      ['password toggle', '/components/input-group', 'main [data-slot=input-group-password-toggle]:disabled'],
+      ['page button', '/components/pagination', 'main [data-slot=pagination] > button:disabled'],
+      ['calendar day', '/components/calendar', 'main [data-slot=calendar] td[data-disabled] > button'],
+    ] as const) {
+      test(`a disabled ${part} is GrayText at full opacity`, async ({ page }) => {
+        const colors = await open(page, route)
+        const target = page.locator(selector).first()
+        await expect.poll(() => css(target, 'opacity')).toBe('1')
+        await expectUnavailable(target, colors)
+      })
+    }
+
+    test('a calendar day that turns unavailable under focus is GrayText', async ({ page }) => {
+      await page.clock.setFixedTime(new Date(2026, 10, 10, 12))
+      const colors = await open(page, '/components/calendar')
+      const day = page.getByRole('button', { name: /^Wednesday, November 11, 2026/ }).first()
+      await focusByKeyboard(page, day)
+      expect(await css(day, 'color')).not.toBe(colors.GrayText)
+      await day.evaluate((element) => element.parentElement!.setAttribute('data-disabled', 'true'))
+      await expectUnavailable(day, colors)
+    })
+
+    test('a disabled slider keeps its opacity, its only mark here', async ({ page }) => {
+      await open(page, '/components/slider')
+      expect(await css(page.locator('main [data-slot=slider][data-disabled]').first(), 'opacity')).toBe('0.5')
+    })
+
+    const contentBox = (target: Locator) =>
+      target.evaluate((element) => {
+        const style = getComputedStyle(element)
+        const sum = (...names: string[]) => names.reduce((total, name) => total + parseFloat(style.getPropertyValue(name)), 0)
+        const rect = element.getBoundingClientRect()
+        return [
+          rect.width - sum('border-left-width', 'border-right-width', 'padding-left', 'padding-right'),
+          rect.height - sum('border-top-width', 'border-bottom-width', 'padding-top', 'padding-bottom'),
+        ].map(Math.round)
+      })
+
+    // [name, selector in the demo, whether padding gives the pixel back]
+    for (const [part, selector, padded] of [
+      ['input', 'input[aria-label="Invalid text"]', true],
+      ['input in a group', 'input[aria-label="Invalid amount"]', false],
+      ['textarea', 'textarea', true],
+      ['select trigger', '[data-slot=select-trigger]', true],
+      ['combobox trigger', '[data-slot=combobox-trigger]', true],
+      ['multi-select trigger', '[data-slot=multi-select-trigger]', true],
+      ['date picker trigger', '[data-slot=date-picker-trigger]', true],
+      ['date range picker trigger', '[data-slot=date-range-picker-trigger]', true],
+      ['time picker trigger', '[data-slot=time-picker-trigger]', true],
+      ['checkbox', '[data-slot=checkbox]', false],
+      ['radio item', '[data-slot=radio-group-item]', false],
+      ['switch', '[data-slot=switch]', false],
+    ] as const) {
+      test(`an invalid ${part} has a 2px CanvasText border`, async ({ page }) => {
+        const colors = await open(page, '/components/field')
+        const demo = page.locator('main div').filter({ has: page.locator('input[aria-label="Invalid text"]') }).last()
+        const control = demo.locator(selector)
+        for (const side of ['top', 'right', 'bottom', 'left']) {
+          await expect.poll(() => css(control, `border-${side}-width`)).toBe('2px')
+          expect(await css(control, `border-${side}-color`)).toBe(colors.CanvasText)
+        }
+        const invalid = await contentBox(control)
+        const padding = await css(control, 'padding-left')
+        const thumb = part === 'switch' ? await control.locator('[data-slot=switch-thumb]').boundingBox() : null
+        await control.evaluate((element) => (element.closest('[data-slot=radio-group]') ?? element).removeAttribute('aria-invalid'))
+        await expect.poll(() => css(control, 'border-top-width')).toBe('1px')
+        const valid = await contentBox(control)
+        // A control of fixed height has no vertical padding to give back.
+        if (padded && (part === 'textarea' || part === 'multi-select trigger')) expect(valid).toEqual(invalid)
+        else if (padded) expect(valid[0]).toBe(invalid[0])
+        // The group's own padding makes room for its unit and is left alone.
+        else if (part === 'input in a group') expect(await css(control, 'padding-left')).toBe(padding)
+        if (thumb) expect(await control.locator('[data-slot=switch-thumb]').boundingBox()).toEqual(thumb)
+      })
+    }
+
+    const invalidDemo = (page: Page) => page.locator('main div').filter({ has: page.locator('input[aria-label="Invalid text"]') }).last()
+
+    test('an invalid switch that is on has a CanvasText border', async ({ page }) => {
+      const colors = await open(page, '/components/field')
+      const control = invalidDemo(page).getByRole('switch')
+      await control.click()
+      await expect.poll(() => background(control)).toBe(colors.Highlight)
+      await expect.poll(() => css(control, 'border-top-color')).toBe(colors.CanvasText)
+      expect(await css(control, 'border-top-width')).toBe('2px')
+    })
+
+    test('an invalid input nested inside its group keeps the room for the unit', async ({ page }) => {
+      await open(page, '/components/field')
+      const control = invalidDemo(page).locator('input[aria-label="Invalid amount"]')
+      await control.evaluate((element) => {
+        const wrapper = document.createElement('div')
+        element.before(wrapper)
+        wrapper.append(element)
+      })
+      await expect.poll(() => css(control, 'border-top-width')).toBe('2px')
+      const invalid = await css(control, 'padding-right')
+      await control.evaluate((element) => element.removeAttribute('aria-invalid'))
+      await expect.poll(() => css(control, 'border-top-width')).toBe('1px')
+      expect(await css(control, 'padding-right')).toBe(invalid)
+    })
+
+    test('an invalid code box has a 2px CanvasText border', async ({ page }) => {
+      const colors = await open(page, '/components/otp-input')
+      const box = page.locator('main [data-slot=otp-input] > input[aria-invalid=true]').first()
+      await expect.poll(() => css(box, 'border-top-width')).toBe('2px')
+      expect(await css(box, 'border-top-color')).toBe(colors.CanvasText)
+      expect(await css(page.locator('main [data-slot=otp-input] > input:not([aria-invalid])').first(), 'border-top-width')).toBe('1px')
+    })
+
+    test('a drop zone turns solid and 2px with a file over it, and is 2px when invalid', async ({ page }) => {
+      const colors = await open(page, '/components/field')
+      const invalid = page.locator('main [data-slot=file-upload]').filter({ hasText: 'Invalid upload' })
+      await expect.poll(() => css(invalid, 'border-top-width')).toBe('2px')
+      expect(await css(invalid, 'border-top-style')).toBe('dashed')
+      expect(await css(invalid, 'border-top-color')).toBe(colors.CanvasText)
+
+      await open(page, '/components/file-upload')
+      const zone = page.locator('main [data-slot=file-upload]').first()
+      expect(await css(zone, 'border-top-style')).toBe('dashed')
+      const rest = await contentBox(zone)
+      const restBox = (await zone.boundingBox())!
+      await zone.dispatchEvent('dragover', { dataTransfer: await page.evaluateHandle(() => new DataTransfer()) })
+      await expect.poll(() => css(zone, 'border-top-style')).toBe('solid')
+      expect(await css(zone, 'border-top-width')).toBe('2px')
+      expect(await css(zone, 'border-top-color')).toBe(colors.CanvasText)
+      expect((await contentBox(zone))[0]).toBeGreaterThanOrEqual(rest[0]!)
+      expect(Math.abs((await zone.boundingBox())!.height - restBox.height)).toBeLessThanOrEqual(1)
+    })
+
+    const colorOf = (target: Locator) => css(target, 'color')
+
+    /** The icon is drawn in the colour its part gives text, which the mode picks (CanvasText, LinkText, GrayText). */
+    const expectPartColor = async (icon: Locator) => {
+      const part = icon.locator('xpath=..')
+      await expect.poll(async () => (await colorOf(icon)) === (await colorOf(part))).toBe(true)
+    }
+
+    test('the select chevron takes the text colour, GrayText when the trigger is disabled', async ({ page }) => {
+      const colors = await open(page, '/components/select')
+      const trigger = page.locator('main [data-slot=select-trigger]:disabled').first()
+      await expect.poll(() => colorOf(trigger.locator('svg'))).toBe(colors.GrayText)
+      await expectPartColor(page.locator('main [data-slot=select-trigger]:not(:disabled) svg').first())
+    })
+
+    for (const [part, route, selector] of [
+      ['accordion chevron', '/components/accordion', '[data-slot=accordion-trigger]:not(:disabled) svg'],
+      ['list arrow', '/components/list', '[data-slot=list-arrow]'],
+      ['list check', '/components/list', 'svg[data-slot=list-check]'],
+      ['done file icon', '/components/file-upload', '[data-slot=file-item][data-state=done] > svg'],
+      ['failed file icon', '/components/file-upload', '[data-slot=file-item][data-state=error] > svg'],
+      ['drop zone icon', '/components/file-upload', '[data-slot=file-upload] > svg'],
+      ['tree icon', '/components/tree-view', '[data-slot=tree-item]:not([aria-disabled=true]) > span:not([data-slot]) > svg'],
+      ['date picker icon', '/components/date-picker', '[data-slot=date-picker-trigger]:not(:disabled) svg'],
+    ] as const) {
+      test(`the ${part} takes the text colour`, async ({ page }) => {
+        await open(page, route)
+        await expectPartColor(page.locator(`main ${selector}`).first())
+      })
+    }
+
+    test('a toast icon takes the text colour', async ({ page }) => {
+      const colors = await open(page, '/components/toast')
+      await page.locator('main').getByRole('button', { name: 'Success', exact: true }).click()
+      await expect.poll(() => colorOf(page.locator('svg[data-slot=toast-icon]').first())).toBe(colors.CanvasText)
+    })
+
+    test('an icon follows a Highlight fill and a disabled part, and a chart mark keeps its own colour', async ({ page }) => {
+      const colors = await open(page, '/components/segmented-control')
+      const add = (target: Locator, slot?: string) =>
+        target.evaluate((element, name) => {
+          const svg = element.appendChild(document.createElementNS('http://www.w3.org/2000/svg', 'svg'))
+          svg.setAttribute('class', 'probe text-primary')
+          if (name) svg.setAttribute('data-slot', name)
+        }, slot)
+      const on = page.locator('main [data-slot=segmented-control-item][data-state=on]:not(:disabled)').first()
+      await add(on)
+      await expect.poll(() => colorOf(on.locator('svg.probe'))).toBe(colors.HighlightText)
+      const off = page.locator('main [data-slot=segmented-control-item]:disabled').first()
+      await add(off)
+      await expect.poll(() => colorOf(off.locator('svg.probe'))).toBe(colors.GrayText)
+      const mark = page.locator('main [data-slot=segmented-control-item][data-state=off]:not(:disabled)').first()
+      await add(mark, 'sparkline')
+      expect(await colorOf(mark.locator('svg.probe'))).not.toBe(colors.CanvasText)
+      await mark.evaluate((element) => {
+        const chart = element.appendChild(document.createElement('span'))
+        chart.setAttribute('data-slot', 'chart')
+        const svg = chart.appendChild(document.createElementNS('http://www.w3.org/2000/svg', 'svg'))
+        svg.setAttribute('class', 'chart-probe text-primary')
+      })
+      expect(await colorOf(mark.locator('svg.chart-probe'))).not.toBe(colors.CanvasText)
+    })
+
+    test('a link button is underlined at rest, in the forced text colour', async ({ page }) => {
+      const colors = await open(page, '/components/button')
+      const link = page.locator('main button[data-variant=link]:not(:disabled)').first()
+      await expect.poll(() => css(link, 'text-decoration-line')).toBe('underline')
+      expect(await css(page.locator('main button[data-variant=primary]').first(), 'text-decoration-line')).toBe('none')
+      // An author colour and a thick line: the pixels tell whether the mode forces the underline's colour at paint.
+      await link.evaluate((element) => Object.assign((element as HTMLElement).style, { textDecorationColor: 'rgb(255, 0, 0)', textDecorationThickness: '3px' }))
+      const box = await boxInView(link)
+      const redPixels = async () => {
+        const shot = (await page.screenshot({ clip: box, animations: 'disabled' })).toString('base64')
+        return page.evaluate(async (data) => {
+          const image = await createImageBitmap(await (await fetch(`data:image/png;base64,${data}`)).blob())
+          const context = new OffscreenCanvas(image.width, image.height).getContext('2d')!
+          context.drawImage(image, 0, 0)
+          const pixels = context.getImageData(0, 0, image.width, image.height).data
+          let count = 0
+          for (let i = 0; i < pixels.length; i += 4) if (pixels[i]! > 200 && pixels[i + 1]! < 60 && pixels[i + 2]! < 60) count++
+          return count
+        }, shot)
+      }
+      const red = await redPixels()
+      expect(red).toBe(0)
+      // Control: without the forcing the same underline is red, so the sample does see it.
+      await link.evaluate((element) => Object.assign((element as HTMLElement).style, { forcedColorAdjust: 'none', color: 'rgb(0, 128, 0)' }))
+      expect(await redPixels()).toBeGreaterThan(0)
+      expect(await css(link, 'color')).not.toBe(colors.GrayText)
+    })
+
+    // The icon rule lists parts one by one, so this catches a part that is dropped from it or never added.
+    test('every icon at rest on a component page has the text colour around it', async ({ page }) => {
+      test.slow()
+      const strays: string[] = []
+      let checked = 0
+      for (const slug of readdirSync(join(import.meta.dirname, '../dist/components'), { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => entry.name)) {
+        await open(page, `/components/${slug}`)
+        const icons = await page.evaluate(() =>
+          [...document.querySelectorAll('main svg')]
+            .filter((icon) => !icon.closest('[data-slot=chart], [data-slot=sparkline]'))
+            .map((icon) => ({
+              stray: getComputedStyle(icon).color !== getComputedStyle(icon.parentElement!).color,
+              where: `${icon.closest('[data-slot]')?.getAttribute('data-slot') ?? 'no slot'} ${icon.getAttribute('class') ?? ''}`,
+            })))
+        checked += icons.length
+        strays.push(...icons.filter((icon) => icon.stray).map((icon) => `${slug}: ${icon.where}`))
+      }
+      expect(strays).toEqual([])
+      // A sweep that found no icons would prove nothing.
+      expect(checked).toBeGreaterThan(100)
     })
   })
 }

@@ -1,6 +1,6 @@
 {
   "name": "baseplate-ui",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "description": "React components, page layouts and design tokens for product screens, with usage rules for AI agents and a lint that enforces them.",
   "license": "MIT",
   "keywords": [

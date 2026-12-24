@@ -107,6 +107,9 @@ export function DateRangePanel({
  * - Closing the popover after only the start click leaves `{ from }` as the value; treat a missing `to` as incomplete.
  * - In forced colors (Windows contrast themes) the open trigger keeps a focus outline until a part inside the popup shows keyboard focus.
  * - In forced colors (Windows contrast themes) the preset that matches the range is filled.
+ * - In forced colors (Windows contrast themes) the placeholder is in the disabled colour, so it does not read as a picked value.
+ * - In forced colors (Windows contrast themes) an invalid trigger has a 2px border; a valid one has 1px.
+ * - In forced colors (Windows contrast themes) the calendar icon takes the text colour of the trigger.
  * - Accessibility: the trigger is a `combobox` with `aria-haspopup="dialog"` and `aria-expanded`, named by `aria-label`, `aria-labelledby` or the Field label, and its text is the range in words; Enter or Space opens a popover with focus in the calendar, and Escape closes it and returns focus to the trigger; presets are buttons whose `aria-pressed` marks the matching range; the calendar icon is hidden.
  */
 export function DateRangePicker(allProps: DateRangePickerProps) {

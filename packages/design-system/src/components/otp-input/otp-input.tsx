@@ -36,6 +36,8 @@ const sanitize = (value: string, length: number) => value.replace(/\D/g, '').sli
  * - Inside DirectionProvider in right-to-left, ← and → swap so → still moves toward the last box.
  * - `id` lands on the first box, so a Field label's `htmlFor` focuses it; the group itself takes no `id`.
  * - Show a wrong or expired code as a Field error and focus the first box by focusing the group (`ref.current?.focus()`).
+ * - In forced colors (Windows contrast themes) disabled boxes are grey.
+ * - In forced colors (Windows contrast themes) an invalid code box has a 2px border; a valid one has 1px.
  * - Accessibility: A `group` (name it with a Field label or `aria-label`) of single-digit inputs, each named "Digit n of N"; ← → Home and End move between boxes, Backspace and Delete edit. `aria-invalid` and `aria-required` reach every box, not the group, and `aria-describedby` reaches the group and every box; while `loading` the group is `aria-busy` and the boxes keep focus.
  */
 export function OtpInput({
@@ -132,6 +134,7 @@ export function OtpInput({
       {Array.from({ length }, (_, index) => (
         <input
           key={index}
+          type="text"
           ref={(node) => {
             boxes.current[index] = node
           }}

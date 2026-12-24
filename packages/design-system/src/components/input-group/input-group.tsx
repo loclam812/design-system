@@ -15,6 +15,8 @@ import { Button, type ButtonNativeProps } from '../button/button.js'
  * - A character count shows when a limit exists; it replaces nothing and sits in the message slot.
  * - The password toggle goes only on password fields, after the library Input (a raw input does not react). Never start with the password revealed.
  * - The toggle keeps one label ("Show password"); its pressed state, not a changing name, says whether the password is visible.
+ * - In forced colors (Windows contrast themes) icons take the text colour around them.
+ * - In forced colors (Windows contrast themes) the show and hide button of a disabled password field is grey at full strength.
  * - Accessibility: The icon and unit addon are hidden from assistive tech, so the field's own label names it (with the unit); the clear button is named "Clear" and returns focus to the input; the password toggle keeps one name, exposes its state with `aria-pressed`, is disabled with its input and hides the password again on submit.
  */
 export function InputGroup({ className, ...props }: ComponentProps<'div'>) {

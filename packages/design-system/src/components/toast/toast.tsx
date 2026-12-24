@@ -25,6 +25,7 @@ export const toast: typeof sonnerToast = Object.assign(keep(sonnerToast), {
  * - A toast with an `action` (Undo) stays until people act or close it.
  * - Bottom right, at most 3 stacked.
  * - Render one Toaster near the app root; call `toast.success('Saved')` from anywhere.
+ * - In forced colors (Windows contrast themes) icons take the text colour: the tone is told by the icon shape and the words, not by hue.
  * - Accessibility: Sonner renders one `region` named "Notifications" that is a polite live region (`aria-live="polite"`), so each toast is announced without taking focus; Alt+T moves focus into it; a toast with an `action` has real buttons (the action and a close button named "Close toast") and stays until used; the status icons are hidden from assistive tech, and the words carry the meaning, not the colour.
  */
 export function Toaster({ toastOptions, ...props }: ToasterProps) {
@@ -34,10 +35,10 @@ export function Toaster({ toastOptions, ...props }: ToasterProps) {
       visibleToasts={3}
       duration={4000}
       icons={{
-        success: <CircleCheck className="size-4 text-success" aria-hidden />,
-        warning: <TriangleAlert className="size-4 text-warning-soft-fg" aria-hidden />,
-        error: <CircleAlert className="size-4 text-danger" aria-hidden />,
-        info: <Info className="size-4 text-primary" aria-hidden />,
+        success: <CircleCheck data-slot="toast-icon" className="size-4 text-success" aria-hidden />,
+        warning: <TriangleAlert data-slot="toast-icon" className="size-4 text-warning-soft-fg" aria-hidden />,
+        error: <CircleAlert data-slot="toast-icon" className="size-4 text-danger" aria-hidden />,
+        info: <Info data-slot="toast-icon" className="size-4 text-primary" aria-hidden />,
       }}
       toastOptions={{
         unstyled: true,

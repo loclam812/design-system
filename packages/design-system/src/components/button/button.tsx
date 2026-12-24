@@ -78,6 +78,7 @@ export type ButtonNativeProps = Extract<ButtonProps, { asChild?: false }>
  *   sentence's size; `size` and `iconOnly` do not change it. Its hit area is 24px high.
  * - The link variant never shows a spinner: `loading` only disables it. Confirm the action with a toast.
  * - In forced colors (Windows contrast themes) primary and danger buttons have a 2px border; secondary, outline and ghost 1px.
+ * - In forced colors (Windows contrast themes) a disabled button is grey at full strength, and a `link` button is underlined at rest, so it reads as an action.
  * - Accessibility: A native `button`, so Tab reaches it and Enter or Space activates it; its text is its name, and an icon-only button needs an `aria-label`. While loading it stays focusable with `aria-busy` and `aria-disabled`, keeps its label as the name and hides the spinner from assistive tech.
  */
 export function Button({ className, variant, size, iconOnly, asChild = false, loading = false, disabled, type, children, onClick, onPointerDown, onKeyDown, ...props }: ButtonProps) {

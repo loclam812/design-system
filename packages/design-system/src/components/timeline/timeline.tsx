@@ -71,7 +71,7 @@ function Note({ children, labels }: { children: ReactNode; labels?: TimelineLabe
     return () => observer.disconnect()
   }, [children, open])
   return (
-    <div className="mt-1.5 grid justify-items-start gap-1 rounded-md bg-surface-2 px-3 py-2">
+    <div data-slot="timeline-note-block" className="mt-1.5 grid justify-items-start gap-1 rounded-md bg-surface-2 px-3 py-2">
       <div ref={ref} id={noteId} data-slot="timeline-note" className={cn('text-small text-fg-muted', !open && 'line-clamp-3')}>{children}</div>
       {(overflows || open) && (
         <button type="button" aria-expanded={open} aria-controls={noteId} onClick={() => setOpen(!open)} className={cn('rounded-sm text-small font-medium text-primary hover:underline', focusRing)}>
@@ -94,6 +94,8 @@ function Note({ children, labels }: { children: ReactNode; labels?: TimelineLabe
  * - Pass about 20 events, then `onShowOlder` appends the next page; set `showingOlder` while it loads and `olderError` when it fails. Focus moves to the first older event once it loads, unless focus has left the timeline.
  * - Loading, error and empty are built in (`loading`, `error` with `onRetry`, no events); do not wrap it in another EmptyState.
  * - Words come in `labels` (loading, error, retry, emptyTitle, emptyDescription, showOlder, olderError, showMore, showLess).
+ * - In forced colors (Windows contrast themes) the connectors are drawn in the text colour and a note block has an edge.
+ * - In forced colors (Windows contrast themes) event icons take the text colour around them.
  * - Accessibility: An `ol` named by `aria-label` or `aria-labelledby`, of day groups, each with a nested `ol` of events; an event is an `article` with a `time` element (`dateTime`), and its marker is hidden from assistive tech; a long note's Show more is a button with `aria-expanded` and `aria-controls`; Show older is `loading` while it fetches and, when it brings events, focus moves to the first new one so it survives the button leaving, unless focus has left the timeline; loading, error and a failed older page are `role="status"`, and the error has a Retry button.
  */
 export function Timeline({ events, loading, error, onRetry, onShowOlder, showingOlder, olderError, locale, now = new Date(), labels, className, 'aria-label': label, 'aria-labelledby': labelledBy, ref, ...props }: TimelineProps) {
@@ -176,7 +178,7 @@ export function Timeline({ events, loading, error, onRetry, onShowOlder, showing
                       <span className={cn('relative z-1 mt-0.5 grid size-5 place-items-center rounded-full border border-border bg-surface text-fg-muted [&_svg]:size-3', event.kind === 'system' && 'border-dashed')}>
                         <Marker />
                       </span>
-                      {!last && <span className="absolute inset-y-0 top-6 w-px bg-border" />}
+                      {!last && <span data-slot="timeline-connector" className="absolute inset-y-0 top-6 w-px bg-border" />}
                     </span>
                     <article data-slot="timeline-event" className={cn('flex min-w-0 justify-between gap-x-4 gap-y-0.5 text-body @max-[480px]:flex-col', focusRing, !last && 'pb-4')}>
                       <div className="min-w-0">

@@ -421,7 +421,8 @@
     [data-slot="combobox-option"],
     [data-slot="multi-select-option"],
     [data-slot="filter-option"]
-  )[data-selected="true"] {
+  )[data-selected="true"],
+  [data-slot="bar-row"][data-active] {
     outline: 2px solid Highlight;
     outline-offset: -2px;
   }
@@ -659,6 +660,70 @@
     svg:not(:where([data-slot="sparkline"], [data-slot="sparkline"] *, [data-slot="chart"] *)),
   svg[data-slot="toast-icon"] {
     color: inherit;
+  }
+
+  /* Chart marks: hue is given up. Amounts and text take the text colour, the grid is secondary. */
+  [data-slot="bar"] {
+    background-color: CanvasText;
+  }
+
+  [data-slot="bar-zero"] {
+    background-color: GrayText;
+  }
+
+  [data-slot="grid-line"] {
+    stroke: GrayText;
+  }
+
+  :is([data-slot="line-series"], [data-slot="sparkline"] > path, [data-slot="crosshair"]) {
+    stroke: CanvasText;
+  }
+
+  :is([data-slot="x-label"], [data-slot="y-label"], [data-slot="line-label"], [data-slot="line-dot"]) {
+    fill: CanvasText;
+  }
+
+  [data-slot="active-dot"] {
+    fill: CanvasText;
+    stroke: Canvas;
+  }
+
+  /* Series are told apart by dashes. Butt caps: round ones would close the short gaps. */
+  [data-slot="line-series"][data-series]:not([data-series="1"]) {
+    stroke-linecap: butt;
+  }
+
+  [data-slot="line-series"][data-series="2"] {
+    stroke-dasharray: 8px 4px;
+  }
+
+  [data-slot="line-series"][data-series="3"] {
+    stroke-dasharray: 3px;
+  }
+
+  [data-slot="line-series"][data-series="4"] {
+    stroke-dasharray: 10px 3px 2px 3px;
+  }
+
+  /* A swatch is a piece of its line. The mask cuts the dashes: the mode drops an author gradient as a background. */
+  [data-slot="chart-swatch"] {
+    flex: none;
+    width: 18px;
+    height: 2px;
+    border-radius: 0;
+    background-color: CanvasText;
+  }
+
+  [data-slot="chart-swatch"][data-series="2"] {
+    mask-image: repeating-linear-gradient(90deg, black 0 8px, transparent 8px 12px);
+  }
+
+  [data-slot="chart-swatch"][data-series="3"] {
+    mask-image: repeating-linear-gradient(90deg, black 0 3px, transparent 3px 6px);
+  }
+
+  [data-slot="chart-swatch"][data-series="4"] {
+    mask-image: repeating-linear-gradient(90deg, black 0 10px, transparent 10px 13px, black 13px 15px, transparent 15px 18px);
   }
 
   /* Disabled, and disabled and on: GrayText in place of Highlight. Last, so it wins over the states above. */

@@ -162,6 +162,7 @@ export interface SparklineProps {
  * Rules:
  * - Put it under a key figure (DescriptionItem `chart`); the figure and its change text carry the numbers, the sparkline only the shape.
  * - One series, in the brand colour. `label` names the figure for screen readers.
+ * - In forced colors (Windows contrast themes) the line takes the text colour.
  * - Words come in `chartLabels` (sparklineSummary).
  * - Accessibility: `role="img"` named by a spoken summary of the shape (`label`, first and last value, high and low); the numbers themselves live in the figure beside it.
  */
@@ -205,6 +206,7 @@ export interface BarChartProps extends ChartStateProps {
  * - Use it to compare up to about 12 categories or buckets; fold the rest into "Other". Part of a whole is a bar too, never a pie.
  * - Bars start at zero; each row ends with its value. Sort by value unless the order means something (days, steps).
  * - One series, in the brand colour. Hover or ← → reads a bar; Chart | Table shows the data as a table.
+ * - In forced colors (Windows contrast themes) bars take the text colour, the zero line is grey and the row being read gets a Highlight outline.
  * - Loading, error with `onRetry`, and empty are built in.
  * - In right-to-left the plot stays left to right; ← → follow the plot, not the reading direction.
  * - Words come in `chartLabels` (loading, error, retry, emptyTitle, emptyDescription, chart, table, view, barSummary).
@@ -252,6 +254,7 @@ export function BarChart({ title, data, formatValue, locale, labelHeading = 'Lab
             <div
               key={index}
               data-slot="bar-row"
+              data-active={active === index || undefined}
               onPointerEnter={() => setActive(index)}
               className={cn('grid h-8 grid-cols-[minmax(4rem,30%)_minmax(0,1fr)_auto] items-center gap-3 rounded-sm px-1', active === index && 'bg-surface-2')}
             >
@@ -263,7 +266,7 @@ export function BarChart({ title, data, formatValue, locale, labelHeading = 'Lab
                   className={cn('absolute inset-y-0 bg-primary', item.value < 0 ? 'rounded-l-sm' : 'rounded-r-sm')}
                   style={{ left: `${start}%`, width: `${width}%` }}
                 />
-                {low < 0 && <span aria-hidden="true" className="absolute inset-y-[-4px] w-px bg-border-strong" style={{ left: `${x(0)}%` }} />}
+                {low < 0 && <span aria-hidden="true" data-slot="bar-zero" className="absolute inset-y-[-4px] w-px bg-border-strong" style={{ left: `${x(0)}%` }} />}
                 {active === index && (
                   <ChartTooltip x={`${item.value < 0 ? start : start + width}%`} y={-4}>
                     <p className="font-medium">{item.label}</p>
@@ -306,6 +309,7 @@ export interface LineChartProps extends ChartStateProps {
  * Rules:
  * - Use it for change over time, up to 4 series. More: fold into "Other" or split into small multiples. Never two y-axes.
  * - One series uses the brand colour and needs no legend. Two to four take the chart palette in order, with a legend and, from 480px wide, a label at each line's end; colour follows the series, never its rank.
+ * - In forced colors (Windows contrast themes) hues are given up: lines and text take the text colour, the grid is grey, and each of two to four series has its own dash pattern, shown in the legend and tooltip too.
  * - Missing values are `null`: the line breaks there instead of dropping to zero.
  * - Hover or ← → reads every series at a point; Chart | Table shows the data as a table. Loading, error with `onRetry`, and empty are built in.
  * - In right-to-left the plot stays left to right; ← → follow the plot, not the reading direction.
@@ -369,7 +373,7 @@ export function LineChart({ title, labels, series, formatValue, locale, labelHea
       <p className="font-medium">{labels[active]}</p>
       {lines.map((line, index) => (
         <p key={line.name} className="flex items-center gap-2">
-          {several && <span aria-hidden="true" className={cn('size-2 rounded-full', swatches[index])} />}
+          {several && <span aria-hidden="true" data-slot="chart-swatch" data-series={index + 1} className={cn('size-2 rounded-full', swatches[index])} />}
           <span className="text-fg-muted">{line.name}</span>
           <span className="ms-auto ps-3 tabular-nums">{line.values[active] === null ? (chartLabels?.noData ?? 'No data') : format(line.values[active]!)}</span>
         </p>
@@ -401,8 +405,8 @@ export function LineChart({ title, labels, series, formatValue, locale, labelHea
             <svg aria-hidden="true" width={width} height={height} className="block overflow-visible [direction:ltr]">
               {ticks.map((tick) => (
                 <g key={tick}>
-                  <line x1={plot.left} x2={plot.right} y1={y(tick)} y2={y(tick)} className={tick === 0 && ticks[0]! < 0 ? 'stroke-border-strong' : 'stroke-border'} />
-                  <text x={plot.left - 8} y={y(tick)} dy="0.32em" textAnchor="end" className="fill-fg-muted text-caption tabular-nums">{format(tick)}</text>
+                  <line data-slot="grid-line" x1={plot.left} x2={plot.right} y1={y(tick)} y2={y(tick)} className={tick === 0 && ticks[0]! < 0 ? 'stroke-border-strong' : 'stroke-border'} />
+                  <text data-slot="y-label" x={plot.left - 8} y={y(tick)} dy="0.32em" textAnchor="end" className="fill-fg-muted text-caption tabular-nums">{format(tick)}</text>
                 </g>
               ))}
               {labels.map((label, index) =>
@@ -412,9 +416,9 @@ export function LineChart({ title, labels, series, formatValue, locale, labelHea
                   </text>
                 ) : null,
               )}
-              {active !== undefined && <line x1={x(active)} x2={x(active)} y1={plot.top} y2={plot.bottom} className="stroke-border-strong" />}
+              {active !== undefined && <line data-slot="crosshair" x1={x(active)} x2={x(active)} y1={plot.top} y2={plot.bottom} className="stroke-border-strong" />}
               {lines.map((line, index) => (
-                <path key={line.name} data-slot="line-series" d={path(line.values)} className={cn('fill-none stroke-2 [stroke-linecap:round] [stroke-linejoin:round]', several ? strokes[index] : 'stroke-primary')} />
+                <path key={line.name} data-slot="line-series" data-series={several ? index + 1 : undefined} d={path(line.values)} className={cn('fill-none stroke-2 [stroke-linecap:round] [stroke-linejoin:round]', several ? strokes[index] : 'stroke-primary')} />
               ))}
               {lines.map((line, index) =>
                 line.values.map((value, point) =>
@@ -434,7 +438,7 @@ export function LineChart({ title, labels, series, formatValue, locale, labelHea
               {active !== undefined &&
                 lines.map((line, index) =>
                   line.values[active] === null ? null : (
-                    <circle key={line.name} cx={x(active)} cy={y(line.values[active]!)} r={4} className={cn('stroke-surface stroke-2', several ? fills[index] : 'fill-primary')} />
+                    <circle key={line.name} data-slot="active-dot" cx={x(active)} cy={y(line.values[active]!)} r={4} className={cn('stroke-surface stroke-2', several ? fills[index] : 'fill-primary')} />
                   ),
                 )}
             </svg>
@@ -447,7 +451,7 @@ export function LineChart({ title, labels, series, formatValue, locale, labelHea
           <ul aria-label={chartLabels?.legend ?? 'Legend'} className="flex list-none flex-wrap gap-x-4 gap-y-1 p-0 text-small text-fg-muted">
             {lines.map((line, index) => (
               <li key={line.name} className="flex items-center gap-1.5">
-                <span aria-hidden="true" className={cn('size-2.5 rounded-full', swatches[index])} />
+                <span aria-hidden="true" data-slot="chart-swatch" data-series={index + 1} className={cn('size-2.5 rounded-full', swatches[index])} />
                 {line.name}
               </li>
             ))}

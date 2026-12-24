@@ -1293,6 +1293,133 @@ for (const scheme of ['light', 'dark'] as const) {
       expect(await css(link, 'color')).not.toBe(colors.GrayText)
     })
 
+    const chartOf = (page: Page, title: RegExp) =>
+      page.locator('main [data-slot=chart]').filter({ has: page.getByRole('group', { name: title }) })
+
+    /** Lengths of the painted runs across a part, column by column: a thin part may land between two pixel rows. */
+    const paintedRuns = async (page: Page, target: Locator) => {
+      const clip = await boxInView(target)
+      const shot = (await page.screenshot({ clip, animations: 'disabled' })).toString('base64')
+      return page.evaluate(async (data) => {
+        const image = await createImageBitmap(await (await fetch(`data:image/png;base64,${data}`)).blob())
+        const context = new OffscreenCanvas(image.width, image.height).getContext('2d')!
+        context.drawImage(image, 0, 0)
+        const pixels = context.getImageData(0, 0, image.width, image.height).data
+        const probe = document.body.appendChild(document.createElement('div'))
+        probe.style.backgroundColor = 'Canvas'
+        const canvas = getComputedStyle(probe).backgroundColor.match(/\d+/g)!.map(Number)
+        probe.remove()
+        const runs: number[] = []
+        let length = 0
+        for (let x = 0; x <= image.width; x++) {
+          const painted = x < image.width && Array.from({ length: image.height }, (_, y) => (y * image.width + x) * 4)
+            .some((i) => [0, 1, 2].some((c) => Math.abs(pixels[i + c]! - canvas[c]!) > 100))
+          if (painted) length++
+          else if (length) {
+            runs.push(length)
+            length = 0
+          }
+        }
+        return runs
+      }, shot)
+    }
+
+    const dashes = ['none', '8px, 4px', '3px', '10px, 3px, 2px, 3px']
+    const swatchRuns = [[18], [8, 6], [3, 3, 3], [10, 2]]
+
+    test('every bar is painted CanvasText, below zero too', async ({ page }) => {
+      const colors = await open(page, '/components/chart')
+      const bars = chartOf(page, /^Net change/).locator('[data-slot=bar]')
+      await expect(bars).toHaveCount(4)
+      for (const bar of await bars.all()) {
+        expect(await background(bar)).toBe(colors.CanvasText)
+        const box = await boxInView(bar)
+        const got = await pixel(page, box.x + box.width / 2, box.y + box.height / 2)
+        expect(distance(got, await onCanvas(page, colors.CanvasText))).toBeLessThanOrEqual(12)
+      }
+    })
+
+    test('the zero line of bars below zero is GrayText', async ({ page }) => {
+      const colors = await open(page, '/components/chart')
+      const zero = chartOf(page, /^Net change/).locator('[data-slot=bar-zero]').first()
+      expect(await background(zero)).toBe(colors.GrayText)
+    })
+
+    test('the active bar row has a Highlight outline inside', async ({ page }) => {
+      const colors = await open(page, '/components/chart')
+      const chart = chartOf(page, /^Net change/)
+      const rows = chart.locator('[data-slot=bar-row]')
+      expect(await css(rows.last(), 'outline-style')).toBe('none')
+      await focusByKeyboard(page, chart.getByRole('group', { name: /^Net change/ }))
+      await expectOutline(rows.last(), colors.Highlight)
+      expect(await css(rows.last(), 'outline-offset')).toBe('-2px')
+      expect(await css(rows.first(), 'outline-style')).toBe('none')
+    })
+
+    test('axis text and end labels take the text colour, and the grid is GrayText', async ({ page }) => {
+      const colors = await open(page, '/components/chart')
+      const chart = chartOf(page, /^Visits by channel/)
+      for (const slot of ['x-label', 'y-label', 'line-label']) {
+        expect(await css(chart.locator(`[data-slot=${slot}]`).first(), 'fill'), slot).toBe(colors.CanvasText)
+      }
+      for (const line of await chart.locator('[data-slot=grid-line]').all()) expect(await css(line, 'stroke')).toBe(colors.GrayText)
+    })
+
+    test('each of four lines is CanvasText with its own dash pattern, gaps included', async ({ page }) => {
+      const colors = await open(page, '/components/chart')
+      const chart = chartOf(page, /^Visits by channel/)
+      const lines = chart.locator('[data-slot=line-series]')
+      await expect(lines).toHaveCount(4)
+      for (const [index, line] of (await lines.all()).entries()) {
+        expect(await css(line, 'stroke')).toBe(colors.CanvasText)
+        expect(await css(line, 'stroke-dasharray')).toBe(dashes[index])
+        expect(await css(line, 'stroke-linecap')).toBe(index ? 'butt' : 'round')
+      }
+      // A line with a gap is two subpaths under one pattern, and a point alone between gaps is a dot.
+      expect((await lines.nth(1).getAttribute('d'))!.match(/M/g)).toHaveLength(2)
+      expect(await css(chart.locator('[data-slot=line-dot]').first(), 'fill')).toBe(colors.CanvasText)
+    })
+
+    test('legend and tooltip swatches show the dash pattern of their line', async ({ page }) => {
+      await open(page, '/components/chart')
+      const chart = chartOf(page, /^Visits by channel/)
+      const legend = chart.getByRole('list', { name: 'Legend' }).locator('[data-slot=chart-swatch]')
+      const check = async (swatches: Locator) => {
+        await expect(swatches).toHaveCount(4)
+        for (const [index, swatch] of (await swatches.all()).entries()) {
+          expect(await css(swatch, 'height')).toBe('2px')
+          const runs = await paintedRuns(page, swatch)
+          expect(runs.length, `series ${index + 1}: ${runs}`).toBe(swatchRuns[index]!.length)
+          runs.forEach((run, i) => expect(Math.abs(run - swatchRuns[index]![i]!), `series ${index + 1}: ${runs}`).toBeLessThanOrEqual(1))
+        }
+      }
+      await check(legend)
+      await focusByKeyboard(page, chart.getByRole('group', { name: /^Visits by channel/ }))
+      await check(chart.getByRole('tooltip').locator('[data-slot=chart-swatch]'))
+    })
+
+    test('the read position has a CanvasText line and dots ringed in Canvas', async ({ page }) => {
+      const colors = await open(page, '/components/chart')
+      const chart = chartOf(page, /^Visits by channel/)
+      await focusByKeyboard(page, chart.getByRole('group', { name: /^Visits by channel/ }))
+      expect(await css(chart.locator('[data-slot=crosshair]'), 'stroke')).toBe(colors.CanvasText)
+      const dot = chart.locator('[data-slot=active-dot]').first()
+      expect(await css(dot, 'fill')).toBe(colors.CanvasText)
+      expect(await css(dot, 'stroke')).toBe(colors.Canvas)
+    })
+
+    test('a single line and a sparkline are solid CanvasText', async ({ page }) => {
+      const colors = await open(page, '/components/chart')
+      const spark = page.locator('main [data-slot=sparkline] > path').first()
+      expect(await css(spark, 'stroke')).toBe(colors.CanvasText)
+      expect(await css(spark, 'stroke-dasharray')).toBe('none')
+      await open(page, '/layouts/detail')
+      const line = page.locator('[data-slot=line-series]').first()
+      await expect(line).toBeAttached()
+      expect(await css(line, 'stroke')).toBe(colors.CanvasText)
+      expect(await css(line, 'stroke-dasharray')).toBe('none')
+    })
+
     // The icon rule lists parts one by one, so this catches a part that is dropped from it or never added.
     test('every icon at rest on a component page has the text colour around it', async ({ page }) => {
       test.slow()

@@ -5,6 +5,29 @@ code and a patch (0.4.0 to 0.4.1) does not. Every entry under "Breaking" says wh
 
 A change to `theme.css` can move screens that do not use a component, so it is listed too.
 
+## 0.8.0
+
+Windows contrast themes (forced colors), third and last change: `Chart`. A workaround kept since 0.6.0 for charts can
+go. Checked in Chromium's emulation of forced colors, light and dark palette; not yet on a real Windows theme, Edge or
+Firefox.
+
+### Added
+
+- `theme.css`, in the `@media (forced-colors: active)` block. Nothing in it applies outside forced colors, so charts
+  look as before in every other mode.
+  - `LineChart` gives up its hues: lines, axis text and end labels take the text colour and the grid is grey, the zero
+    line included. With two to four series each line has its own dash pattern, and the legend and tooltip swatches show
+    that pattern.
+  - `BarChart` bars take the text colour, the zero line is grey and the row being read has a Highlight outline.
+  - The `Sparkline` line takes the text colour.
+- Attributes for the rules above, which a snapshot test will show: `data-series` on each line of a chart with several
+  series and on its legend and tooltip swatches; `data-active` on the `BarChart` row being read; `data-slot` on the
+  swatches, the grid lines, the y-axis labels, the crosshair, the active dots and the `BarChart` zero line.
+
+### Documentation
+
+- `AGENTS.md`: `LineChart`, `BarChart` and `Sparkline` each have a rule line for their forced-colors look.
+
 ## 0.7.0
 
 Windows contrast themes (forced colors), second of three changes: parts that lost their shape, text whose colour was its

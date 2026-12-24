@@ -117,6 +117,7 @@
   "Sparkline": [
     "Put it under a key figure (DescriptionItem `chart`); the figure and its change text carry the numbers, the sparkline only the shape.",
     "One series, in the brand colour. `label` names the figure for screen readers.",
+    "In forced colors (Windows contrast themes) the line takes the text colour.",
     "Words come in `chartLabels` (sparklineSummary).",
     "Accessibility: `role=\"img\"` named by a spoken summary of the shape (`label`, first and last value, high and low); the numbers themselves live in the figure beside it."
   ],
@@ -124,6 +125,7 @@
     "Use it to compare up to about 12 categories or buckets; fold the rest into \"Other\". Part of a whole is a bar too, never a pie.",
     "Bars start at zero; each row ends with its value. Sort by value unless the order means something (days, steps).",
     "One series, in the brand colour. Hover or ← → reads a bar; Chart | Table shows the data as a table.",
+    "In forced colors (Windows contrast themes) bars take the text colour, the zero line is grey and the row being read gets a Highlight outline.",
     "Loading, error with `onRetry`, and empty are built in.",
     "In right-to-left the plot stays left to right; ← → follow the plot, not the reading direction.",
     "Words come in `chartLabels` (loading, error, retry, emptyTitle, emptyDescription, chart, table, view, barSummary).",
@@ -132,6 +134,7 @@
   "LineChart": [
     "Use it for change over time, up to 4 series. More: fold into \"Other\" or split into small multiples. Never two y-axes.",
     "One series uses the brand colour and needs no legend. Two to four take the chart palette in order, with a legend and, from 480px wide, a label at each line's end; colour follows the series, never its rank.",
+    "In forced colors (Windows contrast themes) hues are given up: lines and text take the text colour, the grid is grey, and each of two to four series has its own dash pattern, shown in the legend and tooltip too.",
     "Missing values are `null`: the line breaks there instead of dropping to zero.",
     "Hover or ← → reads every series at a point; Chart | Table shows the data as a table. Loading, error with `onRetry`, and empty are built in.",
     "In right-to-left the plot stays left to right; ← → follow the plot, not the reading direction.",

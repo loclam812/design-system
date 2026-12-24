@@ -42,6 +42,8 @@ export interface TimePickerProps extends Omit<ComponentProps<'button'>, 'value' 
  * - Slot length comes from what is being booked (15 minutes in the demo).
  * - Times use 24-hour format, tabular figures.
  * - Arrow keys move between free slots (left and right by one, up and down by a row; ← → swap in right-to-left inside DirectionProvider), Home and End jump to the first and last free slot.
+ * - In forced colors (Windows contrast themes) the open trigger keeps a focus outline until a part inside the popup shows keyboard focus.
+ * - In forced colors (Windows contrast themes) the chosen slot is filled; a booked chosen one has a grey edge.
  * - Accessibility: the trigger is a `combobox` with `aria-haspopup="dialog"` and `aria-expanded`, named by `aria-label`, `aria-labelledby` or the Field label; opening puts focus on the selected slot, else the first free one; the slots are a `listbox` named "Time slots" (`labels.slots`) of `option` buttons with `aria-selected`, one Tab stop; the arrow keys, Home and End move between free slots; a booked slot is `disabled`, named "09:00 booked" (`labels.booked`) and struck through, so it is not colour alone; Escape closes and returns focus to the trigger; the clock icon is hidden.
  */
 export function TimePicker(allProps: TimePickerProps) {
@@ -130,6 +132,7 @@ export function TimePicker(allProps: TimePickerProps) {
                   key={slot}
                   type="button"
                   role="option"
+                  data-slot="time-picker-slot"
                   aria-selected={slot === value}
                   tabIndex={slot === tabStop ? 0 : -1}
                   disabled={booked}

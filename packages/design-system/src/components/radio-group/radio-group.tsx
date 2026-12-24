@@ -23,6 +23,7 @@ export interface RadioGroupItemProps extends ComponentProps<typeof RadioGroupPri
 /**
  * Rules:
  * - Pass `label` so the whole label is clickable, not only the dot. An optional muted `description` sits under the label, outside the `<label>`: clicking it does not select the item. With `label`, `className` styles the whole row; without it, the dot. Without `label`, name the item with `aria-label`.
+ * - In forced colors (Windows contrast themes) the chosen item shows a filled dot, grey when disabled.
  */
 export function RadioGroupItem({ label, description, className, ...props }: RadioGroupItemProps) {
   const item = (describedBy?: string) => (
@@ -40,7 +41,7 @@ export function RadioGroupItem({ label, description, className, ...props }: Radi
       {...props}
       aria-describedby={label ? describedBy : props['aria-describedby']}
     >
-      <RadioGroupPrimitive.Indicator className="size-full rounded-full shadow-[inset_0_0_0_3px_var(--color-surface)]" />
+      <RadioGroupPrimitive.Indicator data-slot="radio-group-indicator" className="size-full rounded-full shadow-[inset_0_0_0_3px_var(--color-surface)]" />
     </RadioGroupPrimitive.Item>
   )
   if (!label) return item()

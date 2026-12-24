@@ -320,6 +320,244 @@
   }
 }
 
+/*
+ * Forced colors (Windows contrast themes): the browser replaces every author colour and drops shadows and gradients,
+ * so each state drawn that way is repainted here. Unlayered, so a rule beats every utility not marked important.
+ * One meaning per system colour: Highlight with HighlightText is selected or on; a Highlight outline is focus;
+ * GrayText is not available or not a value; CanvasText is every edge, line, amount and mark that is not a selection.
+ */
+@media (forced-colors: active) {
+  /* Focus */
+  [data-slot="side-nav-item"]:focus-visible {
+    outline-offset: -2px;
+  }
+
+  /* Marks with nothing inside: selected or on */
+  [data-slot="radio-group-indicator"] {
+    width: 8px;
+    height: 8px;
+    background-color: Highlight;
+  }
+
+  [data-slot="switch"][data-state="checked"] {
+    border-color: Highlight;
+    background-color: Highlight;
+  }
+
+  /* `color` reaches the saving spinner inside the thumb. */
+  [data-slot="switch-thumb"] {
+    color: Canvas;
+    background-color: CanvasText;
+  }
+
+  [data-slot="switch"][data-state="checked"] > [data-slot="switch-thumb"] {
+    color: Highlight;
+    background-color: HighlightText;
+  }
+
+  /* A current or selected row that holds other content: a bar at its start, and no fill over the neighbours' outlines. */
+  :is(
+    [data-slot="tree-item"][aria-selected="true"],
+    [data-slot="side-nav-item"][aria-current="page"],
+    [data-slot="split-list-item"][aria-current="page"],
+    [data-slot="list-row"][data-current],
+    [data-slot="table-row"][data-state="selected"]
+  ) {
+    background-color: transparent;
+  }
+
+  :is(
+    [data-slot="tree-item"][aria-selected="true"],
+    [data-slot="side-nav-item"][aria-current="page"],
+    [data-slot="split-list-item"][aria-current="page"],
+    [data-slot="list-row"][data-current]
+  ) {
+    position: relative;
+  }
+
+  /* A table row cannot hold a pseudo-element, so its first cell does. Layered, so a product's sticky first column
+     keeps its position; a sticky cell holds the bar as well. */
+  @layer base {
+    [data-slot="table-row"][data-state="selected"] > :first-child {
+      position: relative;
+    }
+  }
+
+  :is(
+    [data-slot="tree-item"][aria-selected="true"],
+    [data-slot="side-nav-item"][aria-current="page"],
+    [data-slot="split-list-item"][aria-current="page"],
+    [data-slot="list-row"][data-current],
+    [data-slot="table-row"][data-state="selected"] > :first-child
+  )::before {
+    content: "";
+    position: absolute;
+    inset-block: 4px;
+    inset-inline-start: 0;
+    width: 4px;
+    border-radius: 2px;
+    background-color: Highlight;
+  }
+
+  /* A focused row's outline is drawn over its start edge, so the bar starts inside it. */
+  :is(
+    [data-slot="tree-item"][aria-selected="true"],
+    [data-slot="side-nav-item"][aria-current="page"],
+    [data-slot="split-list-item"][aria-current="page"],
+    [data-slot="list-row"][data-current]
+  ):focus-visible::before {
+    inset-inline-start: 4px;
+  }
+
+  /* The highlighted option of a list or menu: the focus outline, inside the row. Fill stays the mark for "chosen". */
+  :is(
+    [data-slot="select-item"],
+    [data-slot="dropdown-menu-item"],
+    [data-slot="dropdown-menu-checkbox-item"],
+    [data-slot="dropdown-menu-radio-item"]
+  )[data-highlighted],
+  :is(
+    [data-slot="command-palette-item"],
+    [data-slot="combobox-option"],
+    [data-slot="multi-select-option"],
+    [data-slot="filter-option"]
+  )[data-selected="true"] {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+
+  /* Marks that are not a selection */
+  [data-slot="notification-dot"][data-unread],
+  [data-slot="calendar"] [data-today] > button::after {
+    background-color: CanvasText;
+  }
+
+  /*
+   * A selected control with its label inside the fill. `none` keeps the browser's text plate off the fill, and also
+   * brings the author border, shadow and gradient back and drops the forced focus outline, so each is written here.
+   * A disabled one is left to the browser.
+   */
+  :is(
+    [data-slot="segmented-control-item"][data-state="on"],
+    [data-slot="toggle-group-item"][data-state="on"],
+    [data-slot="calendar"] [data-selected]:not([data-disabled]) > button,
+    [data-slot="time-picker-slot"][aria-selected="true"],
+    [data-slot="button"][data-preset][aria-pressed="true"],
+    [data-slot="pagination"] > [aria-current="page"]
+  ):not(:disabled) {
+    forced-color-adjust: none;
+    border-color: Highlight;
+    color: HighlightText;
+    background-color: Highlight;
+    background-image: none;
+    box-shadow: none;
+  }
+
+  :is(
+    [data-slot="segmented-control-item"][data-state="on"],
+    [data-slot="toggle-group-item"][data-state="on"],
+    [data-slot="calendar"] [data-selected] > button,
+    [data-slot="time-picker-slot"][aria-selected="true"],
+    [data-slot="button"][data-preset][aria-pressed="true"],
+    [data-slot="pagination"] > [aria-current="page"]
+  ):focus-visible {
+    outline-color: Highlight;
+  }
+
+  /* Inside a range the outline lands on selected neighbours of its own colour, so the day also takes an inner ring. */
+  [data-slot="calendar"] [data-selected]:not([data-disabled]) > button:focus-visible {
+    box-shadow: inset 0 0 0 2px Canvas;
+  }
+
+  /* The today dot, on the fill. */
+  [data-slot="calendar"] [data-selected]:not([data-disabled]) > button::after {
+    background-color: HighlightText;
+  }
+
+  /* A bar: the rail keeps an edge, drawn inside so a clipping parent cannot cut it, and the amount is a fill. */
+  :is([data-slot="progress"], [data-slot="slider-track"]) {
+    outline: 1px solid CanvasText;
+    outline-offset: -1px;
+  }
+
+  :is([data-slot="progress-indicator"], [data-slot="slider-range"], [data-slot="stepper-connector"], [data-slot="scroll-area-thumb"]) {
+    background-color: CanvasText;
+  }
+
+  /* The mode paints transparent borders, so one that must stay unseen takes the Canvas colour. */
+  [data-slot="tabs-list"] {
+    border-bottom: 1px solid CanvasText;
+  }
+
+  [data-slot="tabs-trigger"] {
+    border-bottom-color: Canvas;
+  }
+
+  [data-slot="tabs-trigger"][data-state="active"] {
+    border-bottom-color: Highlight;
+  }
+
+  [data-slot="spinner"] {
+    border-inline-end-color: Canvas;
+  }
+
+  /* The thumb is not Canvas, so the gap stays truly transparent; the colour is the thumb's own system colour. */
+  [data-slot="switch-thumb"] > [data-slot="spinner"] {
+    forced-color-adjust: none;
+    border-inline-end-color: transparent;
+  }
+
+  [data-slot="slider-thumb"]:not([data-disabled]):active {
+    background-color: Highlight;
+  }
+
+  /* Emphasis is not a selection: a wider border, in the colour the browser gives a button's. */
+  [data-slot="button"][data-variant="primary"],
+  [data-slot="button"][data-variant="danger"] {
+    border-width: 2px;
+  }
+
+  /* Disabled, and disabled and on: GrayText in place of Highlight. Last, so it wins over the states above. */
+  [data-slot="tabs-trigger"][data-state="active"]:disabled {
+    border-bottom-color: GrayText;
+  }
+
+  [data-slot="radio-group-item"]:disabled > [data-slot="radio-group-indicator"] {
+    background-color: GrayText;
+  }
+
+  [data-slot="switch"]:disabled > [data-slot="switch-thumb"] {
+    background-color: GrayText;
+  }
+
+  [data-slot="switch"][data-state="checked"]:disabled {
+    border-color: GrayText;
+    background-color: GrayText;
+  }
+
+  [data-slot="switch"][data-state="checked"]:disabled > [data-slot="switch-thumb"] {
+    color: GrayText;
+    background-color: Canvas;
+  }
+
+  [data-slot="segmented-control-item"][data-state="on"]:disabled,
+  [data-slot="toggle-group-item"][data-state="on"]:disabled,
+  [data-slot="calendar"] [data-selected][data-disabled] > button:not(:focus-visible) {
+    outline: 1px solid GrayText;
+    outline-offset: -1px;
+  }
+
+  /* A slot has a border of its own, so the edge sits inside it. */
+  [data-slot="time-picker-slot"][aria-selected="true"]:disabled {
+    outline: 1px solid GrayText;
+    outline-offset: -3px;
+  }
+
+  :is([data-slot="tree-item"][aria-selected="true"], [data-slot="list-row"][data-current])[aria-disabled="true"]::before {
+    background-color: GrayText;
+  }
+}
+
 /* A label next to (or wrapping) a checkbox, radio or switch toggles it, so it takes that control's cursor. */
 @layer base {
   :where([role="checkbox"], [role="radio"], [role="switch"]):enabled + label,

@@ -51,6 +51,8 @@ const labelDayButton: Labels['labelDayButton'] = (date, modifiers, options) => {
  * - Selected values are local calendar dates (midnight in the user's time zone). Never serialise them with `toISOString()`; use `toLocalDateString` from date-picker.
  * - Inside DirectionProvider in right-to-left, the grid, the arrow keys and the month chevrons mirror.
  * - Today has a dot under the number (light on a filled day, dark inside a range), the selected day a primary fill, and days outside the month are muted.
+ * - In forced colors (Windows contrast themes) today keeps its dot, and the month and year dropdowns keep a focus outline.
+ * - In forced colors (Windows contrast themes) selected days are filled, a range as one band; an unavailable selected day has a grey edge.
  * - Accessibility: A `grid` named by its month and year, each day a button named by its full date in the locale, with the visible number as a word ("Monday, October 26, 2026") so voice control can say it; the grid is one Tab stop, arrow keys move by day and week, Home moves to the start of the week and PageUp or PageDown to another month (arrows mirror in right-to-left); the previous and next month buttons are named and their chevrons are hidden from assistive tech.
  */
 export function Calendar({ className, classNames, weekStartsOn = 1, showOutsideDays = true, labels, ...props }: CalendarProps) {
@@ -90,8 +92,11 @@ export function Calendar({ className, classNames, weekStartsOn = 1, showOutsideD
         selected: '[&>button]:bg-primary [&>button]:font-semibold [&>button]:text-primary-fg [&>button]:hover:bg-primary-hover [&>button]:active:bg-primary-press',
         range_start: 'ds-range-start [&:not(.ds-range-end)>button]:rounded-e-none',
         range_end: 'ds-range-end [&:not(.ds-range-start)>button]:rounded-s-none',
-        range_middle:
-          '[&>button]:rounded-none [&>button]:bg-primary-soft! [&>button]:font-normal! [&>button]:text-primary-soft-fg! [&>button]:hover:bg-primary-soft! [&>button]:after:bg-primary-soft-fg!',
+        // The doubled class outranks `selected` and `today`, which style the same day.
+        range_middle: [
+          'ds-range-middle [&.ds-range-middle>button]:rounded-none [&.ds-range-middle>button]:bg-primary-soft [&.ds-range-middle>button]:font-normal',
+          '[&.ds-range-middle>button]:text-primary-soft-fg [&.ds-range-middle>button]:hover:bg-primary-soft [&.ds-range-middle>button]:active:bg-primary-soft [&.ds-range-middle[data-selected]>button]:after:bg-primary-soft-fg',
+        ].join(' '),
       }, classNames)}
       {...props}
     />

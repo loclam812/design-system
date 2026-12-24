@@ -10,7 +10,7 @@ export const navigationEntries: CatalogEntry[] = [
     summary: 'Switches between views of one object without leaving the page.',
     exports: ['Tabs', 'TabsContent', 'TabsList', 'TabsTrigger'],
     Thumbnail: T.TabsThumb,
-    demos: demosOf('tabs', [['patient', 'Patient record'], ['overflowing', 'Overflowing tabs']]),
+    demos: demosOf('tabs', [['patient', 'Patient record'], ['overflowing', 'Overflowing tabs'], ['disabled-active', 'Open tab that is unavailable']]),
   },
   {
     slug: 'link',

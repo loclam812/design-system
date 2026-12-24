@@ -11,6 +11,7 @@ export interface SpinnerProps extends ComponentProps<'span'> {
  * It stays invisible for its first 300ms (`delay`), so a fast load never flashes it.
  *
  * Rules:
+ * - In forced colors (Windows contrast themes) the ring keeps its gap, so the turn can be seen.
  * - Accessibility: Decorative: `aria-hidden`, no role and no live region, so the caller announces the wait (`aria-busy` on the control, or a `role="status"` text).
  */
 export function Spinner({ className, delay = 300, ...props }: SpinnerProps) {

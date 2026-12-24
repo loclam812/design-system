@@ -11,6 +11,7 @@ export interface SliderProps extends ComponentProps<typeof SliderPrimitive.Root>
 /**
  * Rules:
  * - Slider only when an approximate value is fine, and the current value is always shown.
+ * - In forced colors (Windows contrast themes) the rail is outlined, the range is solid and a pressed thumb is filled.
  * - Accessibility: each thumb is a `slider` with `aria-valuenow`, `aria-valuemin` and `aria-valuemax`, named by `thumbLabels`, `aria-label`, `aria-labelledby` or the Field label, and is its own Tab stop; the arrow keys change the value by `step`, and Home and End jump to the ends; `id`, `aria-describedby`, `aria-invalid` and `aria-required` sit on the thumb.
  *
  * `id`, `aria-describedby`, `aria-invalid` and `aria-required` go to the focusable thumb (the first thumb for `id`),
@@ -41,12 +42,13 @@ export function Slider({
       )}
       {...props}
     >
-      <SliderPrimitive.Track className="relative h-1.5 grow overflow-hidden rounded-full bg-surface-3">
-        <SliderPrimitive.Range className="absolute h-full bg-primary" />
+      <SliderPrimitive.Track data-slot="slider-track" className="relative h-1.5 grow overflow-hidden rounded-full bg-surface-3">
+        <SliderPrimitive.Range data-slot="slider-range" className="absolute h-full bg-primary" />
       </SliderPrimitive.Track>
       {Array.from({ length: thumbs }, (_, i) => (
         <SliderPrimitive.Thumb
           key={i}
+          data-slot="slider-thumb"
           id={i === 0 ? id : undefined}
           aria-label={thumbLabels?.[i] ?? (thumbs === 1 ? ariaLabel : undefined)}
           aria-labelledby={thumbs === 1 ? ariaLabelledby : undefined}

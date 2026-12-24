@@ -74,7 +74,7 @@ describe('Calendar', () => {
     const shift = (days: number) => new Date(today.getFullYear(), today.getMonth(), today.getDate() + days)
     render(<Calendar mode="range" selected={{ from: shift(-2), to: shift(2) }} defaultMonth={today} />)
     const cell = document.querySelector('td[data-today]')!
-    expect(cell.className).toContain('[&>button]:after:bg-primary-soft-fg!')
+    expect(cell.className).toContain('[&.ds-range-middle[data-selected]>button]:after:bg-primary-soft-fg')
   })
 })
 

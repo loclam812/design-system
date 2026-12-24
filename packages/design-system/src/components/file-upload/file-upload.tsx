@@ -59,6 +59,7 @@ function matchesAccept(file: File, accept: string) {
  * - Pass `multiple={false}` for a single file; extra dropped files are rejected with "Only one file".
  * - Words come in `labels` (browse, onlyOneFile, typeNotAllowed, largerThan); `FileItem` takes its own `labels`.
  * - Presentational: the product owns the upload and feeds `FileItem` the state.
+ * - In forced colors (Windows contrast themes) the drop zone keeps a focus outline.
  * - Accessibility: a real, visually hidden `input[type=file]` inside the `<label>` that is the drop zone, so Tab focuses it and Enter or Space opens the picker (dropping is a pointer extra, the picker is the keyboard path); it is named by the headline, described by `hint` and `aria-describedby`, and marks `aria-invalid` from `invalid` or Field; the upload icon is hidden.
  */
 export function FileUpload({ label, accept, maxSize, hint, multiple = true, invalid, onFiles, labels, className, id, disabled, 'aria-describedby': describedBy, ...props }: FileUploadProps) {

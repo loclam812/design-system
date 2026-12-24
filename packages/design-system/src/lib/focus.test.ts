@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { focusRing, focusRingInset, openRing } from './focus.js'
+import { focusRing, focusRingInset, focusWithinRing, openRing } from './focus.js'
 
 const components = join(__dirname, '../components')
 const sources = readdirSync(components, { recursive: true })
@@ -20,10 +20,11 @@ describe('focus', () => {
   })
 
   it('keeps a transparent outline, so forced-colors mode still paints a focus mark where box shadows vanish', () => {
-    for (const look of [focusRing, focusRingInset]) {
-      expect(look).toContain('focus-visible:outline-hidden')
+    for (const look of [focusRing, focusRingInset, focusWithinRing, openRing]) {
+      expect(look).toContain('outline-hidden')
       expect(look).not.toContain('outline-none')
     }
+    expect(focusRingInset).toContain('forced-colors:focus-visible:-outline-offset-2')
   })
 
   it('adds no specificity with the open condition, so an invalid field keeps its danger ring while open', () => {

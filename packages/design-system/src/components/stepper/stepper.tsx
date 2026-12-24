@@ -51,6 +51,7 @@ const markerClasses: Record<StepState, string> = {
  * - Only done steps can be chosen, through `onStepSelect`; values the person typed are kept when they go back.
  * - A server error on the last step shows an Alert above its fields and keeps every value.
  * - In another language, pass `labels` with its `nav`, `step` and `done` words (for example "Schritt 2 von 3"); never rebuild the text around it.
+ * - In forced colors (Windows contrast themes) a done connector looks like an open one, so only the markers show which steps are done.
  * - Accessibility: A `nav` named by `labels.nav` holding an ordered list; the current step has `aria-current="step"`, done steps are buttons named "<step>, done" only with `onStepSelect`, and upcoming steps are plain text. Markers and connectors are hidden; the compact bar is a progress named "Step n of N"; a polite live region announces a step change after the first render.
  */
 export function Stepper({ steps, current, onStepSelect, variant = 'list', labels, className, ...props }: StepperProps) {
@@ -113,7 +114,7 @@ export function Stepper({ steps, current, onStepSelect, variant = 'list', labels
                   </span>
                 )}
                 {index < total - 1 && (
-                  <span aria-hidden="true" className={cn('h-px min-w-4 flex-1', state === 'done' ? 'bg-primary' : 'bg-border')} />
+                  <span data-slot="stepper-connector" aria-hidden="true" className={cn('h-px min-w-4 flex-1', state === 'done' ? 'bg-primary' : 'bg-border')} />
                 )}
               </li>
             )

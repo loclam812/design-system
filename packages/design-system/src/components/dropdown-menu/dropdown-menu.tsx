@@ -30,6 +30,7 @@ const itemVariants = cva(
  * - The destructive item comes last, after a separator, in red (`variant="danger"`). It opens a confirm dialog.
  * - A dialog opened from a menu item has no Trigger of its own: keep a ref on the menu button and focus it in `onCloseAutoFocus` on the dialog content (after `preventDefault()`).
  * - Row actions: leave out an action that does not apply to the row, rather than disabling it, since keyboard users skip disabled items without knowing why. When no action applies, leave out the menu button.
+ * - In forced colors (Windows contrast themes) the highlighted item, the destructive one too, has a Highlight outline inside.
  * - Accessibility: Radix `menu` opened from its trigger button: Enter opens, arrow keys move, Enter selects, Esc closes and returns focus to the trigger; checkbox items are `menuitemcheckbox`. Name an icon-only trigger with `aria-label`.
  */
 export function DropdownMenuContent({ className, sideOffset = 6, align = 'start', ...props }: ComponentProps<typeof MenuPrimitive.Content>) {

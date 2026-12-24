@@ -31,7 +31,7 @@ export const displayEntries: CatalogEntry[] = [
     exports: ['Table', 'TableBody', 'TableCell', 'TableDetailRow', 'TableEmpty', 'TableExpandCell', 'TableHead', 'TableHeader', 'TableLoading', 'TableRow', 'TableSelectCell', 'TableSelectHead', 'TableToolbar'],
     ruleKeys: ['Table', 'TableToolbar'],
     Thumbnail: T.TableThumb,
-    demos: demosOf('table', [['select-sort-bulk', 'Select, sort and bulk actions'], ['expandable', 'Rows that open to their line items'], ['loading', 'Loading'], ['empty', 'Empty result']]),
+    demos: demosOf('table', [['select-sort-bulk', 'Select, sort and bulk actions'], ['expandable', 'Rows that open to their line items'], ['open-row', 'A selected row with no select column'], ['loading', 'Loading'], ['empty', 'Empty result']]),
   },
   {
     slug: 'filter-bar',
@@ -69,7 +69,7 @@ export const displayEntries: CatalogEntry[] = [
     exports: ['List', 'ListItem'],
     ruleKeys: ['List'],
     Thumbnail: T.ListThumb,
-    demos: demosOf('list', [['navigable', 'Navigable: items are links', { frame: true }], ['apps', 'With a ⋯ menu; removal moves focus on', { frame: true }], ['selectable', 'Selectable: several and single', { frame: true }], ['states', 'Loading, display and Show more', { frame: true }]]),
+    demos: demosOf('list', [['navigable', 'Navigable: items are links', { frame: true }], ['apps', 'With a ⋯ menu; removal moves focus on', { frame: true }], ['selectable', 'Selectable: several and single', { frame: true }], ['states', 'Loading, display and Show more', { frame: true }], ['disabled-selected', 'Disabled with a selection', { frame: true }]]),
   },
   {
     slug: 'tree-view',
@@ -79,7 +79,7 @@ export const displayEntries: CatalogEntry[] = [
     exports: ['TreeView'],
     ruleKeys: ['TreeView'],
     Thumbnail: T.TreeViewThumb,
-    demos: demosOf('tree-view', [['folders', 'Folders: open one, a long label, a disabled item', { frame: true }], ['permissions', 'Permissions: checks that cascade, a partly checked parent', { frame: true }], ['states', 'Loaded on demand, failed with Retry, and empty', { frame: true }]]),
+    demos: demosOf('tree-view', [['folders', 'Folders: open one, a long label, a disabled item', { frame: true }], ['permissions', 'Permissions: checks that cascade, a partly checked parent', { frame: true }], ['states', 'Loaded on demand, failed with Retry, and empty', { frame: true }], ['disabled-selected', 'Disabled with a selection', { frame: true }]]),
   },
   {
     slug: 'card',

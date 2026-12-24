@@ -98,6 +98,8 @@ export interface SideNavItemProps extends ComponentProps<'a'> {
  * Rules:
  * - One item per main section, with an icon. The item of the current section is `active`.
  * - Pass `asChild` with the router's link so navigation stays client-side.
+ * - In forced colors (Windows contrast themes) the current item shows a Highlight bar at its start.
+ * - In forced colors (Windows contrast themes) the focus outline is drawn inside the item, so nothing clips or covers it.
  */
 export function SideNavItem({ asChild = false, active = false, className, ...props }: SideNavItemProps) {
   const Comp = asChild ? Slot.Root : 'a'

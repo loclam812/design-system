@@ -43,6 +43,9 @@ const itemClasses = [listRowClasses, 'data-[selected=true]:bg-surface-2']
  * - Group headers for categories; ↑ ↓ and Enter work without a mouse.
  * - In forced colors (Windows contrast themes) the open trigger keeps a focus outline until a part inside the popup shows keyboard focus.
  * - In forced colors (Windows contrast themes) the highlighted option has a Highlight outline inside; the check stays the mark for a chosen one.
+ * - In forced colors (Windows contrast themes) the placeholder is in the disabled colour, so it does not read as a picked value.
+ * - In forced colors (Windows contrast themes) an invalid trigger has a 2px border; a valid one has 1px.
+ * - In forced colors (Windows contrast themes) the chevron and the check take the text colour around them, so they are grey where the text is grey.
  * - Accessibility: The trigger is a button with `role="combobox"` and `aria-expanded`, named by `aria-label` or a Field label; Enter or Space opens a popover (a `dialog` named like the search input) with a search input named by `searchLabel` and a `listbox` of `option`s; focus goes to the search on open and back to the trigger on close; ↑ ↓ and typing move the highlight, which the search names through `aria-activedescendant`, Enter picks it and Escape closes; while `loading` the trigger keeps focus, is `aria-busy` and `aria-disabled` and does not open; icons are hidden from assistive tech. The empty text is announced politely: it appears inside a `role="status"` that is already mounted.
  */
 export function Combobox({

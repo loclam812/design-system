@@ -245,6 +245,7 @@ export interface TableToolbarProps extends Omit<ComponentProps<'div'>, 'children
 /**
  * Rules:
  * - Words come in `labels` (selected: the count shown while rows are selected).
+ * - In forced colors (Windows contrast themes) the toolbar band has an edge.
  */
 export function TableToolbar({ className, children, selectedCount = 0, bulkActions, labels, ...props }: TableToolbarProps) {
   const bulk = selectedCount > 0

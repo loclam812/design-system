@@ -2,7 +2,7 @@ import { Field, FieldControl, FieldLabel, FieldMessage, Input, InputGroup, Input
 
 export default function Password() {
   return (
-    <form className="w-72" onSubmit={(event) => event.preventDefault()}>
+    <form className="grid w-72 gap-4" onSubmit={(event) => event.preventDefault()}>
       <Field help="At least 8 characters.">
         <FieldLabel>Password</FieldLabel>
         <InputGroup>
@@ -10,6 +10,13 @@ export default function Password() {
           <InputGroupPasswordToggle />
         </InputGroup>
         <FieldMessage />
+      </Field>
+      <Field help="Managed by your organisation." disabled>
+        <FieldLabel>Single sign-on password</FieldLabel>
+        <InputGroup>
+          <FieldControl><Input type="password" defaultValue="managed" /></FieldControl>
+          <InputGroupPasswordToggle />
+        </InputGroup>
       </Field>
     </form>
   )

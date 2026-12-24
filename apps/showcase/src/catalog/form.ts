@@ -62,7 +62,7 @@ export const formEntries: CatalogEntry[] = [
     summary: 'Wires a label, control, help text and error message together, with the right ARIA.',
     exports: ['Field', 'FieldControl', 'FieldGroup', 'FieldLabel', 'FieldMessage'],
     Thumbnail: T.FieldThumb,
-    demos: demosOf('field', [['states', 'Help, error, disabled and multi-line'], ['tones', 'Warning, and an async check: validating, then success or error']]),
+    demos: demosOf('field', [['states', 'Help, error, disabled and multi-line'], ['tones', 'Warning, and an async check: validating, then success or error'], ['invalid-controls', 'Invalid controls with no message']]),
   },
   {
     slug: 'setting-row',
@@ -138,7 +138,7 @@ export const formEntries: CatalogEntry[] = [
     Thumbnail: T.InputGroupThumb,
     demos: demosOf('input-group', [
       ['variants', 'Search, unit and counter'],
-      ['password', 'Password show and hide'],
+      ['password', 'Password show and hide; a disabled field disables the toggle'],
     ]),
   },
   {
@@ -276,7 +276,7 @@ export const formEntries: CatalogEntry[] = [
     summary: 'Pick a start and end date, with quick presets.',
     exports: ['DateRangePicker'],
     Thumbnail: T.DateRangePickerThumb,
-    demos: demosOf('date-range-picker', [['with-presets', 'With presets']]),
+    demos: demosOf('date-range-picker', [['with-presets', 'With presets'], ['empty', 'No range picked yet']]),
   },
   {
     slug: 'time-picker',

@@ -68,6 +68,9 @@ function Empty({ tryAnother, noResults }: { tryAnother?: string; noResults?: (qu
  * - A `shortcut` on an item is a hint only; the product binds the key itself.
  * - Words come in `labels` (tryAnother, cancel, noResults).
  * - In forced colors (Windows contrast themes) the highlighted command has a Highlight outline inside.
+ * - In forced colors (Windows contrast themes) a disabled command is grey.
+ * - In forced colors (Windows contrast themes) the text of the trigger is grey, like a placeholder.
+ * - In forced colors (Windows contrast themes) icons take the text colour around them, a product's own icon colour included.
  * - Accessibility: A modal dialog named by `label` (a visually hidden title); focus lands in the search field on open; Esc closes it and focus returns to where it was, unless a dialog the chosen item opened has taken it, or the item moved it from an effect or a timeout; `autoFocus` and a `focus()` call directly in `onSelect` are pulled back, because focus is still trapped then. The trigger is named by its visible text and names its shortcut with `aria-keyshortcuts`, the ⌘K hint hidden from assistive tech; arrow keys and typing move the highlight, which the search names through `aria-activedescendant`, and Enter runs the item. Loading and error rows of a remote group are `status` text.
  */
 export function CommandPalette({ open, onOpenChange, onQueryChange, loading = false, shortcut = true, placeholder = 'Search pages, records and actions', label = 'Command palette', labels, children }: CommandPaletteProps) {

@@ -34,6 +34,11 @@ export const selectTriggerClasses = [
  * - The open list marks the current value with a check. Unavailable options stay in the list, disabled, with the reason.
  * - In forced colors (Windows contrast themes) the open trigger keeps a focus outline while the list is open.
  * - In forced colors (Windows contrast themes) the highlighted option has a Highlight outline inside; the check stays the mark for a chosen one.
+ * - In forced colors (Windows contrast themes) the placeholder is in the disabled colour, so it does not read as a picked value.
+ * - In forced colors (Windows contrast themes) an unavailable option is grey.
+ * - In forced colors (Windows contrast themes) the separator between groups is drawn in the text colour.
+ * - In forced colors (Windows contrast themes) an invalid trigger has a 2px border; a valid one has 1px.
+ * - In forced colors (Windows contrast themes) the chevron and the check take the text colour around them, so they are grey where the text is grey.
  * - Accessibility: A Radix `combobox` trigger opening a `listbox` of `option`s: Enter, Space or ↓ opens it, arrow keys move, Enter picks; disabled options stay listed and cannot be picked. `aria-invalid` and `aria-required` reach the trigger, which a Field label names.
  *
  * Inside a Field, wrap the TRIGGER, not the root (the root renders no element, so FieldControl on it

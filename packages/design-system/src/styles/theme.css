@@ -432,6 +432,43 @@
     background-color: CanvasText;
   }
 
+  /* A status tone: the words carry it, so the part keeps its shape and the hidden tone words show. */
+  [data-slot="badge"]:not(:focus-visible),
+  [data-slot="notification-count"],
+  /* Parts drawn by a fill only: a surface that holds content keeps an edge, drawn inside so it takes no space. */
+  [data-slot="tooltip-content"],
+  [data-slot="multi-select-chip"],
+  [data-slot="table-toolbar"],
+  [data-slot="timeline-note-block"],
+  [data-slot="auth-layout-brand"],
+  [data-slot="stepper-marker"][data-done] {
+    outline: 1px solid CanvasText;
+    outline-offset: -1px;
+  }
+
+  /* Undoes `sr-only`; the element is inline, so its size and overflow need nothing. */
+  [data-slot="description-tone"] {
+    position: static;
+    margin: 0;
+    clip-path: none;
+    white-space: normal;
+  }
+
+  /* Lines */
+  :is(
+    [data-slot="separator"],
+    [data-slot="dropdown-menu-separator"],
+    [data-slot="select-separator"],
+    [data-slot="timeline-connector"]
+  ) {
+    background-color: CanvasText;
+  }
+
+  [data-slot="skeleton"] {
+    outline: 1px solid GrayText;
+    outline-offset: -1px;
+  }
+
   /*
    * A selected control with its label inside the fill. `none` keeps the browser's text plate off the fill, and also
    * brings the author border, shadow and gradient back and drops the forced focus outline, so each is written here.
@@ -517,6 +554,113 @@
     border-width: 2px;
   }
 
+  /* A field state carried by border colour: the mode gives every control the same 1px edge, so weight carries it. */
+  :is(
+    [data-slot="input"],
+    [data-slot="textarea"],
+    [data-slot="select-trigger"],
+    [data-slot="combobox-trigger"],
+    [data-slot="multi-select-trigger"],
+    [data-slot="date-picker-trigger"],
+    [data-slot="date-range-picker-trigger"],
+    [data-slot="time-picker-trigger"],
+    [data-slot="otp-input"] > input,
+    [data-slot="checkbox"],
+    [data-slot="radio-group-item"],
+    [data-slot="switch"]
+  )[aria-invalid="true"],
+  [data-slot="radio-group"][aria-invalid="true"] [data-slot="radio-group-item"],
+  [data-slot="file-upload"]:has([aria-invalid="true"]) {
+    border-width: 2px;
+  }
+
+  /* On, the track's border takes its Highlight fill, which would hide the 2px. */
+  [data-slot="switch"][aria-invalid="true"]:not(:disabled) {
+    border-color: CanvasText;
+  }
+
+  [data-slot="file-upload"][data-drag-over] {
+    border-style: solid;
+    border-width: 2px;
+  }
+
+  /* The pixel comes back from the library's own padding. Keyed on its class, which a product's own `px-*` replaces. */
+  :is(
+    [data-slot="input"],
+    [data-slot="textarea"],
+    [data-slot="select-trigger"],
+    [data-slot="combobox-trigger"],
+    [data-slot="multi-select-trigger"],
+    [data-slot="date-picker-trigger"],
+    [data-slot="date-range-picker-trigger"],
+    [data-slot="time-picker-trigger"]
+  )[aria-invalid="true"].px-3:not([data-slot="input-group"] *, [class*="ps-"], [class*="pe-"], [class*="pl-"], [class*="pr-"]) {
+    padding-inline: calc(var(--spacing) * 3 - 1px);
+  }
+
+  [data-slot="textarea"][aria-invalid="true"].py-2 {
+    padding-block: calc(var(--spacing) * 2 - 1px);
+  }
+
+  [data-slot="multi-select-trigger"][aria-invalid="true"].py-1 {
+    padding-block: calc(var(--spacing) - 1px);
+  }
+
+  :is([data-slot="file-upload"]:has([aria-invalid="true"]), [data-slot="file-upload"][data-drag-over]).px-4.py-6 {
+    padding: calc(var(--spacing) * 6 - 1px) calc(var(--spacing) * 4 - 1px);
+  }
+
+  [data-slot="switch"][aria-invalid="true"] > [data-slot="switch-thumb"] {
+    margin-inline-start: -1px;
+  }
+
+  /* Icons keep their own colour in the mode, so they take the text colour of their part. Chart marks are not icons. */
+  :where(
+    [data-slot="accordion-trigger"],
+    [data-slot="app-bar"],
+    [data-slot="badge"],
+    [data-slot="breadcrumb"],
+    [data-slot="button"],
+    [data-slot="calendar"],
+    [data-slot="select-trigger"],
+    [data-slot="select-item"],
+    [data-slot="combobox-trigger"],
+    [data-slot="combobox-option"],
+    [data-slot="multi-select-trigger"],
+    [data-slot="multi-select-option"],
+    [data-slot="date-picker-trigger"],
+    [data-slot="date-range-picker-trigger"],
+    [data-slot="time-picker-trigger"],
+    [data-slot="command-palette"],
+    [data-slot="command-palette-trigger"],
+    [data-slot="description-change"],
+    [data-slot="dropdown-menu-content"],
+    [data-slot="empty-state-icon"],
+    [data-slot="state-page-icon"],
+    [data-slot="field-message"],
+    [data-slot="file-upload"],
+    [data-slot="file-item"],
+    [data-slot="filter-bar"],
+    [data-slot="filter-option"],
+    [data-slot="input-group"],
+    [data-slot="input-group-clear"],
+    [data-slot="input-group-password-toggle"],
+    [data-slot="link"],
+    [data-slot="list-row"],
+    [data-slot="segmented-control-item"],
+    [data-slot="side-nav-item"],
+    [data-slot="stepper-marker"],
+    [data-slot="tabs-trigger"],
+    [data-slot="tag"],
+    [data-slot="timeline-event"],
+    [data-slot="toggle-group-item"],
+    [data-slot="tree-item"]
+  )
+    svg:not(:where([data-slot="sparkline"], [data-slot="sparkline"] *, [data-slot="chart"] *)),
+  svg[data-slot="toast-icon"] {
+    color: inherit;
+  }
+
   /* Disabled, and disabled and on: GrayText in place of Highlight. Last, so it wins over the states above. */
   [data-slot="tabs-trigger"][data-state="active"]:disabled {
     border-bottom-color: GrayText;
@@ -555,6 +699,68 @@
 
   :is([data-slot="tree-item"][aria-selected="true"], [data-slot="list-row"][data-current])[aria-disabled="true"]::before {
     background-color: GrayText;
+  }
+
+  /* Not a value: a trigger's placeholder. */
+  :is(
+    [data-slot="select-trigger"],
+    [data-slot="combobox-trigger"],
+    [data-slot="multi-select-trigger"],
+    [data-slot="date-picker-trigger"],
+    [data-slot="date-range-picker-trigger"],
+    [data-slot="time-picker-trigger"]
+  )[data-placeholder],
+  [data-slot="command-palette-trigger"] {
+    color: GrayText;
+  }
+
+  /* Not available, on parts the browser does not grey itself. Their secondary words and icons too. */
+  :is(
+    [data-slot="select-item"],
+    [data-slot="dropdown-menu-item"],
+    [data-slot="dropdown-menu-checkbox-item"],
+    [data-slot="dropdown-menu-radio-item"]
+  )[data-disabled],
+  :is(
+    [data-slot="select-item"],
+    [data-slot="dropdown-menu-item"],
+    [data-slot="dropdown-menu-checkbox-item"],
+    [data-slot="dropdown-menu-radio-item"]
+  )[data-disabled] *,
+  :is([data-slot="command-palette-item"], [data-slot="multi-select-option"])[data-disabled="true"],
+  :is([data-slot="command-palette-item"], [data-slot="multi-select-option"])[data-disabled="true"] *,
+  [data-slot="tag"][aria-disabled="true"] {
+    color: GrayText;
+  }
+
+  /* Where GrayText paints the whole part, it is the mark: the dimming would only make it faint. */
+  :is(
+    [data-slot="button"],
+    [data-slot="checkbox"],
+    [data-slot="radio-group-item"],
+    [data-slot="switch"],
+    [data-slot="segmented-control-item"],
+    [data-slot="toggle-group-item"],
+    [data-slot="tabs-trigger"],
+    [data-slot="accordion-trigger"],
+    [data-slot="input-group-password-toggle"]
+  ):disabled,
+  [data-slot="multi-select-option"][data-disabled="true"],
+  [data-slot="tag"][aria-disabled="true"] {
+    opacity: 1;
+  }
+
+  /* A day under focus is only `aria-disabled`, so the browser does not grey it. */
+  [data-slot="calendar"] [data-disabled] > button {
+    color: GrayText;
+    opacity: 1;
+  }
+
+  /* A link-style button is told from text by its colour alone, which the mode takes. */
+  @layer base {
+    [data-slot="button"][data-variant="link"] {
+      text-decoration-line: underline;
+    }
   }
 }
 

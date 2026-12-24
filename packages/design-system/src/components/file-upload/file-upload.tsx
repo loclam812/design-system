@@ -60,6 +60,8 @@ function matchesAccept(file: File, accept: string) {
  * - Words come in `labels` (browse, onlyOneFile, typeNotAllowed, largerThan); `FileItem` takes its own `labels`.
  * - Presentational: the product owns the upload and feeds `FileItem` the state.
  * - In forced colors (Windows contrast themes) the drop zone keeps a focus outline.
+ * - In forced colors (Windows contrast themes) a drop zone with a file over it has a solid 2px border; an invalid one has a dashed 2px border.
+ * - In forced colors (Windows contrast themes) the upload and file icons take the text colour: done and failed are told by their shapes and words, not by hue.
  * - Accessibility: a real, visually hidden `input[type=file]` inside the `<label>` that is the drop zone, so Tab focuses it and Enter or Space opens the picker (dropping is a pointer extra, the picker is the keyboard path); it is named by the headline, described by `hint` and `aria-describedby`, and marks `aria-invalid` from `invalid` or Field; the upload icon is hidden.
  */
 export function FileUpload({ label, accept, maxSize, hint, multiple = true, invalid, onFiles, labels, className, id, disabled, 'aria-describedby': describedBy, ...props }: FileUploadProps) {

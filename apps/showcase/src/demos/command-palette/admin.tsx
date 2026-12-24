@@ -47,6 +47,7 @@ export default function Admin() {
         <CommandGroup heading="Actions">
           <CommandItem value="create-order" icon={<Plus />} shortcut="⌘N" onSelect={go('a new order')}>Create order</CommandItem>
           <CommandItem value="invite-teammate" icon={<UserPlus />} onSelect={go('the invite form')}>Invite teammate</CommandItem>
+          <CommandItem value="export-orders" icon={<FileText />} meta="Owner only" shortcut="⌘E" disabled>Export orders</CommandItem>
         </CommandGroup>
       </CommandPalette>
     </div>

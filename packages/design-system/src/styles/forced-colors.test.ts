@@ -29,9 +29,9 @@ describe('forced-colors block', () => {
     expect(attributes.filter((name) => !source.includes(`${name}=`))).toEqual([])
   })
 
-  // `transparent` removes a fill; it paints no colour of its own.
+  // `transparent` removes a fill and `inherit` takes the part's colour; neither paints a colour of its own.
   it('writes system colours only', () => {
     const values = named(/(?:^|[\s;{])(?:[\w-]*color):\s*([^;]+);/g)
-    expect(values.filter((value) => !/^(Canvas|CanvasText|Highlight|HighlightText|GrayText|transparent)$/.test(value))).toEqual([])
+    expect(values.filter((value) => !/^(Canvas|CanvasText|Highlight|HighlightText|GrayText|transparent|inherit)$/.test(value))).toEqual([])
   })
 })

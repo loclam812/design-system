@@ -15,6 +15,10 @@ export default function PatientInfo() {
         <AccordionTrigger>Visit history</AccordionTrigger>
         <AccordionContent>Last visit on 12 Oct 2026: annual check-up.</AccordionContent>
       </AccordionItem>
+      <AccordionItem value="billing" disabled>
+        <AccordionTrigger>Billing (no access)</AccordionTrigger>
+        <AccordionContent>Invoices and payments.</AccordionContent>
+      </AccordionItem>
     </Accordion>
   )
 }

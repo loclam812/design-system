@@ -4,6 +4,8 @@
     "Information people must not miss (a safety warning, a contract term) starts open and is never hidden behind a closed section: use `type=\"multiple\"` and list it in `defaultValue`.",
     "Several sections can be open at once: use `type=\"multiple\"`.",
     "In forced colors (Windows contrast themes) the focus outline is drawn inside the title, so nothing clips or covers it.",
+    "In forced colors (Windows contrast themes) a disabled title is grey at full strength.",
+    "In forced colors (Windows contrast themes) the chevron takes the text colour of its title.",
     "Accessibility: each title is a button inside a heading, with `aria-expanded` and `aria-controls`, and its open panel is a region named by the title; Tab reaches each title, Enter and Space open or close it, and the arrow keys, Home and End move focus between titles, skipping disabled ones; focus stays on the title; the chevron is hidden from assistive tech."
   ],
   "AlertDialogContent": [
@@ -51,6 +53,7 @@
     "The frame for sign-in, register and password screens: a brand panel on the left, the form column on the right.",
     "`logo` is an icon, shown in a tile; `brand` is the product name and names the panel for assistive technology. `headline` and `description` say what the product is for; `stat` is one key figure with its label; `footer` is one small line such as hosting or compliance.",
     "Put an AuthHeader first in the form column, then the form.",
+    "In forced colors (Windows contrast themes) the brand panel has an edge.",
     "Accessibility: the brand panel is an `aside` named by the brand text and is removed from assistive tech below 760px along with its content; the logo tile and the dot pattern are hidden; the form column is the `main` landmark (to show AuthLayout inside a page that has its own `main`, wrap it in EmbeddedScreen); AuthHeader's title is the page `h1`, so the screen has one heading to name it."
   ],
   "AuthHeader": [
@@ -67,6 +70,7 @@
   ],
   "Badge": [
     "Badge color follows status meaning: the same status has the same color in every product.",
+    "In forced colors (Windows contrast themes) a badge has an edge and no tone colour, so its words alone tell the status.",
     "Accessibility: Static text with no role of its own, so the status is read from its words, never from colour alone; the dot is hidden from assistive tech."
   ],
   "Breadcrumb": [
@@ -87,6 +91,7 @@
     "`variant=\"link\"` is a text action inside a sentence or beside a field label (\"Forgot password?\"). To go to another page, use Link. It takes the sentence's size; `size` and `iconOnly` do not change it. Its hit area is 24px high.",
     "The link variant never shows a spinner: `loading` only disables it. Confirm the action with a toast.",
     "In forced colors (Windows contrast themes) primary and danger buttons have a 2px border; secondary, outline and ghost 1px.",
+    "In forced colors (Windows contrast themes) a disabled button is grey at full strength, and a `link` button is underlined at rest, so it reads as an action.",
     "Accessibility: A native `button`, so Tab reaches it and Enter or Space activates it; its text is its name, and an icon-only button needs an `aria-label`. While loading it stays focusable with `aria-busy` and `aria-disabled`, keeps its label as the name and hides the spinner from assistive tech."
   ],
   "ButtonGroup": [
@@ -100,6 +105,8 @@
     "Today has a dot under the number (light on a filled day, dark inside a range), the selected day a primary fill, and days outside the month are muted.",
     "In forced colors (Windows contrast themes) today keeps its dot, and the month and year dropdowns keep a focus outline.",
     "In forced colors (Windows contrast themes) selected days are filled, a range as one band; an unavailable selected day has a grey edge.",
+    "In forced colors (Windows contrast themes) an unavailable day is grey at full strength; a day outside the month keeps the text colour, since it can be picked.",
+    "In forced colors (Windows contrast themes) the arrows take the text colour around them.",
     "Accessibility: A `grid` named by its month and year, each day a button named by its full date in the locale, with the visible number as a word (\"Monday, October 26, 2026\") so voice control can say it; the grid is one Tab stop, arrow keys move by day and week, Home moves to the start of the week and PageUp or PageDown to another month (arrows mirror in right-to-left); the previous and next month buttons are named and their chevrons are hidden from assistive tech."
   ],
   "Card": [
@@ -135,6 +142,8 @@
     "For independent options; each one can be on or off. A list of up to about 7; from 8, or when search helps, use MultiSelect.",
     "Indeterminate only on a parent \"select all\" when some children are checked.",
     "Pass `label` so the whole label is clickable, not only the box. An optional muted `description` sits under the label, outside the `<label>`: clicking it does not toggle the box. With `label`, `className` styles the whole row (for example `col-span-full`); without it, the box. Without `label`, name the box with `aria-label` or wrap it in your own `<label>`.",
+    "In forced colors (Windows contrast themes) a disabled box is grey at full strength.",
+    "In forced colors (Windows contrast themes) an invalid box has a 2px border; a valid one has 1px.",
     "Accessibility: role `checkbox`; Tab reaches it and Space toggles it; the indeterminate state is exposed as `aria-checked=\"mixed\"`; `aria-invalid` marks an error. `label` names it and `description` is linked with `aria-describedby`."
   ],
   "Combobox": [
@@ -143,6 +152,9 @@
     "Group headers for categories; ↑ ↓ and Enter work without a mouse.",
     "In forced colors (Windows contrast themes) the open trigger keeps a focus outline until a part inside the popup shows keyboard focus.",
     "In forced colors (Windows contrast themes) the highlighted option has a Highlight outline inside; the check stays the mark for a chosen one.",
+    "In forced colors (Windows contrast themes) the placeholder is in the disabled colour, so it does not read as a picked value.",
+    "In forced colors (Windows contrast themes) an invalid trigger has a 2px border; a valid one has 1px.",
+    "In forced colors (Windows contrast themes) the chevron and the check take the text colour around them, so they are grey where the text is grey.",
     "Accessibility: The trigger is a button with `role=\"combobox\"` and `aria-expanded`, named by `aria-label` or a Field label; Enter or Space opens a popover (a `dialog` named like the search input) with a search input named by `searchLabel` and a `listbox` of `option`s; focus goes to the search on open and back to the trigger on close; ↑ ↓ and typing move the highlight, which the search names through `aria-activedescendant`, Enter picks it and Escape closes; while `loading` the trigger keeps focus, is `aria-busy` and `aria-disabled` and does not open; icons are hidden from assistive tech. The empty text is announced politely: it appears inside a `role=\"status\"` that is already mounted."
   ],
   "CommandPalette": [
@@ -156,6 +168,9 @@
     "A `shortcut` on an item is a hint only; the product binds the key itself.",
     "Words come in `labels` (tryAnother, cancel, noResults).",
     "In forced colors (Windows contrast themes) the highlighted command has a Highlight outline inside.",
+    "In forced colors (Windows contrast themes) a disabled command is grey.",
+    "In forced colors (Windows contrast themes) the text of the trigger is grey, like a placeholder.",
+    "In forced colors (Windows contrast themes) icons take the text colour around them, a product's own icon colour included.",
     "Accessibility: A modal dialog named by `label` (a visually hidden title); focus lands in the search field on open; Esc closes it and focus returns to where it was, unless a dialog the chosen item opened has taken it, or the item moved it from an effect or a timeout; `autoFocus` and a `focus()` call directly in `onSelect` are pulled back, because focus is still trapped then. The trigger is named by its visible text and names its shortcut with `aria-keyshortcuts`, the ⌘K hint hidden from assistive tech; arrow keys and typing move the highlight, which the search names through `aria-activedescendant`, and Enter runs the item. Loading and error rows of a remote group are `status` text."
   ],
   "CommandError": [
@@ -190,6 +205,9 @@
     "Uncontrolled use: pass `defaultValue`. Pass `name` to submit the value with a form.",
     "For dates far from today (date of birth), pass `calendarProps={{ captionLayout: 'dropdown', startMonth, endMonth }}`.",
     "In forced colors (Windows contrast themes) the open trigger keeps a focus outline until a part inside the popup shows keyboard focus.",
+    "In forced colors (Windows contrast themes) the placeholder is in the disabled colour, so it does not read as a picked value.",
+    "In forced colors (Windows contrast themes) an invalid trigger has a 2px border; a valid one has 1px.",
+    "In forced colors (Windows contrast themes) the calendar icon takes the text colour of the trigger.",
     "Accessibility: The trigger is a `combobox` with `aria-haspopup=\"dialog\"` and `aria-expanded`, named by its Field label and reading the chosen date; Enter opens the calendar, a dialog named by `placeholder`, with focus on the selected day, arrow keys move between days, and Esc or a pick closes it and returns focus to the trigger."
   ],
   "DateRangePicker": [
@@ -200,6 +218,9 @@
     "Closing the popover after only the start click leaves `{ from }` as the value; treat a missing `to` as incomplete.",
     "In forced colors (Windows contrast themes) the open trigger keeps a focus outline until a part inside the popup shows keyboard focus.",
     "In forced colors (Windows contrast themes) the preset that matches the range is filled.",
+    "In forced colors (Windows contrast themes) the placeholder is in the disabled colour, so it does not read as a picked value.",
+    "In forced colors (Windows contrast themes) an invalid trigger has a 2px border; a valid one has 1px.",
+    "In forced colors (Windows contrast themes) the calendar icon takes the text colour of the trigger.",
     "Accessibility: the trigger is a `combobox` with `aria-haspopup=\"dialog\"` and `aria-expanded`, named by `aria-label`, `aria-labelledby` or the Field label, and its text is the range in words; Enter or Space opens a popover with focus in the calendar, and Escape closes it and returns focus to the trigger; presets are buttons whose `aria-pressed` marks the matching range; the calendar icon is hidden."
   ],
   "DescriptionList": [
@@ -212,6 +233,7 @@
     "Words come in `labels` on DescriptionItem (up, down, better, worse), each holding its own punctuation and spacing.",
     "`action` is one link to the list behind the figure, such as `<Link href=\"/queue\">Open the queue</Link>`.",
     "`chart` holds a Sparkline under the value: the figure's shape over time, never a second number.",
+    "In forced colors (Windows contrast themes) `tone` has no colour, so \"better\" or \"worse\" is shown after the change, which makes the line longer.",
     "Accessibility: A native `dl` with a `dt` and a `dd` per item, grouped in `div`s, so a screen reader reads each term with its definition; the trend arrow is hidden and replaced by the words \"up\" or \"down\", and `tone` adds \"better\" or \"worse\" (all from `labels`), so colour never carries the change alone; it takes no focus of its own, and an `action` link is the caller's."
   ],
   "DialogContent": [
@@ -231,6 +253,9 @@
     "A dialog opened from a menu item has no Trigger of its own: keep a ref on the menu button and focus it in `onCloseAutoFocus` on the dialog content (after `preventDefault()`).",
     "Row actions: leave out an action that does not apply to the row, rather than disabling it, since keyboard users skip disabled items without knowing why. When no action applies, leave out the menu button.",
     "In forced colors (Windows contrast themes) the highlighted item, the destructive one too, has a Highlight outline inside.",
+    "In forced colors (Windows contrast themes) the separator is drawn in the text colour and the destructive item loses its red, so its words and its place after the separator must tell it.",
+    "In forced colors (Windows contrast themes) a disabled item is grey.",
+    "In forced colors (Windows contrast themes) icons take the text colour of their item, a product's own icon colour included.",
     "Accessibility: Radix `menu` opened from its trigger button: Enter opens, arrow keys move, Enter selects, Esc closes and returns focus to the trigger; checkbox items are `menuitemcheckbox`. Name an icon-only trigger with `aria-label`."
   ],
   "EmptyState": [
@@ -259,6 +284,8 @@
     "Words come in `labels` (browse, onlyOneFile, typeNotAllowed, largerThan); `FileItem` takes its own `labels`.",
     "Presentational: the product owns the upload and feeds `FileItem` the state.",
     "In forced colors (Windows contrast themes) the drop zone keeps a focus outline.",
+    "In forced colors (Windows contrast themes) a drop zone with a file over it has a solid 2px border; an invalid one has a dashed 2px border.",
+    "In forced colors (Windows contrast themes) the upload and file icons take the text colour: done and failed are told by their shapes and words, not by hue.",
     "Accessibility: a real, visually hidden `input[type=file]` inside the `<label>` that is the drop zone, so Tab focuses it and Enter or Space opens the picker (dropping is a pointer extra, the picker is the keyboard path); it is named by the headline, described by `hint` and `aria-describedby`, and marks `aria-invalid` from `invalid` or Field; the upload icon is hidden."
   ],
   "FileItem": [
@@ -278,6 +305,7 @@
     "A filter whose options come from a server takes `loading`, and `error` with `onRetry`.",
     "Words come in `labels` (filters, clearAll, close, showResults); each filter takes its own `labels` (remove, search, loading, error, retry, noResults, selected, selectedOption, clear, chooseEndDate).",
     "In forced colors (Windows contrast themes) the highlighted option has a Highlight outline inside; the check stays the mark for a chosen one.",
+    "In forced colors (Windows contrast themes) icons take the text colour around them.",
     "Accessibility: the search is a `searchbox` named by `searchLabel`; each filter is a button that opens a popover and carries its value in its name (\"Status: Shipped\"), followed by a button named \"Remove <label> filter\" that returns focus to that trigger; opening one focuses its search, or its list of options (named by the filter) when it has none, so ↑ ↓ and Enter pick; in a filter without a search, Tab moves only between the list and Clear and never leaves the popover; Escape closes a popover; picked options are `aria-checked` and add \"selected\" for screen readers; loading and error rows are `role=\"status\"`; Clear all moves focus to the search, or to the first filter or \"Filters (n)\" when there is none; below 480px the filters fold into a \"Filters (n)\" button that opens a Sheet dialog."
   ],
   "FormSection": [
@@ -302,11 +330,14 @@
     "A character count shows when a limit exists; it replaces nothing and sits in the message slot.",
     "The password toggle goes only on password fields, after the library Input (a raw input does not react). Never start with the password revealed.",
     "The toggle keeps one label (\"Show password\"); its pressed state, not a changing name, says whether the password is visible.",
+    "In forced colors (Windows contrast themes) icons take the text colour around them.",
+    "In forced colors (Windows contrast themes) the show and hide button of a disabled password field is grey at full strength.",
     "Accessibility: The icon and unit addon are hidden from assistive tech, so the field's own label names it (with the unit); the clear button is named \"Clear\" and returns focus to the input; the password toggle keeps one name, exposes its state with `aria-pressed`, is disabled with its input and hides the password again on submit."
   ],
   "Input": [
     "Disabled means it cannot change right now; the field's help text says why.",
     "Every focusable part has the same focus: a 2px ring with a soft glow, drawn inside where an edge would clip the glow. It is the library's signature; do not override it per product. A custom focusable element takes `focusRing`.",
+    "In forced colors (Windows contrast themes) an invalid field has a 2px border; a valid one has 1px.",
     "Accessibility: A native `input` or `textarea`, so its role, keys and `disabled` or `readonly` states are the browser's; it needs a name from a Field label or `aria-label` (a placeholder is not a name); `aria-invalid` is passed through and turns the border red."
   ],
   "Label": [
@@ -332,6 +363,7 @@
     "Loading shows skeleton rows; with no items it shows `empty` (an EmptyState).",
     "It lays out by its own width (an `@container`), so give it a width: inside a shrink-to-fit parent (a centred grid cell) it would collapse.",
     "In forced colors (Windows contrast themes) the selected row in single selection shows a Highlight bar at its start, GrayText when the row is disabled.",
+    "In forced colors (Windows contrast themes) icons, the leading one included, take the text colour of their row.",
     "Accessibility: A list with selectable rows, links or actions is one Tab stop; ↑ ↓, Home and End move between rows; a static list has no Tab stop. A selectable list is a `listbox` named by `aria-label` or `aria-labelledby`, of `option`s with `aria-selected` (`aria-multiselectable` for several), and Space picks. The ⋯ menu button is named by `actionsLabel`; ← → move into and out of it. Show more is `loading` while it fetches and, when it brings items, focus moves to the first new one so it survives the button leaving (to the last item when the last page is empty), unless focus has left the list or sits on a row. Loading is `status` text."
   ],
   "MultiSelect": [
@@ -344,6 +376,11 @@
     "Wrap it in FieldControl like any field; errors show under it (form validation rule).",
     "In forced colors (Windows contrast themes) the open trigger keeps a focus outline until a part inside the popup shows keyboard focus.",
     "In forced colors (Windows contrast themes) the highlighted option has a Highlight outline inside; the check stays the mark for a chosen one.",
+    "In forced colors (Windows contrast themes) each chip has an edge.",
+    "In forced colors (Windows contrast themes) the placeholder is in the disabled colour, so it does not read as a picked value.",
+    "In forced colors (Windows contrast themes) an option that cannot be picked is grey.",
+    "In forced colors (Windows contrast themes) an invalid trigger has a 2px border; a valid one has 1px.",
+    "In forced colors (Windows contrast themes) the chevron and option icons take the text colour around them, so they are grey where the text is grey.",
     "Accessibility: The trigger is a button with `role=\"combobox\"` and `aria-expanded`, named by `aria-label` or a Field label; the chip × is a pointer shortcut hidden from assistive tech, so keyboard users remove with Backspace on the closed trigger or by unpicking in the list; Enter or Space opens a popover (a `dialog` named like the search input) with a search input and a `listbox` whose options carry `aria-checked` and the hidden text \"selected\" (`labels.selectedOption`); ↑ ↓ and typing move the highlight, which the search names through `aria-activedescendant`, Enter toggles it and the list stays open, Escape closes; focus goes to the search on open, back to the trigger on close and to the search after Clear; while `loading` the trigger keeps focus, is `aria-busy` and `aria-disabled` and does not open. \"No results\" is announced politely: it appears inside a `role=\"status\"` that is already mounted; the selected count is not announced."
   ],
   "NotificationCenter": [
@@ -355,6 +392,7 @@
     "Loading, error and \"You're all caught up\" are built in. New notifications update the counter; this piece shows no toast.",
     "Words come in `labels` (bell, unread, markAllRead, loading, error, retry, emptyTitle, emptyDescription, showOlder).",
     "In forced colors (Windows contrast themes) the unread dot is drawn in the text colour.",
+    "In forced colors (Windows contrast themes) the bell count has an edge in place of its fill.",
     "Accessibility: The bell is a button named \"Notifications, N unread\" with the exact count (the badge is hidden); the panel is a `dialog` labelled by its heading. Focus moves to the first notification on open and back to the bell on Esc; unread items start with hidden \"Unread:\" text; loading and error are `status` text."
   ],
   "NumberInput": [
@@ -367,6 +405,7 @@
     "In a setting that applies on change, save in `onValueCommit` (blur, Enter, + or −) when the value is valid; otherwise put the last saved value back and say why with `toast.error`, as SettingsLayout rules.",
     "Wrap it in FieldControl like any field; `name` submits the plain number.",
     "The words of − and + come in `labels` (decrease, increase).",
+    "In forced colors (Windows contrast themes) an invalid field has a 2px border; a valid one has 1px.",
     "Accessibility: A text input with `role=\"spinbutton\"`, named by a Field label or `aria-label`, exposing `aria-valuenow` (left out when empty or not a number), `aria-valuemin`, `aria-valuemax` and `aria-valuetext` (the shown text); ↑ ↓ step, Shift with them ten steps, Enter commits; the `stepper` buttons are named by `labels` (Decrease, Increase), skipped by Tab and never take focus from the field, and disable at the limits; the unit is read only if it is in the label."
   ],
   "OtpInput": [
@@ -378,6 +417,8 @@
     "Inside DirectionProvider in right-to-left, ← and → swap so → still moves toward the last box.",
     "`id` lands on the first box, so a Field label's `htmlFor` focuses it; the group itself takes no `id`.",
     "Show a wrong or expired code as a Field error and focus the first box by focusing the group (`ref.current?.focus()`).",
+    "In forced colors (Windows contrast themes) disabled boxes are grey.",
+    "In forced colors (Windows contrast themes) an invalid code box has a 2px border; a valid one has 1px.",
     "Accessibility: A `group` (name it with a Field label or `aria-label`) of single-digit inputs, each named \"Digit n of N\"; ← → Home and End move between boxes, Backspace and Delete edit. `aria-invalid` and `aria-required` reach every box, not the group, and `aria-describedby` reaches the group and every box; while `loading` the group is `aria-busy` and the boxes keep focus."
   ],
   "ListLayout": [
@@ -462,7 +503,8 @@
   ],
   "RadioGroupItem": [
     "Pass `label` so the whole label is clickable, not only the dot. An optional muted `description` sits under the label, outside the `<label>`: clicking it does not select the item. With `label`, `className` styles the whole row; without it, the dot. Without `label`, name the item with `aria-label`.",
-    "In forced colors (Windows contrast themes) the chosen item shows a filled dot, grey when disabled."
+    "In forced colors (Windows contrast themes) the chosen item shows a filled dot, grey when disabled; a disabled circle is not dimmed.",
+    "In forced colors (Windows contrast themes) an invalid circle has a 2px border; a valid one has 1px."
   ],
   "ScrollArea": [
     "A ScrollArea bounds a list inside a panel. The main page content never gets a second scrollbar.",
@@ -476,6 +518,7 @@
     "The search runs 300ms after typing stops and at once on Enter; a slow server sets `searching`, and the field never locks.",
     "The clear button and Escape empty a filled field and keep focus there; Escape on an empty field passes on, so a dialog around it closes.",
     "Name it with `aria-label` or a Field label (\"Search orders\"); a placeholder is only an example.",
+    "In forced colors (Windows contrast themes) an invalid field has a 2px border; a valid one has 1px.",
     "Accessibility: A native `type=\"search\"` input (`role=\"searchbox\"`), named by `aria-label` or a Field label; the clear button is named by `labels.clear` (\"Clear search\") and exists only while the field is filled; Enter searches at once, Escape empties a filled field and keeps focus in it, and on an empty field passes on to the dialog around it; IME composition is ignored; the search icon is hidden from assistive tech. `searching` swaps in a decorative Spinner and the result count is not announced, so the page announces both."
   ],
   "SegmentedControl": [
@@ -483,11 +526,13 @@
     "More than 5 options, or a choice inside a form: use RadioGroup or Select.",
     "It always has one active item: pass `value` or `defaultValue` (required by the type); clicking the active item does nothing.",
     "In forced colors (Windows contrast themes) the active item is filled; when disabled it has a grey edge.",
+    "In forced colors (Windows contrast themes) a disabled item is grey at full strength.",
     "Accessibility: a `radiogroup` of `radio` items, one always checked, named by the `aria-label` or `aria-labelledby` you pass; the group is one Tab stop, the arrow keys move focus between items, and Space or Enter selects the focused one at once; a disabled item is skipped; the sliding thumb is hidden from assistive tech."
   ],
   "ToggleGroup": [
     "ToggleGroup turns several options on or off (opening days). Each button is independent.",
     "In forced colors (Windows contrast themes) a pressed button is filled; when disabled it has a grey edge.",
+    "In forced colors (Windows contrast themes) a disabled button is grey at full strength.",
     "Accessibility: a `toolbar` (Radix renders `type=\"multiple\"` as one) named by the `aria-label` you pass, of buttons each with `aria-pressed`; the group is one Tab stop, the arrow keys move focus between buttons, and Space or Enter toggles the focused one on its own."
   ],
   "SelectTrigger": [
@@ -495,11 +540,17 @@
     "The open list marks the current value with a check. Unavailable options stay in the list, disabled, with the reason.",
     "In forced colors (Windows contrast themes) the open trigger keeps a focus outline while the list is open.",
     "In forced colors (Windows contrast themes) the highlighted option has a Highlight outline inside; the check stays the mark for a chosen one.",
+    "In forced colors (Windows contrast themes) the placeholder is in the disabled colour, so it does not read as a picked value.",
+    "In forced colors (Windows contrast themes) an unavailable option is grey.",
+    "In forced colors (Windows contrast themes) the separator between groups is drawn in the text colour.",
+    "In forced colors (Windows contrast themes) an invalid trigger has a 2px border; a valid one has 1px.",
+    "In forced colors (Windows contrast themes) the chevron and the check take the text colour around them, so they are grey where the text is grey.",
     "Accessibility: A Radix `combobox` trigger opening a `listbox` of `option`s: Enter, Space or ↓ opens it, arrow keys move, Enter picks; disabled options stay listed and cannot be picked. `aria-invalid` and `aria-required` reach the trigger, which a Field label names."
   ],
   "Separator": [
     "Use a separator only when spacing alone cannot split the groups.",
     "Decorative by default. Pass `decorative={false}` when it divides regions a screen reader should know about.",
+    "In forced colors (Windows contrast themes) the line is drawn in the text colour.",
     "Accessibility: Decorative by default (`role=\"none\"`, hidden from assistive tech); with `decorative={false}` it is `role=\"separator\"`, with `aria-orientation` when vertical; no keys and no focus."
   ],
   "SettingRow": [
@@ -524,6 +575,7 @@
     "Skeleton when the layout is known (lists, cards). Spinner for actions or unknown layout.",
     "Show after about 300ms, so fast loads do not flash.",
     "The animation stops under reduced motion.",
+    "In forced colors (Windows contrast themes) a skeleton is an outlined box; with reduced motion the outline is its only mark.",
     "Accessibility: Decorative: `aria-hidden`, no role, no focus and no announcement, so the loading region around it carries `aria-busy` or a `role=\"status\"` text; the pulse stops under reduced motion."
   ],
   "Slider": [
@@ -568,6 +620,7 @@
     "A server error on the last step shows an Alert above its fields and keeps every value.",
     "In another language, pass `labels` with its `nav`, `step` and `done` words (for example \"Schritt 2 von 3\"); never rebuild the text around it.",
     "In forced colors (Windows contrast themes) a done connector looks like an open one, so only the markers show which steps are done.",
+    "In forced colors (Windows contrast themes) a done step is marked by its check in a ring.",
     "Accessibility: A `nav` named by `labels.nav` holding an ordered list; the current step has `aria-current=\"step\"`, done steps are buttons named \"<step>, done\" only with `onStepSelect`, and upcoming steps are plain text. Markers and connectors are hidden; the compact bar is a progress named \"Step n of N\"; a polite live region announces a step change after the first render."
   ],
   "Switch": [
@@ -576,6 +629,8 @@
     "While the change saves, set `loading`: the switch keeps focus but takes no input until it ends.",
     "Mirrors in right-to-left when wrapped in DirectionProvider: the thumb travels toward the end of the line.",
     "In forced colors (Windows contrast themes) an on switch fills its track; a disabled one is grey.",
+    "In forced colors (Windows contrast themes) a disabled switch is at full strength.",
+    "In forced colors (Windows contrast themes) an invalid track has a 2px border; a valid one has 1px.",
     "Accessibility: `role=\"switch\"` with `aria-checked`, named by its label or `aria-label`; one Tab stop, and Space toggles it; `loading` sets `aria-busy` and `aria-disabled`, keeps focus, and ignores Space and clicks; the spinner is hidden from assistive tech; `disabled` takes it out of the Tab order."
   ],
   "Table": [
@@ -595,13 +650,15 @@
     "Accessibility: the wrapper is a focusable `region` named by `aria-label` or `aria-labelledby`, so Tab reaches it and the arrow keys scroll it, and the `table` inside has the same name; headers are `th scope=\"col\"`, a sortable one holds a button and sets `aria-sort`; a selected row sets `aria-selected`; the select checkboxes are named (\"Select all rows\", \"Select <row>\"); the expand button names its row and sets `aria-expanded` and `aria-controls`, and a closed detail row is `hidden`; TableLoading adds a `role=\"status\"` text; TableToolbar announces the selected count in a polite live region; sort and chevron icons are hidden."
   ],
   "TableToolbar": [
-    "Words come in `labels` (selected: the count shown while rows are selected)."
+    "Words come in `labels` (selected: the count shown while rows are selected).",
+    "In forced colors (Windows contrast themes) the toolbar band has an edge."
   ],
   "Tabs": [
     "Switch between views of the same object. Never for the steps of a flow.",
     "← → move between tabs; Tab moves into the panel.",
     "In forced colors (Windows contrast themes) the focus outline is drawn inside the tab, so nothing clips or covers it.",
     "In forced colors (Windows contrast themes) only the active tab is underlined (in the disabled colour when it is disabled), over a line under the whole list.",
+    "In forced colors (Windows contrast themes) a disabled tab is grey at full strength.",
     "Accessibility: Radix `tablist`, `tab` and `tabpanel`; the list is one Tab stop, ← → move between tabs (disabled ones are skipped) and Tab moves into the panel; the active tab has `aria-selected`."
   ],
   "TagGroup": [
@@ -612,6 +669,7 @@
     "A removed tag fades out before `onRemove` runs; a tag added later fades in.",
     "Tags wrap; `maxRows` collapses them with \"Show all (n)\". Labels over 200px truncate and show the full text in a Tooltip.",
     "All words come in `labels` (remove, showAll, showLess, empty, loading).",
+    "In forced colors (Windows contrast themes) a disabled tag is grey at full strength.",
     "Accessibility: Read-only tags are a `list` of `listitem`s with no focus; with `selectionMode` the group is a horizontal `listbox` (`aria-multiselectable` for several) of `option`s named by their text, with `aria-selected`; with only `onRemove` it stays a `list` of focusable `listitem`s; removable tags carry `aria-keyshortcuts=\"Delete\"` and `aria-disabled` when disabled; when focusable it is one Tab stop, where ← → (swapped in right-to-left) Home End move, Space or Enter selects (with `selectionMode`), and Delete or Backspace removes and moves focus to the next tag, else the previous, else the empty text; with only `onRemove` the × is a `button` named by `labels.remove` with `tabindex=\"-1\"`, and with `selectionMode` it is hidden from assistive tech, as an option may not contain a button; tags beyond `maxRows` are `aria-hidden`; loading is a `role=\"status\"` text; the Tooltip of a truncated label is not linked as a description, so the label is read once."
   ],
   "TimePicker": [
@@ -621,6 +679,9 @@
     "Arrow keys move between free slots (left and right by one, up and down by a row; ← → swap in right-to-left inside DirectionProvider), Home and End jump to the first and last free slot.",
     "In forced colors (Windows contrast themes) the open trigger keeps a focus outline until a part inside the popup shows keyboard focus.",
     "In forced colors (Windows contrast themes) the chosen slot is filled; a booked chosen one has a grey edge.",
+    "In forced colors (Windows contrast themes) the placeholder is in the disabled colour, so it does not read as a picked value.",
+    "In forced colors (Windows contrast themes) an invalid trigger has a 2px border; a valid one has 1px.",
+    "In forced colors (Windows contrast themes) the clock icon takes the text colour of the trigger.",
     "Accessibility: the trigger is a `combobox` with `aria-haspopup=\"dialog\"` and `aria-expanded`, named by `aria-label`, `aria-labelledby` or the Field label; opening puts focus on the selected slot, else the first free one; the slots are a `listbox` named \"Time slots\" (`labels.slots`) of `option` buttons with `aria-selected`, one Tab stop; the arrow keys, Home and End move between free slots; a booked slot is `disabled`, named \"09:00 booked\" (`labels.booked`) and struck through, so it is not colour alone; Escape closes and returns focus to the trigger; the clock icon is hidden."
   ],
   "Timeline": [
@@ -631,6 +692,8 @@
     "Pass about 20 events, then `onShowOlder` appends the next page; set `showingOlder` while it loads and `olderError` when it fails. Focus moves to the first older event once it loads, unless focus has left the timeline.",
     "Loading, error and empty are built in (`loading`, `error` with `onRetry`, no events); do not wrap it in another EmptyState.",
     "Words come in `labels` (loading, error, retry, emptyTitle, emptyDescription, showOlder, olderError, showMore, showLess).",
+    "In forced colors (Windows contrast themes) the connectors are drawn in the text colour and a note block has an edge.",
+    "In forced colors (Windows contrast themes) event icons take the text colour around them.",
     "Accessibility: An `ol` named by `aria-label` or `aria-labelledby`, of day groups, each with a nested `ol` of events; an event is an `article` with a `time` element (`dateTime`), and its marker is hidden from assistive tech; a long note's Show more is a button with `aria-expanded` and `aria-controls`; Show older is `loading` while it fetches and, when it brings events, focus moves to the first new one so it survives the button leaving, unless focus has left the timeline; loading, error and a failed older page are `role=\"status\"`, and the error has a Retry button."
   ],
   "Toaster": [
@@ -639,11 +702,13 @@
     "A toast with an `action` (Undo) stays until people act or close it.",
     "Bottom right, at most 3 stacked.",
     "Render one Toaster near the app root; call `toast.success('Saved')` from anywhere.",
+    "In forced colors (Windows contrast themes) icons take the text colour: the tone is told by the icon shape and the words, not by hue.",
     "Accessibility: Sonner renders one `region` named \"Notifications\" that is a polite live region (`aria-live=\"polite\"`), so each toast is announced without taking focus; Alt+T moves focus into it; a toast with an `action` has real buttons (the action and a close button named \"Close toast\") and stays until used; the status icons are hidden from assistive tech, and the words carry the meaning, not the colour."
   ],
   "TooltipContent": [
     "Tooltip: a short label for an icon-only control. Shows on hover and on keyboard focus. Never holds buttons or links.",
     "Wrap the app (or the area) once in TooltipProvider; the open delay is 300ms.",
+    "In forced colors (Windows contrast themes) the tooltip has an edge.",
     "Accessibility: `role=\"tooltip\"`, linked to its trigger by `aria-describedby` while open; it opens on keyboard focus as well as on hover, and Escape closes it; it holds no focusable content, so the trigger needs its own accessible name."
   ],
   "TreeView": [
@@ -656,6 +721,7 @@
     "All words come in `labels` (loading, error, retry, expand, collapse). No drag and drop.",
     "In forced colors (Windows contrast themes) the focus outline is drawn inside the row, so nothing clips or covers it.",
     "In forced colors (Windows contrast themes) the selected row in single selection shows a Highlight bar at its start, GrayText when the row is disabled.",
+    "In forced colors (Windows contrast themes) icons take the text colour of their row, a product's own icon colour included.",
     "Accessibility: `role=\"tree\"` of `treeitem`s with `aria-level`, `aria-setsize`, `aria-posinset`, `aria-expanded` on parents, `aria-selected` (single) or `aria-checked` with `mixed` (multiple), and `aria-disabled`; name the tree with `aria-label` or `aria-labelledby` (required); one Tab stop, keys as above; the chevron, check box and icon are hidden from assistive tech; a loading row is a disabled treeitem, also announced by a polite `role=\"status\"` beside the tree, and an error row is focusable with Retry on Enter; a truncated label also shows in a Tooltip on focus, which is not linked as a description, so the label is read once."
   ]
 }

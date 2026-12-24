@@ -66,6 +66,11 @@ const rowClasses = cn(listRowClasses, 'data-[selected=true]:bg-surface-2 data-[d
  * - Wrap it in FieldControl like any field; errors show under it (form validation rule).
  * - In forced colors (Windows contrast themes) the open trigger keeps a focus outline until a part inside the popup shows keyboard focus.
  * - In forced colors (Windows contrast themes) the highlighted option has a Highlight outline inside; the check stays the mark for a chosen one.
+ * - In forced colors (Windows contrast themes) each chip has an edge.
+ * - In forced colors (Windows contrast themes) the placeholder is in the disabled colour, so it does not read as a picked value.
+ * - In forced colors (Windows contrast themes) an option that cannot be picked is grey.
+ * - In forced colors (Windows contrast themes) an invalid trigger has a 2px border; a valid one has 1px.
+ * - In forced colors (Windows contrast themes) the chevron and option icons take the text colour around them, so they are grey where the text is grey.
  * - Accessibility: The trigger is a button with `role="combobox"` and `aria-expanded`, named by `aria-label` or a Field label; the chip × is a pointer shortcut hidden from assistive tech, so keyboard users remove with Backspace on the closed trigger or by unpicking in the list; Enter or Space opens a popover (a `dialog` named like the search input) with a search input and a `listbox` whose options carry `aria-checked` and the hidden text "selected" (`labels.selectedOption`); ↑ ↓ and typing move the highlight, which the search names through `aria-activedescendant`, Enter toggles it and the list stays open, Escape closes; focus goes to the search on open, back to the trigger on close and to the search after Clear; while `loading` the trigger keeps focus, is `aria-busy` and `aria-disabled` and does not open. "No results" is announced politely: it appears inside a `role="status"` that is already mounted; the selected count is not announced.
  */
 export function MultiSelect({

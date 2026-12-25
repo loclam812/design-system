@@ -1,4 +1,4 @@
-import { AlertDialog as AlertDialogPrimitive } from 'radix-ui'
+import { AlertDialog as AlertDialogPrimitive, Slot } from 'radix-ui'
 import type { ComponentProps } from 'react'
 import { cn } from '../../lib/cn.js'
 import { Button, type ButtonProps } from '../button/button.js'
@@ -7,6 +7,7 @@ import {
   type DialogContentProps,
 } from '../dialog/dialog.js'
 import { usePortalContainer } from '../../lib/portal-container.js'
+import { useReturnFocus } from '../../lib/return-focus.js'
 
 export const AlertDialog = AlertDialogPrimitive.Root
 export const AlertDialogTrigger = AlertDialogPrimitive.Trigger
@@ -26,9 +27,10 @@ export interface AlertDialogContentProps
  * - Bold only the facts that decide the click, with AlertDialogFacts inside AlertDialogDescription: who, when, and what can't be undone.
  * - One button only acknowledges. If the user need not stop, use a toast instead.
  * - When the action sends a request, keep the dialog open until it ends: control `open`, call `event.preventDefault()` in the action's `onClick` (it closes the dialog otherwise), set `loading` on it and `disabled` on Cancel, and ignore `onOpenChange` while it runs. Close on success; on failure stay open and show the error.
- * - Accessibility: role `alertdialog` named by AlertDialogTitle and described by AlertDialogDescription; focus is trapped inside, lands on Cancel (or the `autoFocus` action) on open and returns to the trigger on close (without a Trigger, send it back with `onCloseAutoFocus`); Esc cancels and the scrim does nothing; the optional X is named from `labels`.
+ * - Accessibility: role `alertdialog` named by AlertDialogTitle and described by AlertDialogDescription; focus is trapped inside, lands on Cancel (or the `autoFocus` action) on open and returns on close to what had it when the dialog opened, the trigger or any other control (when that is gone by then, such as a menu item or a removed row, send it on with `onCloseAutoFocus` and `preventDefault()`); Esc cancels and the scrim does nothing; the optional X is named from `labels`.
  */
-export function AlertDialogContent({ className, size, showClose = false, labels, children, onOpenAutoFocus, ...props }: AlertDialogContentProps) {
+export function AlertDialogContent({ className, size, showClose = false, labels, children, onOpenAutoFocus, onCloseAutoFocus, ...props }: AlertDialogContentProps) {
+  const returnFocus = useReturnFocus(onCloseAutoFocus)
   return (
     <AlertDialogPrimitive.Portal container={usePortalContainer()}>
       <AlertDialogPrimitive.Overlay data-slot="alert-dialog-overlay" className={dialogScrimClasses} />
@@ -43,14 +45,16 @@ export function AlertDialogContent({ className, size, showClose = false, labels,
           event.preventDefault()
           target.focus()
         }}
+        onCloseAutoFocus={returnFocus.onCloseAutoFocus}
         {...props}
       >
+        {returnFocus.opener}
         {showClose && (
           <AlertDialogPrimitive.Cancel asChild>
             <CloseIconButton labels={labels} className="absolute end-3 top-3" />
           </AlertDialogPrimitive.Cancel>
         )}
-        {children}
+        <Slot.Slottable>{children}</Slot.Slottable>
       </AlertDialogPrimitive.Content>
     </AlertDialogPrimitive.Portal>
   )

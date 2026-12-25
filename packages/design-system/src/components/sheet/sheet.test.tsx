@@ -1,5 +1,6 @@
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { useState } from 'react'
 import { Sheet, SheetBody, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, SheetTrigger } from './sheet.js'
 
 function Example(props: { side?: 'left' | 'right'; size?: 'md' | 'lg' }) {
@@ -82,3 +83,106 @@ describe('Sheet focus', () => {
     }
   })
 })
+
+describe('Sheet focus return without a SheetTrigger', () => {
+  function Stateful({ onCloseAutoFocus, removeOpener }: { onCloseAutoFocus?: (event: Event) => void; removeOpener?: boolean }) {
+    const [open, setOpen] = useState(false)
+    return (
+      <>
+        {!(removeOpener && open) && <button onClick={() => setOpen(true)}>Row action</button>}
+        <Sheet open={open} onOpenChange={setOpen}>
+          <SheetContent aria-describedby={undefined} onCloseAutoFocus={onCloseAutoFocus}>
+            <SheetTitle>Edit visit</SheetTitle>
+          </SheetContent>
+        </Sheet>
+      </>
+    )
+  }
+
+  async function openAndClose() {
+    await userEvent.click(screen.getByRole('button', { name: 'Row action' }))
+    await userEvent.keyboard('{Escape}')
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    // Radix returns focus from a timeout.
+    await new Promise((resolve) => setTimeout(resolve))
+  }
+
+  it('returns focus to the element that had it', async () => {
+    render(<Stateful />)
+    await openAndClose()
+    expect(screen.getByRole('button', { name: 'Row action' })).toHaveFocus()
+  })
+
+  it('leaves focus alone when the product prevents the default', async () => {
+    const onCloseAutoFocus = vi.fn((event: Event) => event.preventDefault())
+    render(<Stateful onCloseAutoFocus={onCloseAutoFocus} />)
+    await openAndClose()
+    expect(onCloseAutoFocus).toHaveBeenCalledOnce()
+    expect(document.body).toHaveFocus()
+  })
+
+  it("keeps Radix's default when the opener is gone", async () => {
+    render(<Stateful removeOpener />)
+    await openAndClose()
+    expect(document.body).toHaveFocus()
+  })
+
+  it('still returns to the opener when reopened before the exit animation ends', async () => {
+    function Reopenable() {
+      const [open, setOpen] = useState(false)
+      return (
+        <>
+          <button onClick={() => setOpen(true)}>Row action</button>
+          <button onClick={() => setOpen(true)}>Shortcut</button>
+          <Sheet open={open} onOpenChange={setOpen}>
+            <SheetContent aria-describedby={undefined}><SheetTitle>Edit visit</SheetTitle></SheetContent>
+          </Sheet>
+        </>
+      )
+    }
+    const animation = holdExitAnimation()
+    render(<Reopenable />)
+    await userEvent.click(screen.getByRole('button', { name: 'Row action' }))
+    await userEvent.keyboard('{Escape}')
+    fireEvent.click(screen.getByText('Shortcut'))
+    animation.release()
+    await userEvent.keyboard('{Escape}')
+    await new Promise((resolve) => setTimeout(resolve))
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Row action' })).toHaveFocus()
+    animation.restore()
+  })
+
+  it('returns focus with `asChild` content', async () => {
+    function AsChild() {
+      const [open, setOpen] = useState(false)
+      return (
+        <>
+          <button onClick={() => setOpen(true)}>Row action</button>
+          <Sheet open={open} onOpenChange={setOpen}>
+            <SheetContent asChild aria-describedby={undefined}><section><SheetTitle>Edit visit</SheetTitle></section></SheetContent>
+          </Sheet>
+        </>
+      )
+    }
+    render(<AsChild />)
+    await userEvent.click(screen.getByRole('button', { name: 'Row action' }))
+    expect(screen.getByRole('dialog', { name: 'Edit visit' }).tagName).toBe('SECTION')
+    await userEvent.keyboard('{Escape}')
+    await new Promise((resolve) => setTimeout(resolve))
+    expect(screen.getByRole('button', { name: 'Row action' })).toHaveFocus()
+  })
+})
+
+/** Keeps a closed overlay mounted, as its exit animation does in a browser. */
+function holdExitAnimation() {
+  const real = window.getComputedStyle.bind(window)
+  let held = true
+  const spy = vi.spyOn(window, 'getComputedStyle').mockImplementation((element, pseudo) => {
+    const style = real(element, pseudo)
+    const state = element.getAttribute('data-state')
+    if (state) Object.defineProperty(style, 'animationName', { configurable: true, get: () => (held ? element.getAttribute('data-state') : 'none') })
+    return style
+  })
+  return { release: () => { held = false }, restore: () => spy.mockRestore() }
+}

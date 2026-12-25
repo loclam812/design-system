@@ -342,6 +342,15 @@ describe('CommentThread focus and name', () => {
     expect(screen.getByText('Lost').closest('article')).toHaveFocus()
   })
 
+  it('keeps focus on a retried comment when the server confirms it under the same id', async () => {
+    const user = userEvent.setup()
+    const { rerender } = render(view([...thread, failed]))
+    await user.click(screen.getByRole('button', { name: 'Retry' }))
+    rerender(view([...thread, { ...failed, status: 'sending' }]))
+    rerender(view([...thread, { ...failed, status: undefined }]))
+    expect(screen.getByText('Lost').closest('article')).toHaveFocus()
+  })
+
   it('moves focus to the first comment when Show earlier leaves after the last page', async () => {
     const user = userEvent.setup()
     const { rerender } = render(view([thread[1]!], () => {}))

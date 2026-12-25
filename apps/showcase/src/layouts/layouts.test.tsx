@@ -1,4 +1,5 @@
 import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import { violations } from '../test/source-guards'
 import { findLayout, layouts } from './index'
@@ -19,6 +20,18 @@ describe('layouts', () => {
 
   it.each(layouts)('$slug source is built only from library pieces', ({ files }) => {
     expect(violations(files[0]!.source)).toEqual([])
+  })
+
+  it('flow returns focus to Cancel after Keep editing', async () => {
+    const user = userEvent.setup()
+    const { Screen } = findLayout('flow')!
+    render(<Screen />)
+    await user.type(screen.getByRole('textbox', { name: /Company name/ }), 'Acme')
+    await user.click(screen.getByRole('button', { name: 'Cancel' }))
+    await user.click(screen.getByRole('button', { name: 'Keep editing' }))
+    // Radix returns focus from a timeout.
+    await new Promise((resolve) => setTimeout(resolve))
+    expect(screen.getByRole('button', { name: 'Cancel' })).toHaveFocus()
   })
 
   it('findLayout returns undefined for an unknown slug', () => {

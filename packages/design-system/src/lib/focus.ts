@@ -1,8 +1,8 @@
 /** The library's one focus look: a 2px ring and a soft glow around it. The hidden outline turns visible in forced-colors mode, where box shadows vanish. */
-export const focusRing = 'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:shadow-[0_0_0_7px_var(--glow)]'
+export const focusRing = 'focus-visible:outline-hidden forced-colors:focus-visible:outline-[Highlight] focus-visible:ring-2 focus-visible:ring-ring focus-visible:shadow-[0_0_0_7px_var(--glow)]'
 
 /** The same ring drawn inside, for parts whose container clips anything outside (accordion rows, tabs, scroll areas). */
-export const focusRingInset = 'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring forced-colors:focus-visible:-outline-offset-2'
+export const focusRingInset = 'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring forced-colors:focus-visible:outline-[Highlight] forced-colors:focus-visible:-outline-offset-2'
 
 /** The ring on a wrapper whose own control is hidden, such as a drop zone around its file input. */
 export const focusWithinRing = 'has-focus-visible:outline-hidden forced-colors:has-focus-visible:outline-[Highlight] has-focus-visible:ring-2 has-focus-visible:ring-ring has-focus-visible:shadow-[0_0_0_7px_var(--glow)]'

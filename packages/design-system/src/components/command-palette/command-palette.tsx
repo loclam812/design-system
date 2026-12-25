@@ -1,11 +1,12 @@
 import { Command, defaultFilter, useCommandState } from 'cmdk'
 import { Search } from 'lucide-react'
 import { Dialog as DialogPrimitive } from 'radix-ui'
-import { type ComponentProps, createContext, type KeyboardEvent as ReactKeyboardEvent, type ReactNode, useCallback, useContext, useEffect, useRef, useState } from 'react'
+import { type ComponentProps, createContext, type KeyboardEvent as ReactKeyboardEvent, type ReactNode, useCallback, useContext, useEffect, useState } from 'react'
 import { cn } from '../../lib/cn.js'
 import { focusRing } from '../../lib/focus.js'
 import { dialogMotion } from '../../lib/motion.js'
 import { usePortalContainer } from '../../lib/portal-container.js'
+import { useReturnFocus } from '../../lib/return-focus.js'
 import { syncActiveOption } from '../../lib/sync-active-option.js'
 import { Button } from '../button/button.js'
 import { dialogScrimClasses } from '../dialog/dialog.js'
@@ -53,6 +54,11 @@ function Empty({ tryAnother, noResults }: { tryAnother?: string; noResults?: (qu
   )
 }
 
+/** For a button inside the palette: cmdk takes Enter for the highlighted item and cancels the button's click. */
+function keepEnter(event: ReactKeyboardEvent<HTMLElement>) {
+  if (event.key === 'Enter') event.stopPropagation()
+}
+
 /**
  * Jump to a page, open a record or run an action by typing, from anywhere: ⌘K on macOS, Ctrl+K elsewhere.
  * The product supplies the groups and items; the palette filters local items, opens and closes, and runs the choice.
@@ -63,7 +69,7 @@ function Empty({ tryAnother, noResults }: { tryAnother?: string; noResults?: (qu
  * - Groups in this order: Recent, Pages, Records, Actions. With an empty query, show up to 5 Recent items and a few suggested Actions; give a group at most 8 items and let the list scroll.
  * - Records from a server go in a `remote` group, which the palette does not filter: fetch on `onQueryChange`, set `loading` while it runs, and show CommandLoading, then the items or a CommandError with Retry.
  * - Choosing an item closes the palette, then runs it. An action that needs a confirm or more input opens the product's AlertDialog or Dialog after the palette closes; there are no nested pages.
- * - A dialog opened from here has no Trigger of its own: send focus back with `onCloseAutoFocus` on its content.
+ * - A dialog opened from here has no Trigger of its own, and the command that opened it is gone: send focus back with `onCloseAutoFocus` (after `preventDefault()`) on its content.
  * - Below 640px the palette fills the width at the top of the screen, with Cancel.
  * - A `shortcut` on an item is a hint only; the product binds the key itself.
  * - Words come in `labels` (tryAnother, cancel, noResults).
@@ -71,13 +77,13 @@ function Empty({ tryAnother, noResults }: { tryAnother?: string; noResults?: (qu
  * - In forced colors (Windows contrast themes) a disabled command is grey.
  * - In forced colors (Windows contrast themes) the text of the trigger is grey, like a placeholder.
  * - In forced colors (Windows contrast themes) icons take the text colour around them, a product's own icon colour included.
- * - Accessibility: A modal dialog named by `label` (a visually hidden title); focus lands in the search field on open; Esc closes it and focus returns to where it was, unless a dialog the chosen item opened has taken it, or the item moved it from an effect or a timeout; `autoFocus` and a `focus()` call directly in `onSelect` are pulled back, because focus is still trapped then. The trigger is named by its visible text and names its shortcut with `aria-keyshortcuts`, the ⌘K hint hidden from assistive tech; arrow keys and typing move the highlight, which the search names through `aria-activedescendant`, and Enter runs the item. Loading and error rows of a remote group are `status` text.
+ * - Accessibility: A modal dialog named by `label` (a visually hidden title); focus lands in the search field on open; Esc closes it and focus returns to where it was, unless a dialog the chosen item opened has taken it, or the item moved it from an effect or a timeout; `autoFocus` and a `focus()` call directly in `onSelect` are pulled back, because focus is still trapped then. The trigger is named by its visible text and names its shortcut with `aria-keyshortcuts`, the ⌘K hint hidden from assistive tech; arrow keys and typing move the highlight, which the search names through `aria-activedescendant`, and Enter runs the item. Loading and error rows of a remote group are `status` text; Retry works with Enter or Space and puts focus back in the search field.
  */
 export function CommandPalette({ open, onOpenChange, onQueryChange, loading = false, shortcut = true, placeholder = 'Search pages, records and actions', label = 'Command palette', labels, children }: CommandPaletteProps) {
   const [search, setSearch] = useState('')
   const [remoteItems, setRemoteItems] = useState(0)
   const container = usePortalContainer()
-  const opener = useRef<HTMLElement | null>(null)
+  const returnFocus = useReturnFocus()
   const countRemote = useCallback((change: number) => setRemoteItems((count) => count + change), [])
 
   useEffect(() => {
@@ -96,7 +102,9 @@ export function CommandPalette({ open, onOpenChange, onQueryChange, loading = fa
     onOpenChange(next)
   }
 
-  function closeOnControlK(event: ReactKeyboardEvent<HTMLElement>) {
+  function onPaletteKeyDown(event: ReactKeyboardEvent<HTMLElement>) {
+    // Held down since Retry or the opener moved focus here: cmdk would run the highlighted item.
+    if (event.key === 'Enter' && event.repeat) event.preventDefault()
     if (!shortcut || isMac() || !event.ctrlKey || event.key.toLowerCase() !== 'k') return
     event.preventDefault()
     changeOpen(false)
@@ -114,21 +122,17 @@ export function CommandPalette({ open, onOpenChange, onQueryChange, loading = fa
         <DialogPrimitive.Content
           data-slot="command-palette"
           aria-describedby={undefined}
-          // No Dialog.Trigger here, so Radix has nowhere to send focus back to.
-          onOpenAutoFocus={() => { opener.current = document.activeElement as HTMLElement | null }}
-          onCloseAutoFocus={(event) => {
-            event.preventDefault()
-            if (!document.activeElement || document.activeElement === document.body) opener.current?.focus()
-          }}
+          onCloseAutoFocus={returnFocus.onCloseAutoFocus}
           className={cn(
             'fixed left-1/2 top-[12vh] z-50 flex max-h-[76vh] w-[calc(100%-2rem)] max-w-[560px] -translate-x-1/2 flex-col overflow-hidden rounded-lg border border-border bg-surface text-fg shadow-lg',
             dialogMotion,
             'max-[639px]:inset-x-0 max-[639px]:top-0 max-[639px]:h-dvh max-[639px]:max-h-none max-[639px]:w-full max-[639px]:max-w-none max-[639px]:translate-x-0 max-[639px]:rounded-none max-[639px]:border-0',
           )}
         >
+          {returnFocus.opener}
           <DialogPrimitive.Title className="sr-only">{label}</DialogPrimitive.Title>
           <PaletteContext value={{ close: () => changeOpen(false), countRemote }}>
-            <Command ref={syncActiveOption} label={placeholder} filter={matchReadable} onKeyDown={closeOnControlK} className="flex min-h-0 flex-1 flex-col">
+            <Command ref={syncActiveOption} label={placeholder} filter={matchReadable} onKeyDown={onPaletteKeyDown} className="flex min-h-0 flex-1 flex-col">
               <div className="flex items-center gap-2 border-b border-border px-4">
                 <Search className="size-4 shrink-0 text-fg-muted" aria-hidden />
                 <Command.Input
@@ -138,7 +142,7 @@ export function CommandPalette({ open, onOpenChange, onQueryChange, loading = fa
                   className="h-12 min-w-0 flex-1 bg-transparent text-body outline-hidden placeholder:text-fg-muted"
                 />
                 <DialogPrimitive.Close asChild>
-                  <Button variant="ghost" size="sm" className="min-[640px]:hidden">{labels?.cancel ?? 'Cancel'}</Button>
+                  <Button variant="ghost" size="sm" onKeyDown={keepEnter} className="min-[640px]:hidden">{labels?.cancel ?? 'Cancel'}</Button>
                 </DialogPrimitive.Close>
               </div>
               <Command.List className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-1.5">
@@ -240,7 +244,18 @@ export function CommandError({ children, onRetry, labels }: { children: ReactNod
   return (
     <div role="status" className="flex items-center gap-2.5 px-2.5 py-2 text-small text-fg-muted">
       <span className="min-w-0 flex-1">{children}</span>
-      <Button variant="outline" size="sm" onClick={onRetry}>{labels?.retry ?? 'Retry'}</Button>
+      <Button
+        variant="outline"
+        size="sm"
+        onKeyDown={keepEnter}
+        onClick={(event) => {
+          // Retry unmounts; the search takes focus so typing goes on.
+          event.currentTarget.closest('[cmdk-root]')?.querySelector<HTMLElement>('[cmdk-input]')?.focus()
+          onRetry()
+        }}
+      >
+        {labels?.retry ?? 'Retry'}
+      </Button>
     </div>
   )
 }

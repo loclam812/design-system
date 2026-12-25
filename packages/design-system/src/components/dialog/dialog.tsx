@@ -1,11 +1,12 @@
 import { cva, type VariantProps } from 'class-variance-authority'
 import { X } from 'lucide-react'
-import { Dialog as DialogPrimitive } from 'radix-ui'
+import { Dialog as DialogPrimitive, Slot } from 'radix-ui'
 import type { ComponentProps } from 'react'
 import { cn } from '../../lib/cn.js'
 import { Button, type ButtonProps } from '../button/button.js'
 import { dialogMotion, scrimMotion } from '../../lib/motion.js'
 import { usePortalContainer } from '../../lib/portal-container.js'
+import { useReturnFocus } from '../../lib/return-focus.js'
 
 export const Dialog = DialogPrimitive.Root
 export const DialogTrigger = DialogPrimitive.Trigger
@@ -68,14 +69,16 @@ export interface DialogContentProps extends ComponentProps<typeof DialogPrimitiv
  * - For a decision that needs an answer (destructive or irreversible), use AlertDialog.
  * - Words come in `labels` (close).
  * - When Save sends a request, keep the dialog open until it ends: control `open`, set `loading` on Save and `disabled` on Cancel and the fields, and ignore `onOpenChange` while it runs. Close on success; on failure stay open and show the error.
- * - Accessibility: `role="dialog"` named by DialogTitle and described by DialogDescription, modal so Tab stays inside; focus moves into it on open and returns to the trigger on close (without a Trigger, send it back with `onCloseAutoFocus`); Escape, the X and the scrim close it; the X is an icon button named "Close" (`labels.close`) with its icon hidden.
+ * - Accessibility: `role="dialog"` named by DialogTitle and described by DialogDescription, modal so Tab stays inside; focus moves into it on open and returns on close to what had it when the dialog opened, the trigger or any other control; when that is gone by then (a menu item, a removed row), send focus on with `onCloseAutoFocus` and `preventDefault()`; Escape, the X and the scrim close it; the X is an icon button named "Close" (`labels.close`) with its icon hidden.
  */
-export function DialogContent({ className, size, showClose = true, labels, children, ...props }: DialogContentProps) {
+export function DialogContent({ className, size, showClose = true, labels, children, onCloseAutoFocus, ...props }: DialogContentProps) {
+  const returnFocus = useReturnFocus(onCloseAutoFocus)
   return (
     <DialogPrimitive.Portal container={usePortalContainer()}>
       <DialogPrimitive.Overlay data-slot="dialog-overlay" className={dialogScrimClasses} />
-      <DialogPrimitive.Content data-slot="dialog-content" className={cn(dialogPanelVariants({ size }), className)} {...props}>
-        {children}
+      <DialogPrimitive.Content data-slot="dialog-content" className={cn(dialogPanelVariants({ size }), className)} onCloseAutoFocus={returnFocus.onCloseAutoFocus} {...props}>
+        {returnFocus.opener}
+        <Slot.Slottable>{children}</Slot.Slottable>
         {showClose && <DialogCloseButton labels={labels} />}
       </DialogPrimitive.Content>
     </DialogPrimitive.Portal>

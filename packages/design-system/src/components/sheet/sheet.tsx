@@ -1,9 +1,10 @@
 import { cva, type VariantProps } from 'class-variance-authority'
-import { Dialog as SheetPrimitive } from 'radix-ui'
+import { Dialog as SheetPrimitive, Slot } from 'radix-ui'
 import type { ComponentProps } from 'react'
 import { cn } from '../../lib/cn.js'
 import { CloseIconButton, type DialogLabels, dialogDescriptionClasses, dialogFooterClasses, dialogScrimClasses, dialogTitleClasses } from '../dialog/dialog.js'
 import { usePortalContainer } from '../../lib/portal-container.js'
+import { useReturnFocus } from '../../lib/return-focus.js'
 
 export const Sheet = SheetPrimitive.Root
 export const SheetTrigger = SheetPrimitive.Trigger
@@ -31,15 +32,19 @@ export interface SheetContentProps extends ComponentProps<typeof SheetPrimitive.
  * - Opens from the right, 400px wide (640px for long forms), full width below 480px.
  * - Always has an X (in SheetHeader), named from SheetHeader's `labels` (close). Primary action on the right in the footer.
  * - Closing with unsaved changes asks first, using the "Save changes?" AlertDialog.
- * - A sheet or dialog opened without its own Trigger must send focus back with `onCloseAutoFocus` on its content.
+ * - A sheet or dialog opened without its own Trigger returns focus by itself. When the control that opened it is gone by then (a menu item, a removed row), send focus on with `onCloseAutoFocus` and `preventDefault()` on its content.
  * - One level only. A sheet never opens another sheet.
- * - Accessibility: A modal `dialog` named by SheetTitle; focus is trapped inside and returns to the trigger on close; Esc, a scrim click and the X (named from `labels`) close it.
+ * - Accessibility: A modal `dialog` named by SheetTitle; focus is trapped inside and returns on close to what had it when the sheet opened, the trigger or any other control; Esc, a scrim click and the X (named from `labels`) close it.
  */
-export function SheetContent({ className, side, size, ...props }: SheetContentProps) {
+export function SheetContent({ className, side, size, children, onCloseAutoFocus, ...props }: SheetContentProps) {
+  const returnFocus = useReturnFocus(onCloseAutoFocus)
   return (
     <SheetPrimitive.Portal container={usePortalContainer()}>
       <SheetPrimitive.Overlay data-slot="sheet-overlay" className={dialogScrimClasses} />
-      <SheetPrimitive.Content data-slot="sheet-content" className={cn(sheetVariants({ side, size }), className)} {...props} />
+      <SheetPrimitive.Content data-slot="sheet-content" className={cn(sheetVariants({ side, size }), className)} onCloseAutoFocus={returnFocus.onCloseAutoFocus} {...props}>
+        {returnFocus.opener}
+        <Slot.Slottable>{children}</Slot.Slottable>
+      </SheetPrimitive.Content>
     </SheetPrimitive.Portal>
   )
 }

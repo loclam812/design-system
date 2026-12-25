@@ -1042,7 +1042,9 @@ Assumptions, confirmed with the decisions on 2026-12-23:
   Assumed; none was run there.
 - `Highlight` and `HighlightText` are used, never `SelectedItem`: the emulation did not map `SelectedItem` to the
   palette, and Microsoft's keyword table does not list it. Assumed correct on Windows.
-- Firefox, which lacks `preserve-parent-color`, needs no extra rule. Assumed.
+- Firefox, which lacks `preserve-parent-color`, needs no extra rule. Assumed, and since found wrong under emulation
+  (2026-12-25): it leaves the focus outline, a disabled accordion title and a disabled checkbox or radio edge as
+  authored, so those colours are named, and it forces chart-mark SVG colours.
 - Clinic and warm tenants and right-to-left look the same as measured, because tenants only feed the tokens the
   mode replaces and the rules use logical edges. Assumed.
 - The parts listed as not driven by the sweeps follow their pattern: RadioGroup invalid, Switch and OtpInput

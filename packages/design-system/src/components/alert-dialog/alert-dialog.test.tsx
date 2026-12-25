@@ -1,5 +1,6 @@
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { useState } from 'react'
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription,
   AlertDialogFacts, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger,
@@ -131,3 +132,88 @@ describe('AlertDialog accessibility', () => {
     expect(trigger).toHaveFocus()
   })
 })
+
+describe('AlertDialog focus return without an AlertDialogTrigger', () => {
+  function Stateful({ onCloseAutoFocus, removeOpener }: { onCloseAutoFocus?: (event: Event) => void; removeOpener?: boolean }) {
+    const [open, setOpen] = useState(false)
+    return (
+      <>
+        {!(removeOpener && open) && <button onClick={() => setOpen(true)}>Row action</button>}
+        <AlertDialog open={open} onOpenChange={setOpen}>
+          <AlertDialogContent aria-describedby={undefined} onCloseAutoFocus={onCloseAutoFocus}>
+            <AlertDialogTitle>Edit visit</AlertDialogTitle>
+            <AlertDialogCancel>Keep</AlertDialogCancel>
+          </AlertDialogContent>
+        </AlertDialog>
+      </>
+    )
+  }
+
+  async function openAndClose() {
+    await userEvent.click(screen.getByRole('button', { name: 'Row action' }))
+    await userEvent.keyboard('{Escape}')
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument())
+    // Radix returns focus from a timeout.
+    await new Promise((resolve) => setTimeout(resolve))
+  }
+
+  it('returns focus to the element that had it', async () => {
+    render(<Stateful />)
+    await openAndClose()
+    expect(screen.getByRole('button', { name: 'Row action' })).toHaveFocus()
+  })
+
+  it('leaves focus alone when the product prevents the default', async () => {
+    const onCloseAutoFocus = vi.fn((event: Event) => event.preventDefault())
+    render(<Stateful onCloseAutoFocus={onCloseAutoFocus} />)
+    await openAndClose()
+    expect(onCloseAutoFocus).toHaveBeenCalledOnce()
+    expect(document.body).toHaveFocus()
+  })
+
+  it("keeps Radix's default when the opener is gone", async () => {
+    render(<Stateful removeOpener />)
+    await openAndClose()
+    expect(document.body).toHaveFocus()
+  })
+
+  it('still returns to the opener when reopened before the exit animation ends', async () => {
+    function Reopenable() {
+      const [open, setOpen] = useState(false)
+      return (
+        <>
+          <button onClick={() => setOpen(true)}>Row action</button>
+          <button onClick={() => setOpen(true)}>Shortcut</button>
+          <AlertDialog open={open} onOpenChange={setOpen}>
+            <AlertDialogContent aria-describedby={undefined}><AlertDialogTitle>Edit visit</AlertDialogTitle><AlertDialogCancel>Keep</AlertDialogCancel></AlertDialogContent>
+          </AlertDialog>
+        </>
+      )
+    }
+    const animation = holdExitAnimation()
+    render(<Reopenable />)
+    await userEvent.click(screen.getByRole('button', { name: 'Row action' }))
+    await userEvent.keyboard('{Escape}')
+    fireEvent.click(screen.getByText('Shortcut'))
+    animation.release()
+    await userEvent.keyboard('{Escape}')
+    await new Promise((resolve) => setTimeout(resolve))
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Row action' })).toHaveFocus()
+    animation.restore()
+  })
+
+})
+
+/** Keeps a closed overlay mounted, as its exit animation does in a browser. */
+function holdExitAnimation() {
+  const real = window.getComputedStyle.bind(window)
+  let held = true
+  const spy = vi.spyOn(window, 'getComputedStyle').mockImplementation((element, pseudo) => {
+    const style = real(element, pseudo)
+    const state = element.getAttribute('data-state')
+    if (state) Object.defineProperty(style, 'animationName', { configurable: true, get: () => (held ? element.getAttribute('data-state') : 'none') })
+    return style
+  })
+  return { release: () => { held = false }, restore: () => spy.mockRestore() }
+}

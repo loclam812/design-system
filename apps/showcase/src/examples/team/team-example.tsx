@@ -97,6 +97,7 @@ export function TeamExample() {
   const [emailError, setEmailError] = useState<string>()
   const emailRef = useRef<HTMLInputElement>(null)
   const [removing, setRemoving] = useState<Member>()
+  const menuButton = useRef<HTMLElement | null>(null)
   const [pending, setPending] = useState(false)
 
   function confirmRemove(event: MouseEvent) {
@@ -175,12 +176,12 @@ export function TeamExample() {
                   ) : (
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
-                        <Button variant="ghost" size="sm" iconOnly aria-label={`Actions for ${m.name}`}>
+                        <Button data-actions={m.email} variant="ghost" size="sm" iconOnly aria-label={`Actions for ${m.name}`}>
                           <MoreHorizontal aria-hidden />
                         </Button>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end">
-                        <DropdownMenuItem variant="danger" onSelect={() => setRemoving(m)}>
+                        <DropdownMenuItem variant="danger" onSelect={() => { menuButton.current = document.querySelector<HTMLElement>(`[data-actions=${JSON.stringify(m.email)}]`); setRemoving(m) }}>
                           Remove
                         </DropdownMenuItem>
                       </DropdownMenuContent>
@@ -263,7 +264,7 @@ export function TeamExample() {
         </SheetContent>
       </Sheet>
       <AlertDialog open={removing !== undefined} onOpenChange={(open) => !open && !pending && setRemoving(undefined)}>
-        <AlertDialogContent>
+        <AlertDialogContent onCloseAutoFocus={(event) => { event.preventDefault(); menuButton.current?.focus() }}>
           <AlertDialogHeader>
             <AlertDialogTitle>Remove {removing?.name}?</AlertDialogTitle>
             <AlertDialogDescription>They lose access to Praxis Mitte right away. Their past appointments stay on record.</AlertDialogDescription>

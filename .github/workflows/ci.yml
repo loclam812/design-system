@@ -26,6 +26,7 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm test
       - run: pnpm build
+      - run: pnpm --filter baseplate-ui smoke
       - run: pnpm lint
       - run: pnpm --filter showcase --if-present build
       - name: Accessibility in a real browser (axe on every showcase page, each tenant, light and dark)

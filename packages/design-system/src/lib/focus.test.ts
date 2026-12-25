@@ -5,7 +5,7 @@ import { focusRing, focusRingInset, focusWithinRing, openRing } from './focus.js
 const components = join(__dirname, '../components')
 const sources = readdirSync(components, { recursive: true })
   .map(String)
-  .filter((file) => file.endsWith('.tsx') && !file.includes('.test.'))
+  .filter((file) => /\.tsx?$/.test(file) && !file.includes('.test.'))
   .map((file) => [file, readFileSync(`${components}/${file}`, 'utf8')] as const)
 
 const ownFocusStyle =

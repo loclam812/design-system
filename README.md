@@ -82,10 +82,12 @@ changes.
    version there and in `packages/design-system/package.json`.
 2. On an up-to-date `main`, with CI green, tag it: `git tag v<version> && git push origin v<version>`. The tag starts
    `.github/workflows/publish.yml`, which refuses a tag that differs from the version or is not on `main`, runs the
-   checks again and publishes to npm. It signs in through npm trusted publishing, so there is no token: the workflow is
+   checks again, installs the packed library in a scratch project (`pnpm --filter baseplate-ui smoke`, also run by CI)
+   and publishes to npm. It signs in through npm trusted publishing, so there is no token: the workflow is
    registered under the package's Settings, Trusted Publisher, on npmjs.com. A published version cannot be replaced.
-3. By hand, when the workflow cannot run: `npm login`, then `cd packages/design-system && pnpm publish`. It builds
-   first, and refuses a dirty tree or another branch. Check `pnpm publish --dry-run` before.
+3. By hand, when the workflow cannot run: `npm login`, then `cd packages/design-system && pnpm publish`. It typechecks,
+   tests and builds first, and refuses a dirty tree or another branch. Run `pnpm build && pnpm smoke` and
+   `pnpm publish --dry-run` before.
 
 ## License
 

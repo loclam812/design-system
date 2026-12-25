@@ -559,6 +559,7 @@ for (const scheme of ['light', 'dark'] as const) {
       await trigger.press('Enter')
       await page.getByRole('button', { name: 'This month' }).press('Enter')
       await expect(page.getByRole('dialog')).toBeHidden()
+      await expect(trigger).toBeFocused()
       await trigger.press('Enter')
       // Selected days on all four sides: an outline outside the day is lost on them.
       const day = page.getByRole('dialog').getByRole('button', { name: /^Wednesday, November 11, 2026/ })
@@ -608,6 +609,8 @@ for (const scheme of ['light', 'dark'] as const) {
       await trigger.press('Enter')
       await page.getByRole('option', { name: '10:00', exact: true }).press('Enter')
       await expect(page.getByRole('dialog')).toBeHidden()
+      // The closed popup hands focus back a moment later; opened before that, it would lose focus to its trigger.
+      await expect(trigger).toBeFocused()
       await trigger.press('Enter')
       const slot = page.getByRole('option', { name: '10:00', exact: true })
       await expect(slot).toBeFocused()

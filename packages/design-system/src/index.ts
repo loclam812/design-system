@@ -3,7 +3,8 @@ export { focusRing } from './lib/focus.js'
 export { PortalContainer } from './lib/portal-container.js'
 export { EmbeddedScreen } from './lib/main-landmark.js'
 
-export { Button, ButtonGroup, buttonVariants, type ButtonNativeProps, type ButtonProps } from './components/button/button.js'
+export { buttonVariants } from './components/button/button-variants.js'
+export { Button, ButtonGroup, type ButtonNativeProps, type ButtonProps } from './components/button/button.js'
 export { Calendar, type CalendarOptions, type CalendarProps } from './components/calendar/calendar.js'
 export { BarChart, type BarChartProps, LineChart, type LineChartProps, type LineSeries, Sparkline, type SparklineProps, type ChartLabels } from './components/chart/chart.js'
 export { Checkbox, type CheckboxProps } from './components/checkbox/checkbox.js'
@@ -31,15 +32,18 @@ export {
 export { Link, type LinkProps } from './components/link/link.js'
 export { List, ListItem, type ListItemProps, type ListProps } from './components/list/list.js'
 export { MultiSelect, type MultiSelectOption, type MultiSelectProps, type MultiSelectLabels } from './components/multi-select/multi-select.js'
-export { DatePicker, toLocalDateString, type DatePickerProps } from './components/date-picker/date-picker.js'
+export { DatePicker, type DatePickerProps } from './components/date-picker/date-picker.js'
+export { toLocalDateString } from './components/date-picker/local-date.js'
 export { DateRangePicker, type DateRangePickerProps, type DateRangePreset } from './components/date-range-picker/date-range-picker.js'
 export { Field, FieldControl, FieldGroup, FieldLabel, FieldMessage, type FieldGroupProps, type FieldProps } from './components/field/field.js'
 export { SettingRow, type SettingRowProps } from './components/setting-row/setting-row.js'
 export { FileItem, FileList, FileUpload, type FileItemProps, type FileUploadProps, type RejectedFile, type FileItemLabels, type FileUploadLabels } from './components/file-upload/file-upload.js'
-export { Input, Textarea, controlFocusClasses, type InputProps, type TextareaProps } from './components/input/input.js'
+export { controlFocusClasses } from './components/input/control-classes.js'
+export { Input, Textarea, type InputProps, type TextareaProps } from './components/input/input.js'
 export { InputGroup, InputGroupAddon, InputGroupClear, InputGroupIcon, InputGroupPasswordToggle, type InputGroupClearProps, type InputGroupPasswordToggleProps } from './components/input-group/input-group.js'
 export { Label, type LabelProps } from './components/label/label.js'
-export { DirectionProvider, inlineKey, useDirection, type Direction } from './lib/direction.js'
+export { DirectionProvider, useDirection, type Direction } from './lib/direction.js'
+export { inlineKey } from './lib/inline-key.js'
 export { ContextualHelp, type ContextualHelpLabels, type ContextualHelpProps } from './components/contextual-help/contextual-help.js'
 export { Popover, PopoverAnchor, PopoverContent, PopoverTrigger } from './components/popover/popover.js'
 export { Progress } from './components/progress/progress.js'
@@ -63,12 +67,13 @@ export {
   SelectSeparator,
   SelectTrigger,
   SelectValue,
-  selectTriggerClasses,
 } from './components/select/select.js'
+export { selectTriggerClasses } from './components/select/select-classes.js'
 export { Slider, type SliderProps } from './components/slider/slider.js'
 export { Spinner } from './components/spinner/spinner.js'
 export { Switch } from './components/switch/switch.js'
-export { TimePicker, timeSlots, type TimePickerProps } from './components/time-picker/time-picker.js'
+export { TimePicker, type TimePickerProps } from './components/time-picker/time-picker.js'
+export { timeSlots } from './components/time-picker/time-slots.js'
 
 export { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from './components/accordion/accordion.js'
 export { Alert, AlertDescription, AlertTitle, type AlertProps } from './components/alert/alert.js'
@@ -116,7 +121,8 @@ export {
   DropdownMenuTrigger,
 } from './components/dropdown-menu/dropdown-menu.js'
 export { EmptyState, type EmptyStateProps } from './components/empty-state/empty-state.js'
-export { Pagination, paginationSlots, type PaginationProps, type PaginationSlot, type PaginationLabels } from './components/pagination/pagination.js'
+export { Pagination, type PaginationProps, type PaginationLabels } from './components/pagination/pagination.js'
+export { paginationSlots, type PaginationSlot } from './components/pagination/pagination-slots.js'
 export { ScrollArea, type ScrollAreaProps } from './components/scroll-area/scroll-area.js'
 export { Separator } from './components/separator/separator.js'
 export {

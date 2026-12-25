@@ -6,7 +6,7 @@
     "no-direct-primitive",
     "no-restyle"
   ],
-  "total": 37,
+  "total": 39,
   "byRule": [
     {
       "rule": "no-raw-color",
@@ -18,14 +18,14 @@
     },
     {
       "rule": "no-raw-element",
-      "count": 2
+      "count": 4
     }
   ],
   "findings": [
     {
       "rule": "no-arbitrary-value",
       "line": 22,
-      "message": "\"rounded-[10px]\" is an arbitrary value. Use a theme token or the Tailwind default scale (see the token line in AGENTS.md)."
+      "message": "\"rounded-[10px]\" is an arbitrary value. Use a theme token, or the Tailwind default scale for spacing (see the token line in AGENTS.md)."
     },
     {
       "rule": "no-raw-color",
@@ -45,12 +45,12 @@
     {
       "rule": "no-arbitrary-value",
       "line": 23,
-      "message": "\"p-[14px]\" is an arbitrary value. Use a theme token or the Tailwind default scale (see the token line in AGENTS.md)."
+      "message": "\"p-[14px]\" is an arbitrary value. Use a theme token, or the Tailwind default scale for spacing (see the token line in AGENTS.md)."
     },
     {
       "rule": "no-arbitrary-value",
       "line": 25,
-      "message": "\"text-[12px]\" is an arbitrary value. Use a theme token or the Tailwind default scale (see the token line in AGENTS.md)."
+      "message": "\"text-[12px]\" is an arbitrary value. Use a theme token, or the Tailwind default scale for spacing (see the token line in AGENTS.md)."
     },
     {
       "rule": "no-raw-color",
@@ -65,12 +65,12 @@
     {
       "rule": "no-arbitrary-value",
       "line": 26,
-      "message": "\"text-[19px]\" is an arbitrary value. Use a theme token or the Tailwind default scale (see the token line in AGENTS.md)."
+      "message": "\"text-[19px]\" is an arbitrary value. Use a theme token, or the Tailwind default scale for spacing (see the token line in AGENTS.md)."
     },
     {
       "rule": "no-arbitrary-value",
       "line": 27,
-      "message": "\"text-[14px]\" is an arbitrary value. Use a theme token or the Tailwind default scale (see the token line in AGENTS.md)."
+      "message": "\"text-[14px]\" is an arbitrary value. Use a theme token, or the Tailwind default scale for spacing (see the token line in AGENTS.md)."
     },
     {
       "rule": "no-raw-color",
@@ -80,7 +80,7 @@
     {
       "rule": "no-arbitrary-value",
       "line": 30,
-      "message": "\"text-[13px]\" is an arbitrary value. Use a theme token or the Tailwind default scale (see the token line in AGENTS.md)."
+      "message": "\"text-[13px]\" is an arbitrary value. Use a theme token, or the Tailwind default scale for spacing (see the token line in AGENTS.md)."
     },
     {
       "rule": "no-raw-color",
@@ -90,17 +90,17 @@
     {
       "rule": "no-raw-element",
       "line": 32,
-      "message": "Use <Input> from baseplate-ui instead of a raw <input>."
+      "message": "Use <DatePicker> from baseplate-ui instead of a raw <input>."
     },
     {
       "rule": "no-arbitrary-value",
       "line": 32,
-      "message": "\"h-[38px]\" is an arbitrary value. Use a theme token or the Tailwind default scale (see the token line in AGENTS.md)."
+      "message": "\"h-[38px]\" is an arbitrary value. Use a theme token, or the Tailwind default scale for spacing (see the token line in AGENTS.md)."
     },
     {
       "rule": "no-arbitrary-value",
       "line": 32,
-      "message": "\"text-[15px]\" is an arbitrary value. Use a theme token or the Tailwind default scale (see the token line in AGENTS.md)."
+      "message": "\"text-[15px]\" is an arbitrary value. Use a theme token, or the Tailwind default scale for spacing (see the token line in AGENTS.md)."
     },
     {
       "rule": "no-raw-color",
@@ -115,7 +115,7 @@
     {
       "rule": "no-arbitrary-value",
       "line": 36,
-      "message": "\"text-[13px]\" is an arbitrary value. Use a theme token or the Tailwind default scale (see the token line in AGENTS.md)."
+      "message": "\"text-[13px]\" is an arbitrary value. Use a theme token, or the Tailwind default scale for spacing (see the token line in AGENTS.md)."
     },
     {
       "rule": "no-raw-color",
@@ -123,14 +123,19 @@
       "message": "\"text-gray-600\" is not a theme colour. Use a colour token from the token line in AGENTS.md (for example bg-primary, text-fg-muted)."
     },
     {
-      "rule": "no-arbitrary-value",
+      "rule": "no-raw-element",
       "line": 38,
-      "message": "\"h-[38px]\" is an arbitrary value. Use a theme token or the Tailwind default scale (see the token line in AGENTS.md)."
+      "message": "Use a control from baseplate-ui, such as <Button>, instead of a clickable <div>."
     },
     {
       "rule": "no-arbitrary-value",
       "line": 38,
-      "message": "\"text-[15px]\" is an arbitrary value. Use a theme token or the Tailwind default scale (see the token line in AGENTS.md)."
+      "message": "\"h-[38px]\" is an arbitrary value. Use a theme token, or the Tailwind default scale for spacing (see the token line in AGENTS.md)."
+    },
+    {
+      "rule": "no-arbitrary-value",
+      "line": 38,
+      "message": "\"text-[15px]\" is an arbitrary value. Use a theme token, or the Tailwind default scale for spacing (see the token line in AGENTS.md)."
     },
     {
       "rule": "no-raw-color",
@@ -150,7 +155,7 @@
     {
       "rule": "no-arbitrary-value",
       "line": 43,
-      "message": "\"top-[42px]\" is an arbitrary value. Use a theme token or the Tailwind default scale (see the token line in AGENTS.md)."
+      "message": "\"top-[42px]\" is an arbitrary value. Use a theme token, or the Tailwind default scale for spacing (see the token line in AGENTS.md)."
     },
     {
       "rule": "no-raw-color",
@@ -163,9 +168,14 @@
       "message": "\"bg-white\" is not a theme colour. Use a colour token from the token line in AGENTS.md (for example bg-primary, text-fg-muted)."
     },
     {
+      "rule": "no-raw-element",
+      "line": 45,
+      "message": "Use a control from baseplate-ui, such as <Button>, instead of a clickable <div>."
+    },
+    {
       "rule": "no-arbitrary-value",
       "line": 51,
-      "message": "\"text-[14px]\" is an arbitrary value. Use a theme token or the Tailwind default scale (see the token line in AGENTS.md)."
+      "message": "\"text-[14px]\" is an arbitrary value. Use a theme token, or the Tailwind default scale for spacing (see the token line in AGENTS.md)."
     },
     {
       "rule": "no-raw-color",
@@ -190,17 +200,17 @@
     {
       "rule": "no-arbitrary-value",
       "line": 64,
-      "message": "\"bg-[#3b82f6]\" is an arbitrary value. Use a theme token or the Tailwind default scale (see the token line in AGENTS.md)."
+      "message": "\"bg-[#3b82f6]\" is an arbitrary value. Use a theme token, or the Tailwind default scale for spacing (see the token line in AGENTS.md)."
     },
     {
       "rule": "no-arbitrary-value",
       "line": 64,
-      "message": "\"text-[15px]\" is an arbitrary value. Use a theme token or the Tailwind default scale (see the token line in AGENTS.md)."
+      "message": "\"text-[15px]\" is an arbitrary value. Use a theme token, or the Tailwind default scale for spacing (see the token line in AGENTS.md)."
     },
     {
       "rule": "no-arbitrary-value",
       "line": 64,
-      "message": "\"hover:bg-[#2563eb]\" is an arbitrary value. Use a theme token or the Tailwind default scale (see the token line in AGENTS.md)."
+      "message": "\"hover:bg-[#2563eb]\" is an arbitrary value. Use a theme token, or the Tailwind default scale for spacing (see the token line in AGENTS.md)."
     },
     {
       "rule": "no-raw-color",

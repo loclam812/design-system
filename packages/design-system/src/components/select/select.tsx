@@ -5,8 +5,9 @@ import { blockWhile } from '../../lib/block-while.js'
 import { cn } from '../../lib/cn.js'
 import { Spinner } from '../spinner/spinner.js'
 import { floatingMotion } from '../../lib/motion.js'
-import { openRing } from '../../lib/focus.js'
-import { controlFocusClasses, triggerHoverClasses } from '../input/input.js'
+import { selectTriggerClasses } from './select-classes.js'
+
+export { selectTriggerClasses }
 
 export const Select = SelectPrimitive.Root
 export const SelectGroup = SelectPrimitive.Group
@@ -15,17 +16,6 @@ export const SelectValue = SelectPrimitive.Value
 export const listRowClasses = 'flex h-[calc(var(--spacing-control-sm)+2px)] cursor-pointer select-none items-center gap-2 rounded-sm px-2 text-body outline-none'
 export const listGroupHeadingClasses = 'px-2 pb-0.5 pt-1.5 text-micro uppercase tracking-[.06em] text-fg-muted'
 
-export const selectTriggerClasses = [
-  'flex h-control w-full items-center justify-between gap-2 rounded-md border border-border-strong bg-surface px-3 text-start text-body text-fg',
-  'transition-colors',
-  triggerHoverClasses,
-  controlFocusClasses,
-  'data-[placeholder]:text-fg-muted data-[state=open]:border-primary aria-invalid:data-[state=open]:border-danger',
-  openRing,
-  'aria-invalid:data-[state=open]:ring-danger-ring aria-invalid:data-[state=open]:shadow-none',
-  'cursor-pointer aria-busy:cursor-progress disabled:cursor-not-allowed disabled:bg-surface-2 disabled:text-fg-muted',
-  '[&>span]:truncate',
-]
 
 
 /**

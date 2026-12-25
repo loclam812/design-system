@@ -7,7 +7,7 @@ const PKG = 'node_modules/baseplate-ui'
 
 const GOLDEN_RULES = [
   'Compose, never re-create: if a component below exists, use it.',
-  'No raw `button`, `input`, `select`, `textarea` or `table`; use the library components.',
+  'No raw `button`, `input`, `select`, `textarea`, `table`, `dialog`, `details`, `progress` or `hr`, and no clickable `div` or `span`; use the library components.',
   'Colours, spacing, radius and type come from the theme tokens below, never arbitrary values or hex.',
   'One primary action per view.',
   'State is never carried by a fill or a shadow alone (forced colors removes both): a custom part gets a real border and `focusRing`, not a system colour.',
@@ -37,6 +37,9 @@ const CHECK_YOUR_WORK = [
     '}',
     '```',
   ].join('\n'),
+  'The class rules also read `cn`, `clsx`, `cva`, `twMerge` and `twJoin` calls and same-file `const` strings and maps used in `className` (`no-restyle`: only where they reach a component). Imports, parameters and `let` or `var` variables are not followed; moving classes there hides them without fixing them.',
+  'Default Tailwind type, radius and shadow steps that are not theme tokens (`text-2xl`, `rounded-xl`, `shadow-2xl`) are reported like arbitrary values.',
+  'In a `style` prop, literal font sizes, padding, margin, gap, radius and raw colours are reported too, and a library component takes no `style` at all (`no-restyle`). On other elements, values computed at run time pass.',
   "A project allows extra classes on components with `'baseplate-ui/no-restyle': ['warn', { allow: ['text-fg-muted'] }]` (an entry ending in `-` matches by prefix). Brand differences belong in the theme inputs, not in `className`.",
 ].join('\n\n')
 

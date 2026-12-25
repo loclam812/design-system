@@ -52,6 +52,20 @@ describe('type-only specifiers', () => {
     expect(report).toHaveBeenCalledOnce()
   })
 
+  const specifiers = (...kinds) => kinds.map((exportKind) => ({ exportKind }))
+
+  it('ignores a re-export whose specifiers are all type-only', () => {
+    const report = vi.fn()
+    rule.create({ report }).ExportNamedDeclaration({ exportKind: 'value', specifiers: specifiers('type', 'type'), source })
+    expect(report).not.toHaveBeenCalled()
+  })
+
+  it('still reports a re-export when one specifier is a value', () => {
+    const report = vi.fn()
+    rule.create({ report }).ExportNamedDeclaration({ exportKind: 'value', specifiers: specifiers('type', 'value'), source })
+    expect(report).toHaveBeenCalledOnce()
+  })
+
   it('ignores a type-only re-export', () => {
     const report = vi.fn()
     rule.create({ report }).ExportNamedDeclaration({ exportKind: 'type', source })

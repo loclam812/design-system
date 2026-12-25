@@ -14,8 +14,4 @@ export const DirectionProvider: ComponentType<{ dir: Direction; children?: React
 /** The reading direction from the nearest DirectionProvider: 'ltr' without one. */
 export const useDirection = Direction.useDirection
 
-/** ← and → swapped in right-to-left, so "next" stays the key toward the end of the line. */
-export function inlineKey(key: string, dir: Direction) {
-  if (dir === 'ltr') return key
-  return key === 'ArrowLeft' ? 'ArrowRight' : key === 'ArrowRight' ? 'ArrowLeft' : key
-}
+export { inlineKey } from './inline-key.js'

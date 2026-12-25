@@ -5,6 +5,66 @@ code and a patch (0.4.0 to 0.4.1) does not. Every entry under "Breaking" says wh
 
 A change to `theme.css` can move screens that do not use a component, so it is listed too.
 
+## 0.9.0
+
+The lint reads places it skipped before, and the package is built one module per source file. Components, props and looks
+do not change, and neither do the exports of `baseplate-ui`.
+
+### Breaking
+
+`baseplate-ui/eslint` reports more, so a lint run that was clean may fail. No rule changed its severity: `no-restyle`
+warns, the others are errors.
+
+- `no-raw-color`, `no-arbitrary-value` and `no-restyle` read class strings outside `className` too: in a call to `cn`,
+  `clsx`, `cva`, `twMerge` or `twJoin` anywhere in the file, and in a `const` of the same file that reaches `className`
+  (a string, a map of strings, a helper call). `const tone = { info: 'bg-blue-100' }` and `cva('p-[13px]')` are now
+  reported. Use tokens, as in `className`. An import, a function parameter and a `let` are not followed.
+- `no-restyle` reports `style` on a library component: `<Button style={{ padding: 20 }}>`. Use a variant or a prop, or add
+  `'style'` to the rule's `allow` option.
+- `no-raw-color`:
+  - reads both sides of a condition, a spread and a gradient in `style`: `style={{ color: on ? 'red' : '#00f' }}`;
+  - knows every CSS colour name, such as `tomato`;
+  - reads `fill`, `stroke`, `color` and `stopColor` on plain elements: `<path fill="#ff0000">`. Inside `<mask>` and
+    `<clipPath>` the attributes stay free. Use `currentColor` or a `var(--color-…)` token.
+- `no-arbitrary-value`:
+  - reports a fixed `fontSize`, `padding`, `margin`, `gap` or `borderRadius` in `style`, `0` and `'auto'` included. Use
+    classes. A value computed at run time and a whole `var(--…)` pass.
+  - reports Tailwind's default type, radius and shadow steps that the theme does not define: `text-2xl`, `rounded-xl`,
+    `shadow-2xl`. Use the steps in `AGENTS.md`. A step your own `@theme` adds under one of these names is reported too.
+  - reports every variant that starts with a bracket, `[&_svg]:ease-(--ease-enter)` included.
+- `no-raw-element`:
+  - reports `onClick` on an element that is not a control (`div`, `span`, `li` and the like), and `role="button"` on any
+    element. Use `Button` or the control that fits, such as `Switch`. An item of a composite widget with its own role, such as `option` or `menuitem`, passes.
+  - reports `dialog`, `details`, `progress` and `hr`. Use `Dialog`, `Accordion`, `Progress` and `Separator`.
+
+`dist` has another layout. Only a path into it is affected, such as a Tailwind `@source` line of your own that names
+`baseplate-ui/dist/index.js`: remove the line, since `baseplate-ui/theme.css` brings its own.
+
+### Changed
+
+- The package holds one module per source file, so a bundler leaves out what you do not import. In a minified Vite app
+  build, without React, `cn` alone goes from 118 kB to 31 kB and `Button` from 122 kB to 39 kB.
+- `"use client"` is on the modules that need it, not on the whole package. In a React Server Component you can now call
+  `cn`, `buttonVariants` and the other helpers the README lists, and read `focusRing`. `Badge`, the `Card` parts,
+  `Skeleton`, `EmptyState`, `StatePage` and the page layouts render on the server. Checked in a Next.js 16 app. A Vite 8
+  build may now warn once per module that the directive "may not be preserved"; the warning is harmless.
+- `require('baseplate-ui')` works on Node 22.12 or later, and `baseplate-ui/package.json` can be resolved.
+- `no-raw-element` names the component for `<input type="file">`, `date`, `time`, `number` and `search`: `FileUpload`,
+  `DatePicker`, `TimePicker`, `NumberInput` and `SearchField`, where it said `Input`.
+
+### Fixed
+
+- `no-arbitrary-value` accepts state and size variants that hold a bracket, such as `data-[state=open]:hidden`,
+  `aria-[current=page]:font-medium` and `min-[900px]:flex`.
+- `no-restyle` accepts `overflow-*`, `truncate`, `sr-only`, `not-sr-only`, `visible`, `invisible`, `aspect-*` and
+  `whitespace-*` on a library component: they place it, they do not restyle it.
+- `no-direct-primitive` accepts `export { type DialogProps } from 'radix-ui'`.
+
+### Documentation
+
+- `README.md` and `AGENTS.md` describe what the lint rules cover. `README.md` also says what they cannot see, and which
+  helpers and components work in a Server Component.
+
 ## 0.8.1
 
 Focus goes back to where it was when an overlay without a Trigger closes, and forced colors (Windows contrast themes) are

@@ -1,4 +1,4 @@
-import { classTokens, utilityOf } from '../class-names.mjs'
+import { classTokens, once, utilityOf } from '../class-names.mjs'
 
 const LAYOUT = [
   'm', 'mx', 'my', 'mt', 'mr', 'mb', 'ml', 'ms', 'me', 'mbs', 'mbe',
@@ -8,6 +8,7 @@ const LAYOUT = [
   'hidden', 'block', 'inline', 'relative', 'absolute', 'sticky', 'fixed',
   'inset', 'top', 'bottom', 'start', 'end', 'z',
   'grid', 'gap', 'justify', 'items', 'content', 'place-items', 'place-content', '@container',
+  'overflow', 'truncate', 'sr-only', 'not-sr-only', 'invisible', 'visible', 'aspect', 'whitespace',
   'text-left', 'text-center', 'text-right', 'text-start', 'text-end',
 ]
 const matches = (utility, name) =>
@@ -22,9 +23,10 @@ function isAllowed(utility, allow) {
 export default {
   meta: {
     type: 'suggestion',
-    docs: { description: 'Use className on baseplate-ui components for layout only.' },
+    docs: { description: 'Use className on baseplate-ui components for layout only, and no style prop.' },
     schema: [{ type: 'object', properties: { allow: { type: 'array', items: { type: 'string' } } }, additionalProperties: false }],
     messages: {
+      style: '"style" restyles <{{component}}>. Use className for layout only; style through theme tokens or ask for a component variant.',
       restyle: '"{{token}}" restyles <{{component}}>. Use className for layout only; style through theme tokens or ask for a component variant.',
     },
   },
@@ -32,6 +34,7 @@ export default {
     const allow = context.options[0]?.allow ?? []
     const components = new Set()
     const namespaces = new Set()
+    const fresh = once()
 
     function componentName(name) {
       if (name.type === 'JSXIdentifier') return components.has(name.name) ? name.name : undefined
@@ -53,7 +56,10 @@ export default {
         const component = componentName(node.name)
         if (!component) return
         for (const attribute of node.attributes) {
-          for (const { token, node: at } of classTokens(attribute)) {
+          if (attribute.type === 'JSXAttribute' && attribute.name.name === 'style' && !allow.includes('style')) {
+            context.report({ node: attribute, messageId: 'style', data: { component } })
+          }
+          for (const { token, node: at } of fresh(classTokens(attribute, context.sourceCode))) {
             if (!isAllowed(utilityOf(token), allow)) context.report({ node: at, messageId: 'restyle', data: { token, component } })
           }
         }

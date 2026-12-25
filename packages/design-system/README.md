@@ -51,8 +51,13 @@ export function Providers({ children }: { children: React.ReactNode }) {
 }
 ```
 
-- No Tailwind config is needed: `theme.css` carries an `@source` line that points Tailwind at the bundle.
-- Next.js: no `transpilePackages`; the bundle starts with `"use client"`.
+- No Tailwind config is needed: `theme.css` carries an `@source` line that points Tailwind at the built modules.
+- Tree-shaking: the package is built one module per source file, so your bundler drops the components you do not import.
+  Import from `baseplate-ui`; there are no deep imports.
+- Next.js: no `transpilePackages`. Modules that need the client start with `"use client"`, so their components work in
+  the App Router without wrappers. `cn`, `focusRing`, `buttonVariants`, `badgeVariants`, `controlFocusClasses`,
+  `selectTriggerClasses`, `toLocalDateString`, `paginationSlots`, `timeSlots` and `inlineKey` do not, so a Server Component
+  can call them; `Badge`, the `Card` parts, `Skeleton`, `EmptyState`, `StatePage` and the page layouts render on the server.
 - Fonts: the tokens name Plus Jakarta Sans (display), Inter (text) and JetBrains Mono (code). Load them in the product.
 - Brand: override the inputs after the import, e.g.
   `:root { --brand-h: 195; --brand-c: 0.1; --radius: 6px; --control-h: 32px; }`.
@@ -145,8 +150,8 @@ against the checklist in section 3, as you would a person's code.
 ## 5. Lint
 
 The package ships a lint plugin at `baseplate-ui/eslint` that catches what the golden rules forbid, with the fix in
-each message: raw form and table elements, arbitrary values, palette or raw CSS colours, direct imports of the
-primitives the library wraps, and `className` that restyles a library component.
+each message: raw elements and hand-made buttons, arbitrary values, palette or raw CSS colours, direct imports of the
+primitives the library wraps, and `className` or `style` that restyles a library component.
 
 - ESLint, in `eslint.config.js`. It covers `.js`, `.jsx`, `.ts` and `.tsx`; for TypeScript files, list `typescript-eslint`'s
   config before it so ESLint has a TypeScript parser (TypeScript up to 6):
@@ -169,7 +174,32 @@ primitives the library wraps, and `className` that restyles a library component.
   }
   ```
 
-`no-restyle` allows layout utilities (margin, size, position, grid and flex placement, text alignment). Allow more
+`no-arbitrary-value` and `no-raw-color` read class strings in `className` and `*ClassName`, in every `cn`, `clsx`,
+`cva`, `twMerge` and `twJoin` call, and in a `const` of the same file that `className` refers to (a string, a template
+literal, a map such as `tone[status]`, a `cva` result). `no-restyle` reads the same strings only where they reach the
+`className` of a baseplate-ui component, since a helper call on its own names no component. None of the three follows
+an import, a function parameter or return value, a destructured binding, string concatenation, a spread, or a
+`let` or `var` (a helper call assigned to one is still read by the first two).
+
+`no-raw-element` reports a raw `button`, `input`, `select`, `textarea`, `table`, `dialog`, `details`, `progress` or
+`hr`, and `onClick` on a non-interactive element such as `div` or `span`, or `role="button"` on any element. An item of
+a composite widget (`role="option"`, `menuitem`, `menuitemcheckbox`, `menuitemradio`, `tab`, `treeitem`, `row` or
+`gridcell`) may take `onClick`. It does not see `createElement` calls, `<motion.button>` or a spread of props.
+
+`no-arbitrary-value` reports a bracket or `-(...)` value and an arbitrary variant that starts with `[` (`[&_svg]:`);
+a bracketed state variant such as `data-[state=open]:` passes,
+and so does any other variant that does not start with `[`, such as `min-[900px]:`. It also reports a Tailwind default type, radius or shadow
+step that the package's `theme.css` does not define, even if your own `@theme` does (`text-2xl`, `rounded-xl`,
+`shadow-2xl`); `rounded-full`, `rounded-none` and
+`shadow-none` pass. It does not check font weight, leading, tracking, step-less `rounded` and `shadow`, or
+`inset-shadow-*`, `drop-shadow-*` and `text-shadow-*`.
+
+`no-arbitrary-value` also reports a literal `fontSize`, `padding*`, `margin*`, `gap` or `borderRadius` in a `style`
+object, and `no-raw-color` reads colours in `style` (through `?:`, `&&`, `||` and `??`) and in the `fill`, `stroke`,
+`color` and `stopColor` attributes of HTML and SVG elements, except inside `<mask>` and `<clipPath>`. A value computed
+at run time passes, and so do a whole-value `var(--...)` size and a style object held or spread from a variable.
+
+`no-restyle` reports any `style` prop on a library component (`allow: ['style']` turns that part off) and allows layout utilities (margin, size, position, grid and flex placement, text alignment, overflow, truncation and white space, aspect ratio, visibility and screen-reader-only text). Allow more
 per project with `'baseplate-ui/no-restyle': ['warn', { allow: ['text-fg-muted', 'pt-'] }]`; an entry ending in
 `-` matches by prefix. Brand differences belong in the theme inputs (section 2), not in `className`.
 

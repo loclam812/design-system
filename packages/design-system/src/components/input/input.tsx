@@ -1,13 +1,8 @@
 import { createContext, useContext, useEffect, type ComponentProps } from 'react'
 import { cn } from '../../lib/cn.js'
-import { focusRing } from '../../lib/focus.js'
+import { controlFocusClasses, triggerHoverClasses } from './control-classes.js'
 
-/** The library's focus glow for text-entry and trigger controls. Pass it to `cn()`; do not mutate or override it per product. */
-export const controlFocusClasses =
-  `${focusRing} focus-visible:border-primary aria-invalid:border-danger aria-invalid:focus-visible:ring-danger-ring aria-invalid:focus-visible:shadow-none`
-
-/** A stronger border on hover for triggers (Select, Combobox, pickers). In :where() so invalid, focus and open borders still win. */
-export const triggerHoverClasses = '[&:where(:enabled:hover)]:border-fg-muted'
+export { controlFocusClasses, triggerHoverClasses }
 
 const controlClasses = [
   'w-full rounded-md border border-border-strong bg-surface text-body text-fg placeholder:text-fg-muted',

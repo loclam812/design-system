@@ -13,7 +13,10 @@ export default {
     function check(node, source, typeOnly = false) {
       if (!typeOnly && typeof source === 'string' && PRIMITIVES.test(source)) context.report({ node, messageId: 'primitive', data: { source } })
     }
-    const reexport = (node) => check(node, node.source?.value, node.exportKind === 'type')
+    const reexport = (node) => {
+      const typeOnly = node.exportKind === 'type' || (node.specifiers?.length > 0 && node.specifiers.every((specifier) => specifier.exportKind === 'type'))
+      check(node, node.source?.value, typeOnly)
+    }
     return {
       ImportDeclaration(node) {
         const typeOnly = node.importKind === 'type' || (node.specifiers.length > 0 && node.specifiers.every((specifier) => specifier.importKind === 'type'))

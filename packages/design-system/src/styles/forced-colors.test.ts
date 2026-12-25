@@ -10,7 +10,7 @@ const block = theme.slice(start, theme.indexOf('\n}', start)).replace(/\/\*[\s\S
 const components = join(process.cwd(), 'src/components')
 const source = readdirSync(components, { recursive: true })
   .map(String)
-  .filter((file) => file.endsWith('.tsx') && !file.includes('.test.'))
+  .filter((file) => /\.tsx?$/.test(file) && !file.includes('.test.'))
   .map((file) => readFileSync(join(components, file), 'utf8'))
   .join('\n')
 

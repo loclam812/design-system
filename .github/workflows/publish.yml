@@ -7,13 +7,35 @@ on:
 
 permissions:
   contents: read
-  # npm trusted publishing signs in with a GitHub OIDC token, so the repository holds no npm token.
-  id-token: write
 
 jobs:
+  # Installs packages from the registry outside the lockfile, so it runs apart from the job that may publish.
+  smoke:
+    name: Install the packed library as a consumer
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.17.0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - run: pnpm --filter baseplate-ui smoke
+
   publish:
     name: Publish baseplate-ui to npm
+    needs: smoke
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      # npm trusted publishing signs in with a GitHub OIDC token, so the repository holds no npm token.
+      id-token: write
     steps:
       - uses: actions/checkout@v4
         with:

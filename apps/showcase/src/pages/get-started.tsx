@@ -12,7 +12,7 @@ const steps: { title: string; body: ReactNode; code: string; lang: CodeLang }[] 
   },
   {
     title: 'Import the theme',
-    body: 'One import brings the tokens and tells Tailwind to scan the library bundle for class names.',
+    body: 'One import brings the tokens and tells Tailwind to scan the built library for class names.',
     lang: 'css',
     code: `@import "tailwindcss";
 @import "baseplate-ui/theme.css";`,
@@ -67,7 +67,7 @@ alwaysApply: true
   },
   {
     title: 'Turn on the lint',
-    body: 'The lint catches raw elements, arbitrary values, palette colours, direct primitive imports and className that restyles a component, and names the fix. Agents read its output and correct themselves. Use oxlint with TypeScript 7.',
+    body: 'The lint catches raw elements and hand-made buttons, arbitrary values, palette or raw CSS colours, direct primitive imports and className or style that restyles a component, and names the fix. Agents read its output and correct themselves. Use oxlint with TypeScript 7.',
     lang: 'tsx',
     code: `// ESLint: eslint.config.js
 import baseplate from 'baseplate-ui/eslint'
@@ -102,7 +102,8 @@ export function GetStartedPage() {
       <Alert variant="info">
         <AlertTitle>Using Next.js</AlertTitle>
         <AlertDescription>
-          The bundle ships with a "use client" banner, so components work in the App Router without wrappers. Import the theme
+          Modules that need the client start with "use client", so components work in the App Router without wrappers, and helpers
+          such as cn and buttonVariants also run in Server Components. Import the theme
           from your root layout CSS file and render the providers in a client component.
         </AlertDescription>
       </Alert>

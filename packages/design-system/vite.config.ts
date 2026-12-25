@@ -7,16 +7,23 @@ const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 
   dependencies: Record<string, string>
   peerDependencies: Record<string, string>
 }
+// The only modules built without "use client": they hold nothing client-only, so a Server Component can call them.
+const serverModules: string[] = JSON.parse(readFileSync(new URL('./scripts/server-modules.json', import.meta.url), 'utf8'))
+
 const external = [...Object.keys(pkg.dependencies), ...Object.keys(pkg.peerDependencies)]
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
   build: {
-    lib: { entry: 'src/index.ts', formats: ['es'], fileName: 'index' },
+    lib: { entry: 'src/index.ts', formats: ['es'], fileName: (_format, name) => `${name}.js` },
     rolldownOptions: {
       external: (id) => external.some((dep) => id === dep || id.startsWith(`${dep}/`)),
-      // Components use hooks; Next.js App Router needs the directive at the top of the bundle.
-      output: { banner: '"use client";' },
+      // One module per source file, so a bundler drops what is not imported and Next.js gets the directive per module.
+      output: {
+        preserveModules: true,
+        preserveModulesRoot: 'src',
+        banner: (chunk) => (serverModules.includes(chunk.fileName.replace(/\.js$/, '')) ? '' : '"use client";'),
+      },
     },
     sourcemap: true,
   },

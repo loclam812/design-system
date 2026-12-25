@@ -12,6 +12,10 @@ export function colorTokens(css = themeCss()) {
   return new Set([...css.matchAll(/--color-([a-z0-9-]+)\s*:/g)].map((match) => match[1]))
 }
 
+export function tokenNames(namespace, css = themeCss()) {
+  return new Set([...css.matchAll(new RegExp(`--${namespace}-([a-z0-9]+(?:-[a-z0-9]+)*)\\s*:`, 'g'))].map((match) => match[1]))
+}
+
 export function motionVariables(css = themeCss()) {
   return new Set([...css.matchAll(/(--(?:duration|ease)-[a-z0-9-]+)\s*:/g)].map((match) => match[1]))
 }

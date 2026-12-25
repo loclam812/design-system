@@ -4,11 +4,9 @@ import { cn } from '../../lib/cn.js'
 import { Calendar, type CalendarOptions } from '../calendar/calendar.js'
 import { Popover, PopoverContent, PopoverTrigger } from '../popover/popover.js'
 import { selectTriggerClasses } from '../select/select.js'
+import { toLocalDateString } from './local-date.js'
 
-export function toLocalDateString(date: Date): string {
-  const pad = (n: number) => String(n).padStart(2, '0')
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
-}
+export { toLocalDateString }
 
 export interface DatePickerProps extends Omit<ComponentProps<'button'>, 'value' | 'defaultValue' | 'name' | 'children'> {
   /** Controlled when not `undefined`; `null` is controlled and empty. */

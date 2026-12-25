@@ -1426,7 +1426,9 @@ for (const scheme of ['light', 'dark'] as const) {
       expect(await css(page.locator('main button[data-variant=primary]').first(), 'text-decoration-line')).toBe('none')
       // An author colour and a thick line: the pixels tell whether the mode forces the underline's colour at paint.
       await link.evaluate((element) => Object.assign((element as HTMLElement).style, { textDecorationColor: 'rgb(255, 0, 0)', textDecorationThickness: '3px' }))
-      const box = await boxInView(link)
+      const text = await boxInView(link)
+      // The underline hangs below the box, by how much depends on the engine and the platform.
+      const box = { ...text, height: text.height + 8 }
       const redPixels = async () => {
         const shot = (await page.screenshot({ clip: box, animations: 'disabled' })).toString('base64')
         return page.evaluate(async (data) => {

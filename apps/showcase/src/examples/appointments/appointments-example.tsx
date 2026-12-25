@@ -35,7 +35,7 @@ import {
   toast,
 } from 'baseplate-ui'
 import { CloudOff, MoreHorizontal, Plus, Search } from 'lucide-react'
-import { useEffect, useState, type MouseEvent } from 'react'
+import { useEffect, useRef, useState, type MouseEvent } from 'react'
 import { ClinicShell } from '../_shared/clinic-shell'
 import { appointments as seed, doctors, statusVariant, type Appointment, type Status } from './data'
 
@@ -55,6 +55,7 @@ export function AppointmentsExample({ state = 'ready' }: { state?: string }) {
   const [status, setStatus] = useState<string[]>([])
   const [page, setPage] = useState(1)
   const [cancelling, setCancelling] = useState<Appointment>()
+  const menuButton = useRef<HTMLElement | null>(null)
   const [pending, setPending] = useState(false)
 
   useEffect(() => {
@@ -214,7 +215,7 @@ export function AppointmentsExample({ state = 'ready' }: { state?: string }) {
                     {(canCheckIn(row) || canCancel(row)) && (
                       <DropdownMenu>
                         <DropdownMenuTrigger asChild>
-                          <Button variant="ghost" size="sm" iconOnly aria-label={`Actions for ${row.patient}`}>
+                          <Button data-actions={row.id} variant="ghost" size="sm" iconOnly aria-label={`Actions for ${row.patient}`}>
                             <MoreHorizontal aria-hidden />
                           </Button>
                         </DropdownMenuTrigger>
@@ -222,7 +223,7 @@ export function AppointmentsExample({ state = 'ready' }: { state?: string }) {
                           {canCheckIn(row) && <DropdownMenuItem onSelect={() => setRowStatus(row, 'Checked in')}>Check in</DropdownMenuItem>}
                           {canCheckIn(row) && canCancel(row) && <DropdownMenuSeparator />}
                           {canCancel(row) && (
-                            <DropdownMenuItem variant="danger" onSelect={() => setCancelling(row)}>
+                            <DropdownMenuItem variant="danger" onSelect={() => { menuButton.current = document.querySelector<HTMLElement>(`[data-actions="${row.id}"]`); setCancelling(row) }}>
                               Cancel appointment
                             </DropdownMenuItem>
                           )}
@@ -237,7 +238,7 @@ export function AppointmentsExample({ state = 'ready' }: { state?: string }) {
         </>
       </ListLayout>
       <AlertDialog open={cancelling !== undefined} onOpenChange={(open) => !open && !pending && setCancelling(undefined)}>
-        <AlertDialogContent>
+        <AlertDialogContent onCloseAutoFocus={(event) => { event.preventDefault(); menuButton.current?.focus() }}>
           <AlertDialogHeader>
             <AlertDialogTitle>Cancel appointment?</AlertDialogTitle>
             <AlertDialogDescription>

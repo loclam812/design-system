@@ -298,6 +298,7 @@ export const formEntries: CatalogEntry[] = [
       ['single', 'Single date'],
       ['range', 'Date range'],
       ['disabled-selected', 'Unavailable selected day'],
+      ['held', 'A picked day that becomes unavailable'],
     ]),
   },
   {

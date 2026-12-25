@@ -318,7 +318,6 @@ interface OptionListProps {
 function OptionList({ label, options, picked, multiple, onToggle, onClear, words }: OptionListProps) {
   const [query, setQuery] = useState('')
   const searchable = options.length >= searchFrom
-  const searchRef = useRef<HTMLInputElement>(null)
   const rootRef = useRef<HTMLDivElement>(null)
   // Options that arrive after the popover opened: focus still waits on the popover itself.
   useEffect(() => {
@@ -341,7 +340,6 @@ function OptionList({ label, options, picked, multiple, onToggle, onClear, words
     >
       {searchable && (
         <Command.Input
-          ref={searchRef}
           value={query}
           onValueChange={setQuery}
           placeholder={words.search(label)}
@@ -376,9 +374,8 @@ function OptionList({ label, options, picked, multiple, onToggle, onClear, words
               if (event.key !== 'Tab') event.stopPropagation()
             }}
             onClick={() => {
-              // A short list has no search; the list itself takes the arrow keys.
-              const target = searchRef.current ?? rootRef.current
-              target?.focus()
+              // Clear unmounts; focus goes where opening puts it: the search, or a short filter's listbox.
+              if (rootRef.current) optionsTarget(rootRef.current)?.focus()
               onClear()
             }}
             className={cn('rounded-sm px-1 font-medium text-primary hover:underline', focusRing)}

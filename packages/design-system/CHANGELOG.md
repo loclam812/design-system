@@ -5,6 +5,43 @@ code and a patch (0.4.0 to 0.4.1) does not. Every entry under "Breaking" says wh
 
 A change to `theme.css` can move screens that do not use a component, so it is listed too.
 
+## 0.8.1
+
+Focus goes back to where it was when an overlay without a Trigger closes, and forced colors (Windows contrast themes) are
+now checked in Firefox and in right-to-left too. Still emulation: not yet on a real Windows theme or in Edge.
+
+### Fixed
+
+- `Dialog`, `AlertDialog` and `Sheet` opened from state, without a Trigger, return focus to the control that had it when
+  they opened. It fell to the page body before. A product's own `onCloseAutoFocus` that calls `preventDefault()` still
+  wins, so an existing workaround keeps working and can go, except where the control is gone by the time the overlay
+  closes: a `DropdownMenu` item, a `CommandPalette` command, a removed row.
+  - When the page has a Trigger but another control opened the overlay, focus returns to that control, not to the Trigger.
+  - A `Dialog` with `modal={false}` returns focus too when an outside click closes it and nothing else took focus. This
+    can scroll the page back to the control that opened it.
+  - An overlay opened from a control's `onFocus` now opens again as soon as it closes, because focus returns to that
+    control. Open it from `onClick`, or call `preventDefault()` in `onCloseAutoFocus`.
+- `DialogContent` and `AlertDialogContent` accept `asChild`. It threw before.
+- `CommandPalette`:
+  - Enter on Retry in a `CommandError` retries. Before, it ran the highlighted command, or did nothing without one.
+    Retry, by key or click, puts focus back in the search field.
+  - Enter on Cancel (below 640px) closes the palette. It ran the highlighted command before.
+  - Holding Enter down no longer runs the highlighted command when focus moves to the search field meanwhile.
+- `FilterBar`: Clear in a filter with fewer than 8 options focuses the list of options, as opening does.
+- `theme.css`, in the `@media (forced-colors: active)` block; nothing here applies outside forced colors.
+  - A disabled `Slider` is grey at full strength, like the other disabled controls, not dimmed.
+  - An unavailable selected `Calendar` day keeps its grey edge while it has keyboard focus.
+  - Firefox: a disabled `Accordion` title and the edge of a disabled `Checkbox`, `RadioGroupItem` and `Switch` are grey.
+    They looked enabled before.
+- `focusRing` and the inset ring: in Firefox's forced colors the focus outline is the Highlight colour, as in Chromium. The
+  class string gained `forced-colors:focus-visible:outline-[Highlight]`, which a snapshot test will show.
+
+### Documentation
+
+- `AGENTS.md`: the rules of `Dialog`, `AlertDialog`, `Sheet`, `DropdownMenu` and `CommandPalette` say when focus returns by
+  itself and when the product must send it on. `CommentThread` has a new rule: keep a comment's `id` when the server
+  confirms it, or focus, an open reply and its draft are lost.
+
 ## 0.8.0
 
 Windows contrast themes (forced colors), third and last change: `Chart`. A workaround kept since 0.6.0 for charts can

@@ -735,6 +735,11 @@
     background-color: GrayText;
   }
 
+  /* Firefox leaves the enabled edge on a disabled box with no text. */
+  :is([data-slot="checkbox"], [data-slot="radio-group-item"], [data-slot="switch"]):disabled {
+    border-color: GrayText;
+  }
+
   [data-slot="switch"]:disabled > [data-slot="switch-thumb"] {
     background-color: GrayText;
   }
@@ -756,6 +761,13 @@
     outline-offset: -1px;
   }
 
+  /* Under keyboard focus the outline is the focus mark, so the edge becomes a border. */
+  @layer base {
+    [data-slot="calendar"] [data-selected][data-disabled] > button:focus-visible {
+      border: 1px solid GrayText;
+    }
+  }
+
   /* A slot has a border of its own, so the edge sits inside it. */
   [data-slot="time-picker-slot"][aria-selected="true"]:disabled {
     outline: 1px solid GrayText;
@@ -764,6 +776,18 @@
 
   :is([data-slot="tree-item"][aria-selected="true"], [data-slot="list-row"][data-current])[aria-disabled="true"]::before {
     background-color: GrayText;
+  }
+
+  [data-slot="slider-track"][data-disabled] {
+    outline-color: GrayText;
+  }
+
+  [data-slot="slider-range"][data-disabled] {
+    background-color: GrayText;
+  }
+
+  [data-slot="slider-thumb"][data-disabled] {
+    border-color: GrayText;
   }
 
   /* Not a value: a trigger's placeholder. */
@@ -794,7 +818,9 @@
   )[data-disabled] *,
   :is([data-slot="command-palette-item"], [data-slot="multi-select-option"])[data-disabled="true"],
   :is([data-slot="command-palette-item"], [data-slot="multi-select-option"])[data-disabled="true"] *,
-  [data-slot="tag"][aria-disabled="true"] {
+  [data-slot="tag"][aria-disabled="true"],
+  /* Firefox does not grey a disabled button whose text colour the author set. */
+  [data-slot="accordion-trigger"]:disabled {
     color: GrayText;
   }
 
@@ -811,6 +837,7 @@
     [data-slot="input-group-password-toggle"]
   ):disabled,
   [data-slot="multi-select-option"][data-disabled="true"],
+  [data-slot="slider"][data-disabled],
   [data-slot="tag"][aria-disabled="true"] {
     opacity: 1;
   }

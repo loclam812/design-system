@@ -189,7 +189,7 @@ describe('FilterBar', () => {
     await user.keyboard('{Enter}')
     expect(screen.queryByRole('button', { name: 'Clear' })).toBeNull()
     expect(document.activeElement).not.toBe(document.body)
-    expect(screen.getByRole('option', { name: 'Ana' }).closest('[cmdk-root]')).toContainElement(document.activeElement as HTMLElement)
+    expect(screen.getByRole('listbox', { name: 'Team' })).toHaveFocus()
   })
 
   it('keeps focus in a short filter on Tab, going between the options and Clear', async () => {

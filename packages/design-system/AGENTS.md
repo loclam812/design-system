@@ -301,7 +301,7 @@ Pick a number or range by dragging, with keyboard steps.
 `dist/components/slider/slider.d.ts`
 
 - Slider only when an approximate value is fine, and the current value is always shown.
-- In forced colors (Windows contrast themes) the rail is outlined, the range is solid and a pressed thumb is filled.
+- In forced colors (Windows contrast themes) the rail is outlined, the range is solid and a pressed thumb is filled; a disabled slider is grey at full strength.
 - Accessibility: each thumb is a `slider` with `aria-valuenow`, `aria-valuemin` and `aria-valuemax`, named by `thumbLabels`, `aria-label`, `aria-labelledby` or the Field label, and is its own Tab stop; the arrow keys change the value by `step`, and Home and End jump to the ends; `id`, `aria-describedby`, `aria-invalid` and `aria-required` sit on the thumb.
 
 ### Combobox
@@ -407,7 +407,7 @@ The month grid behind the date pickers, for single dates or ranges.
 - Inside DirectionProvider in right-to-left, the grid, the arrow keys and the month chevrons mirror.
 - Today has a dot under the number (light on a filled day, dark inside a range), the selected day a primary fill, and days outside the month are muted.
 - In forced colors (Windows contrast themes) today keeps its dot, and the month and year dropdowns keep a focus outline.
-- In forced colors (Windows contrast themes) selected days are filled, a range as one band; an unavailable selected day has a grey edge.
+- In forced colors (Windows contrast themes) selected days are filled, a range as one band; an unavailable selected day has a grey edge, which stays under keyboard focus.
 - In forced colors (Windows contrast themes) an unavailable day is grey at full strength; a day outside the month keeps the text colour, since it can be picked.
 - In forced colors (Windows contrast themes) the arrows take the text colour around them.
 - Accessibility: A `grid` named by its month and year, each day a button named by its full date in the locale, with the visible number as a word ("Monday, October 26, 2026") so voice control can say it; the grid is one Tab stop, arrow keys move by day and week, Home moves to the start of the week and PageUp or PageDown to another month (arrows mirror in right-to-left); the previous and next month buttons are named and their chevrons are hidden from assistive tech.
@@ -495,7 +495,7 @@ A modal window for forms and details. Esc, X and the scrim only close it.
 - For a decision that needs an answer (destructive or irreversible), use AlertDialog.
 - Words come in `labels` (close).
 - When Save sends a request, keep the dialog open until it ends: control `open`, set `loading` on Save and `disabled` on Cancel and the fields, and ignore `onOpenChange` while it runs. Close on success; on failure stay open and show the error.
-- Accessibility: `role="dialog"` named by DialogTitle and described by DialogDescription, modal so Tab stays inside; focus moves into it on open and returns to the trigger on close (without a Trigger, send it back with `onCloseAutoFocus`); Escape, the X and the scrim close it; the X is an icon button named "Close" (`labels.close`) with its icon hidden.
+- Accessibility: `role="dialog"` named by DialogTitle and described by DialogDescription, modal so Tab stays inside; focus moves into it on open and returns on close to what had it when the dialog opened, the trigger or any other control; when that is gone by then (a menu item, a removed row), send focus on with `onCloseAutoFocus` and `preventDefault()`; Escape, the X and the scrim close it; the X is an icon button named "Close" (`labels.close`) with its icon hidden.
 
 ### CommandPalette
 
@@ -508,7 +508,7 @@ Jump to a page, open a record or run an action by typing, from anywhere with ⌘
 - Groups in this order: Recent, Pages, Records, Actions. With an empty query, show up to 5 Recent items and a few suggested Actions; give a group at most 8 items and let the list scroll.
 - Records from a server go in a `remote` group, which the palette does not filter: fetch on `onQueryChange`, set `loading` while it runs, and show CommandLoading, then the items or a CommandError with Retry.
 - Choosing an item closes the palette, then runs it. An action that needs a confirm or more input opens the product's AlertDialog or Dialog after the palette closes; there are no nested pages.
-- A dialog opened from here has no Trigger of its own: send focus back with `onCloseAutoFocus` on its content.
+- A dialog opened from here has no Trigger of its own, and the command that opened it is gone: send focus back with `onCloseAutoFocus` (after `preventDefault()`) on its content.
 - Below 640px the palette fills the width at the top of the screen, with Cancel.
 - A `shortcut` on an item is a hint only; the product binds the key itself.
 - Words come in `labels` (tryAnother, cancel, noResults).
@@ -516,7 +516,7 @@ Jump to a page, open a record or run an action by typing, from anywhere with ⌘
 - In forced colors (Windows contrast themes) a disabled command is grey.
 - In forced colors (Windows contrast themes) the text of the trigger is grey, like a placeholder.
 - In forced colors (Windows contrast themes) icons take the text colour around them, a product's own icon colour included.
-- Accessibility: A modal dialog named by `label` (a visually hidden title); focus lands in the search field on open; Esc closes it and focus returns to where it was, unless a dialog the chosen item opened has taken it, or the item moved it from an effect or a timeout; `autoFocus` and a `focus()` call directly in `onSelect` are pulled back, because focus is still trapped then. The trigger is named by its visible text and names its shortcut with `aria-keyshortcuts`, the ⌘K hint hidden from assistive tech; arrow keys and typing move the highlight, which the search names through `aria-activedescendant`, and Enter runs the item. Loading and error rows of a remote group are `status` text.
+- Accessibility: A modal dialog named by `label` (a visually hidden title); focus lands in the search field on open; Esc closes it and focus returns to where it was, unless a dialog the chosen item opened has taken it, or the item moved it from an effect or a timeout; `autoFocus` and a `focus()` call directly in `onSelect` are pulled back, because focus is still trapped then. The trigger is named by its visible text and names its shortcut with `aria-keyshortcuts`, the ⌘K hint hidden from assistive tech; arrow keys and typing move the highlight, which the search names through `aria-activedescendant`, and Enter runs the item. Loading and error rows of a remote group are `status` text; Retry works with Enter or Space and puts focus back in the search field.
 - **CommandError**: Words come in `labels` (retry).
 
 ### AlertDialog
@@ -532,7 +532,7 @@ A modal that needs an answer: destructive or irreversible decisions.
 - Bold only the facts that decide the click, with AlertDialogFacts inside AlertDialogDescription: who, when, and what can't be undone.
 - One button only acknowledges. If the user need not stop, use a toast instead.
 - When the action sends a request, keep the dialog open until it ends: control `open`, call `event.preventDefault()` in the action's `onClick` (it closes the dialog otherwise), set `loading` on it and `disabled` on Cancel, and ignore `onOpenChange` while it runs. Close on success; on failure stay open and show the error.
-- Accessibility: role `alertdialog` named by AlertDialogTitle and described by AlertDialogDescription; focus is trapped inside, lands on Cancel (or the `autoFocus` action) on open and returns to the trigger on close (without a Trigger, send it back with `onCloseAutoFocus`); Esc cancels and the scrim does nothing; the optional X is named from `labels`.
+- Accessibility: role `alertdialog` named by AlertDialogTitle and described by AlertDialogDescription; focus is trapped inside, lands on Cancel (or the `autoFocus` action) on open and returns on close to what had it when the dialog opened, the trigger or any other control (when that is gone by then, such as a menu item or a removed row, send it on with `onCloseAutoFocus` and `preventDefault()`); Esc cancels and the scrim does nothing; the optional X is named from `labels`.
 
 ### Sheet
 
@@ -544,9 +544,9 @@ A side panel for a record or a filter set, without leaving the page.
 - Opens from the right, 400px wide (640px for long forms), full width below 480px.
 - Always has an X (in SheetHeader), named from SheetHeader's `labels` (close). Primary action on the right in the footer.
 - Closing with unsaved changes asks first, using the "Save changes?" AlertDialog.
-- A sheet or dialog opened without its own Trigger must send focus back with `onCloseAutoFocus` on its content.
+- A sheet or dialog opened without its own Trigger returns focus by itself. When the control that opened it is gone by then (a menu item, a removed row), send focus on with `onCloseAutoFocus` and `preventDefault()` on its content.
 - One level only. A sheet never opens another sheet.
-- Accessibility: A modal `dialog` named by SheetTitle; focus is trapped inside and returns to the trigger on close; Esc, a scrim click and the X (named from `labels`) close it.
+- Accessibility: A modal `dialog` named by SheetTitle; focus is trapped inside and returns on close to what had it when the sheet opened, the trigger or any other control; Esc, a scrim click and the X (named from `labels`) close it.
 
 ### Popover
 
@@ -590,7 +590,7 @@ A menu of actions or view options opened from a button.
 
 - For actions. Choosing a value is a Select.
 - The destructive item comes last, after a separator, in red (`variant="danger"`). It opens a confirm dialog.
-- A dialog opened from a menu item has no Trigger of its own: keep a ref on the menu button and focus it in `onCloseAutoFocus` on the dialog content (after `preventDefault()`).
+- A dialog opened from a menu item has no Trigger of its own, and the item is gone when it closes, so the dialog cannot return focus by itself: keep a ref on the menu button and focus it in `onCloseAutoFocus` on the dialog content (after `preventDefault()`).
 - Row actions: leave out an action that does not apply to the row, rather than disabling it, since keyboard users skip disabled items without knowing why. When no action applies, leave out the menu button.
 - In forced colors (Windows contrast themes) the highlighted item, the destructive one too, has a Highlight outline inside.
 - In forced colors (Windows contrast themes) the separator is drawn in the text colour and the destructive item loses its red, so its words and its place after the separator must tell it.
@@ -801,6 +801,7 @@ A conversation about one record: oldest first, one level of replies, edit and de
 - Words come in `labels` (you, sending, retry, loading, emptyTitle, showEarlier, …).
 - Only my comments get Edit and Delete. An edit marks the comment "(edited)"; a deleted comment with replies stays as "Comment deleted", without one it is removed.
 - Show a sent comment at once with `status: 'sending'`; on failure set `status: 'failed'`, which offers Retry and Delete. Never drop what people typed.
+- Keep the comment's `id` when the server confirms it: a changed id remounts the comment, so focus, an open reply and its draft are lost.
 - ⌘/Ctrl + Enter sends, Enter adds a line. Loading, error and empty are built in; do not wrap it in another EmptyState.
 - Accessibility: Comments are an `ol` named by `aria-label` or `aria-labelledby`, each an `article` with the author and a `time`, replies in a nested list, avatars hidden from assistive tech; the composer is a textarea named "Write a comment", "Reply to <name>" or the edit label (all from `labels`), where ⌘/Ctrl + Enter sends and Escape cancels a reply or edit; focus moves into the box when a reply or edit opens, back to the Reply link or actions button when it closes, and to the composer after a send or a confirmed or cancelled delete; when a pressed button leaves, focus moves to a comment ("Show n more replies": the first reply it showed; Retry: that comment; the last Show earlier: the first comment), unless it has moved elsewhere; delete and discard ask in an `alertdialog`; loading and error are `role="status"`. A failed send is announced politely: the sending text and the "Not sent" text share one `role="status"`; a sent comment is not announced.
 

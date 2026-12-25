@@ -567,3 +567,59 @@ describe('lab results', () => {
   })
 })
 
+
+describe('focus returns to the control that opened an overlay', () => {
+  async function dismiss(user: ReturnType<typeof userEvent.setup>, button: string) {
+    await user.click(screen.getByRole('button', { name: button }))
+    // Radix returns focus from a timeout.
+    await new Promise((resolve) => setTimeout(resolve))
+  }
+
+  it('booking form: Discard confirm', async () => {
+    const user = userEvent.setup()
+    render(<BookingFormExample />)
+    await user.type(screen.getByRole('textbox', { name: /Reason for visit/ }), 'Check-up')
+    await user.click(screen.getByRole('button', { name: 'Cancel' }))
+    await dismiss(user, 'Keep editing')
+    expect(screen.getByRole('button', { name: 'Cancel' })).toHaveFocus()
+  })
+
+  it('new patient: Cancel confirm', async () => {
+    const user = userEvent.setup()
+    render(<NewPatientExample />)
+    await user.type(screen.getByLabelText(/Full name/), 'Clara Neumann')
+    await user.click(screen.getByRole('button', { name: 'Cancel' }))
+    await dismiss(user, 'Keep editing')
+    expect(screen.getByRole('button', { name: 'Cancel' })).toHaveFocus()
+  })
+
+  it('team: invite sheet', async () => {
+    const user = userEvent.setup()
+    render(<TeamExample />)
+    await user.click(screen.getByRole('button', { name: 'Invite teammate' }))
+    await dismiss(user, 'Close')
+    expect(screen.getByRole('button', { name: 'Invite teammate' })).toHaveFocus()
+  })
+
+  it('team: Remove confirm returns to the row menu button', async () => {
+    const user = userEvent.setup()
+    render(<TeamExample />)
+    const actions = screen.getAllByRole('button', { name: /^Actions for / })[1]!
+    await user.click(actions)
+    expect(screen.getByRole('menu', { name: actions.getAttribute('aria-label')! })).toBeInTheDocument()
+    await user.click(screen.getByRole('menuitem', { name: 'Remove' }))
+    await dismiss(user, 'Keep')
+    expect(actions).toHaveFocus()
+  })
+
+  it('appointments: Cancel confirm returns to the row menu button', async () => {
+    const user = userEvent.setup()
+    render(<AppointmentsExample />)
+    const actions = screen.getByRole('button', { name: 'Actions for Paul Brandt' })
+    await user.click(actions)
+    expect(screen.getByRole('menu', { name: 'Actions for Paul Brandt' })).toBeInTheDocument()
+    await user.click(screen.getByRole('menuitem', { name: 'Cancel appointment' }))
+    await dismiss(user, 'Keep appointment')
+    expect(actions).toHaveFocus()
+  })
+})

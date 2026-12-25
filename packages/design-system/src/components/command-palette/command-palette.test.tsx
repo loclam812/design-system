@@ -211,6 +211,37 @@ describe('CommandPalette', () => {
     expect(onRetry).toHaveBeenCalledOnce()
   })
 
+  it.each(['{Enter}', ' '])('retries a failed remote group with "%s" on Retry and returns focus to the search', async (key) => {
+    const user = userEvent.setup()
+    const onRetry = vi.fn()
+    render(<Palette initialOpen failed onRetry={onRetry} />)
+    screen.getByRole('button', { name: 'Retry' }).focus()
+    await user.keyboard(key)
+    expect(onRetry).toHaveBeenCalledOnce()
+    expect(screen.getByRole('combobox')).toHaveFocus()
+  })
+
+  it('closes on Enter on Cancel, without running the highlighted command', async () => {
+    const user = userEvent.setup()
+    const onRun = vi.fn()
+    render(<Palette initialOpen onRun={onRun} />)
+    await waitFor(() => expect(screen.getByRole('option', { name: 'Customers' })).toHaveAttribute('aria-selected', 'true'))
+    screen.getByRole('button', { name: 'Cancel' }).focus()
+    await user.keyboard('{Enter}')
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(onRun).not.toHaveBeenCalled()
+  })
+
+  it('runs nothing while Enter is held down from the control that moved focus to the search', async () => {
+    const onRun = vi.fn()
+    render(<Palette initialOpen onRun={onRun} />)
+    await waitFor(() => expect(screen.getByRole('option', { name: 'Customers' })).toHaveAttribute('aria-selected', 'true'))
+    fireEvent.keyDown(screen.getByRole('combobox'), { key: 'Enter', repeat: true })
+    expect(onRun).not.toHaveBeenCalled()
+    fireEvent.keyDown(screen.getByRole('combobox'), { key: 'Enter' })
+    expect(onRun).toHaveBeenCalledExactlyOnceWith('customers')
+  })
+
   it('renders an item with its meta line and shortcut hint', () => {
     render(
       <CommandPalette open onOpenChange={() => {}}>
@@ -328,6 +359,26 @@ describe('CommandPalette focus return', () => {
   })
 })
 
+describe('CommandPalette focus return', () => {
+  it('still returns to the opener when reopened before the exit animation ends', async () => {
+    const platform = vi.spyOn(navigator, 'platform', 'get').mockReturnValue('Win32')
+    const animation = holdExitAnimation()
+    const user = userEvent.setup()
+    render(<><input aria-label="Note" /><Palette /></>)
+    const note = screen.getByRole('textbox', { name: 'Note' })
+    note.focus()
+    fireEvent.keyDown(note, { key: 'k', ctrlKey: true })
+    await screen.findByRole('dialog', { name: 'Command palette' })
+    await user.keyboard('{Escape}')
+    fireEvent.keyDown(document.body, { key: 'k', ctrlKey: true })
+    animation.release()
+    await user.keyboard('{Escape}')
+    await waitFor(() => expect(note).toHaveFocus())
+    animation.restore()
+    platform.mockRestore()
+  })
+})
+
 describe('CommandPalette focus into an inline field', () => {
   it('keeps focus in a field the product focuses from an effect', async () => {
     const user = userEvent.setup()
@@ -355,3 +406,16 @@ describe('CommandPalette focus into an inline field', () => {
     expect(screen.getByRole('textbox', { name: 'Note' })).toHaveFocus()
   })
 })
+
+/** Keeps a closed overlay mounted, as its exit animation does in a browser. */
+function holdExitAnimation() {
+  const real = window.getComputedStyle.bind(window)
+  let held = true
+  const spy = vi.spyOn(window, 'getComputedStyle').mockImplementation((element, pseudo) => {
+    const style = real(element, pseudo)
+    const state = element.getAttribute('data-state')
+    if (state) Object.defineProperty(style, 'animationName', { configurable: true, get: () => (held ? element.getAttribute('data-state') : 'none') })
+    return style
+  })
+  return { release: () => { held = false }, restore: () => spy.mockRestore() }
+}

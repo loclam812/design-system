@@ -26,6 +26,7 @@ export function Switch({ className, loading, children, ...props }: ComponentProp
         'enabled:hover:data-[state=unchecked]:border-fg-muted enabled:hover:data-[state=checked]:bg-primary-hover enabled:active:data-[state=unchecked]:bg-border enabled:active:data-[state=checked]:bg-primary-press',
         "before:absolute before:inset-x-0 before:-inset-y-1 before:content-['']",
         focusRing,
+        'data-state:aria-invalid:border-danger enabled:hover:data-state:aria-invalid:border-danger aria-invalid:focus-visible:ring-danger-ring aria-invalid:focus-visible:shadow-none',
         'cursor-pointer aria-busy:cursor-progress disabled:cursor-not-allowed disabled:opacity-50',
         className,
       )}

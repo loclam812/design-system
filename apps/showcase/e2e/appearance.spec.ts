@@ -1,0 +1,88 @@
+import { expect, test, type Locator } from '@playwright/test'
+import { readdirSync } from 'node:fs'
+import { join } from 'node:path'
+
+// What a person sees in the normal mode. The unit tests run without layout or paint, and forced colors has its own spec.
+
+test.use({ deviceScaleFactor: 4 })
+
+/** The painted colours along the middle of a 16px circle, at these distances from its centre. */
+async function across(item: Locator, distances: number[]) {
+  const shot = (await item.screenshot({ animations: 'disabled' })).toString('base64')
+  return item.page().evaluate(async ([data, xs]) => {
+    const image = await createImageBitmap(await (await fetch(`data:image/png;base64,${data}`)).blob())
+    const context = new OffscreenCanvas(image.width, image.height).getContext('2d')!
+    context.drawImage(image, 0, 0)
+    return xs.map((x) => context.getImageData(image.width / 2 + (x * image.height) / 16, image.height / 2, 1, 1).data.join())
+  }, [shot, distances] as const)
+}
+
+for (const mode of ['light', 'dark'] as const) {
+  test(`a chosen radio is a ring, a gap and a dot, ${mode}`, async ({ page }) => {
+    await page.addInitScript((m) => localStorage.setItem('ds-mode', m), mode)
+    await page.goto('/components/radio-group')
+    const chosen = page.getByRole('radio', { name: 'Clinic visit', exact: true })
+    await expect(chosen).toBeChecked()
+    const [surface] = await across(page.getByRole('radio', { name: 'Video call', exact: true }), [0])
+    const [ring, gapStart, dot, gapEnd, ringEnd] = await across(chosen, [-7.5, -5.5, 0, 5.5, 7.5])
+    expect([gapStart, gapEnd]).toEqual([surface, surface])
+    for (const mark of [ring, dot, ringEnd]) expect(mark).not.toBe(surface)
+  })
+}
+
+test('an invalid control has the danger border, on or off', async ({ page }) => {
+  await page.goto('/components/field')
+  const invalid = page.locator('main :is([role=switch], [role=checkbox], [role=combobox], input:not([type=file]), textarea)[aria-invalid=true]')
+  await expect(invalid.first()).toBeVisible()
+  const danger = await invalid.first().evaluate((element) => {
+    const probe = element.ownerDocument.body.appendChild(document.createElement('i'))
+    probe.style.color = 'var(--danger)'
+    const color = getComputedStyle(probe).color
+    probe.remove()
+    return color
+  })
+  for (const control of await invalid.all()) await expect.soft(control).toHaveCSS('border-top-color', danger)
+  for (const control of [page.getByRole('switch', { name: 'Invalid setting' }), page.getByRole('checkbox', { name: 'Invalid consent' }), page.getByRole('radio', { name: 'Choice A' })]) {
+    await expect.soft(control).toHaveCSS('border-top-color', danger)
+    await control.click()
+    await expect(control).toBeChecked()
+    await expect.soft(control).toHaveCSS('border-top-color', danger)
+  }
+})
+
+test('no avatar in a group covers the initials beside it', async ({ page }) => {
+  await page.goto('/components/avatar')
+  const group = page.locator('main [data-slot=avatar-group]').first()
+  await expect(group).toBeVisible()
+  const room = await group.evaluate((element) => {
+    const avatars = [...element.children]
+    return avatars.slice(1).map((next, i) => {
+      const text = document.createRange()
+      text.selectNodeContents(avatars[i]!.querySelector('[data-slot=avatar-fallback]')!)
+      return next.getBoundingClientRect().left - text.getBoundingClientRect().right
+    })
+  })
+  expect(room.length).toBeGreaterThan(1)
+  expect(Math.min(...room)).toBeGreaterThanOrEqual(0)
+})
+
+// A percentage size inside a track that shrinks to its content ends at 0: the part is in the DOM and never on screen.
+for (const file of readdirSync(join(import.meta.dirname, '../dist/components'), { withFileTypes: true }).filter((entry) => entry.isDirectory())) {
+  const slug = file.name
+  test(`every painted part of ${slug} has a size`, async ({ page }) => {
+    await page.goto(`/components/${slug}`)
+    await page.waitForLoadState('networkidle')
+    await expect(page.getByText('Loading demo…')).toHaveCount(0)
+    const collapsed = await page.locator('main [data-slot]').evaluateAll((parts) =>
+      parts
+        .filter((part) => {
+          const { width, height } = part.getBoundingClientRect()
+          const { backgroundColor, boxShadow, position } = getComputedStyle(part)
+          const painted = !/^(transparent|rgba\(0, 0, 0, 0\))$/.test(backgroundColor) || boxShadow !== 'none'
+          return part.checkVisibility() && position !== 'absolute' && painted && width === 0 && height === 0
+        })
+        .map((part) => part.getAttribute('data-slot')),
+    )
+    expect(collapsed).toEqual([])
+  })
+}

@@ -28,7 +28,7 @@ export function Checkbox({ label, description, className, ...props }: CheckboxPr
         'data-[state=checked]:border-primary data-[state=checked]:bg-primary data-[state=indeterminate]:border-primary data-[state=indeterminate]:bg-primary',
         'enabled:hover:data-[state=unchecked]:bg-surface-2 enabled:hover:data-[state=checked]:bg-primary-hover enabled:hover:data-[state=indeterminate]:bg-primary-hover enabled:active:data-[state=unchecked]:bg-surface-3 enabled:active:data-[state=checked]:bg-primary-press enabled:active:data-[state=indeterminate]:bg-primary-press',
         focusRing,
-        'aria-invalid:border-danger aria-invalid:focus-visible:ring-danger-ring aria-invalid:focus-visible:shadow-none',
+        'data-state:aria-invalid:border-danger aria-invalid:focus-visible:ring-danger-ring aria-invalid:focus-visible:shadow-none',
         'cursor-pointer disabled:cursor-not-allowed disabled:opacity-50',
         'motion-safe:data-[state=checked]:animate-pop',
         !label && className,

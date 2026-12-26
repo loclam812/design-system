@@ -5,6 +5,19 @@ code and a patch (0.4.0 to 0.4.1) does not. Every entry under "Breaking" says wh
 
 A change to `theme.css` can move screens that do not use a component, so it is listed too.
 
+## 0.9.1
+
+States that were in the code but not on screen. Screenshots of a chosen radio, an invalid `Switch`, an invalid control that
+is on and an `AvatarGroup` will differ from 0.9.0.
+
+### Fixed
+
+- `RadioGroupItem`: a chosen radio is a ring, a gap and a dot, as designed. The dot had no size, so every version up to
+  0.9.0 drew a solid circle. Forced colors (Windows contrast themes) drew the dot already.
+- `Switch` with `aria-invalid` has the danger border and the danger focus ring. It looked like a valid one before.
+- `Checkbox`, `RadioGroupItem` and `Switch` keep the danger border when they are on. The primary border replaced it before.
+- `AvatarGroup`: avatars overlap by 6px, not 10px, so the initials beside it stay readable. A group is a few pixels wider.
+
 ## 0.9.0
 
 The lint reads places it skipped before, and the package is built one module per source file. Components, props and looks

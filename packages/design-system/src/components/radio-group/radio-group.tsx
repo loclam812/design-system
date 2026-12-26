@@ -31,11 +31,11 @@ export function RadioGroupItem({ label, description, className, ...props }: Radi
     <RadioGroupPrimitive.Item
       data-slot="radio-group-item"
       className={cn(
-        'inline-grid size-4 shrink-0 place-content-center rounded-full border border-border-strong bg-surface transition-colors',
+        'inline-grid size-4 shrink-0 place-items-center rounded-full border border-border-strong bg-surface transition-colors',
         'data-[state=checked]:border-primary data-[state=checked]:bg-primary',
         'enabled:hover:data-[state=unchecked]:bg-surface-2 enabled:hover:data-[state=checked]:bg-primary-hover enabled:active:data-[state=unchecked]:bg-surface-3 enabled:active:data-[state=checked]:bg-primary-press',
         focusRing,
-        'aria-invalid:border-danger in-aria-invalid:border-danger in-aria-invalid:focus-visible:ring-danger-ring in-aria-invalid:focus-visible:shadow-none',
+        'data-state:aria-invalid:border-danger in-aria-invalid:border-danger data-state:aria-checked:in-aria-invalid:border-danger in-aria-invalid:focus-visible:ring-danger-ring in-aria-invalid:focus-visible:shadow-none',
         'cursor-pointer disabled:cursor-not-allowed disabled:opacity-50',
         !label && className,
       )}

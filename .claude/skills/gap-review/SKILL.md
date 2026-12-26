@@ -40,9 +40,10 @@ Without web access, stop and say so. A gap review from memory invents durations 
    `packages/design-system/src/styles/theme.css`. For each component, read its JSDoc `Rules:` block and its
    showcase demos in `apps/showcase/src/demos/<slug>`; they show which states exist.
 2. **Matrix.** Build one table per component group: component × state. Mark each cell for this library (yes, no,
-   partial, with `file:line` as evidence) and for the references (the systems that document it). States to check:
+   partial, with `file:line` as evidence) and for the references (the systems that document it). A visual state is a yes
+   only after you saw it in a zoomed picture of the built showcase: classes in the code may never paint. States to check:
    - interaction: rest, hover, focus-visible, pressed, selected, disabled, read-only
-   - data: loading, empty, error, warning, success, indeterminate, partial
+   - data: loading, empty, error, warning, success, indeterminate, partial; error on a control that is on
    - motion: enter, exit, the token it uses, reduced motion
    - layout: below 760px, below 480px, 320px of the container's own width; a long German label
    - theme: light, dark, each tenant in `apps/showcase/src/theme.ts`
@@ -87,4 +88,5 @@ sees unticked boxes and cannot tell what was done.
 | Values from memory ("Material uses 200ms") | Quote the reference page, with the date read |
 | Criteria nobody can check | Each box names a file, a token, a state or a command |
 | One issue per missing cell | One issue per theme, with a matrix behind it |
+| A yes from the code alone | Look at the state on screen; the radio dot had its classes and a size of 0 |
 | Reading a sample of files | Walk the inventory component by component; note any skipped |

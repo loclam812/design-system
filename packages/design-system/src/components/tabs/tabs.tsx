@@ -38,7 +38,7 @@ export function TabsTrigger({ className, onMouseDown, ...props }: ComponentProps
       }}
       className={cn(
         'whitespace-nowrap border-b-2 border-transparent px-3 py-2 text-body font-medium text-fg-muted transition-colors',
-        'hover:text-fg enabled:active:bg-surface-2 data-[state=active]:border-primary data-[state=active]:text-fg',
+        'not-disabled:hover:text-fg enabled:active:bg-surface-2 data-[state=active]:border-primary data-[state=active]:text-fg',
         focusRingInset,
         'focus-visible:rounded-t-sm',
         'cursor-pointer disabled:cursor-not-allowed disabled:opacity-50',

@@ -34,7 +34,7 @@ export function AccordionTrigger({ className, children, ...props }: ComponentPro
       <AccordionPrimitive.Trigger
         data-slot="accordion-trigger"
         className={cn(
-          'group flex flex-1 items-center gap-2 px-3.5 py-3 text-start text-body font-medium transition-colors hover:bg-surface-2',
+          'group flex flex-1 items-center gap-2 px-3.5 py-3 text-start text-body font-medium transition-colors enabled:hover:bg-surface-2',
           focusRingInset,
           'cursor-pointer disabled:cursor-not-allowed disabled:opacity-50',
           className,

@@ -32,7 +32,7 @@ export default function StateScreen() {
 
   return (
     <Page>
-      <SegmentedControl aria-label="State" value={current} onValueChange={(value) => setCurrent(value as Case)}>
+      <SegmentedControl className="w-fit" aria-label="State" value={current} onValueChange={(value) => setCurrent(value as Case)}>
         <SegmentedControlItem value="not-found">Not found</SegmentedControlItem>
         <SegmentedControlItem value="forbidden">Forbidden</SegmentedControlItem>
         <SegmentedControlItem value="error">Error</SegmentedControlItem>

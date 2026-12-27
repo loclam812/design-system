@@ -283,7 +283,7 @@ export function TagGroup({
             <button
               type="button"
               onClick={() => setExpanded(!expanded)}
-              className={cn('rounded-sm text-small font-medium text-primary hover:underline', focusRing)}
+              className={cn('cursor-pointer rounded-sm text-small font-medium text-primary hover:underline', focusRing)}
             >
               {expanded ? (labels?.showLess ?? 'Show less') : (labels?.showAll ?? ((count: number) => `Show all (${count})`))(tags.length)}
             </button>

@@ -7,6 +7,7 @@ const trackClasses = 'inline-flex gap-0.5 rounded-md border border-border bg-sur
 const itemClasses = [
   'rounded-sm px-2.5 py-1 text-small font-medium text-fg-muted transition-colors',
   'data-[state=on]:bg-surface data-[state=on]:text-fg data-[state=on]:shadow-sm',
+  'enabled:hover:text-fg enabled:active:data-[state=off]:bg-surface-3',
   focusRing,
   'cursor-pointer disabled:cursor-not-allowed disabled:opacity-50',
 ]

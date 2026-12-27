@@ -229,7 +229,7 @@ export function MultiSelect({
                 <button type="button" onKeyDown={(event) => event.stopPropagation()} onClick={() => {
                     searchRef.current?.focus()
                     change([])
-                  }} className={cn('rounded-sm px-1 font-medium text-primary hover:underline', focusRing)}>
+                  }} className={cn('cursor-pointer rounded-sm px-1 font-medium text-primary hover:underline', focusRing)}>
                   {labels?.clear ?? 'Clear'}
                 </button>
               )}

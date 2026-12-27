@@ -105,7 +105,7 @@ export function Stepper({ steps, current, onStepSelect, variant = 'list', labels
                   <button
                     type="button"
                     onClick={() => onStepSelect(index)}
-                    className={cn('flex min-w-0 items-center gap-2 rounded-sm text-start [&:hover>[data-slot=stepper-label]]:text-fg [&:hover>[data-slot=stepper-label]]:underline', focusRing)}
+                    className={cn('flex min-w-0 cursor-pointer items-center gap-2 rounded-sm text-start [&:hover>[data-slot=stepper-label]]:text-fg [&:hover>[data-slot=stepper-label]]:underline', focusRing)}
                   >
                     {marker}
                     {label}

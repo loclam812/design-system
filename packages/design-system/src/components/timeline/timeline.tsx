@@ -74,7 +74,7 @@ function Note({ children, labels }: { children: ReactNode; labels?: TimelineLabe
     <div data-slot="timeline-note-block" className="mt-1.5 grid justify-items-start gap-1 rounded-md bg-surface-2 px-3 py-2">
       <div ref={ref} id={noteId} data-slot="timeline-note" className={cn('text-small text-fg-muted', !open && 'line-clamp-3')}>{children}</div>
       {(overflows || open) && (
-        <button type="button" aria-expanded={open} aria-controls={noteId} onClick={() => setOpen(!open)} className={cn('rounded-sm text-small font-medium text-primary hover:underline', focusRing)}>
+        <button type="button" aria-expanded={open} aria-controls={noteId} onClick={() => setOpen(!open)} className={cn('cursor-pointer rounded-sm text-small font-medium text-primary hover:underline', focusRing)}>
           {open ? (labels?.showLess ?? 'Show less') : (labels?.showMore ?? 'Show more')}
         </button>
       )}

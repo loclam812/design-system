@@ -66,10 +66,56 @@ test('no avatar in a group covers the initials beside it', async ({ page }) => {
   expect(Math.min(...room)).toBeGreaterThanOrEqual(0)
 })
 
+for (const [part, slug, selector] of [
+  ['a chosen day', 'calendar', '[data-selected] > button:disabled'],
+  ['an accordion title', 'accordion', '[data-slot=accordion-trigger]:disabled'],
+  ['a tab', 'tabs', '[data-slot=tabs-trigger]:disabled'],
+  ['a segmented item', 'segmented-control', '[data-slot=segmented-control-item]:disabled'],
+] as const) {
+  test(`${part} that is not available looks the same under the pointer`, async ({ page }) => {
+    await page.goto(`/components/${slug}`)
+    const target = page.locator(`main ${selector}`).first()
+    await target.scrollIntoViewIfNeeded()
+    const rest = await target.screenshot({ animations: 'disabled' })
+    await target.hover({ force: true })
+    expect((await target.screenshot({ animations: 'disabled' })).equals(rest)).toBe(true)
+  })
+}
+
+test('a chosen time that is booked keeps its fill under the pointer', async ({ page }) => {
+  await page.goto('/components/time-picker')
+  await page.getByRole('combobox', { name: 'Current appointment, locked' }).click()
+  const slot = page.locator('[data-slot=time-picker-slot][aria-selected=true]:disabled')
+  // A popup is placed a frame after it mounts.
+  await expect(slot).toBeInViewport()
+  const rest = await slot.evaluate((element) => getComputedStyle(element).backgroundColor)
+  await slot.hover({ force: true })
+  await expect(slot).toHaveCSS('background-color', rest)
+})
+
+test('an invalid drop zone keeps its danger border under the pointer', async ({ page }) => {
+  await page.goto('/components/field')
+  const zone = page.locator('main [data-slot=file-upload]')
+  await zone.scrollIntoViewIfNeeded()
+  const danger = await zone.evaluate((element) => getComputedStyle(element).borderTopColor)
+  await zone.hover()
+  await expect(zone).toHaveCSS('border-top-color', danger)
+})
+
+test('a segmented item and a toggle answer the pointer', async ({ page }) => {
+  for (const slug of ['segmented-control', 'toggle-group']) {
+    await page.goto(`/components/${slug}`)
+    const off = page.locator(`main [data-slot=${slug}-item][data-state=off]:enabled`).last()
+    const rest = await off.evaluate((element) => getComputedStyle(element).color)
+    await off.hover()
+    await expect(off).not.toHaveCSS('color', rest)
+  }
+})
+
 // A percentage size inside a track that shrinks to its content ends at 0: the part is in the DOM and never on screen.
 for (const file of readdirSync(join(import.meta.dirname, '../dist/components'), { withFileTypes: true }).filter((entry) => entry.isDirectory())) {
   const slug = file.name
-  test(`every painted part of ${slug} has a size`, async ({ page }) => {
+  test(`every painted part of ${slug} has a size, and every button the hand`, async ({ page }) => {
     await page.goto(`/components/${slug}`)
     await page.waitForLoadState('networkidle')
     await expect(page.getByText('Loading demo…')).toHaveCount(0)
@@ -84,5 +130,9 @@ for (const file of readdirSync(join(import.meta.dirname, '../dist/components'), 
         .map((part) => part.getAttribute('data-slot')),
     )
     expect(collapsed).toEqual([])
+    const arrows = await page.locator('main button:enabled:not([aria-disabled=true])').evaluateAll((buttons) =>
+      buttons.filter((button) => button.checkVisibility() && getComputedStyle(button).cursor === 'default').map((button) => button.textContent),
+    )
+    expect(arrows).toEqual([])
   })
 }

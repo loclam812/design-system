@@ -6,7 +6,7 @@ Use when people start their day: key figures, what needs attention, and a way in
 - Show 2 to 6 figures as stacked DescriptionItems in one Card; give a figure a `change` with a `tone` only when it is good or bad news, and one `action` link to its list.
 - Each widget is a Card with a title. A Table widget takes the full row; smaller Cards sit side by side in PageColumns.
 - A widget that fails shows its message and Retry inside its Card; a widget with nothing to show holds an EmptyState.
-- No charts: say the trend in the `change` text.
+- Say a trend in the `change` text. Its shape over time goes in the figure's `chart` slot as a Sparkline, or in a Card of its own as a LineChart or BarChart.
 
 `dashboard-page.tsx`:
 

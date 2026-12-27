@@ -20,7 +20,7 @@ const navButton =
   `inline-flex size-control-sm cursor-pointer items-center justify-center rounded-sm text-fg hover:bg-surface-2 disabled:cursor-not-allowed aria-disabled:cursor-not-allowed ${focusRing}`
 
 const dayButton = [
-  'size-8 cursor-pointer rounded-sm text-small tabular-nums text-fg transition-colors hover:bg-surface-2 active:bg-surface-3',
+  'size-8 cursor-pointer rounded-sm text-small tabular-nums text-fg transition-colors enabled:hover:bg-surface-2 enabled:active:bg-surface-3',
   focusRing,
 ].join(' ')
 
@@ -89,15 +89,15 @@ export function Calendar({ className, classNames, weekStartsOn = 1, showOutsideD
           '[&[data-selected]>button]:after:bg-primary-fg',
         ].join(' '),
         outside: '[&>button]:text-fg-muted',
-        disabled: '[&>button]:cursor-not-allowed [&>button]:opacity-40 [&>button]:hover:bg-transparent',
+        disabled: '[&>button]:cursor-not-allowed [&>button]:opacity-40',
         hidden: 'invisible',
-        selected: '[&>button]:bg-primary [&>button]:font-semibold [&>button]:text-primary-fg [&>button]:hover:bg-primary-hover [&>button]:active:bg-primary-press',
+        selected: '[&>button]:bg-primary [&>button]:font-semibold [&>button]:text-primary-fg [&>button]:enabled:hover:bg-primary-hover [&>button]:enabled:active:bg-primary-press',
         range_start: 'ds-range-start [&:not(.ds-range-end)>button]:rounded-e-none',
         range_end: 'ds-range-end [&:not(.ds-range-start)>button]:rounded-s-none',
         // The doubled class outranks `selected` and `today`, which style the same day.
         range_middle: [
           'ds-range-middle [&.ds-range-middle>button]:rounded-none [&.ds-range-middle>button]:bg-primary-soft [&.ds-range-middle>button]:font-normal',
-          '[&.ds-range-middle>button]:text-primary-soft-fg [&.ds-range-middle>button]:hover:bg-primary-soft [&.ds-range-middle>button]:active:bg-primary-soft [&.ds-range-middle[data-selected]>button]:after:bg-primary-soft-fg',
+          '[&.ds-range-middle>button]:text-primary-soft-fg [&.ds-range-middle>button]:enabled:hover:bg-primary-soft [&.ds-range-middle>button]:enabled:active:bg-primary-soft [&.ds-range-middle[data-selected]>button]:after:bg-primary-soft-fg',
         ].join(' '),
       }, classNames)}
       {...props}

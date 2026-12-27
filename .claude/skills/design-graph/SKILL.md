@@ -63,6 +63,8 @@ branch or demo until the owner confirms.
 - Write the answers into section 7 as decisions, with the date.
 - Each decision becomes a line in the component's JSDoc `Rules:` block.
 - Each distinct state becomes a showcase demo; each transition becomes a test.
+- Each state with its own look gets a case in `apps/showcase/e2e/appearance.spec.ts`, written after looking at a zoomed
+  picture of the built state.
 - Build only from tokens and existing pieces, under the source rules in `packages/design-system/AGENTS.md`.
 
 ## When text sketches are not enough

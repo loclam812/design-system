@@ -10,6 +10,7 @@ import { useReturnFocus } from '../../lib/return-focus.js'
 import { syncActiveOption } from '../../lib/sync-active-option.js'
 import { Button } from '../button/button.js'
 import { dialogScrimClasses } from '../dialog/dialog.js'
+import { touchTextClasses } from '../input/control-classes.js'
 import { selectTriggerClasses, listRowClasses } from '../select/select.js'
 import { Spinner } from '../spinner/spinner.js'
 
@@ -139,7 +140,7 @@ export function CommandPalette({ open, onOpenChange, onQueryChange, loading = fa
                   value={search}
                   onValueChange={changeSearch}
                   placeholder={`${placeholder}…`}
-                  className="h-12 min-w-0 flex-1 bg-transparent text-body outline-hidden placeholder:text-fg-muted"
+                  className={cn('h-12 min-w-0 flex-1 bg-transparent text-body outline-hidden placeholder:text-fg-muted', touchTextClasses)}
                 />
                 <DialogPrimitive.Close asChild>
                   <Button variant="ghost" size="sm" onKeyDown={keepEnter} className="min-[640px]:hidden">{labels?.cancel ?? 'Cancel'}</Button>

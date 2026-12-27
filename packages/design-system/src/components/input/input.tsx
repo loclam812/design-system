@@ -1,11 +1,12 @@
 import { createContext, useContext, useEffect, type ComponentProps } from 'react'
 import { cn } from '../../lib/cn.js'
-import { controlFocusClasses, triggerHoverClasses } from './control-classes.js'
+import { controlFocusClasses, touchTextClasses, triggerHoverClasses } from './control-classes.js'
 
 export { controlFocusClasses, triggerHoverClasses }
 
 const controlClasses = [
   'w-full rounded-md border border-border-strong bg-surface text-body text-fg placeholder:text-fg-muted',
+  touchTextClasses,
   'transition-colors',
   // Buttons match :read-only too, so text fields carry their own hover selector.
   '[&:where(:enabled:not(:read-only):hover)]:border-fg-muted',

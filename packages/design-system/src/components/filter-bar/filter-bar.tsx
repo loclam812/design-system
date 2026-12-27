@@ -9,6 +9,7 @@ import { Button } from '../button/button.js'
 import { Checkbox } from '../checkbox/checkbox.js'
 import { Combobox } from '../combobox/combobox.js'
 import { DateRangePanel, DateRangePicker, type DateRangePreset, formatRange } from '../date-range-picker/date-range-picker.js'
+import { touchTextClasses } from '../input/control-classes.js'
 import { MultiSelect } from '../multi-select/multi-select.js'
 import { Popover, PopoverContent, PopoverTrigger } from '../popover/popover.js'
 import { RadioGroup, RadioGroupItem } from '../radio-group/radio-group.js'
@@ -343,7 +344,7 @@ function OptionList({ label, options, picked, multiple, onToggle, onClear, words
           value={query}
           onValueChange={setQuery}
           placeholder={words.search(label)}
-          className={cn('mb-1 h-control-sm w-full rounded-sm border border-border-strong bg-surface px-2 text-body placeholder:text-fg-muted', focusRing)}
+          className={cn('mb-1 h-control-sm w-full rounded-sm border border-border-strong bg-surface px-2 text-body placeholder:text-fg-muted', touchTextClasses, focusRing)}
         />
       )}
       <Command.List label={label} className={cn('max-h-60 overflow-y-auto rounded-sm', focusRing)}>

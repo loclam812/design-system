@@ -23,10 +23,10 @@ export function Switch({ className, loading, children, ...props }: ComponentProp
       className={cn(
         'relative inline-flex h-5 w-9 shrink-0 items-center rounded-full border border-border-strong bg-surface-3 transition-colors',
         'data-[state=checked]:border-primary data-[state=checked]:bg-primary',
-        'enabled:hover:data-[state=unchecked]:border-fg-muted enabled:hover:data-[state=checked]:bg-primary-hover enabled:active:data-[state=unchecked]:bg-border enabled:active:data-[state=checked]:bg-primary-press',
+        'enabled:not-aria-busy:hover:data-[state=unchecked]:border-fg-muted enabled:not-aria-busy:hover:data-[state=checked]:bg-primary-hover enabled:not-aria-busy:active:data-[state=unchecked]:bg-border enabled:not-aria-busy:active:data-[state=checked]:bg-primary-press',
         "before:absolute before:inset-x-0 before:-inset-y-1 before:content-['']",
         focusRing,
-        'data-state:aria-invalid:border-danger enabled:hover:data-state:aria-invalid:border-danger aria-invalid:focus-visible:ring-danger-ring aria-invalid:focus-visible:shadow-none',
+        'data-state:aria-invalid:border-danger enabled:not-aria-busy:hover:data-state:aria-invalid:border-danger aria-invalid:focus-visible:ring-danger-ring aria-invalid:focus-visible:shadow-none',
         'cursor-pointer aria-busy:cursor-progress disabled:cursor-not-allowed disabled:opacity-50',
         className,
       )}

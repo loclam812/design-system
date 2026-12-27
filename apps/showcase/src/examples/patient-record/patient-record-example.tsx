@@ -120,7 +120,7 @@ export function PatientRecordExample() {
                       <DescriptionItem label="Born">{patient.born}</DescriptionItem>
                       <DescriptionItem label="Doctor">{patient.doctor}</DescriptionItem>
                       <DescriptionItem label="Next visit">{patient.next}</DescriptionItem>
-                      <DescriptionItem label="Phone">{patient.phone}</DescriptionItem>
+                      <DescriptionItem label="Phone"><bdi>{patient.phone}</bdi></DescriptionItem>
                       <DescriptionItem label="Email">{patient.email}</DescriptionItem>
                     </DescriptionList>
                     <TagGroup aria-label="Care tags" className="mt-4">

@@ -163,6 +163,44 @@ test('the columns of a table line up with their heads in right-to-left', async (
   }
 })
 
+test('a switch that is saving looks the same under the pointer', async ({ page }) => {
+  await page.goto('/components/switch')
+  const switches = page.locator('main [role=switch][aria-busy=true]')
+  await expect(switches).toHaveCount(2)
+  for (const saving of await switches.all()) {
+    await saving.scrollIntoViewIfNeeded()
+    const look = () => saving.evaluate((element) => [getComputedStyle(element).backgroundColor, getComputedStyle(element).borderTopColor])
+    const rest = await look()
+    await saving.hover({ force: true })
+    expect(await look()).toEqual(rest)
+  }
+})
+
+test.describe('on a touch screen', () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } })
+
+  // Safari on iPhone zooms the page into a field whose text is smaller.
+  test('the text of every field is at least 16px', async ({ page }) => {
+    for (const [slug, open] of [['input'], ['number-input'], ['search-field'], ['combobox', 'combobox-trigger'], ['multi-select', 'multi-select-trigger'], ['command-palette', 'command-palette-trigger']]) {
+      await page.goto(`/components/${slug}`)
+      if (open) await page.locator(`main [data-slot=${open}]`).first().click()
+      const fields = page.locator('input:is([type=text], [type=search], [role=combobox], :not([type])):visible, textarea:visible')
+      await expect(fields.first()).toBeVisible()
+      for (const field of await fields.all()) expect(parseFloat(await field.evaluate((element) => getComputedStyle(element).fontSize)), slug).toBeGreaterThanOrEqual(16)
+    }
+  })
+})
+
+test('a page of previews has one main and none of their skip links', async ({ page }) => {
+  for (const route of ['/', '/examples', '/layouts', '/components']) {
+    await page.goto(route)
+    await expect(page.locator('h1').first()).toBeVisible()
+    await page.waitForLoadState('networkidle')
+    await expect(page.locator('main'), route).toHaveCount(1)
+    await expect(page.locator('[data-slot=app-shell-skip]'), route).toHaveCount(0)
+  }
+})
+
 // A percentage size inside a track that shrinks to its content ends at 0: the part is in the DOM and never on screen.
 for (const file of readdirSync(join(import.meta.dirname, '../dist/components'), { withFileTypes: true }).filter((entry) => entry.isDirectory())) {
   const slug = file.name

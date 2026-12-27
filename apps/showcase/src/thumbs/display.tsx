@@ -134,7 +134,7 @@ export function DescriptionListThumb() {
         <DescriptionList>
           <DescriptionItem label="Born">12.03.1985</DescriptionItem>
           <DescriptionItem label="Doctor">Dr. Weber</DescriptionItem>
-          <DescriptionItem label="Phone">+49 30 1234567</DescriptionItem>
+          <DescriptionItem label="Phone"><bdi>+49 30 1234567</bdi></DescriptionItem>
         </DescriptionList>
       </CardContent>
     </Card>

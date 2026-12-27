@@ -55,9 +55,9 @@ Every showcase demo also runs through axe (`apps/showcase/src/a11y.test.tsx`), s
 is checked for accessibility violations. jsdom has no layout, so `apps/showcase/e2e/a11y.spec.ts` runs axe again in
 Chromium on every built showcase page, in each tenant, light and dark: it checks colour contrast and that accessible
 names contain the visible text. CI runs both. `apps/showcase/e2e/appearance.spec.ts` checks what is painted in the
-normal mode, which jsdom and axe cannot see: a new state with its own look gets a case there. `test:e2e` also checks
-forced colors (Windows contrast themes, emulated) in Chromium and Firefox, so install both once:
-`pnpm --filter showcase exec playwright install chromium firefox`.
+normal mode, which jsdom and axe cannot see: a new state with its own look gets a case there. It runs in Chromium and
+in WebKit, the engine of Safari. `test:e2e` also checks forced colors (Windows contrast themes, emulated) in Chromium and
+Firefox, so install all three once: `pnpm --filter showcase exec playwright install chromium firefox webkit`.
 
 A new component, layout or screen starts with a design graph before any code: its states, transitions, the
 dimensions it varies on, and options for the cases that are not obvious, confirmed by the repo owner. Claude Code

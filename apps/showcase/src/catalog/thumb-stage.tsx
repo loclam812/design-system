@@ -1,3 +1,4 @@
+import { EmbeddedScreen } from 'baseplate-ui'
 import { useLayoutEffect, useRef, type ReactNode } from 'react'
 
 const PADDING = 32
@@ -30,7 +31,7 @@ export function ThumbStage({ children }: { children: ReactNode }) {
       aria-hidden="true"
       className="flex h-48 items-center-safe justify-center-safe overflow-hidden border-b border-border bg-surface-2 p-4"
     >
-      <div ref={content} className="w-max">{children}</div>
+      <div ref={content} className="w-max"><EmbeddedScreen>{children}</EmbeddedScreen></div>
     </div>
   )
 }

@@ -1,4 +1,4 @@
-import { Card, focusRing } from 'baseplate-ui'
+import { Card, EmbeddedScreen, focusRing } from 'baseplate-ui'
 import { ArrowRight } from 'lucide-react'
 import type { ComponentType } from 'react'
 import { Link } from 'react-router'
@@ -17,7 +17,9 @@ export function ExamplePreviewCard({ to, item, label = 'Open example', headingLe
         <div inert aria-hidden="true" className="@container relative h-48 overflow-hidden border-b border-border bg-bg">
           <div className="pointer-events-none absolute left-0 top-0 h-[calc(12rem/0.28)] w-[calc(100cqw/0.28)] origin-top-left scale-[0.28] [&>*]:h-full">
             <InPreview value>
-              <Screen />
+              <EmbeddedScreen>
+                <Screen />
+              </EmbeddedScreen>
             </InPreview>
           </div>
         </div>

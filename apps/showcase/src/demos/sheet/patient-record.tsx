@@ -13,7 +13,7 @@ export default function PatientRecord() {
           <DescriptionList>
             <DescriptionItem label="Next visit">Nov 24, 09:30</DescriptionItem>
             <DescriptionItem label="Doctor">Dr. Becker</DescriptionItem>
-            <DescriptionItem label="Phone">+49 30 1234567</DescriptionItem>
+            <DescriptionItem label="Phone"><bdi>+49 30 1234567</bdi></DescriptionItem>
             <DescriptionItem label="Allergies">Penicillin</DescriptionItem>
           </DescriptionList>
         </SheetBody>

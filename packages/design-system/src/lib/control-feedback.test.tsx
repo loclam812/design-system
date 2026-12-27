@@ -96,8 +96,8 @@ describe('control feedback', () => {
   it('fills a calendar day while pressed, the selected one in its pressed primary', () => {
     render(<Calendar mode="single" selected={new Date(2026, 11, 2)} month={new Date(2026, 11, 1)} />)
     const day = screen.getAllByRole('button', { name: /December 3/ })[0]
-    expect(day).toHaveClass('active:bg-surface-3')
-    expect(document.querySelector('[data-selected] > button')!.parentElement).toHaveClass('[&>button]:active:bg-primary-press')
+    expect(day).toHaveClass('enabled:active:bg-surface-3')
+    expect(document.querySelector('[data-selected] > button')!.parentElement).toHaveClass('[&>button]:enabled:active:bg-primary-press')
   })
 
   it('fades table row hover with the interaction duration', () => {

@@ -114,7 +114,7 @@ export function FileUpload({ label, accept, maxSize, hint, multiple = true, inva
         focusWithinRing,
         'has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-50',
         invalid && 'border-danger',
-        'has-[[aria-invalid=true]]:border-danger has-[[aria-invalid=true]:focus-visible]:ring-danger-ring has-[[aria-invalid=true]:focus-visible]:shadow-none',
+        'has-[[aria-invalid=true]]:border-danger not-has-[:disabled]:hover:has-[[aria-invalid=true]]:border-danger has-[[aria-invalid=true]:focus-visible]:ring-danger-ring has-[[aria-invalid=true]:focus-visible]:shadow-none',
         className,
       )}
     >

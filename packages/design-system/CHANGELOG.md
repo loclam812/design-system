@@ -5,6 +5,29 @@ code and a patch (0.4.0 to 0.4.1) does not. Every entry under "Breaking" says wh
 
 A change to `theme.css` can move screens that do not use a component, so it is listed too.
 
+## 0.9.2
+
+What controls look like under the pointer. Nothing changes at rest.
+
+### Fixed
+
+- `Calendar`: a chosen day that is not available keeps its number visible under the pointer. It turned white on near-white
+  before.
+- `FileUpload`: an invalid drop zone keeps its danger border under the pointer.
+- `Accordion` titles, `Tabs`, `Calendar` days and a chosen `TimePicker` slot no longer react to the pointer when they are
+  not available.
+- The hand cursor on the buttons that had the arrow: a done `Stepper` step, the `FilterBar` filters with their × and
+  Clear, Clear in `MultiSelect`, "Show all" in `TagGroup` and "Show more" in `Timeline`.
+
+### Changed
+
+- An item of `SegmentedControl` or `ToggleGroup` that is off darkens its text under the pointer, as a tab does, and its
+  background while pressed. It gave no answer before.
+
+### Documentation
+
+- `agents/dashboard-page.md` says where charts go. It still said "No charts", which the page itself does not follow.
+
 ## 0.9.1
 
 States that were in the code but not on screen. Screenshots of a chosen radio, an invalid `Switch`, an invalid control that

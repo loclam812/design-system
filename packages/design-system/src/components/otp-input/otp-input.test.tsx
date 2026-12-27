@@ -181,7 +181,7 @@ describe('OtpInput', () => {
 })
 
 describe('OtpInput in right-to-left', () => {
-  it('moves to the next box with ← and the previous with →', async () => {
+  it('keeps the boxes left to right, so → moves to the next box and ← to the previous', async () => {
     const user = userEvent.setup()
     render(
       <DirectionProvider dir="rtl">
@@ -190,10 +190,11 @@ describe('OtpInput in right-to-left', () => {
         </div>
       </DirectionProvider>,
     )
+    expect(screen.getByRole('group', { name: 'Code' })).toHaveAttribute('dir', 'ltr')
     await user.click(screen.getByLabelText('Digit 2 of 4'))
-    await user.keyboard('{ArrowLeft}')
-    expect(screen.getByLabelText('Digit 3 of 4')).toHaveFocus()
     await user.keyboard('{ArrowRight}')
+    expect(screen.getByLabelText('Digit 3 of 4')).toHaveFocus()
+    await user.keyboard('{ArrowLeft}')
     expect(screen.getByLabelText('Digit 2 of 4')).toHaveFocus()
   })
 })

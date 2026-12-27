@@ -48,7 +48,7 @@ function DemoFrame({ title, code, children, aside, frame, codeOnly }: { title: s
         <div className={aside ? 'grid gap-4 lg:grid-cols-[minmax(0,1fr)_16rem]' : undefined}>
           <div className="flex min-h-40 items-center justify-center overflow-x-auto rounded-lg border border-border bg-surface-2 p-6 sm:p-10">
             <div className={frame ? 'grid w-full gap-2' : 'max-w-full'}>
-              {frame && <p className="text-caption text-fg-muted">Drag the frame's right edge to resize it; layouts follow the frame width.</p>}
+              {frame && <p className="text-caption text-fg-muted">Drag the frame's corner to resize it; layouts follow the frame width.</p>}
               <div className={frame ? '@container h-[420px] max-w-full resize-x overflow-auto rounded-md border border-border bg-bg' : undefined}>
                 <Suspense fallback={<span role="status" className="text-small text-fg-muted">Loading demo…</span>}><EmbeddedScreen>{children}</EmbeddedScreen></Suspense>
               </div>

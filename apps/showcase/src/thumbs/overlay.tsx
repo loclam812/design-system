@@ -9,7 +9,7 @@ function Scrim({ children, className = '' }: { children: React.ReactNode; classN
 const panel = 'relative w-max min-w-64 gap-2 p-5 shadow-lg'
 
 function CloseX() {
-  return <Button variant="ghost" size="sm" iconOnly aria-label="Close" className="absolute right-3 top-3 text-fg-muted"><X aria-hidden /></Button>
+  return <Button variant="ghost" size="sm" iconOnly aria-label="Close" className="absolute end-3 top-3 text-fg-muted"><X aria-hidden /></Button>
 }
 
 export function DialogThumb() {
@@ -17,7 +17,7 @@ export function DialogThumb() {
     <Scrim>
       <Card className={panel}>
         <CloseX />
-        <CardHeader className="pr-8">
+        <CardHeader className="pe-8">
           <CardTitle className="text-h2">Edit visit</CardTitle>
           <CardDescription>Change the time or the doctor.</CardDescription>
         </CardHeader>
@@ -46,7 +46,7 @@ export function SheetThumb() {
     <Scrim className="justify-items-end !p-0">
       <Card className="relative h-full w-44 gap-2 rounded-l-lg rounded-r-none border-y-0 border-r-0 p-3.5 shadow-lg">
         <CloseX />
-        <CardHeader className="pr-8"><CardTitle>Anna Weber</CardTitle><CardDescription>34 · A123456789</CardDescription></CardHeader>
+        <CardHeader className="pe-8"><CardTitle>Anna Weber</CardTitle><CardDescription>34 · A123456789</CardDescription></CardHeader>
         <Separator />
         <p className="text-small text-fg-muted">Next visit Nov 24, 09:30</p>
         <Button size="sm" className="mt-auto">Edit record</Button>

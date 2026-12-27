@@ -112,6 +112,57 @@ test('a segmented item and a toggle answer the pointer', async ({ page }) => {
   }
 })
 
+test('the segmented thumb stays under the chosen item in both directions', async ({ page }) => {
+  // The text of every control whose thumb is not where its chosen item is.
+  const misplaced = () =>
+    page.locator('[data-slot=segmented-control]').evaluateAll((controls) =>
+      controls.flatMap((control) => {
+        const thumb = control.querySelector('[data-slot=segmented-control-thumb]')!.getBoundingClientRect()
+        const item = control.querySelector('[aria-checked=true]')!.getBoundingClientRect()
+        return item.width === 0 || Math.abs(thumb.left - item.left) + Math.abs(thumb.right - item.right) <= 2 ? [] : [control.textContent]
+      }),
+    )
+  await page.goto('/components/segmented-control')
+  await expect(page.locator('main [data-slot=segmented-control]').first()).toBeVisible()
+  await expect.poll(misplaced).toEqual([])
+  for (const direction of ['RTL', 'LTR', 'RTL']) {
+    await page.getByRole('radio', { name: direction, exact: true }).click()
+    await expect(page.locator('html')).toHaveAttribute('dir', direction.toLowerCase())
+    await expect.poll(misplaced).toEqual([])
+  }
+  await page.reload()
+  await expect(page.locator('html')).toHaveAttribute('dir', 'rtl')
+  await expect.poll(misplaced).toEqual([])
+})
+
+test('numbers keep their order in right-to-left', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('ds-dir', 'rtl'))
+  await page.goto('/components/otp-input')
+  const code = page.locator('main [data-slot=otp-input]').first()
+  await expect(code).toBeVisible()
+  const { boxes, end, holder } = await code.evaluate((element) => ({
+    boxes: [...element.querySelectorAll('input')].map((box) => box.getBoundingClientRect().left),
+    end: Math.max(...[...element.querySelectorAll('input')].map((box) => box.getBoundingClientRect().right)),
+    holder: element.getBoundingClientRect().right,
+  }))
+  expect(boxes).toEqual([...boxes].sort((a, b) => a - b))
+  expect(Math.abs(end - holder)).toBeLessThanOrEqual(1)
+  await page.goto('/components/avatar')
+  await expect(page.locator('main [data-slot=avatar-group]').getByText('+2')).toHaveCSS('direction', 'ltr')
+  await page.goto('/components/file-upload')
+  await expect(page.locator('main [data-slot=file-item]').getByText('1.2 MB')).toHaveCSS('direction', 'ltr')
+})
+
+test('the columns of a table line up with their heads in right-to-left', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('ds-dir', 'rtl'))
+  await page.goto('/components/table')
+  const table = page.getByRole('table', { name: 'Appointments' }).first()
+  await expect(table).toBeVisible()
+  for (const cell of await table.getByRole('row').nth(1).getByRole('cell').all()) {
+    expect(await cell.evaluate((element) => getComputedStyle(element).textAlign)).not.toMatch(/left|right/)
+  }
+})
+
 // A percentage size inside a track that shrinks to its content ends at 0: the part is in the DOM and never on screen.
 for (const file of readdirSync(join(import.meta.dirname, '../dist/components'), { withFileTypes: true }).filter((entry) => entry.isDirectory())) {
   const slug = file.name

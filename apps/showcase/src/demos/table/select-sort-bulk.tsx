@@ -35,7 +35,7 @@ export default function SelectSortBulk() {
           </>
         }
       >
-        <span className="mr-auto">{ROWS.length} appointments today</span>
+        <span className="me-auto">{ROWS.length} appointments today</span>
         <Button size="sm" variant="outline">Filter</Button>
       </TableToolbar>
       <Table aria-label="Appointments" stickyHeader maxHeight={300}>
@@ -62,7 +62,7 @@ export default function SelectSortBulk() {
                 checked={selected.includes(row.id)}
                 onCheckedChange={(v) => setSelected((s) => (v === true ? [...s, row.id] : s.filter((i) => i !== row.id)))}
               />
-              <TableCell numeric className="text-left">{row.time}</TableCell>
+              <TableCell numeric className="text-start">{row.time}</TableCell>
               <TableCell>{row.patient}</TableCell>
               <TableCell>{row.type}</TableCell>
               <TableCell>{row.doctor}</TableCell>

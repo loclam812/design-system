@@ -12,7 +12,7 @@ const itemClasses = [
   'cursor-pointer disabled:cursor-not-allowed disabled:opacity-50',
 ]
 
-type Thumb = { x: number; y: number; width: number; height: number }
+type Thumb = { start: number; y: number; width: number; height: number }
 
 /** Measures the active item so one thumb can slide between items; until it has a size the item paints itself. */
 function useThumb(current: string | undefined) {
@@ -28,7 +28,10 @@ function useThumb(current: string | undefined) {
         setAnimate(false)
         return setThumb(undefined)
       }
-      setThumb({ x: active.offsetLeft, y: active.offsetTop, width: active.offsetWidth, height: active.offsetHeight })
+      // From the start edge: it stays the same when the page changes direction, which resizes nothing and so measures nothing.
+      const rtl = getComputedStyle(track).direction === 'rtl'
+      const start = rtl ? track.clientWidth - active.offsetLeft - active.offsetWidth : active.offsetLeft
+      setThumb({ start, y: active.offsetTop, width: active.offsetWidth, height: active.offsetHeight })
     }
     measure()
     const frame = requestAnimationFrame(() => setAnimate(true))
@@ -89,12 +92,12 @@ export function SegmentedControl({ className, value, defaultValue, onValueChange
         aria-hidden="true"
         data-slot="segmented-control-thumb"
         className={cn(
-          'pointer-events-none absolute left-0 top-0 -z-10 rounded-sm bg-surface shadow-sm',
-          animate && 'transition-[transform,width,height] duration-(--duration-200) ease-(--ease-standard)',
+          'pointer-events-none absolute -z-10 rounded-sm bg-surface shadow-sm',
+          animate && 'transition-[inset-inline-start,top,width,height] duration-(--duration-200) ease-(--ease-standard)',
           'motion-reduce:transition-none',
           !thumb && 'invisible',
         )}
-        style={thumb && { width: thumb.width, height: thumb.height, transform: `translate(${thumb.x}px, ${thumb.y}px)` }}
+        style={thumb && { width: thumb.width, height: thumb.height, insetInlineStart: thumb.start, top: thumb.y }}
       />
       {children}
     </ToggleGroupPrimitive.Root>

@@ -1,10 +1,22 @@
-import { Tooltip as TooltipPrimitive } from 'radix-ui'
+import { Slot, Tooltip as TooltipPrimitive } from 'radix-ui'
 import type { ComponentProps } from 'react'
 import { cn } from '../../lib/cn.js'
 import { floatingMotion } from '../../lib/motion.js'
 
 export const Tooltip = TooltipPrimitive.Root
-export const TooltipTrigger = TooltipPrimitive.Trigger
+
+/** Radix gives its trigger the tooltip's own `data-state`, which would replace the state that draws a Switch or a chosen item. */
+function KeepState({ 'data-state': _tooltipState, ...props }: ComponentProps<typeof Slot.Root> & { 'data-state'?: string }) {
+  return <Slot.Root {...props} />
+}
+
+export function TooltipTrigger({ asChild, children, ...props }: ComponentProps<typeof TooltipPrimitive.Trigger>) {
+  return (
+    <TooltipPrimitive.Trigger asChild={asChild} {...props}>
+      {asChild ? <KeepState>{children}</KeepState> : children}
+    </TooltipPrimitive.Trigger>
+  )
+}
 
 export function TooltipProvider({ delayDuration = 300, ...props }: ComponentProps<typeof TooltipPrimitive.Provider>) {
   return <TooltipPrimitive.Provider delayDuration={delayDuration} {...props} />

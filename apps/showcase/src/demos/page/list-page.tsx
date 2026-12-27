@@ -23,7 +23,7 @@ export default function ListPage() {
         </TableHeader>
         <TableBody>
           {rows.map(([time, patient, type]) => (
-            <TableRow key={time}><TableCell numeric className="text-left">{time}</TableCell><TableCell>{patient}</TableCell><TableCell>{type}</TableCell></TableRow>
+            <TableRow key={time}><TableCell numeric className="text-start">{time}</TableCell><TableCell>{patient}</TableCell><TableCell>{type}</TableCell></TableRow>
           ))}
         </TableBody>
       </Table>

@@ -185,7 +185,7 @@ export function NotificationCenter({
           <Bell />
           {unreadCount > 0 && (
             <span aria-hidden="true" data-slot="notification-count" className="absolute -end-0.5 -top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-danger px-1 text-micro font-semibold leading-none text-danger-fg">
-              {unreadCount > 9 ? '9+' : unreadCount}
+              {unreadCount > 9 ? <bdi dir="ltr">9+</bdi> : unreadCount}
             </span>
           )}
         </Button>

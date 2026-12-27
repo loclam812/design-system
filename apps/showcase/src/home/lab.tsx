@@ -26,7 +26,7 @@ function DriftPanel() {
         <p className="text-small">
           The library's lint reads the left card's code and stops it before review: <strong>{lint.total} errors</strong>{' '}
           {lint.byRule.map(({ rule, count }) => (
-            <Badge key={rule} dot={false} className="ml-1 font-mono">{rule} ×{count}</Badge>
+            <Badge key={rule} dot={false} className="ms-1 font-mono">{rule} ×{count}</Badge>
           ))}
         </p>
         <ul aria-label="Lint output for the freehand card" className="grid list-none gap-1 p-0 font-mono text-caption">

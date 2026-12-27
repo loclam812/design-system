@@ -5,6 +5,33 @@ code and a patch (0.4.0 to 0.4.1) does not. Every entry under "Breaking" says wh
 
 A change to `theme.css` can move screens that do not use a component, so it is listed too.
 
+## 0.10.0
+
+A way past the navigation for keyboard users, and Safari. The look of every component is now checked in WebKit, the engine
+of Safari, too; not yet on a real iPhone.
+
+### Added
+
+- `AppShell` starts with a "Skip to content" link. It is hidden until it has focus, is the first Tab stop, and moves focus
+  past the navigation to the page. Its words are `labels.skipToContent`: pass them if your app is not in English. If your
+  app has a skip link of its own, remove it. The link is left out inside `EmbeddedScreen`.
+- For a snapshot test: that link (`data-slot="app-shell-skip"`), an `id` on the shell's `main`, and `relative` on the shell.
+
+### Changed
+
+- On a touch screen the text of `Input`, `Textarea`, `NumberInput`, `SearchField`, `CommandPalette` and the searches inside
+  `Combobox`, `MultiSelect` and `FilterBar` is 16px, not 14px. Safari on iPhone zooms the page into a field whose text is
+  smaller. Nothing changes with a mouse.
+
+### Fixed
+
+- `Switch` with `loading` no longer reacts to the pointer, since it takes no input.
+
+### Documentation
+
+- `AGENTS.md`: `AppShell` describes the skip link, and `DescriptionList` says to put a phone number in a `<bdi>`, so
+  right-to-left keeps its order.
+
 ## 0.9.3
 
 Right-to-left, and controls inside a tooltip.

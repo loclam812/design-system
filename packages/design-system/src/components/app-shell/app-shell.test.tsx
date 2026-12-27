@@ -1,6 +1,7 @@
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { DirectionProvider } from '../../lib/direction.js'
+import { EmbeddedScreen } from '../../lib/main-landmark.js'
 import { AppBar, AppShell, SideNav, SideNavFooter, SideNavItem, SideNavLabel } from './app-shell.js'
 
 function renderShell({ rtl = false } = {}) {
@@ -144,5 +145,35 @@ describe('AppShell labels', () => {
     renderShell()
     await userEvent.click(screen.getByRole('button', { name: 'Open navigation' }))
     expect(await screen.findByRole('dialog')).toHaveClass('left-0')
+  })
+})
+
+describe('AppShell skip link', () => {
+  const shell = (labels?: { skipToContent: string }) => (
+    <AppShell labels={labels} nav={<SideNav><SideNavItem href="/today">Today</SideNavItem></SideNav>} appBar={<AppBar />}>
+      <button type="button">First control</button>
+    </AppShell>
+  )
+
+  it('is the first Tab stop and moves focus to the page, past the navigation', async () => {
+    const user = userEvent.setup()
+    render(shell())
+    await user.tab()
+    expect(screen.getByRole('link', { name: 'Skip to content' })).toHaveFocus()
+    await user.keyboard('{Enter}')
+    expect(screen.getByRole('main')).toHaveFocus()
+    await user.tab()
+    expect(screen.getByRole('button', { name: 'First control' })).toHaveFocus()
+    expect(screen.getByRole('main')).not.toHaveAttribute('tabindex')
+  })
+
+  it('takes its words from labels', () => {
+    render(shell({ skipToContent: 'Zum Inhalt springen' }))
+    expect(screen.getByRole('link', { name: 'Zum Inhalt springen' })).toHaveAttribute('href', `#${screen.getByRole('main').id}`)
+  })
+
+  it('is left out inside a page that has its own main', () => {
+    render(<EmbeddedScreen>{shell()}</EmbeddedScreen>)
+    expect(screen.queryByRole('link', { name: 'Skip to content' })).toBeNull()
   })
 })

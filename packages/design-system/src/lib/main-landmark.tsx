@@ -11,8 +11,11 @@ export function EmbeddedScreen({ children }: { children: ReactNode }) {
   return <EmbeddedContext value>{children}</EmbeddedContext>
 }
 
+/** Whether the screen sits inside EmbeddedScreen, on a page with its own `main`. */
+export const useEmbedded = () => useContext(EmbeddedContext)
+
 /** The `main` landmark of a full-page layout, or a `div` inside EmbeddedScreen. */
 export function MainLandmark(props: ComponentPropsWithoutRef<'main'>) {
-  const Tag = useContext(EmbeddedContext) ? 'div' : 'main'
+  const Tag = useEmbedded() ? 'div' : 'main'
   return <Tag {...props} />
 }

@@ -66,10 +66,10 @@ describe('control feedback', () => {
     expect(screen.getByRole('checkbox', { name: 'Agree' })).toHaveClass(...fills, 'enabled:hover:data-[state=indeterminate]:bg-primary-hover')
     expect(screen.getByRole('radio', { name: 'Basic' })).toHaveClass(...fills)
     expect(screen.getByRole('switch', { name: 'Reminders' })).toHaveClass(
-      'enabled:hover:data-[state=unchecked]:border-fg-muted',
-      'enabled:hover:data-[state=checked]:bg-primary-hover',
-      'enabled:active:data-[state=unchecked]:bg-border',
-      'enabled:active:data-[state=checked]:bg-primary-press',
+      'enabled:not-aria-busy:hover:data-[state=unchecked]:border-fg-muted',
+      'enabled:not-aria-busy:hover:data-[state=checked]:bg-primary-hover',
+      'enabled:not-aria-busy:active:data-[state=unchecked]:bg-border',
+      'enabled:not-aria-busy:active:data-[state=checked]:bg-primary-press',
     )
   })
 

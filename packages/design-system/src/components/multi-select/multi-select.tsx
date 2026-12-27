@@ -5,6 +5,7 @@ import { cn } from '../../lib/cn.js'
 import { blockWhile } from '../../lib/block-while.js'
 import { focusRing } from '../../lib/focus.js'
 import { syncActiveOption } from '../../lib/sync-active-option.js'
+import { touchTextClasses } from '../input/control-classes.js'
 import { Spinner } from '../spinner/spinner.js'
 import { Popover, PopoverContent, PopoverTrigger } from '../popover/popover.js'
 import { listRowClasses, selectTriggerClasses } from '../select/select.js'
@@ -175,7 +176,7 @@ export function MultiSelect({
             value={search}
             onValueChange={setSearch}
             placeholder={searchLabel}
-            className={cn('mb-1 h-control-sm w-full rounded-sm border border-border-strong bg-surface px-2 text-body placeholder:text-fg-muted', focusRing)}
+            className={cn('mb-1 h-control-sm w-full rounded-sm border border-border-strong bg-surface px-2 text-body placeholder:text-fg-muted', touchTextClasses, focusRing)}
           />
           <Command.List className="max-h-60 overflow-y-auto">
             {canAdd && (

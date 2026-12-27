@@ -1,16 +1,17 @@
 import { Menu } from 'lucide-react'
 import { Slot } from 'radix-ui'
-import { createContext, use, useState, type ComponentProps, type MouseEvent, type ReactNode } from 'react'
+import { createContext, use, useId, useState, type ComponentProps, type MouseEvent, type ReactNode } from 'react'
 import { cn } from '../../lib/cn.js'
 import { useDirection } from '../../lib/direction.js'
 import { focusRing } from '../../lib/focus.js'
-import { MainLandmark } from '../../lib/main-landmark.js'
+import { MainLandmark, useEmbedded } from '../../lib/main-landmark.js'
 import { Button } from '../button/button.js'
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '../sheet/sheet.js'
 
 const ShellContext = createContext(false)
 
 export interface AppShellLabels {
+  skipToContent?: string
   navigation?: string
   close?: string
 }
@@ -35,12 +36,24 @@ export interface AppShellProps extends Omit<ComponentProps<'div'>, 'children'> {
  * - Page padding 24px, 16px below 640px. Below 640px the sidebar becomes a drawer behind the menu button.
  * - Tables use the full width; forms and reading content cap at about 720px.
  * - Error pages keep the AppShell around them, so navigation still works.
- * - Words come in `labels` (navigation: the drawer's title, close: its X).
- * - Accessibility: The sidebar is an `aside` around a SideNav (`nav` named by `labels.main`), the app bar is the `header` (banner) and the page is `main` (to show AppShell inside a page that has its own `main`, wrap it in EmbeddedScreen); the current SideNavItem has `aria-current="page"`; below 640px the menu button (named by `labels.openNavigation`, `aria-expanded`) opens the sidebar as a modal drawer named by `labels.navigation` that traps focus, closes with Escape, its close button or a chosen link, and returns focus to the menu button; the menu icon is hidden from assistive tech.
+ * - Words come in `labels` (skipToContent, navigation: the drawer's title, close: its X).
+ * - Accessibility: The first Tab stop is a link, hidden until it has focus and named by `labels.skipToContent`, that moves focus past the navigation to the page (left out inside EmbeddedScreen), so a product adds none of its own. The sidebar is an `aside` around a SideNav (`nav` named by `labels.main`), the app bar is the `header` (banner) and the page is `main` (to show AppShell inside a page that has its own `main`, wrap it in EmbeddedScreen); the current SideNavItem has `aria-current="page"`; below 640px the menu button (named by `labels.openNavigation`, `aria-expanded`) opens the sidebar as a modal drawer named by `labels.navigation` that traps focus, closes with Escape, its close button or a chosen link, and returns focus to the menu button; the menu icon is hidden from assistive tech.
  */
 export function AppShell({ nav, appBar, labels, children, className, ...props }: AppShellProps) {
   const [drawerOpen, setDrawerOpen] = useState(false)
   const direction = useDirection()
+  const embedded = useEmbedded()
+  const mainId = useId()
+
+  function skipToContent(event: MouseEvent<HTMLAnchorElement>) {
+    const main = document.getElementById(mainId)
+    if (!main) return
+    // No hash in the URL: a hash router would read it as a route. Focusable only for the jump, so a click on the page does not focus it.
+    event.preventDefault()
+    main.tabIndex = -1
+    main.addEventListener('blur', () => main.removeAttribute('tabindex'), { once: true })
+    main.focus()
+  }
 
   function closeOnNavigate(event: MouseEvent<HTMLElement>) {
     if ((event.target as HTMLElement).closest('a')) setDrawerOpen(false)
@@ -49,14 +62,24 @@ export function AppShell({ nav, appBar, labels, children, className, ...props }:
   return (
     <ShellContext value>
       <Sheet open={drawerOpen} onOpenChange={setDrawerOpen}>
-      <div data-slot="app-shell" className={cn('@container h-dvh overflow-hidden bg-bg text-fg', className)} {...props}>
+      <div data-slot="app-shell" className={cn('@container relative h-dvh overflow-hidden bg-bg text-fg', className)} {...props}>
+        {!embedded && (
+          <a
+            href={`#${mainId}`}
+            data-slot="app-shell-skip"
+            onClick={skipToContent}
+            className={cn('sr-only rounded-md border-border bg-surface text-body font-medium text-fg no-underline shadow-lg focus:not-sr-only focus:absolute focus:start-3 focus:top-3 focus:z-50 focus:border focus:px-3 focus:py-2', focusRing)}
+          >
+            {labels?.skipToContent ?? 'Skip to content'}
+          </a>
+        )}
         <div className="grid h-full grid-cols-[220px_minmax(0,1fr)] @max-[640px]:grid-cols-1">
           <aside data-slot="app-shell-sidebar" className="flex min-h-0 flex-col overflow-y-auto overscroll-contain border-e border-border bg-surface @max-[640px]:hidden">
             {nav}
           </aside>
           <div className="flex min-h-0 min-w-0 flex-col">
             {appBar}
-            <MainLandmark data-slot="app-shell-main" className="@container min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain">
+            <MainLandmark id={mainId} data-slot="app-shell-main" className="@container min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain outline-hidden">
               {children}
             </MainLandmark>
           </div>

@@ -32,6 +32,7 @@ export interface DescriptionListProps extends ComponentProps<'dl'> {
  * Rules:
  * - Label and value pairs for a detail page, such as a customer's email, plan and phone, or an order's date, total and status.
  * - Pick 1 to 4 columns by how many pairs fit; the list collapses itself on narrow widths (inline: below 760px and 480px; stacked: below 686px, 480px and 290px).
+ * - A phone number or code goes in a `<bdi>`, so right-to-left keeps its order.
  * - Keep labels short nouns; the value is the data, not a sentence. Long values such as emails wrap.
  * - `layout="inline"` (default) puts the label left and the value right. `layout="stacked"` puts a small label above a large value, for key figures such as totals or readings; add `unit`, which follows the value in small text, joined to it so the two stay on one line wherever the figure fits.
  * - Key figures on a dashboard are stacked items in one Card, 2 to 6 of them; `columns={4}` when wide.

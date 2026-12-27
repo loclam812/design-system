@@ -27,7 +27,7 @@ export function SiteLayout() {
       <div className="site-backdrop flex min-h-screen flex-col overflow-x-clip">
         <a
           href="#main"
-          className="sr-only rounded-md bg-surface px-3 py-2 focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-50 focus:ring-2 focus:ring-ring focus:shadow-[0_0_0_7px_var(--glow)]"
+          className="sr-only rounded-md bg-surface focus:not-sr-only focus:px-3 focus:py-2 focus:fixed focus:start-4 focus:top-4 focus:z-50 focus:ring-2 focus:ring-ring focus:shadow-[0_0_0_7px_var(--glow)]"
         >
           Skip to content
         </a>

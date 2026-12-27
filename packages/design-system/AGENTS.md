@@ -697,6 +697,7 @@ Label and value pairs for detail pages, and the key figures of a dashboard with 
 
 - Label and value pairs for a detail page, such as a customer's email, plan and phone, or an order's date, total and status.
 - Pick 1 to 4 columns by how many pairs fit; the list collapses itself on narrow widths (inline: below 760px and 480px; stacked: below 686px, 480px and 290px).
+- A phone number or code goes in a `<bdi>`, so right-to-left keeps its order.
 - Keep labels short nouns; the value is the data, not a sentence. Long values such as emails wrap.
 - `layout="inline"` (default) puts the label left and the value right. `layout="stacked"` puts a small label above a large value, for key figures such as totals or readings; add `unit`, which follows the value in small text, joined to it so the two stay on one line wherever the figure fits.
 - Key figures on a dashboard are stacked items in one Card, 2 to 6 of them; `columns={4}` when wide.
@@ -992,8 +993,8 @@ The application frame: side navigation, app bar and a responsive drawer.
 - Page padding 24px, 16px below 640px. Below 640px the sidebar becomes a drawer behind the menu button.
 - Tables use the full width; forms and reading content cap at about 720px.
 - Error pages keep the AppShell around them, so navigation still works.
-- Words come in `labels` (navigation: the drawer's title, close: its X).
-- Accessibility: The sidebar is an `aside` around a SideNav (`nav` named by `labels.main`), the app bar is the `header` (banner) and the page is `main` (to show AppShell inside a page that has its own `main`, wrap it in EmbeddedScreen); the current SideNavItem has `aria-current="page"`; below 640px the menu button (named by `labels.openNavigation`, `aria-expanded`) opens the sidebar as a modal drawer named by `labels.navigation` that traps focus, closes with Escape, its close button or a chosen link, and returns focus to the menu button; the menu icon is hidden from assistive tech.
+- Words come in `labels` (skipToContent, navigation: the drawer's title, close: its X).
+- Accessibility: The first Tab stop is a link, hidden until it has focus and named by `labels.skipToContent`, that moves focus past the navigation to the page (left out inside EmbeddedScreen), so a product adds none of its own. The sidebar is an `aside` around a SideNav (`nav` named by `labels.main`), the app bar is the `header` (banner) and the page is `main` (to show AppShell inside a page that has its own `main`, wrap it in EmbeddedScreen); the current SideNavItem has `aria-current="page"`; below 640px the menu button (named by `labels.openNavigation`, `aria-expanded`) opens the sidebar as a modal drawer named by `labels.navigation` that traps focus, closes with Escape, its close button or a chosen link, and returns focus to the menu button; the menu icon is hidden from assistive tech.
 - **SideNav**: Words come in `labels` (main).
 - **SideNavItem**: One item per main section, with an icon. The item of the current section is `active`.
 - **SideNavItem**: Pass `asChild` with the router's link so navigation stays client-side.

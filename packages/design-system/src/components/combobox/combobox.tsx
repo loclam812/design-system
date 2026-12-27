@@ -3,6 +3,7 @@ import { Check, ChevronDown } from 'lucide-react'
 import { type ComponentProps, useRef, useState } from 'react'
 import { blockWhile } from '../../lib/block-while.js'
 import { cn } from '../../lib/cn.js'
+import { touchTextClasses } from '../input/control-classes.js'
 import { Spinner } from '../spinner/spinner.js'
 import { focusRing } from '../../lib/focus.js'
 import { syncActiveOption } from '../../lib/sync-active-option.js'
@@ -94,7 +95,7 @@ export function Combobox({
         <Command ref={syncActiveOption} label={searchLabel ?? searchPlaceholder} defaultValue={current} filter={scoreKeywords}>
           <Command.Input
             placeholder={searchPlaceholder}
-            className={cn('mb-1 h-control-sm w-full rounded-sm border border-border-strong bg-surface px-2 text-body placeholder:text-fg-muted', focusRing)}
+            className={cn('mb-1 h-control-sm w-full rounded-sm border border-border-strong bg-surface px-2 text-body placeholder:text-fg-muted', touchTextClasses, focusRing)}
           />
           <Command.List className="max-h-60 overflow-y-auto">
             {groups.map((group) => (

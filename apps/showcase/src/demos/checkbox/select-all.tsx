@@ -17,7 +17,7 @@ export default function SelectAll() {
         <Checkbox
           key={day}
           label={day}
-          className="ml-6"
+          className="ms-6"
           checked={selected.includes(day)}
           onCheckedChange={(next) => setSelected(next ? [...selected, day] : selected.filter((d) => d !== day))}
         />

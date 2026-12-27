@@ -1,7 +1,6 @@
 import { act, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
-import { DirectionProvider } from '../../lib/direction.js'
 import { SegmentedControl, SegmentedControlItem, ToggleGroup, ToggleGroupItem } from './segmented-control.js'
 
 describe('SegmentedControl', () => {
@@ -29,24 +28,6 @@ describe('SegmentedControl', () => {
     await userEvent.click(screen.getByRole('radio', { name: 'Day' }))
     expect(onValueChange).toHaveBeenCalledWith('day')
     expect(screen.getByRole('radio', { name: 'Day' })).toBeChecked()
-  })
-})
-
-describe('SegmentedControl in right-to-left', () => {
-  it('anchors the thumb to the left edge, because it is moved by offsetLeft', () => {
-    render(
-      <DirectionProvider dir="rtl">
-        <div dir="rtl">
-          <SegmentedControl aria-label="View" defaultValue="day">
-            <SegmentedControlItem value="day">Day</SegmentedControlItem>
-            <SegmentedControlItem value="week">Week</SegmentedControlItem>
-          </SegmentedControl>
-        </div>
-      </DirectionProvider>,
-    )
-    const thumb = document.querySelector('[data-slot=segmented-control-thumb]')
-    expect(thumb).toHaveClass('left-0')
-    expect(thumb).not.toHaveClass('start-0')
   })
 })
 
@@ -160,9 +141,9 @@ describe('SegmentedControl sliding thumb', () => {
       </SegmentedControl>,
     )
     const thumb = container.querySelector('[data-slot=segmented-control-thumb]')!
-    expect(thumb.className).not.toContain('transition-[transform,width,height]')
+    expect(thumb.className).not.toContain('transition-[inset-inline-start,top,width,height]')
     await act(() => new Promise((resolve) => requestAnimationFrame(() => resolve(undefined))))
-    expect(thumb.className).toContain('transition-[transform,width,height]')
+    expect(thumb.className).toContain('transition-[inset-inline-start,top,width,height]')
     vi.restoreAllMocks()
   })
 })

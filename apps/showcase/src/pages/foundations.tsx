@@ -75,7 +75,7 @@ function Swatch({ token, version, onCopied }: { token: string; version: string; 
       <button
         type="button"
         onClick={copy}
-        className={`group -m-1 grid w-[calc(100%+0.5rem)] cursor-pointer gap-1.5 rounded-md p-1 text-left ${focusRing}`}
+        className={`group -m-1 grid w-[calc(100%+0.5rem)] cursor-pointer gap-1.5 rounded-md p-1 text-start ${focusRing}`}
       >
         <span
           ref={sample}
@@ -137,7 +137,7 @@ function TypeSection() {
           <div key={step.name} className="grid items-baseline gap-1 px-5 py-4 sm:grid-cols-[7rem_1fr_9rem] sm:gap-6">
             <code className="text-caption text-fg-muted">{step.name}</code>
             <p className={step.cls}>{step.sample}</p>
-            <span className="text-caption text-fg-muted sm:text-right">{step.spec}</span>
+            <span className="text-caption text-fg-muted sm:text-end">{step.spec}</span>
           </div>
         ))}
       </div>
@@ -242,8 +242,8 @@ function ContrastSection() {
             <TableRow>
               <TableHead>Pair</TableHead>
               <TableHead>Used for</TableHead>
-              <TableHead className="text-right">Ratio</TableHead>
-              <TableHead className="text-right">Minimum</TableHead>
+              <TableHead className="text-end">Ratio</TableHead>
+              <TableHead className="text-end">Minimum</TableHead>
               <TableHead>Result</TableHead>
             </TableRow>
           </TableHeader>
@@ -252,8 +252,8 @@ function ContrastSection() {
               <TableRow key={row.pair + row.min}>
                 <TableCell><code className="text-small">{row.pair}</code></TableCell>
                 <TableCell className="text-fg-muted">{row.use}</TableCell>
-                <TableCell className="text-right tabular-nums">{row.ratio.toFixed(2)}:1</TableCell>
-                <TableCell className="text-right tabular-nums">{row.min}:1</TableCell>
+                <TableCell className="text-end tabular-nums">{row.ratio.toFixed(2)}:1</TableCell>
+                <TableCell className="text-end tabular-nums">{row.min}:1</TableCell>
                 <TableCell><Badge variant={row.pass ? 'success' : 'danger'}>{row.pass ? 'Pass' : 'Fail'}</Badge></TableCell>
               </TableRow>
             ))}

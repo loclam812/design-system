@@ -170,7 +170,7 @@ export function TeamExample() {
                 <TableCell>
                   <Badge variant={m.status === 'Active' ? 'success' : 'warning'}>{m.status}</Badge>
                 </TableCell>
-                <TableCell className="text-right">
+                <TableCell className="text-end">
                   {m.role === 'Admin' ? (
                     <span className="text-small text-fg-muted">Practice owner</span>
                   ) : (

@@ -5,6 +5,23 @@ code and a patch (0.4.0 to 0.4.1) does not. Every entry under "Breaking" says wh
 
 A change to `theme.css` can move screens that do not use a component, so it is listed too.
 
+## 0.9.3
+
+Right-to-left, and controls inside a tooltip.
+
+### Fixed
+
+- `SegmentedControl`: the thumb stays under the chosen item when the page changes direction while it is open. It stayed on
+  the side it was measured on, under another item. It is placed with `inset-inline-start` and `top` now, not `transform`,
+  which a snapshot test will show.
+- A control inside `<TooltipTrigger asChild>` keeps its own `data-state`. The tooltip's state replaced it, so a `Switch`, a
+  `Checkbox`, a `RadioGroupItem`, a tab or a chosen item of `SegmentedControl` or `ToggleGroup` lost its chosen look. A
+  style of yours that reads the tooltip's `data-state` on the child no longer matches.
+- `OtpInput` in right-to-left keeps its boxes left to right, as a code is read in every language, at the start of the line.
+  The boxes ran the other way, so 246810 read as 018642. → moves to the next box in both directions.
+- `AvatarGroup` ("+2"), the `NotificationCenter` count ("9+") and the `meta` of a `FileItem` ("1.2 MB") keep their order in
+  right-to-left.
+
 ## 0.9.2
 
 What controls look like under the pointer. Nothing changes at rest.

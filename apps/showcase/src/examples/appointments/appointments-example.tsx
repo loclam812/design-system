@@ -201,7 +201,7 @@ export function AppointmentsExample({ state = 'ready' }: { state?: string }) {
                   )
                 : visible.map((row) => (
                 <TableRow key={row.id}>
-                  <TableCell numeric className="text-left">{row.time}</TableCell>
+                  <TableCell numeric className="text-start">{row.time}</TableCell>
                   <TableCell>
                     <span className="font-medium">{row.patient}</span>
                     <span className="block text-caption text-fg-muted">{row.id} · {row.room}</span>
@@ -211,7 +211,7 @@ export function AppointmentsExample({ state = 'ready' }: { state?: string }) {
                   <TableCell>
                     <Badge variant={statusVariant[row.status]}>{row.status}</Badge>
                   </TableCell>
-                  <TableCell className="w-12 text-right">
+                  <TableCell className="w-12 text-end">
                     {(canCheckIn(row) || canCancel(row)) && (
                       <DropdownMenu>
                         <DropdownMenuTrigger asChild>

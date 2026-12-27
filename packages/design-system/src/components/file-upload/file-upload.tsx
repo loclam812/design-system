@@ -231,7 +231,7 @@ export function FileItem({ name, state, progress = 0, meta, error, onCancel, onR
         <div className="flex justify-between gap-2 text-body">
           <span className="truncate font-medium">{name}</span>
           {state !== 'uploading' && <span className="sr-only">{' '}{state === 'done' ? (labels?.done ?? 'Done') : (labels?.failed ?? 'Failed')}</span>}
-          {meta && <span className="whitespace-nowrap text-caption tabular-nums text-fg-muted">{meta}</span>}
+          {meta && <span className="whitespace-nowrap text-caption tabular-nums text-fg-muted"><bdi>{meta}</bdi></span>}
         </div>
         {state === 'uploading' && <Progress aria-label={labels?.uploading?.(name) ?? `Uploading ${name}`} value={progress} />}
         {state === 'error' && error && <span className="text-caption text-danger-soft-fg">{error}</span>}

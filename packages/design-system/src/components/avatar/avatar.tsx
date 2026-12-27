@@ -99,7 +99,7 @@ export function AvatarGroup({
       {items.slice(0, shown)}
       {extra > 0 && (
         <span className={cn(avatarVariants({ size }), 'inline-grid place-items-center bg-surface-3 text-fg')}>
-          <span aria-hidden="true">+{extra}</span>
+          <span dir="ltr" aria-hidden="true">+{extra}</span>
           <span className="sr-only">{labels?.more?.(extra) ?? `${extra} more`}</span>
         </span>
       )}

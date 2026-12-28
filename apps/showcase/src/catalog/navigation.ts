@@ -4,6 +4,38 @@ import type { CatalogEntry } from './types'
 
 export const navigationEntries: CatalogEntry[] = [
   {
+    slug: 'bottom-nav',
+    name: 'BottomNav',
+    group: 'Navigation',
+    summary: 'The main destinations in a bar at the bottom of a phone.',
+    exports: ['BottomNav', 'BottomNavItem', 'BottomNavMore'],
+    ruleKeys: ['BottomNav', 'BottomNavItem', 'BottomNavMore'],
+    Thumbnail: T.BottomNavThumb,
+    demos: demosOf('bottom-nav', [
+      ['today', 'Today on a phone, at 390px', { frame: true }],
+      ['german', 'German at 320px: a long label takes two lines', { frame: true }],
+      ['more', 'Six destinations: four and More', { frame: true }],
+      ['booking', 'A booking form with its action bar above the bar', { frame: true }],
+      ['low', 'Lower than 400px: the menu button again', { frame: true }],
+      ['destinations', 'Destinations loading and failed', { frame: true }],
+    ]),
+  },
+  {
+    slug: 'top-nav',
+    name: 'TopNav',
+    group: 'Navigation',
+    summary: 'The main destinations in the app bar, for a product without a sidebar.',
+    exports: ['TopNav', 'TopNavItem'],
+    ruleKeys: ['TopNav', 'TopNavItem'],
+    Thumbnail: T.TopNavThumb,
+    demos: demosOf('top-nav', [
+      ['today', 'Today without a sidebar, in English and German', { frame: true }],
+      ['phone', 'The same screen at 320px', { frame: true }],
+      ['destinations', 'Destinations loading and failed', { frame: true }],
+      ['long-labels', 'Six German labels: the row scrolls', { frame: true }],
+    ]),
+  },
+  {
     slug: 'tabs',
     name: 'Tabs',
     group: 'Navigation',

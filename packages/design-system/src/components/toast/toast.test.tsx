@@ -68,3 +68,16 @@ describe('Toaster', () => {
     expect(screen.getByRole('region', { name: /notifications/i }).contains(document.activeElement)).toBe(true)
   })
 })
+
+describe('Toaster above a BottomNav', () => {
+  it('rises by the height of the bar, unless the product sets its own offset', async () => {
+    const { rerender } = render(<Toaster />)
+    act(() => { toast('Above the bar') })
+    await screen.findByText('Above the bar')
+    const style = () => document.querySelector<HTMLElement>('[data-sonner-toaster]')!.style
+    expect(style().getPropertyValue('--offset-bottom')).toBe('calc(24px + var(--bottom-nav-height, 0px))')
+    expect(style().getPropertyValue('--mobile-offset-bottom')).toBe('calc(16px + var(--bottom-nav-height, 0px))')
+    rerender(<Toaster offset={32} />)
+    expect(style().getPropertyValue('--offset-bottom')).toBe('32px')
+  })
+})

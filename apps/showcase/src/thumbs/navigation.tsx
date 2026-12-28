@@ -1,6 +1,5 @@
-import {
-  Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbPage, Link, NotificationCenter, Pagination, Tabs, TabsContent, TabsList, TabsTrigger,
-} from 'baseplate-ui'
+import { BottomNav, BottomNavItem, Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbPage, Link, NotificationCenter, Pagination, Tabs, TabsContent, TabsList, TabsTrigger, TopNav, TopNavItem } from 'baseplate-ui'
+import { CalendarDays, LayoutDashboard, Users } from 'lucide-react'
 
 export function TabsThumb() {
   return (
@@ -44,6 +43,30 @@ export function LinkThumb() {
     <div className="grid w-60 gap-2 text-body">
       <p>Read the <Link asChild inline><span>refund policy</span></Link> first.</p>
       <Link asChild><span>Open the orders</span></Link>
+    </div>
+  )
+}
+
+export function TopNavThumb() {
+  return (
+    <div className="flex h-14 w-64 rounded-md border border-border bg-surface px-3">
+      <TopNav aria-label="Thumbnail">
+        <TopNavItem asChild><span>Today</span></TopNavItem>
+        <TopNavItem asChild active><span>Patients</span></TopNavItem>
+        <TopNavItem asChild><span>Team</span></TopNavItem>
+      </TopNav>
+    </div>
+  )
+}
+
+export function BottomNavThumb() {
+  return (
+    <div className="w-64 overflow-hidden rounded-md border border-border">
+      <BottomNav aria-label="Thumbnail">
+        <BottomNavItem asChild active icon={<LayoutDashboard />}><span>Today</span></BottomNavItem>
+        <BottomNavItem asChild icon={<Users />}><span>Patients</span></BottomNavItem>
+        <BottomNavItem asChild icon={<CalendarDays />}><span>Team</span></BottomNavItem>
+      </BottomNav>
     </div>
   )
 }

@@ -5,6 +5,50 @@ code and a patch (0.4.0 to 0.4.1) does not. Every entry under "Breaking" says wh
 
 A change to `theme.css` can move screens that do not use a component, so it is listed too.
 
+## 0.11.0
+
+Four new pieces: a picture that stands for a clip, a labelled measurement, and main navigation at the top of the page and
+at the bottom of a phone. Their decisions are in the `design-graph.md` beside each one.
+
+### Added
+
+- `MediaThumbnail`: a still picture for a video or an image, with its shape kept (16:9, 9:16, square, 4:3), a play mark
+  and a short length on a plate, and an optional title. It opens the media as a link or a button, or is a plain picture
+  inside a row that is the link. It has states for a picture that is loading, failed or missing, and for media that is
+  still being made, could not be made or was removed.
+- `Meter`: a label, the value as a percentage and an optional amount ("33 of 64") over a bar, with the `meter` role. It
+  is for a share of a known whole, where `Progress` is for a task that runs. Good or bad news is an icon and words, an
+  unknown value a dash with the reason. Stack them to compare.
+- `TopNav` and `TopNavItem`: the main sections as a row in `AppBar`, for a product without a sidebar. `AppShell` takes
+  `sidebar={false}`, and `AppBar` a `brand` and the `nav` row. Below the width in `topNavFrom` (768, 1024 or 1280px,
+  1024 by default) the row becomes the menu button and the drawer.
+- `BottomNav`, `BottomNavItem` and `BottomNavMore`: three to five sections as a bar under the page, in `AppShell`'s
+  `bottomNav`, below 640px in place of the menu button. From six sections, show four and More, which opens the drawer. In
+  a container lower than 400px the menu button comes back.
+- `SideNavItem`, `TopNavItem` and `BottomNavItem` take a `count` for work that waits in a section, named through `labels`.
+- `List` takes `loadingThumbnail`, so its loading rows have the shape of rows with a picture.
+
+### Changed
+
+- `AppShell`:
+  - closes its drawer when the container becomes wide enough for the sidebar or the row, and puts focus on the current
+    destination;
+  - puts focus on the menu button when it narrows while focus is in the sidebar. Focus was lost before.
+  - with `nav={null}`, or no `nav`, shows no menu button and no empty sidebar: the page takes the full width;
+  - pads the top and side safe areas of a phone when the page uses `viewport-fit=cover`.
+- `Toaster` rises above a `BottomNav`.
+- For a snapshot test: `data-slot="list-leading"` on the leading part of a `List` row.
+
+### Fixed
+
+- `List`: a row that stops being a link, or loses its ⋯ menu, while it has focus keeps the focus. It went to the page
+  before.
+- `AppShell`: in forced colors the page no longer has an outline while it does not have focus.
+
+### Documentation
+
+- `AGENTS.md`: rules for the four pieces. The `BarChart` rule about parts of a whole points to `Meter`.
+
 ## 0.10.0
 
 A way past the navigation for keyboard users, and Safari. The look of every component is now checked in WebKit, the engine

@@ -31,6 +31,8 @@ export {
 } from './components/filter-bar/filter-bar.js'
 export { Link, type LinkProps } from './components/link/link.js'
 export { List, ListItem, type ListItemProps, type ListProps } from './components/list/list.js'
+export { MediaThumbnail, type MediaThumbnailLabels, type MediaThumbnailProps } from './components/media-thumbnail/media-thumbnail.js'
+export { Meter, type MeterLabels, type MeterProps } from './components/meter/meter.js'
 export { MultiSelect, type MultiSelectOption, type MultiSelectProps, type MultiSelectLabels } from './components/multi-select/multi-select.js'
 export { DatePicker, type DatePickerProps } from './components/date-picker/date-picker.js'
 export { toLocalDateString } from './components/date-picker/local-date.js'
@@ -185,7 +187,10 @@ export {
   type SideNavLabels,
   type SideNavProps,
   type AppBarLabels,
+  type TopNavFrom,
 } from './components/app-shell/app-shell.js'
+export { BottomNav, BottomNavItem, BottomNavMore, type BottomNavItemProps, type BottomNavLabels, type BottomNavMoreProps, type BottomNavProps } from './components/bottom-nav/bottom-nav.js'
+export { TopNav, TopNavItem, type TopNavItemProps, type TopNavLabels, type TopNavProps } from './components/top-nav/top-nav.js'
 export { ActionBar, FormSection, type ActionBarProps, type FormSectionProps, type ActionBarLabels } from './components/form-section/form-section.js'
 export { Page, PageHeader, PageHeaderMeta, type PageProps, type PageHeaderProps, type SecondaryAction, type PageHeaderLabels } from './components/page/page.js'
 export {

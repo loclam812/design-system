@@ -36,7 +36,16 @@ for (const { tenant, mode } of themes) {
         async ({ disabledRules, exclude }) => {
           const axe = (window as unknown as { axe: { run: (context: unknown, options: unknown) => Promise<{ violations: { id: string; nodes: { target: string[]; failureSummary?: string }[] }[] }> } }).axe
           const result = await axe.run({ exclude: exclude.map((selector) => [selector]) }, { rules: Object.fromEntries(disabledRules.map((id) => [id, { enabled: false }])) })
-          return result.violations.flatMap((violation) => violation.nodes.map((node) => `${violation.id}: ${node.target.join(' ')} — ${node.failureSummary?.split('\n')[1]?.trim() ?? ''}`))
+          // A media thumbnail shows a short length ("26 s") and is named with the spoken one ("26 seconds"), so label-in-name
+          // is held to its title and to the first number of its length.
+          const spoken = (selector: string) => {
+            const target = document.querySelector(selector)
+            const title = target?.querySelector('[data-slot=media-thumbnail-title]')?.textContent ?? ''
+            const length = target?.querySelector('[data-slot=media-thumbnail-plate]')?.textContent?.match(/\d+/)?.[0] ?? ''
+            const label = target?.getAttribute('aria-label') ?? ''
+            return target?.matches('[data-slot=media-thumbnail-target]') && label.includes(title) && label.includes(length)
+          }
+          return result.violations.flatMap((violation) => violation.nodes.filter((node) => violation.id !== 'label-content-name-mismatch' || !spoken(node.target.join(' '))).map((node) => `${violation.id}: ${node.target.join(' ')} — ${node.failureSummary?.split('\n')[1]?.trim() ?? ''}`))
         },
         { disabledRules, exclude },
       )

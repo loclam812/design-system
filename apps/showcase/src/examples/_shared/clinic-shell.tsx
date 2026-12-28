@@ -1,5 +1,5 @@
 import {
-  AppBar, AppShell, Avatar, AvatarFallback, Button, CommandGroup, CommandItem, CommandPalette, CommandPaletteTrigger, NotificationCenter, type NotificationItem, SideNav,
+  AppBar, AppShell, Avatar, AvatarFallback, BottomNav, BottomNavItem, BottomNavMore, Button, CommandGroup, CommandItem, CommandPalette, CommandPaletteTrigger, NotificationCenter, type NotificationItem, SideNav,
   SideNavFooter, SideNavItem, SideNavLabel, toast,
 } from 'baseplate-ui'
 import { CalendarDays, CalendarPlus, CircleHelp, FlaskConical, LayoutDashboard, Settings, UserCog, UserPlus, Users } from 'lucide-react'
@@ -17,6 +17,9 @@ const items = [
   { id: 'team', label: 'Team', icon: UserCog },
   { id: 'settings', label: 'Settings', icon: Settings },
 ] as const
+
+// The bar has room for four and More, and for one word each.
+const barLabels = ['Today', 'Dates', 'Patients', 'Labs']
 
 const recentPatients = ['Ana Weber', 'Jonas Keller', 'Mira Schulz']
 
@@ -72,7 +75,21 @@ export function ClinicShell({ active, children }: { active: ClinicSection; child
     />
   )
   return (
-    <AppShell className="h-full" nav={nav} appBar={appBar}>
+    <AppShell
+      className="h-full"
+      nav={nav}
+      appBar={appBar}
+      bottomNav={
+        <BottomNav>
+          {items.slice(0, barLabels.length).map(({ id, icon: Icon }, index) => (
+            <BottomNavItem key={id} icon={<Icon />} href={`#${id}`} active={id === active} onClick={(event) => event.preventDefault()}>
+              {barLabels[index]}
+            </BottomNavItem>
+          ))}
+          <BottomNavMore current={items.slice(barLabels.length).find(({ id }) => id === active)?.label} />
+        </BottomNav>
+      }
+    >
       {children}
       <CommandPalette open={searching} onOpenChange={setSearching} onQueryChange={setQuery} shortcut={!inPreview} placeholder="Search pages, patients and actions">
         <CommandGroup heading={query ? 'Patients' : 'Recent'}>

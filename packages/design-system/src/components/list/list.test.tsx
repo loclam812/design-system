@@ -1,8 +1,9 @@
 import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { type ComponentProps, createRef, type MouseEvent, useEffect, useState } from 'react'
+import { type ComponentProps, createRef, type MouseEvent, type ReactNode, useEffect, useState } from 'react'
 import { DropdownMenuItem } from '../dropdown-menu/dropdown-menu.js'
 import { List, ListItem } from './list.js'
+import { MediaThumbnail } from '../media-thumbnail/media-thumbnail.js'
 import { DirectionProvider } from '../../lib/direction.js'
 
 const apps = ['Slack', 'Google Drive', 'Stripe']
@@ -495,5 +496,114 @@ describe('List with a ref from its parent', () => {
     await user.keyboard('{ArrowDown}')
     expect(screen.getAllByRole('link')[1]).toHaveFocus()
     if (ref) expect(ref.current).toHaveAttribute('data-slot', 'list')
+  })
+})
+
+describe('List with thumbnails', () => {
+  const thumb = <MediaThumbnail src="a.jpg" play text="26 s" />
+
+  it('leaves the thumbnail’s mark out of the size and colour it gives leading icons', () => {
+    render(<List aria-label="Clips"><ListItem id="a" title="Cleaning" leading={thumb} /></List>)
+    const leading = document.querySelector('[data-slot=list-leading]')
+    expect(leading).toHaveClass('[&_svg:not([data-slot=media-thumbnail]_svg)]:size-4', '[&_svg:not([data-slot=media-thumbnail]_svg)]:text-fg-muted')
+    expect(leading).not.toHaveClass('[&_svg]:size-4')
+  })
+
+  it.each([['16/9', 'aspect-video'], ['1/1', 'aspect-square']] as const)('draws loading rows like %s thumbnails', (shape, shapeClass) => {
+    render(<List aria-label="Clips" loading loadingThumbnail={shape}>{null}</List>)
+    const first = document.querySelector('[data-slot=skeleton]')
+    expect(first).toHaveClass('w-16', shapeClass)
+    expect(first).not.toHaveClass('rounded-full')
+  })
+
+  it('keeps the round loading mark without loadingThumbnail', () => {
+    render(<List aria-label="Apps" loading>{null}</List>)
+    expect(document.querySelector('[data-slot=skeleton]')).toHaveClass('size-7', 'rounded-full')
+  })
+
+  type Row = { link?: boolean; menu?: boolean; leading?: ReactNode }
+  const rows = ({ link = true, menu = false, leading = thumb }: Row) => (
+    <List aria-label="Clips">
+      <ListItem id="a" title="First" href="#a" leading={thumb} />
+      <ListItem
+        id="b"
+        title="Second"
+        leading={leading}
+        href={link ? '#b' : undefined}
+        actionsLabel="Actions for Second"
+        actions={menu ? <DropdownMenuItem>Retry</DropdownMenuItem> : undefined}
+      />
+    </List>
+  )
+  const second = () => document.querySelector('[data-item-id=b]') as HTMLElement
+
+  it('keeps focus on a row that loses its link', () => {
+    const { rerender } = render(rows({}))
+    screen.getByRole('link', { name: 'Second' }).focus()
+    rerender(rows({ link: false }))
+    expect(second()).toHaveFocus()
+  })
+
+  it('moves focus to the row when its ⋯ button leaves', () => {
+    const { rerender } = render(rows({ menu: true }))
+    screen.getByRole('button', { name: 'Actions for Second' }).focus()
+    rerender(rows({ menu: false }))
+    expect(screen.getByRole('link', { name: 'Second' })).toHaveFocus()
+  })
+
+  it('keeps focus on a row that loses its link from its own ⋯ menu', async () => {
+    const user = userEvent.setup()
+    function Remove() {
+      const [gone, setGone] = useState(false)
+      return (
+        <List aria-label="Clips">
+          <ListItem id="b" title="Second" leading={thumb} href={gone ? undefined : '#b'} actions={gone ? undefined : <DropdownMenuItem onSelect={() => setGone(true)}>Delete</DropdownMenuItem>} />
+        </List>
+      )
+    }
+    render(<Remove />)
+    await user.tab()
+    await user.keyboard('{ArrowRight}{Enter}')
+    await user.click(await screen.findByRole('menuitem', { name: 'Delete' }))
+    await act(() => new Promise((resolve) => setTimeout(resolve, 50)))
+    expect(second()).toHaveFocus()
+  })
+
+  function Retried() {
+    const [busy, setBusy] = useState(false)
+    return (
+      <>
+        <p>Page text</p>
+        <List aria-label="Clips">
+          <ListItem id="b" title="Second" leading={thumb} actionsLabel="Actions for Second" actions={busy ? undefined : <DropdownMenuItem onSelect={() => setBusy(true)}>Retry</DropdownMenuItem>} />
+        </List>
+      </>
+    )
+  }
+
+  it('keeps focus on a row whose ⋯ menu is the first thing a pointer touches', async () => {
+    const user = userEvent.setup()
+    render(<Retried />)
+    await user.click(screen.getByRole('button', { name: 'Actions for Second' }))
+    await user.click(await screen.findByRole('menuitem', { name: 'Retry' }))
+    await act(() => new Promise((resolve) => setTimeout(resolve, 50)))
+    expect(second()).toHaveFocus()
+  })
+
+  it('does not pull focus back to a row the person has left', async () => {
+    const user = userEvent.setup()
+    const { rerender } = render(rows({}))
+    screen.getByRole('link', { name: 'Second' }).focus()
+    await user.click(document.body)
+    expect(document.body).toHaveFocus()
+    rerender(rows({ link: false }))
+    expect(document.body).toHaveFocus()
+  })
+
+  it('keeps focus on a row with no thumbnail too', () => {
+    const { rerender } = render(rows({ leading: <svg /> }))
+    screen.getByRole('link', { name: 'Second' }).focus()
+    rerender(rows({ leading: <svg />, link: false }))
+    expect(second()).toHaveFocus()
   })
 })

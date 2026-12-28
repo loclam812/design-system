@@ -1,16 +1,16 @@
 import { AppBar, AppShell, BottomNav, BottomNavItem, Page, PageHeader, SideNav, SideNavItem } from 'baseplate-ui'
-import { CalendarDays, LayoutDashboard, Settings, Users } from 'lucide-react'
+import { Bell, CalendarDays, LayoutDashboard, Users } from 'lucide-react'
 import { type MouseEvent, useState } from 'react'
 
 const destinations = [
   { label: 'Heute', icon: LayoutDashboard },
   { label: 'Patienten', icon: Users, count: 4 },
   { label: 'Team', icon: CalendarDays },
-  { label: 'Einstellungen', icon: Settings },
+  { label: 'Benachrichtigungen', icon: Bell },
 ]
 const main = { main: 'Hauptnavigation' }
 
-// Every word the pieces speak is passed in the page's language; the longest label takes a second line.
+// Every word the pieces speak is passed in the page's language; the last label is too long for its cell in any font, so it takes a second line.
 export default function German() {
   const [page, setPage] = useState('Heute')
   const link = ({ label, count }: (typeof destinations)[number]) => ({

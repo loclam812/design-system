@@ -12,7 +12,7 @@ const css = readFileSync(new URL('../src/styles/theme.css', import.meta.url), 'u
 describe('auditTheme', () => {
   it('passes every pair for every tenant and mode in the current theme', () => {
     const rows = auditTheme(css)
-    expect(rows).toHaveLength(138)
+    expect(rows).toHaveLength(174)
     expect(rows.filter((row) => !row.pass)).toEqual([])
   })
 
@@ -28,6 +28,6 @@ describe('command line', () => {
     const link = join(mkdtempSync(join(tmpdir(), 'contrast-')), 'contrast.mjs')
     symlinkSync(fileURLToPath(new URL('./contrast.mjs', import.meta.url)), link)
     const output = execFileSync('node', [link, fileURLToPath(new URL('../src/styles/theme.css', import.meta.url))], { encoding: 'utf8' })
-    expect(output).toMatch(/^checked 138 pairs, 0 below the minimum/)
+    expect(output).toMatch(/^checked 174 pairs, 0 below the minimum/)
   })
 })

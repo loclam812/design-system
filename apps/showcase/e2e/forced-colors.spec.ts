@@ -1699,3 +1699,155 @@ test('a pressed day in the middle of a range keeps its soft fill', async ({ page
   await expect.poll(() => background(day)).toBe(rest)
   await page.keyboard.up('Space')
 })
+
+// HeatMap: every fill is gone, so a block that rises with the step carries the value.
+for (const scheme of ['light', 'dark'] as const) {
+  test.describe(`forced colors heat map, ${scheme} palette`, () => {
+    test.use({ contextOptions: { forcedColors: 'active', colorScheme: scheme } })
+
+    const map = (page: Page, title: RegExp) => page.locator('main [data-slot=chart]').filter({ has: page.getByRole('group', { name: title }) })
+
+    test('a block rises a fifth of the cell with each step, on a grey grid, with dot and line in the text colour', async ({ page }) => {
+      const colors = await open(page, '/components/chart')
+      const week = map(page, /^Appointments by day and hour/)
+      for (const step of [1, 2, 3, 4, 5]) {
+        for (const part of ['heat-cell', 'heat-swatch']) {
+          const block = week.locator(`[data-slot=${part}] > [data-step="${step}"]`).first()
+          expect(await background(block)).toBe(colors.CanvasText)
+          const share = await block.evaluate((element) => element.getBoundingClientRect().height / element.parentElement!.getBoundingClientRect().height)
+          expect(share, `${part} step ${step}`).toBeCloseTo(step / 5, 1)
+        }
+      }
+      const block = await boxInView(week.locator('[data-slot=heat-cell] > [data-step="5"]').first())
+      expect(distance(await pixel(page, block.x + block.width / 2, block.y + block.height / 2), await onCanvas(page, colors.CanvasText))).toBeLessThanOrEqual(12)
+      const cell = week.locator('[data-slot=heat-cell]').first()
+      expect(await css(cell, 'outline-color')).toBe(colors.GrayText)
+      expect(await css(cell, 'outline-style')).toBe('solid')
+      expect(await css(week.locator('[data-slot=heat-cell] circle').first(), 'fill')).toBe(colors.CanvasText)
+      expect(await css(map(page, /^Calls with gaps/).locator('[data-slot=heat-cell] line').first(), 'stroke')).toBe(colors.CanvasText)
+    })
+
+    test('no data keeps a Canvas patch under its line on a page in the other mode', async ({ page }) => {
+      await page.addInitScript((mode) => localStorage.setItem('ds-mode', mode), scheme === 'light' ? 'dark' : 'light')
+      const colors = await open(page, '/components/chart')
+      const mark = map(page, /^Calls with gaps/).locator('[data-slot=heat-cell] [data-slot=heat-mark]:has(line)').first()
+      expect(await background(mark)).toBe(colors.Canvas)
+      const box = await boxInView(mark)
+      expect(distance(await pixel(page, box.x + box.width * 0.2, box.y + box.height * 0.2), await onCanvas(page, colors.Canvas))).toBeLessThanOrEqual(12)
+    })
+
+    test('printed values stand alone, without blocks', async ({ page }) => {
+      await open(page, '/components/chart')
+      const values = map(page, /^Bookings by room/)
+      await expect(values.locator('[data-slot=heat-cell] [data-step]').first()).toBeHidden()
+      await expect(values.locator('[data-slot=heat-cell]').first()).toHaveText('12')
+    })
+
+    test('over a drawing the lines are grey and solid, the grid dotted and the blocks full', async ({ page }) => {
+      const colors = await open(page, '/components/chart')
+      const plan = map(page, /^Where people wait/)
+      expect(await css(plan.locator('[data-slot=heat-drawing] path').first(), 'stroke')).toBe(colors.GrayText)
+      expect(await css(plan.locator('[data-slot=heat-cell]').first(), 'outline-style')).toBe('dotted')
+      expect(await css(plan.locator('[data-slot=heat-cell] > [data-step]').first(), 'opacity')).toBe('1')
+    })
+
+    test('the cell being read has a Highlight edge', async ({ page }) => {
+      const colors = await open(page, '/components/chart')
+      const week = map(page, /^Appointments by day and hour/)
+      await focusByKeyboard(page, week.getByRole('group'))
+      expect(await css(week.locator('[data-slot=heat-active]'), 'border-top-color')).toBe(colors.Highlight)
+      // The reading starts on the highest cell, whose block is full: a Canvas line parts the edge from it.
+      expect(await css(week.locator('[data-slot=heat-active]'), 'outline-color')).toBe(colors.Canvas)
+      await expectOutline(week.getByRole('group'), colors.Highlight)
+    })
+  })
+}
+
+test.describe('slider marks in forced colors', () => {
+  for (const colorScheme of ['light', 'dark'] as const) {
+    test(`are drawn in CanvasText, grey when disabled, ${colorScheme}`, async ({ page }) => {
+      await page.emulateMedia({ forcedColors: 'active', colorScheme })
+      const colors = await open(page, '/components/slider')
+      const bar = page.locator('main [data-slot=slider]').filter({ has: page.getByRole('slider', { name: 'Position', exact: true }) })
+      const current = bar.locator('[data-slot=slider-mark][data-current]')
+      const other = bar.locator('[data-slot=slider-mark]:not([data-current])').last()
+      await boxInView(bar)
+      for (const mark of [current, other]) expect(await background(mark)).toBe(colors.CanvasText)
+      expect((await current.boundingBox())!.height).toBeGreaterThan((await other.boundingBox())!.height)
+      const box = (await other.boundingBox())!
+      expect(distance(await pixel(page, box.x + box.width / 2, box.y + box.height / 2), await onCanvas(page, colors.CanvasText))).toBeLessThanOrEqual(12)
+      await bar.evaluate((element) => element.setAttribute('data-disabled', ''))
+      expect(await background(other)).toBe(colors.GrayText)
+    })
+  }
+  test('keep a moment and an overlapping stretch apart from the playing stretch', async ({ page }) => {
+    await page.emulateMedia({ forcedColors: 'active' })
+    const colors = await open(page, '/components/slider')
+    const thumb = page.getByRole('slider', { name: 'Position', exact: true })
+    const bar = page.locator('main [data-slot=slider]').filter({ has: thumb })
+    // 3:20: the playing stretch holds the moment at 4:35.
+    for (const key of ['Shift+ArrowRight', 'Shift+ArrowRight']) await thumb.press(key)
+    await boxInView(bar)
+    const marks = bar.locator('[data-slot=slider-mark]')
+    const [other, playing, moment] = [(await marks.nth(0).boundingBox())!, (await marks.nth(1).boundingBox())!, (await marks.nth(5).boundingBox())!]
+    expect(playing.height).toBeGreaterThan(other.height)
+    expect(other.y + other.height).toBeLessThanOrEqual(playing.y - 1)
+    const [x, row] = [Math.round(moment.x), Math.floor(moment.y) + 2]
+    const [ink, ground] = [await onCanvas(page, colors.CanvasText), await onCanvas(page, colors.Canvas)]
+    expect(distance(await pixel(page, x - 4, row), ink)).toBeLessThanOrEqual(12)
+    expect(distance(await pixel(page, x, row), ground)).toBeLessThanOrEqual(12)
+    expect(distance(await pixel(page, x + 2, row), ink)).toBeLessThanOrEqual(12)
+  })
+  test('mirror with the slider in right-to-left', async ({ page }) => {
+    await page.emulateMedia({ forcedColors: 'active' })
+    await rightToLeft(page)
+    await open(page, '/components/slider')
+    const bar = page.locator('main [data-slot=slider]').filter({ has: page.getByRole('slider', { name: 'Position', exact: true }) })
+    // The first moment is 20 seconds in, so it sits near the right end.
+    const [frame, mark] = [(await bar.boundingBox())!, (await bar.locator('[data-slot=slider-mark]:not([data-current])').nth(2).boundingBox())!]
+    expect(mark.x).toBeGreaterThan(frame.x + frame.width * 0.9)
+  })
+})
+
+test('video player in forced colors', async ({ page }) => {
+  await page.emulateMedia({ forcedColors: 'active' })
+  await page.setViewportSize({ width: 1280, height: 800 })
+  const colors = await open(page, '/components/video-player')
+  const root = page.getByRole('group', { name: 'Setting up the reader', exact: true })
+  const row = root.getByRole('button', { name: /Pairing/ })
+  await row.click()
+  await expect(row).toHaveAttribute('aria-current', 'true')
+  await expect.poll(() => background(row, '::before')).toBe(colors.Highlight)
+  await expect.poll(() => css(row, 'width', '::before')).toBe('4px')
+  const slider = root.getByRole('slider', { name: 'Position' })
+  await slider.focus()
+  await slider.press('ArrowRight')
+  await expectOutline(root.locator('[data-slot=video-player-bubble]'), colors.CanvasText)
+  const waiting = page.getByRole('group', { name: 'Waiting', exact: true })
+  await page.getByRole('button', { name: 'Run out of data' }).click()
+  await expectOutline(waiting.locator('[data-slot=video-player-status][data-plate]'), colors.CanvasText)
+  await root.getByRole('button', { name: 'Full screen', exact: true }).click()
+  await root.getByRole('button', { name: 'Moments', exact: true }).click()
+  for (const part of ['bar', 'panel']) await expectOutline(root.locator(`[data-slot=video-player-${part}]`), colors.CanvasText)
+})
+
+test('the picture viewer in forced colors keeps its edges and its failed picture', async ({ page }) => {
+  await page.emulateMedia({ forcedColors: 'active' })
+  await page.setViewportSize({ width: 1280, height: 800 })
+  const colors = await open(page, '/components/lightbox')
+  await page.getByRole('button', { name: 'A file that does not load' }).click()
+  const root = page.getByRole('dialog')
+  const icon = root.locator('[data-slot=lightbox-message] svg')
+  await expect(icon).toBeVisible()
+  await expect.poll(() => css(icon, 'color')).toBe(colors.CanvasText)
+  await expect.poll(() => css(root.locator('[data-slot=lightbox-bar]'), 'border-bottom-color')).toBe(colors.CanvasText)
+  await expect.poll(() => css(root.locator('[data-slot=lightbox-bar]'), 'border-bottom-width')).toBe('1px')
+  await expect.poll(() => css(root.locator('[data-slot=lightbox-caption]'), 'border-top-width')).toBe('1px')
+  const ink = (name: string) => css(root.getByRole('button', { name }), 'color')
+  expect(await ink('Previous')).not.toBe(await ink('Next'))
+  await root.getByRole('button', { name: 'Close' }).click()
+  await page.getByRole('link', { name: /, 1 of 240$/ }).click()
+  const box = root.locator('[data-slot=lightbox-picture]')
+  await expect.poll(() => css(box, 'border-top-width')).toBe('1px')
+  await expect.poll(() => css(box, 'border-top-color')).toBe(colors.CanvasText)
+})

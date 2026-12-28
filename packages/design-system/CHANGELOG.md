@@ -5,6 +5,39 @@ code and a patch (0.4.0 to 0.4.1) does not. Every entry under "Breaking" says wh
 
 A change to `theme.css` can move screens that do not use a component, so it is listed too.
 
+## 0.12.0
+
+Three new pieces: a video player with named moments, a heat map, and a viewer for a set of pictures. Their decisions are
+in the `design-graph.md` of `video-player`, `heat-map` and `lightbox`.
+
+### Added
+
+- `VideoPlayer`: one video with the library's own controls under the picture: play, a seek bar with named moments and
+  stretches, sound, captions, speed and full screen, and a list of the moments beside or under the video. The product
+  brings the source, the poster, the markers and the captions, and a streaming library where the browser needs one.
+- `HeatMap`: a grid of cells in five steps of the brand hue, with a legend, the exact value on hover, focus and tap, a
+  table view, an optional line drawing under the cells, and two maps on one scale. New tokens `--heat-1` to `--heat-5`
+  and `--heat-3-fg`.
+- `Lightbox`: a set of pictures opened large over the page, with previous and next, a button for fitted or full size, a
+  caption, actions, and a `VideoPlayer` for a video among the pictures. A grid of pictures is a rule and a demo of
+  `MediaThumbnail`s, not a piece.
+- `Slider`: `marks` for moments and stretches over the rail, `keyStep` for an arrow step apart from the pointer's, and
+  `cancelOnEscape`.
+- `DropdownMenuContent` and `TooltipContent`: `container`, to open inside an element that is in full screen.
+- `Dialog`: `size="xl"` (960px), for a picture or a video beside a list.
+- `ChartLabels`: `more`, `allZero`, `missingCells` and `heatSummary`.
+
+### Fixed
+
+- `BarChart` and `LineChart`: on a touch screen the first tap read the last bar or point. It reads the tapped one now, and
+  the readout stays until a tap outside.
+- `Slider`: `aria-valuetext` reaches the thumb, so a screen reader speaks it. It sat on the root, where nothing read it.
+
+### Documentation
+
+- `DropdownMenu`: a radio item may be a setting that takes effect at once, such as a playback speed.
+- `MediaThumbnail`: its rule names `VideoPlayer` and `Lightbox` for what a thumbnail opens.
+
 ## 0.11.0
 
 Four new pieces: a picture that stands for a clip, a labelled measurement, and main navigation at the top of the page and

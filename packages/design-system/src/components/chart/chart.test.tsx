@@ -324,3 +324,34 @@ describe('chart review fixes', () => {
     expect(screen.getByRole('group', { name: /Orders/ }).querySelector('[aria-live=polite]')).toBeEmptyDOMElement()
   })
 })
+
+describe('a finger tap', () => {
+  // The order a browser sends for a tap: the pointer leaves before the tap gives focus.
+  function tap(plot: Element, on: Element) {
+    const touch = { pointerType: 'touch' }
+    fireEvent.pointerEnter(on, touch)
+    fireEvent.pointerDown(on, touch)
+    fireEvent.pointerUp(on, touch)
+    fireEvent.pointerLeave(plot, touch)
+    fireEvent.focus(plot)
+  }
+
+  it('reads the tapped bar, not the last one, until a tap outside', () => {
+    render(<BarChart title="Orders" data={[{ label: 'Paid', value: 41 }, { label: 'Refunded', value: 5 }]} />)
+    const plot = screen.getByRole('group', { name: /Orders/ })
+    const first = document.querySelector('[data-slot=bar-row]')!
+    tap(plot, first)
+    expect(screen.getByRole('tooltip')).toHaveTextContent('Paid41')
+    tap(plot, first)
+    expect(screen.getByRole('tooltip')).toHaveTextContent('Paid41')
+    fireEvent.pointerDown(document.body, { pointerType: 'touch' })
+    expect(screen.queryByRole('tooltip')).toBeNull()
+  })
+
+  it('reads the tapped point of a line, not the last one', () => {
+    render(<LineChart title="Visits" labels={['Mon', 'Tue', 'Wed']} series={[{ name: 'Web', values: [1, 2, 3] }]} />)
+    const plot = screen.getByRole('group', { name: /Visits/ })
+    tap(plot, plot)
+    expect(screen.getByRole('tooltip')).toHaveTextContent('MonWeb1')
+  })
+})

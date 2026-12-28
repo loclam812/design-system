@@ -42,6 +42,13 @@
   --info: oklch(0.55 0.15 240);
   --info-soft: oklch(0.95 0.03 240);
   --info-soft-fg: oklch(0.42 0.12 245);
+  /* Heat map steps, low to high, in the brand hue: lightness alone gives the order. Step 3 takes its own text colour. */
+  --heat-1: oklch(0.9 calc(var(--brand-c) * 0.25) var(--brand-h));
+  --heat-2: oklch(0.81 calc(var(--brand-c) * 0.5) var(--brand-h));
+  --heat-3: oklch(0.71 calc(var(--brand-c) * 0.75) var(--brand-h));
+  --heat-4: oklch(0.54 calc(var(--brand-c) * 1) var(--brand-h));
+  --heat-5: oklch(0.42 calc(var(--brand-c) * 1) var(--brand-h));
+  --heat-3-fg: var(--fg);
   /* Chart series, in this order; tested for colour blindness against the surface (dataviz validator). */
   --chart-1: #257de0;
   --chart-2: #f47230;
@@ -104,6 +111,13 @@
     --info: oklch(0.72 0.13 240);
     --info-soft: oklch(0.3 0.06 245);
     --info-soft-fg: oklch(0.86 0.08 240);
+    /* Heat map steps, low to high, in the brand hue: lightness alone gives the order. Step 3 takes its own text colour. */
+    --heat-1: oklch(0.34 calc(var(--brand-c) * 0.35) var(--brand-h));
+    --heat-2: oklch(0.45 calc(var(--brand-c) * 0.6) var(--brand-h));
+    --heat-3: oklch(0.62 calc(var(--brand-c) * 0.85) var(--brand-h));
+    --heat-4: oklch(0.74 calc(var(--brand-c) * 0.85) var(--brand-h));
+    --heat-5: oklch(0.86 calc(var(--brand-c) * 0.6) var(--brand-h));
+    --heat-3-fg: var(--primary-fg);
     --chart-1: #338ced;
     --chart-2: #e76624;
     --chart-3: #00a888;
@@ -154,6 +168,13 @@
   --info: oklch(0.72 0.13 240);
   --info-soft: oklch(0.3 0.06 245);
   --info-soft-fg: oklch(0.86 0.08 240);
+  /* Heat map steps, low to high, in the brand hue: lightness alone gives the order. Step 3 takes its own text colour. */
+  --heat-1: oklch(0.34 calc(var(--brand-c) * 0.35) var(--brand-h));
+  --heat-2: oklch(0.45 calc(var(--brand-c) * 0.6) var(--brand-h));
+  --heat-3: oklch(0.62 calc(var(--brand-c) * 0.85) var(--brand-h));
+  --heat-4: oklch(0.74 calc(var(--brand-c) * 0.85) var(--brand-h));
+  --heat-5: oklch(0.86 calc(var(--brand-c) * 0.6) var(--brand-h));
+  --heat-3-fg: var(--primary-fg);
   --chart-1: #338ced;
   --chart-2: #e76624;
   --chart-3: #00a888;
@@ -207,6 +228,12 @@
   --color-info: var(--info);
   --color-info-soft: var(--info-soft);
   --color-info-soft-fg: var(--info-soft-fg);
+  --color-heat-1: var(--heat-1);
+  --color-heat-2: var(--heat-2);
+  --color-heat-3: var(--heat-3);
+  --color-heat-4: var(--heat-4);
+  --color-heat-5: var(--heat-5);
+  --color-heat-3-fg: var(--heat-3-fg);
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
   --color-chart-3: var(--chart-3);
@@ -379,6 +406,7 @@
     [data-slot="side-nav-item"][aria-current="page"],
     [data-slot="split-list-item"][aria-current="page"],
     [data-slot="list-row"][data-current],
+    [data-slot="video-player-moment"][aria-current],
     [data-slot="table-row"][data-state="selected"]
   ) {
     background-color: transparent;
@@ -388,7 +416,8 @@
     [data-slot="tree-item"][aria-selected="true"],
     [data-slot="side-nav-item"][aria-current="page"],
     [data-slot="split-list-item"][aria-current="page"],
-    [data-slot="list-row"][data-current]
+    [data-slot="list-row"][data-current],
+    [data-slot="video-player-moment"][aria-current]
   ) {
     position: relative;
   }
@@ -406,6 +435,7 @@
     [data-slot="side-nav-item"][aria-current="page"],
     [data-slot="split-list-item"][aria-current="page"],
     [data-slot="list-row"][data-current],
+    [data-slot="video-player-moment"][aria-current],
     [data-slot="table-row"][data-state="selected"] > :first-child
   )::before {
     content: "";
@@ -422,7 +452,8 @@
     [data-slot="tree-item"][aria-selected="true"],
     [data-slot="side-nav-item"][aria-current="page"],
     [data-slot="split-list-item"][aria-current="page"],
-    [data-slot="list-row"][data-current]
+    [data-slot="list-row"][data-current],
+    [data-slot="video-player-moment"][aria-current]
   ):focus-visible::before {
     inset-inline-start: 4px;
   }
@@ -461,7 +492,11 @@
   [data-slot="timeline-note-block"],
   [data-slot="auth-layout-brand"],
   [data-slot="stepper-marker"][data-done],
-  [data-slot="media-thumbnail-plate"] {
+  [data-slot="media-thumbnail-plate"],
+  [data-slot="video-player-status"][data-plate],
+  [data-slot="video-player-bubble"],
+  [data-slot="video-player"][data-full] [data-slot="video-player-bar"],
+  [data-slot="video-player"][data-full] [data-slot="video-player-panel"] {
     outline: 1px solid CanvasText;
     outline-offset: -1px;
   }
@@ -539,6 +574,11 @@
 
   :is([data-slot="progress-indicator"], [data-slot="meter-fill"], [data-slot="slider-range"], [data-slot="stepper-connector"], [data-slot="scroll-area-thumb"]) {
     background-color: CanvasText;
+  }
+
+  [data-slot="slider-mark"] {
+    background-color: CanvasText;
+    border-color: Canvas;
   }
 
   /* The mode paints transparent borders, so one that must stay unseen takes the Canvas colour. */
@@ -666,6 +706,7 @@
     [data-slot="input-group"],
     [data-slot="input-group-clear"],
     [data-slot="input-group-password-toggle"],
+    [data-slot="lightbox-message"],
     [data-slot="link"],
     [data-slot="list-row"],
     [data-slot="meter"],
@@ -676,7 +717,9 @@
     [data-slot="tag"],
     [data-slot="timeline-event"],
     [data-slot="toggle-group-item"],
-    [data-slot="tree-item"]
+    [data-slot="tree-item"],
+    [data-slot="video-player-moment"],
+    [data-slot="video-player-status"]
   )
     svg:not(:where([data-slot="sparkline"], [data-slot="sparkline"] *, [data-slot="chart"] *)),
   svg[data-slot="toast-icon"] {
@@ -747,6 +790,70 @@
     mask-image: repeating-linear-gradient(90deg, black 0 10px, transparent 10px 13px, black 13px 15px, transparent 15px 18px);
   }
 
+  /* A heat map's fills are gone, so a block from the cell's floor rises a fifth with each step; a printed value stands alone. */
+  [data-slot="heat-step"] {
+    top: auto;
+    opacity: 1;
+    background-color: CanvasText;
+  }
+
+  [data-slot="heat-step"][data-step="1"] {
+    height: 20%;
+  }
+
+  [data-slot="heat-step"][data-step="2"] {
+    height: 40%;
+  }
+
+  [data-slot="heat-step"][data-step="3"] {
+    height: 60%;
+  }
+
+  [data-slot="heat-step"][data-step="4"] {
+    height: 80%;
+  }
+
+  [data-slot="heat-step"][data-step="5"] {
+    height: 100%;
+  }
+
+  [data-slot="heat-cell"][data-print] > [data-slot="heat-step"] {
+    display: none;
+  }
+
+  [data-slot="heat-cell"] {
+    outline: 1px solid GrayText;
+  }
+
+  [data-slot="heat-mark"] circle {
+    fill: CanvasText;
+  }
+
+  [data-slot="heat-mark"] line {
+    stroke: CanvasText;
+  }
+
+  /* Chromium does not force the background of an svg: on a page in the other mode its patch would match the line. */
+  [data-slot="heat-mark"]:has(line) {
+    background-color: Canvas;
+  }
+
+  [data-slot="heat-drawing"] {
+    stroke: GrayText;
+  }
+
+  /* Dotted, so the grid is not read as part of the drawing. */
+  [data-slot="heat-map"][data-drawing] [data-slot="heat-cell"] {
+    outline-style: dotted;
+  }
+
+  /* The inner Canvas line keeps the Highlight edge apart from a full block. */
+  [data-slot="heat-active"] {
+    border-color: Highlight;
+    outline: 1px solid Canvas;
+    outline-offset: -3px;
+  }
+
   /* Disabled, and disabled and on: GrayText in place of Highlight. Last, so it wins over the states above. */
   [data-slot="tabs-trigger"][data-state="active"]:disabled {
     border-bottom-color: GrayText;
@@ -809,6 +916,10 @@
 
   [data-slot="slider-thumb"][data-disabled] {
     border-color: GrayText;
+  }
+
+  [data-slot="slider"][data-disabled] [data-slot="slider-mark"] {
+    background-color: GrayText;
   }
 
   /* Not a value: a trigger's placeholder. */

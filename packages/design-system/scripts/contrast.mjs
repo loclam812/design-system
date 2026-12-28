@@ -83,6 +83,12 @@ const PAIRS = [
   ['danger', 'surface', 3, 'invalid border (non-text)'],
   ['ring', 'surface', 3, 'focus ring glow (non-text)'],
   ['fg-muted', 'surface-3', 3, 'switch thumb on off-track (non-text)'],
+  ['fg', 'heat-1', 4.5, 'value printed on heat step 1'],
+  ['fg', 'heat-2', 4.5, 'value printed on heat step 2'],
+  ['heat-3-fg', 'heat-3', 4.5, 'value printed on heat step 3'],
+  ['primary-fg', 'heat-4', 4.5, 'value printed on heat step 4'],
+  ['primary-fg', 'heat-5', 4.5, 'value printed on heat step 5'],
+  ['heat-5', 'surface', 3, 'darkest heat step against the card (non-text)'],
 ]
 
 /** Checks every pair for every tenant and mode in the given theme.css text. */

@@ -1,5 +1,5 @@
-import { Button, Card, CardDescription, CardFooter, CardHeader, CardTitle, CommandPaletteTrigger, Separator } from 'baseplate-ui'
-import { CircleCheck, CircleHelp, LayoutDashboard, Pencil, Plus, Search, Trash2, Users, X } from 'lucide-react'
+import { Button, ButtonGroup, Card, CardDescription, CardFooter, CardHeader, CardTitle, CommandPaletteTrigger, Separator } from 'baseplate-ui'
+import { ChevronLeft, ChevronRight, CircleCheck, CircleHelp, LayoutDashboard, Pencil, Plus, Search, Trash2, Users, X } from 'lucide-react'
 
 // Overlays render through portals, so thumbnails draw them statically from library parts.
 function Scrim({ children, className = '' }: { children: React.ReactNode; className?: string }) {
@@ -130,5 +130,25 @@ export function ContextualHelpThumb() {
         <span className="text-caption text-fg-muted">What customers pay, VAT included.</span>
       </Card>
     </div>
+  )
+}
+
+export function LightboxThumb() {
+  return (
+    <Scrim>
+      <div className="grid w-60 gap-2 rounded-md border border-border bg-surface p-2">
+        <div className="flex items-center gap-2 text-caption text-fg">
+          <ButtonGroup>
+            <Button variant="outline" size="sm" iconOnly aria-label="Previous"><ChevronLeft aria-hidden="true" className="rtl:rotate-180" /></Button>
+            <Button variant="outline" size="sm" iconOnly aria-label="Next"><ChevronRight aria-hidden="true" className="rtl:rotate-180" /></Button>
+          </ButtonGroup>
+          3 of 12
+        </div>
+        <div className="rounded-sm bg-surface-2 p-2">
+          <img src="/media/bench.svg" alt="" className="w-full border border-border" />
+        </div>
+        <p className="text-small text-fg">Reader on a table</p>
+      </div>
+    </Scrim>
   )
 }

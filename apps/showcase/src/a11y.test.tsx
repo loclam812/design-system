@@ -2,6 +2,7 @@ import { cleanup, render, waitFor } from '@testing-library/react'
 import axe from 'axe-core'
 import { TooltipProvider } from 'baseplate-ui'
 import { Suspense } from 'react'
+import { MemoryRouter } from 'react-router'
 import { catalog } from './catalog/catalog'
 
 const demos = catalog.flatMap((entry) => entry.demos.filter((demo) => !demo.codeOnly).map((demo) => ({ name: `${entry.slug}: ${demo.title}`, demo })))
@@ -15,11 +16,13 @@ describe('accessibility (axe)', () => {
   it.each(demos)('$name has no axe violations', async ({ demo }) => {
     const { Component } = demo
     const { container } = render(
-      <TooltipProvider>
-        <Suspense fallback={null}>
-          <Component />
-        </Suspense>
-      </TooltipProvider>,
+      <MemoryRouter>
+        <TooltipProvider>
+          <Suspense fallback={null}>
+            <Component />
+          </Suspense>
+        </TooltipProvider>
+      </MemoryRouter>,
     )
     await waitFor(() => expect(container.childElementCount).toBeGreaterThan(0))
     // jsdom applies no container query, so a shell shows its sidebar and its bottom bar at once; a browser shows one of them (appearance.spec.ts).

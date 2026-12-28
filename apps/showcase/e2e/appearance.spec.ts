@@ -845,3 +845,913 @@ test('a toast rises by the height of the bottom bar', async ({ page }) => {
   await page.evaluate(() => document.documentElement.style.setProperty('--bottom-nav-height', '56px'))
   await expect(toaster).toHaveCSS('bottom', '80px')
 })
+
+const heatMap = (page: Page, title: RegExp) => page.locator('main [data-slot=chart]').filter({ has: page.getByRole('group', { name: title }) })
+
+/** The WCAG luminance of the pixel painted near a part's corner, clear of its dot or number. */
+async function luminanceOf(part: Locator) {
+  const shot = (await part.screenshot({ animations: 'disabled' })).toString('base64')
+  return part.page().evaluate(async (data) => {
+    const image = await createImageBitmap(await (await fetch(`data:image/png;base64,${data}`)).blob())
+    const context = new OffscreenCanvas(image.width, image.height).getContext('2d')!
+    context.drawImage(image, 0, 0)
+    const [r, g, b] = [...context.getImageData(Math.floor(image.width * 0.15), Math.floor(image.height * 0.2), 1, 1).data].map((v) => (v / 255 <= 0.04045 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4))
+    return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!
+  }, shot)
+}
+
+for (const mode of ['light', 'dark'] as const) {
+  test(`heat map steps are ordered by lightness and printed values stay readable, ${mode}`, async ({ page }) => {
+    await page.addInitScript((m) => localStorage.setItem('ds-mode', m), mode)
+    await page.goto('/components/chart')
+    const week = heatMap(page, /^Appointments by day and hour/)
+    const levels: number[] = []
+    for (const step of [1, 2, 3, 4, 5]) levels.push(await luminanceOf(week.locator(`[data-slot=heat-cell] > [data-step="${step}"]`).first()))
+    expect(levels).toEqual([...levels].sort((a, b) => (mode === 'light' ? b - a : a - b)))
+    expect(new Set(levels).size).toBe(5)
+
+    const cells = heatMap(page, /^Bookings by room/).locator('[data-slot=heat-cell][data-print]:has([data-step])')
+    await expect(cells.first()).toBeVisible()
+    const seen = new Set<string>()
+    for (const cell of await cells.all()) {
+      const text = cell.locator('span:not([data-slot])')
+      seen.add((await cell.locator('[data-step]').getAttribute('data-step'))!)
+      // The computed colour may be oklch, so a canvas turns it into the pixel it paints.
+      const ink = await text.evaluate((element) => {
+        const context = new OffscreenCanvas(1, 1).getContext('2d')!
+        context.fillStyle = getComputedStyle(element).color
+        context.fillRect(0, 0, 1, 1)
+        const [r, g, b] = [...context.getImageData(0, 0, 1, 1).data].map((v) => (v / 255 <= 0.04045 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4))
+        return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!
+      })
+      const fill = await luminanceOf(cell)
+      expect((Math.max(ink, fill) + 0.05) / (Math.min(ink, fill) + 0.05), await text.textContent() ?? '').toBeGreaterThanOrEqual(4.5)
+    }
+    expect([...seen].sort()).toEqual(['1', '2', '3', '4', '5'])
+  })
+
+  test(`the heat cell being read has an edge in the text colour and a box inside the frame, ${mode}`, async ({ page }) => {
+    await page.addInitScript((m) => localStorage.setItem('ds-mode', m), mode)
+    await page.goto('/components/chart')
+    const week = heatMap(page, /^Appointments by day and hour/)
+    for (const cell of ['0,0', '6,11']) {
+      await week.locator(`[data-cell="${cell}"]`).hover()
+      const active = week.locator(`[data-cell="${cell}"] [data-slot=heat-active]`)
+      await expect(active).toHaveCSS('border-top-width', '2px')
+      const [frame, box] = [(await week.boundingBox())!, (await week.getByRole('tooltip').boundingBox())!]
+      expect(box.x).toBeGreaterThanOrEqual(frame.x)
+      expect(box.y).toBeGreaterThanOrEqual(frame.y)
+      expect(box.x + box.width).toBeLessThanOrEqual(frame.x + frame.width)
+      expect(box.y + box.height).toBeLessThanOrEqual(frame.y + frame.height)
+    }
+  })
+}
+
+test('over a drawing the heat cells are half see-through and a missing one is a solid patch', async ({ page }) => {
+  await page.goto('/components/chart')
+  const plan = heatMap(page, /^Where people wait/)
+  await expect(plan.locator('[data-slot=heat-cell] > [data-step]').first()).toHaveCSS('opacity', '0.5')
+  await expect(plan.locator('[data-slot=heat-swatch] > [data-step]').first()).toHaveCSS('opacity', '0.5')
+  await expect(plan.locator('[data-slot=heat-mark]:has(line)').first()).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
+  await expect(plan.locator('[data-slot=heat-mark]:has(circle)').first()).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
+  const [drawing, cell] = [(await plan.locator('[data-slot=heat-drawing]').boundingBox())!, (await plan.locator('[data-cell="0,0"]').boundingBox())!]
+  expect(cell.x).toBeCloseTo(drawing.x, 0)
+  expect(drawing.height).toBeLessThanOrEqual(430)
+  expect(drawing.width / drawing.height).toBeCloseTo(420 / 256, 1)
+})
+
+test('two heat maps stand side by side, and one above the other below 760px', async ({ page }) => {
+  await page.goto('/components/chart')
+  const names = ['This week', 'Last week'].map((name) => heatMap(page, /^Orders by weekday/).getByText(name, { exact: true }))
+  const boxes = async () => [(await names[0]!.boundingBox())!, (await names[1]!.boundingBox())!] as const
+  await expect(names[0]!).toBeVisible()
+  const [first, second] = await boxes()
+  expect(second.y).toBe(first.y)
+  await page.setViewportSize({ width: 700, height: 800 })
+  await expect.poll(async () => (await boxes())[1].y - (await boxes())[0].y).toBeGreaterThan(50)
+})
+
+test('at 320px the whole heat grid stays, cells 24px high, the legend steps on one line', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 })
+  await page.goto('/components/chart')
+  const rooms = heatMap(page, /^Visitors by room/)
+  const cells = rooms.locator('[data-slot=heat-cell]')
+  await expect(cells).toHaveCount(72)
+  const [frame, last] = [(await rooms.boundingBox())!, (await cells.nth(23).boundingBox())!]
+  expect(last.x + last.width).toBeLessThanOrEqual(frame.x + frame.width + 0.5)
+  expect(last.height).toBe(24)
+  const tops = await rooms.locator('[data-slot=heat-swatch]:has([data-step])').evaluateAll((all) => all.map((item) => item.getBoundingClientRect().top))
+  expect(tops).toHaveLength(5)
+  expect(new Set(tops).size).toBe(1)
+})
+
+test('at 320px no two ends of a heat legend run into each other, with thousands too', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 })
+  await page.goto('/components/chart')
+  const plan = heatMap(page, /^Where people wait/)
+  await expect(plan).toBeVisible()
+  await expect(page.getByText('Loading demo…')).toHaveCount(0)
+  const clashes = () =>
+    page.locator('main [data-slot=heat-map]').evaluateAll((maps) =>
+      maps.flatMap((map) => {
+        const frame = map.getBoundingClientRect()
+        const boxes = [...map.querySelectorAll('ul li')].map((item) => {
+          const range = document.createRange()
+          range.selectNodeContents(item.lastElementChild ?? item)
+          return { text: item.textContent, box: range.getBoundingClientRect() }
+        })
+        return boxes.flatMap(({ text, box }, index) => [
+          ...(box.right > frame.right + 0.5 ? [`${text} leaves the frame`] : []),
+          ...boxes.slice(index + 1).filter((other) => other.box.left < box.right - 0.5 && other.box.right > box.left + 0.5 && other.box.top < box.bottom - 0.5 && other.box.bottom > box.top + 0.5).map((other) => `${text} meets ${other.text}`),
+        ])
+      }),
+    )
+  expect(await clashes()).toEqual([])
+  await plan.locator('li:has([data-step]) > span:last-child').evaluateAll((all) => all.forEach((item, index) => (item.textContent = `${(index + 1) * 2},000`)))
+  expect(await clashes()).toEqual([])
+})
+
+test('at 320px the box of a heat cell stays inside the frame with long names', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 })
+  await page.goto('/components/chart')
+  const rooms = heatMap(page, /^Visitors by room/)
+  await expect(rooms).toBeVisible()
+  await expect(page.getByText('Loading demo…')).toHaveCount(0)
+  for (const cell of ['0,0', '0,12', '2,23']) {
+    await rooms.locator(`[data-cell="${cell}"]`).hover()
+    const [frame, box] = [(await rooms.boundingBox())!, (await rooms.getByRole('tooltip').boundingBox())!]
+    expect(box.x, cell).toBeGreaterThanOrEqual(frame.x)
+    expect(box.x + box.width, cell).toBeLessThanOrEqual(frame.x + frame.width + 0.5)
+  }
+})
+
+for (const mode of ['light', 'dark'] as const) {
+  test(`the zero dot and the no-data line of a heat map stand out from the card, ${mode}`, async ({ page }) => {
+    await page.addInitScript((m) => localStorage.setItem('ds-mode', m), mode)
+    await page.goto('/components/chart')
+    const gaps = heatMap(page, /^Calls with gaps/)
+    for (const [part, property] of [['circle', 'fill'], ['line', 'stroke']] as const) {
+      const ratio = await gaps.locator(`[data-slot=heat-cell] ${part}`).first().evaluate((element, name) => {
+        const luminance = (color: string) => {
+          const context = new OffscreenCanvas(1, 1).getContext('2d')!
+          context.fillStyle = color
+          context.fillRect(0, 0, 1, 1)
+          const [r, g, b] = [...context.getImageData(0, 0, 1, 1).data].map((v) => (v / 255 <= 0.04045 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4))
+          return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!
+        }
+        const [ink, card] = [luminance(getComputedStyle(element).getPropertyValue(name)), luminance(getComputedStyle(document.documentElement).getPropertyValue('--surface'))]
+        return (Math.max(ink, card) + 0.05) / (Math.min(ink, card) + 0.05)
+      }, property)
+      expect(ratio, part).toBeGreaterThanOrEqual(3)
+    }
+    await gaps.locator('[data-cell="1,2"]').hover()
+    await expect(gaps.locator('[data-slot=heat-active]')).toHaveCSS('box-shadow', /inset/)
+  })
+}
+
+test('a heat cell stops growing at 72px wide', async ({ page }) => {
+  await page.setViewportSize({ width: 1600, height: 900 })
+  await page.goto('/components/chart')
+  await expect(heatMap(page, /^Bookings by room/)).toBeVisible()
+  await expect(page.getByText('Loading demo…')).toHaveCount(0)
+  const widths = await page.locator('main [data-slot=heat-cell]').evaluateAll((all) => all.map((item) => item.getBoundingClientRect().width))
+  expect(Math.max(...widths)).toBeLessThanOrEqual(72.5)
+})
+
+test('in right-to-left a heat map and its legend keep left to right', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('ds-dir', 'rtl'))
+  await page.goto('/components/chart')
+  await expect(page.locator('html')).toHaveAttribute('dir', 'rtl')
+  const week = heatMap(page, /^Appointments by day and hour/)
+  const left = async (part: Locator) => (await part.boundingBox())!.x
+  expect(await left(week.locator('[data-cell="0,0"]'))).toBeLessThan(await left(week.locator('[data-cell="0,1"]')))
+  const steps = week.locator('[data-slot=heat-swatch] > [data-step]')
+  expect(await left(steps.first())).toBeLessThan(await left(steps.last()))
+})
+
+test('in the table view of a heat map the first column stays while the rest scrolls sideways', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 })
+  await page.goto('/components/chart')
+  const chart = heatMap(page, /^Appointments by day and hour/)
+  const radio = page.getByRole('radiogroup', { name: 'Appointments by day and hour view' }).getByRole('radio', { name: 'Table' })
+  await expect(chart).toBeVisible()
+  await radio.click()
+  const table = page.getByRole('table', { name: 'Appointments by day and hour' })
+  const header = table.getByRole('rowheader').first()
+  const before = (await header.boundingBox())!.x
+  await table.locator('..').evaluate((element) => (element.scrollLeft = 200))
+  expect(await table.locator('..').evaluate((element) => element.scrollLeft)).toBeGreaterThan(0)
+  expect((await header.boundingBox())!.x).toBeCloseTo(before, 0)
+})
+
+test.describe('touch', () => {
+  test.use({ hasTouch: true, viewport: { width: 390, height: 800 } })
+
+  test('a finger sliding across a heat map reads each cell it reaches', async ({ page, browserName }) => {
+    test.skip(browserName !== 'chromium', 'Only Chromium can dispatch a sliding touch')
+    await page.goto('/components/chart')
+    const week = heatMap(page, /^Appointments by day and hour/)
+    await week.locator('[data-cell="2,1"]').scrollIntoViewIfNeeded()
+    await expect(page.getByText('Loading demo…')).toHaveCount(0)
+    await week.locator('[data-cell="2,1"]').scrollIntoViewIfNeeded()
+    await expect(week.locator('[data-cell="2,1"]').locator('..')).toHaveCSS('touch-action', 'pan-y')
+    const middle = async (cell: string) => {
+      const box = (await week.locator(`[data-cell="${cell}"]`).boundingBox())!
+      return { x: box.x + box.width / 2, y: box.y + box.height / 2 }
+    }
+    const session = await page.context().newCDPSession(page)
+    const [from, to] = [await middle('2,1'), await middle('2,6')]
+    await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [from] })
+    for (let step = 1; step <= 10; step++) await session.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: from.x + ((to.x - from.x) * step) / 10, y: from.y }] })
+    await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+    await expect(week.getByRole('tooltip')).toContainText('Wed, 14')
+  })
+
+  test('a tap reads the tapped bar and the tapped heat cell until a tap outside', async ({ page }) => {
+    await page.goto('/components/chart')
+    const tapMiddle = async (part: Locator) => {
+      await part.scrollIntoViewIfNeeded()
+      const box = (await part.boundingBox())!
+      await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2)
+    }
+    const bars = heatMap(page, /^Orders by status/)
+    await tapMiddle(bars.locator('[data-slot=bar-row]').first())
+    await expect(bars.getByRole('tooltip')).toContainText('Paid')
+    const week = heatMap(page, /^Appointments by day and hour/)
+    await tapMiddle(week.locator('[data-cell="1,4"]'))
+    await expect(week.getByRole('tooltip')).toHaveText('Tue, 1214')
+    await expect(bars.getByRole('tooltip')).toHaveCount(0)
+    await tapMiddle(page.locator('h1'))
+    await expect(week.getByRole('tooltip')).toHaveCount(0)
+  })
+})
+
+/** The time bar of the slider demo, its thumb and its marks by what they are. */
+async function timeBar(page: Page) {
+  await page.goto('/components/slider')
+  await expect(page.getByText('Loading demo…')).toHaveCount(0)
+  const thumb = page.getByRole('slider', { name: 'Position', exact: true })
+  const bar = page.locator('main [data-slot=slider]').filter({ has: thumb })
+  // In the middle of the window, so a pointer meets the bar and not the sticky header.
+  await bar.evaluate((element) => element.scrollIntoView({ block: 'center' }))
+  return { thumb, bar, rail: bar.locator('[data-slot=slider-track]'), current: bar.locator('[data-slot=slider-mark][data-current]'), others: bar.locator('[data-slot=slider-mark]:not([data-current])') }
+}
+
+for (const mode of ['light', 'dark'] as const) {
+  test(`slider marks sit above the rail, the current one taller and in the brand colour, ${mode}`, async ({ page }) => {
+    await page.addInitScript((m) => localStorage.setItem('ds-mode', m), mode)
+    const { bar, rail, current, others } = await timeBar(page)
+    expect((await bar.boundingBox())!.height).toBe(24)
+    const [track, tall, short] = [(await rail.boundingBox())!, (await current.boundingBox())!, (await others.last().boundingBox())!]
+    expect(tall.height).toBeGreaterThan(short.height)
+    for (const mark of [tall, short]) expect(mark.y + mark.height).toBeLessThanOrEqual(track.y)
+    expect(tall.y).toBeGreaterThanOrEqual((await bar.boundingBox())!.y)
+    const paints = (part: Locator) => part.evaluate((element) => getComputedStyle(element).backgroundColor)
+    expect(await paints(current)).not.toBe(await paints(others.last()))
+    // Painted, not only styled: the middle of a moment differs from the card just above it.
+    const colors = await page.screenshot({ clip: { x: short.x, y: short.y - 3, width: 2, height: short.height + 3 } })
+    const ends = await page.evaluate(async (data) => {
+      const image = await createImageBitmap(await (await fetch(`data:image/png;base64,${data}`)).blob())
+      const context = new OffscreenCanvas(image.width, image.height).getContext('2d')!
+      context.drawImage(image, 0, 0)
+      return [1, image.height - 4].map((y) => context.getImageData(image.width / 2, y, 1, 1).data.join())
+    }, colors.toString('base64'))
+    expect(ends[0]).not.toBe(ends[1])
+  })
+}
+
+for (const mode of ['light', 'dark'] as const) {
+  test(`the playing stretch is taller, and a moment inside it and an overlapping stretch still show, ${mode}`, async ({ page }) => {
+    await page.addInitScript((m) => localStorage.setItem('ds-mode', m), mode)
+    const { thumb, bar, rail } = await timeBar(page)
+    const marks = bar.locator('[data-slot=slider-mark]')
+    // The stretch that is not playing is drawn first, the playing one second; the moment at 4:35 is in both.
+    const boxes = async () => [(await marks.nth(0).boundingBox())!, (await marks.nth(1).boundingBox())!, (await marks.nth(5).boundingBox())!] as const
+    const apart = async () => {
+      const [other, playing] = await boxes()
+      expect(playing.height).toBeGreaterThan(other.height)
+      const [upper, lower] = playing.y < other.y ? [playing, other] : [other, playing]
+      expect(upper.y + upper.height).toBeLessThanOrEqual(lower.y - 1)
+      expect(lower.y + lower.height).toBeLessThan((await rail.boundingBox())!.y)
+    }
+    // 3:20, playing on the lower level, the moment wholly inside it.
+    for (const key of ['Shift+ArrowRight', 'Shift+ArrowRight']) await thumb.press(key)
+    await expect(thumb).toHaveAttribute('aria-valuenow', '200')
+    await apart()
+    // Painted: between the band and the tick in it is a gap of `surface`, so the two are not one shape.
+    const [, , moment] = await boxes()
+    const clip = { x: Math.floor(moment.x) - 4, y: Math.floor(moment.y) + 2, width: 7, height: 1 }
+    const strip = await page.screenshot({ clip })
+    const gap = await marks.nth(5).evaluate(async (tick, data) => {
+      const image = await createImageBitmap(await (await fetch(`data:image/png;base64,${data}`)).blob())
+      const context = new OffscreenCanvas(image.width, image.height).getContext('2d')!
+      context.drawImage(image, 0, 0)
+      const painted = Array.from({ length: image.width }, (_, x) => context.getImageData(x, 0, 1, 1).data)
+      context.fillStyle = getComputedStyle(tick).getPropertyValue('--color-surface')
+      context.fillRect(0, 0, 1, 1)
+      const surface = context.getImageData(0, 0, 1, 1).data
+      const off = painted.map((pixel) => Math.max(...[0, 1, 2].map((i) => Math.abs(pixel[i]! - surface[i]!))))
+      return { band: off[0]!, edge: Math.min(...off.slice(2)) }
+    }, strip.toString('base64'))
+    expect(gap.band).toBeGreaterThan(60)
+    expect(gap.edge).toBeLessThan(gap.band / 2)
+    // 4:20, inside both stretches: the later one plays, on the upper level.
+    for (const key of ['Shift+ArrowRight', 'ArrowRight', 'ArrowRight']) await thumb.press(key)
+    await expect(thumb).toHaveAttribute('aria-valuenow', '260')
+    await apart()
+  })
+}
+
+test('a drag on the time bar lands on any second, the arrows move five, and Escape puts it back', async ({ page }) => {
+  const { thumb, bar } = await timeBar(page)
+  const box = (await bar.boundingBox())!
+  const at = (seconds: number) => ({ x: box.x + (box.width * seconds) / 526, y: box.y + box.height / 2 })
+  await page.mouse.click(at(123).x, at(123).y)
+  // An engine may round the pointer to a whole pixel, which is about a second here.
+  const value = async () => Number(await thumb.getAttribute('aria-valuenow'))
+  await expect.poll(async () => Math.abs((await value()) - 123)).toBeLessThanOrEqual(1)
+  const pressed = await value()
+  await expect(thumb).toHaveAttribute('aria-valuetext', `2 minutes ${pressed - 120} seconds`)
+  await thumb.press('ArrowRight')
+  await expect(thumb).toHaveAttribute('aria-valuenow', String(pressed + 5))
+  await page.mouse.move(at(pressed + 5).x, at(pressed + 5).y)
+  await page.mouse.down()
+  const before = await value()
+  await page.mouse.move(at(400).x, at(400).y, { steps: 4 })
+  await expect.poll(async () => Math.abs((await value()) - 400)).toBeLessThanOrEqual(1)
+  await page.keyboard.press('Escape')
+  await page.mouse.move(at(450).x, at(450).y, { steps: 4 })
+  await page.mouse.up()
+  await expect(thumb).toHaveAttribute('aria-valuenow', String(before))
+})
+
+for (const [slug, trigger, role] of [['dropdown-menu', 'Playback speed', 'menu'], ['tooltip', 'Full screen', 'tooltip']] as const) {
+  test(`a ${role} shows inside an element that is full screen`, async ({ page }) => {
+    await page.goto(`/components/${slug}`)
+    await expect(page.getByText('Loading demo…')).toHaveCount(0)
+    const section = page.getByRole('region', { name: /full screen/i })
+    await section.getByRole('button', { name: 'Full screen', exact: true }).click()
+    await expect.poll(() => page.evaluate(() => document.fullscreenElement !== null)).toBe(true)
+    const button = page.getByRole('button', { name: role === 'menu' ? trigger : 'Leave full screen', exact: true })
+    if (role === 'menu') await button.click()
+    // Focus opens a tooltip too, and does not depend on where an engine thinks the pointer is after the resize.
+    else {
+      await button.blur()
+      await button.focus()
+    }
+    const popup = page.locator(role === 'menu' ? '[role=menu]' : '[data-slot=tooltip-content]')
+    await expect(popup).toBeVisible()
+    // Anything outside the full screen element is neither painted nor hit, although it counts as visible.
+    await expect.poll(() => popup.evaluate((element) => document.fullscreenElement!.contains(element))).toBe(true)
+    if (role === 'menu') {
+      const item = page.getByRole('menuitemradio', { name: '1.5×' })
+      await item.click()
+      await expect(popup).toBeHidden()
+    }
+  })
+}
+
+test('the wide dialog is 960px, its picture 622px beside the list, and it fits a narrow window', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await page.goto('/components/dialog')
+  await page.getByRole('button', { name: 'Open recording' }).click()
+  const dialog = page.getByRole('dialog')
+  const width = async (part: Locator) => Math.round((await part.boundingBox())!.width)
+  await expect.poll(() => width(dialog)).toBe(960)
+  expect(await width(dialog.locator('.aspect-video'))).toBe(622)
+  await page.setViewportSize({ width: 390, height: 800 })
+  await expect.poll(() => width(dialog)).toBe(358)
+  // Below 900px the list goes under the picture, which takes the whole width.
+  expect(await width(dialog.locator('.aspect-video'))).toBe(316)
+})
+
+async function player(page: Page, name = 'Setting up the reader') {
+  await page.goto('/components/video-player')
+  await expect(page.getByText('Loading demo…')).toHaveCount(0)
+  const root = page.getByRole('group', { name, exact: true })
+  await root.scrollIntoViewIfNeeded()
+  const video = root.locator('video')
+  return {
+    root,
+    video,
+    seek: root.getByRole('slider', { name: 'Position' }),
+    stage: root.locator('[data-slot=video-player-stage]'),
+    bar: root.locator('[data-slot=video-player-bar]'),
+    button: (label: string) => root.getByRole('button', { name: label, exact: true }),
+    row: (title: string) => root.getByRole('button', { name: new RegExp(title) }),
+    at: () => video.evaluate((element: HTMLVideoElement) => element.currentTime),
+    paused: () => video.evaluate((element: HTMLVideoElement) => element.paused),
+  }
+}
+
+const rectOf = async (part: Locator) => (await part.boundingBox())!
+
+for (const mode of ['light', 'dark'] as const) {
+  test(`the video player plays a moment and marks it, the list beside the picture and the controls under it, ${mode}`, async ({ page }) => {
+    await page.setViewportSize({ width: 1400, height: 900 })
+    await page.addInitScript((m) => localStorage.setItem('ds-mode', m), mode)
+    const { root, stage, bar, row, button, at, paused } = await player(page)
+    await expect(root.getByText('12 s', { exact: true })).toBeVisible()
+    const picture = await rectOf(stage)
+    const list = await rectOf(root.getByRole('list', { name: 'Moments' }))
+    expect(list.x).toBeGreaterThan(picture.x + picture.width)
+    expect(Math.round(list.width)).toBe(280)
+    expect(Math.abs(list.height - picture.height)).toBeLessThan(2)
+    expect((await rectOf(bar)).y).toBeGreaterThan(picture.y + picture.height)
+    await row('Pairing').click()
+    await expect.poll(at).toBeGreaterThan(4.3)
+    expect(await paused()).toBe(false)
+    await button('Pause').click()
+    await expect(row('Pairing')).toHaveAttribute('aria-current', 'true')
+    await expect(row('Pairing')).toHaveCSS('font-weight', '600')
+    await expect(row('Pairing').locator('svg')).toBeVisible()
+    const fill = (name: string) => row(name).evaluate((element) => getComputedStyle(element).backgroundColor)
+    await page.mouse.move(0, 0)
+    expect(await fill('Pairing')).not.toBe(await fill('Unpacking'))
+  })
+}
+
+test('below 900px the moments are under the video', async ({ page }) => {
+  await page.setViewportSize({ width: 800, height: 900 })
+  const { root, bar } = await player(page)
+  const controls = await rectOf(bar)
+  expect((await rectOf(root.getByRole('list', { name: 'Moments' }))).y).toBeGreaterThanOrEqual(controls.y + controls.height)
+})
+
+test('the browser draws the caption chosen with the CC button', async ({ page }) => {
+  const { video, button, row, at } = await player(page)
+  await button('Turn captions on').click()
+  await row('Green light').click()
+  await expect.poll(at).toBeGreaterThan(6.2)
+  const shown = () => video.evaluate((element: HTMLVideoElement) => [...element.textTracks].filter((track) => track.mode === 'showing').flatMap((track) => [...(track.activeCues ?? [])].map((cue) => (cue as VTTCue).text)))
+  await expect.poll(shown).toEqual(['Wait for the green light.'])
+  await button('Turn captions off').click()
+  await expect.poll(shown).toEqual([])
+})
+
+test('the video does not move while the time bar is dragged, seeks on release, and Escape gives the drag up', async ({ page }) => {
+  const { seek, at, button } = await player(page)
+  await expect(seek).not.toHaveAttribute('data-disabled')
+  const track = await rectOf(seek.locator('xpath=ancestor::*[@data-seek][1]'))
+  const drag = async (to: number) => {
+    await page.mouse.move(track.x + 2, track.y + track.height / 2)
+    await page.mouse.down()
+    await page.mouse.move(track.x + track.width * to, track.y + track.height / 2, { steps: 4 })
+  }
+  await drag(0.5)
+  expect(await at()).toBe(0)
+  await page.keyboard.press('Escape')
+  await page.mouse.up()
+  expect(await at()).toBe(0)
+  await drag(0.5)
+  await expect(page.locator('[data-slot=video-player-bubble]')).toHaveText('0:06 Green light')
+  await page.mouse.move(track.x + track.width * 0.42, track.y + track.height / 2, { steps: 4 })
+  await expect(page.locator('[data-slot=video-player-bubble]')).toHaveText('0:05 Pairing')
+  await page.mouse.move(track.x + track.width * 0.75, track.y + track.height / 2, { steps: 4 })
+  await expect(page.locator('[data-slot=video-player-bubble]')).toHaveText('0:09 Back on the stand')
+  await page.mouse.move(track.x + track.width * 0.5, track.y + track.height / 2, { steps: 4 })
+  await page.mouse.up()
+  await expect.poll(async () => Math.abs((await at()) - 6)).toBeLessThanOrEqual(1)
+  await expect(button('Play')).toBeVisible()
+})
+
+test('in full screen the controls lie over the picture, go after 3 seconds of playing, and the moments open beside it', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 })
+  const { root, stage, bar, button, row } = await player(page)
+  await button('Full screen').click()
+  await expect.poll(() => root.evaluate((element) => document.fullscreenElement === element)).toBe(true)
+  await expect(button('Leave full screen')).toBeVisible()
+  const picture = await rectOf(stage)
+  const controls = await rectOf(bar)
+  expect(controls.y).toBeLessThan(picture.y + picture.height)
+  expect(Math.round(controls.y + controls.height)).toBe(Math.round(picture.y + picture.height))
+  expect(await bar.evaluate((element) => getComputedStyle(element).backgroundColor)).not.toBe('rgba(0, 0, 0, 0)')
+  await button('Moments').click()
+  const list = root.getByRole('list', { name: 'Moments' })
+  await expect(list).toBeVisible()
+  const panel = await rectOf(root.locator('[data-slot=video-player-panel]'))
+  expect(Math.round(panel.width)).toBe(280)
+  // The panel ends above the bar, which keeps the whole width.
+  expect(Math.round((await rectOf(bar)).width)).toBe(Math.round(picture.width))
+  expect(panel.y + panel.height).toBeLessThanOrEqual((await rectOf(bar)).y + 0.5)
+  await row('Reader on').click()
+  await expect(list).toBeHidden()
+  await expect(button('Moments')).toBeFocused()
+  await page.mouse.move(0, 0)
+  await expect(bar).toHaveCSS('opacity', '0')
+  await page.keyboard.press('Shift')
+  await expect(bar).toHaveCSS('opacity', '1')
+  await button('Settings').click()
+  await expect.poll(() => page.getByRole('menu').evaluate((element) => document.fullscreenElement!.contains(element))).toBe(true)
+})
+
+for (const width of [390, 320]) {
+  test(`in full screen ${width}px wide the Moments panel leaves every control free and the buttons keep their size`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 700 })
+    const { root, button } = await player(page)
+    await button('Full screen').click()
+    await expect(button('Leave full screen')).toBeVisible()
+    const list = root.getByRole('list', { name: 'Moments' })
+    await button('Moments').click()
+    await expect(list).toBeVisible()
+    // A trial click fails on a control that something covers.
+    for (const name of ['Play', 'Turn sound off', 'Turn captions on', 'Settings', 'Leave full screen']) await button(name).click({ trial: true, timeout: 3000 })
+    await button('Moments').click({ timeout: 3000 })
+    await expect(list).toBeHidden()
+    expect((await rectOf(button('Turn sound off'))).width).toBeGreaterThanOrEqual((await rectOf(button('Settings'))).width - 0.5)
+  })
+}
+
+test('in full screen Loading stays clear of the controls', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 })
+  const { root, video, bar, button } = await player(page)
+  await button('Full screen').click()
+  await expect(button('Leave full screen')).toBeVisible()
+  await video.evaluate((element) => element.dispatchEvent(new Event('waiting')))
+  const plate = root.locator('[data-slot=video-player-status][data-plate]')
+  await expect(plate).toBeVisible()
+  const words = await rectOf(plate)
+  const controls = await rectOf(bar)
+  expect(words.y + words.height <= controls.y || words.y >= controls.y + controls.height).toBe(true)
+})
+
+for (const [width, height] of [[844, 390], [390, 700]] as const) {
+  test(`in full screen before Play the poster is whole and centred, ${width} by ${height}`, async ({ page }) => {
+    await page.setViewportSize({ width, height })
+    const { root, button } = await player(page)
+    await button('Full screen').click()
+    await expect(button('Leave full screen')).toBeVisible()
+    const poster = root.locator('[data-slot=video-player-poster] [data-slot=media-thumbnail]')
+    await expect.poll(async () => {
+      const box = await rectOf(poster)
+      return [box.x >= -0.5, box.y >= -0.5, box.x + box.width <= width + 0.5, box.y + box.height <= height + 0.5, Math.abs(box.x * 2 + box.width - width) < 2, Math.abs(box.y * 2 + box.height - height) < 2]
+    }).toEqual([true, true, true, true, true, true])
+  })
+}
+
+test('in a Dialog it starts with the press, the first Escape only leaves full screen, and closing stops it', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await page.goto('/components/video-player')
+  await page.getByRole('button', { name: 'Watch the clip' }).click()
+  const dialog = page.getByRole('dialog')
+  const video = (await dialog.locator('video').elementHandle())!
+  const paused = () => video.evaluate((element) => (element as HTMLVideoElement).paused)
+  await expect(dialog.getByRole('button', { name: 'Pause', exact: true })).toBeVisible()
+  await expect.poll(paused).toBe(false)
+  await dialog.getByRole('button', { name: 'Full screen', exact: true }).click()
+  await expect.poll(() => page.evaluate(() => document.fullscreenElement !== null)).toBe(true)
+  await page.keyboard.press('Escape')
+  await expect.poll(() => page.evaluate(() => document.fullscreenElement !== null)).toBe(false)
+  await expect(dialog).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(dialog).toBeHidden()
+  await expect.poll(paused).toBe(true)
+  await expect(page.getByRole('button', { name: 'Watch the clip' })).toBeFocused()
+})
+
+test('every button of the video player fits one row in a 320px card, the times at the ends of the bar', async ({ page }) => {
+  const { root, seek, bar, button } = await player(page, 'In a narrow card')
+  await expect(seek).not.toHaveAttribute('data-disabled')
+  expect(Math.round((await rectOf(root)).width)).toBe(286)
+  const buttons = await Promise.all(['Back 10 seconds', 'Play', 'Forward 10 seconds', 'Turn sound off', 'Turn captions on', 'Settings', 'Full screen'].map((name) => rectOf(button(name))))
+  expect(new Set(buttons.map((box) => Math.round(box.y))).size).toBe(1)
+  const edge = await rectOf(bar)
+  expect(buttons.at(-1)!.x + buttons.at(-1)!.width).toBeLessThanOrEqual(edge.x + edge.width + 0.5)
+  await expect(root.getByRole('slider', { name: 'Volume' })).toBeHidden()
+  const track = await rectOf(seek.locator('xpath=ancestor::*[@data-seek][1]'))
+  const current = await rectOf(bar.getByText('0:00', { exact: true }))
+  const total = await rectOf(bar.getByText('1:15', { exact: true }))
+  expect(current.x + current.width).toBeLessThanOrEqual(track.x)
+  expect(total.x).toBeGreaterThanOrEqual(track.x + track.width)
+  // Two lines, then cut.
+  const name = root.getByText(/^Lesegerät/)
+  expect((await rectOf(name)).height).toBeGreaterThan(30)
+  expect((await rectOf(name)).height).toBeLessThan(50)
+})
+
+test('a tall video is whole and at most 75% of the window high', async ({ page }) => {
+  await page.setViewportSize({ width: 1400, height: 800 })
+  const { stage, video } = await player(page, 'A clip from a phone')
+  await expect.poll(async () => Math.round((await rectOf(video)).height)).toBe(600)
+  const picture = await rectOf(video)
+  expect(Math.abs(picture.width / picture.height - 9 / 16)).toBeLessThan(0.01)
+  const around = await rectOf(stage)
+  expect(Math.abs(picture.x - around.x - (around.x + around.width - picture.x - picture.width))).toBeLessThan(2)
+  await expect(video).toHaveCSS('object-fit', 'contain')
+})
+
+test('the list of dozens of moments is held once scrolled, and the page does not move', async ({ page }) => {
+  await page.setViewportSize({ width: 1400, height: 900 })
+  const { root, row } = await player(page, 'A long recording')
+  const follow = root.getByRole('switch', { name: 'Follow the video' })
+  await expect(follow).toBeChecked()
+  const list = root.getByRole('list', { name: 'Moments' })
+  const scrolled = () => list.evaluate((element) => element.scrollTop)
+  const before = await page.evaluate(() => window.scrollY)
+  await row('Check 30').evaluate((element) => (element as HTMLElement).click())
+  await expect.poll(scrolled).toBeGreaterThan(500)
+  expect(await page.evaluate(() => window.scrollY)).toBe(before)
+  await list.hover()
+  await page.mouse.wheel(0, -2000)
+  await expect(follow).not.toBeChecked()
+  await expect.poll(scrolled).toBe(0)
+  await follow.click()
+  await expect.poll(scrolled).toBeGreaterThan(500)
+})
+
+test('Loading takes the place of the length on the picture', async ({ page }) => {
+  const { root, button } = await player(page, 'Waiting')
+  await expect(root.getByText('12 s', { exact: true })).toBeVisible()
+  await page.getByRole('button', { name: 'Run out of data' }).click()
+  await expect(root.getByRole('status').filter({ hasText: 'Loading' })).toBeVisible()
+  await expect(root.locator('[data-slot=media-thumbnail-plate]')).toBeHidden()
+  await expect(button('Play')).toBeVisible()
+})
+
+test('a lost connection keeps the bar, and Try again goes on from the same time', async ({ page }) => {
+  const { root, stage, button, row, at, paused } = await player(page, 'Waiting')
+  await page.getByRole('button', { name: 'Fail the moments' }).click()
+  await expect(root.getByText('The moments could not be loaded')).toBeVisible()
+  await button('Forward 10 seconds').click()
+  await page.getByRole('button', { name: 'Lose the connection' }).click()
+  await expect(root.getByText('The connection was lost')).toBeVisible()
+  await expect(root.getByRole('slider', { name: 'Position' })).toBeVisible()
+  await expect(row('Reader on')).toHaveCount(0)
+  await stage.getByRole('button', { name: 'Try again' }).click()
+  await expect.poll(paused).toBe(false)
+  expect(await at()).toBeGreaterThanOrEqual(10)
+  await expect(button('Pause')).toBeFocused()
+})
+
+test('Try again while the connection is still down stays lost, and goes on from the same time once it is back', async ({ page }) => {
+  const { root, video, stage, button, at, paused } = await player(page, 'Waiting')
+  await expect(root.getByText('12 s', { exact: true })).toBeVisible()
+  await button('Forward 10 seconds').click()
+  await page.getByRole('button', { name: 'Lose the connection' }).click()
+  // Drops the demo's stand-in, so the browser reports what really happens next.
+  await video.evaluate((element) => delete (element as { error?: unknown }).error)
+  await page.route('**/media/clip.{webm,mp4}', (route) => route.abort())
+  await stage.getByRole('button', { name: 'Try again' }).click()
+  await expect.poll(() => video.evaluate((element: HTMLVideoElement) => element.networkState)).toBe(3)
+  await expect(root.getByText('The connection was lost')).toBeVisible()
+  await expect(root.getByRole('slider', { name: 'Position' })).toBeVisible()
+  await page.unroute('**/media/clip.{webm,mp4}')
+  await stage.getByRole('button', { name: 'Try again' }).click()
+  await expect.poll(paused).toBe(false)
+  expect(await at()).toBeGreaterThanOrEqual(10)
+})
+
+test('a video that cannot be played has no bar and a plain list; one being made or removed has no controls', async ({ page }) => {
+  const { root, bar, stage } = await player(page, 'Opening the till')
+  await expect(root.getByText('This video cannot be played')).toBeVisible()
+  await expect(bar).toHaveCount(0)
+  await expect(root.getByRole('list', { name: 'Moments' }).getByRole('button')).toHaveCount(0)
+  const words = await rectOf(root.getByText('This video cannot be played'))
+  const picture = await rectOf(stage)
+  expect(Math.abs(words.x + words.width / 2 - picture.x - picture.width / 2)).toBeLessThan(2)
+  await expect(root.getByRole('button', { name: 'Try again' })).toBeVisible()
+  for (const name of [/Closing the day, Still being made/, /Counting the drawer, Could not be made/, /Last year’s tour, No longer available/]) await expect(page.getByRole('group', { name })).toBeVisible()
+})
+
+test('right-to-left keeps the time and the back, play and forward buttons left to right, and mirrors the rest', async ({ page }) => {
+  await page.setViewportSize({ width: 1400, height: 900 })
+  const { root, seek, button } = await player(page)
+  await page.evaluate(() => (document.documentElement.dir = 'rtl'))
+  const x = async (name: string) => (await rectOf(button(name))).x
+  expect(await x('Back 10 seconds')).toBeLessThan(await x('Play'))
+  expect(await x('Play')).toBeLessThan(await x('Forward 10 seconds'))
+  expect(await x('Full screen')).toBeLessThan(await x('Settings'))
+  expect(await x('Settings')).toBeLessThan(await x('Turn sound off'))
+  expect(await x('Turn sound off')).toBeLessThan(await x('Back 10 seconds'))
+  await expect(seek).not.toHaveAttribute('data-disabled')
+  await seek.press('End')
+  const track = await rectOf(seek.locator('xpath=ancestor::*[@data-seek][1]'))
+  await expect.poll(async () => (await rectOf(seek)).x).toBeGreaterThan(track.x + track.width / 2)
+  expect((await rectOf(root.getByRole('list', { name: 'Moments' }))).x).toBeLessThan(track.x)
+})
+
+test('in full screen the caption is painted above the controls', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 })
+  const { bar, button, row, at } = await player(page)
+  await button('Turn captions on').click()
+  await row('Green light').click()
+  await expect.poll(at).toBeGreaterThan(6.2)
+  await button('Pause').click()
+  await button('Full screen').click()
+  await expect(button('Leave full screen')).toBeVisible()
+  const top = (await rectOf(bar)).y
+  // White letters in the lower half of the picture; nothing else there is white.
+  const letters = async () => {
+    const shot = (await page.screenshot({ clip: { x: 0, y: top / 2, width: 1280, height: top / 2 } })).toString('base64')
+    return page.evaluate(async (data) => {
+      const image = await createImageBitmap(await (await fetch(`data:image/png;base64,${data}`)).blob())
+      const context = new OffscreenCanvas(image.width, image.height).getContext('2d')!
+      context.drawImage(image, 0, 0)
+      const pixels = context.getImageData(0, 0, image.width, image.height).data
+      let white = 0
+      for (let i = 0; i < pixels.length; i += 4) if (pixels[i]! > 240 && pixels[i + 1]! > 240 && pixels[i + 2]! > 240) white++
+      return white
+    }, shot)
+  }
+  await expect.poll(letters).toBeGreaterThan(500)
+})
+
+async function viewer(page: Page, picture: number, width = 1280, height = 800) {
+  await page.setViewportSize({ width, height })
+  await page.goto(`/components/lightbox?picture=${picture}`)
+  const root = page.getByRole('dialog')
+  await expect(root).toBeVisible()
+  const stage = root.locator('[data-slot=lightbox-stage]')
+  const box = root.locator('[data-slot=lightbox-picture]')
+  const caption = root.locator('[data-slot=lightbox-caption]')
+  return { root, stage, box, caption }
+}
+
+for (const mode of ['light', 'dark'] as const) {
+  test(`the viewer covers the window with the whole picture on its stage, ${mode}`, async ({ page }) => {
+    await page.addInitScript((m) => localStorage.setItem('ds-mode', m), mode)
+    const { root, stage, box } = await viewer(page, 1)
+    await expect(box.locator('img')).toHaveCount(1)
+    expect(await rectOf(root)).toMatchObject({ x: 0, y: 0, width: 1280, height: 800 })
+    await expect(root).toHaveCSS('background-color', await token(page, '--surface'))
+    await expect(stage).toHaveCSS('background-color', await token(page, '--surface-2'))
+    await expect(box).toHaveCSS('border-top-width', '1px')
+    await expect(box).toHaveCSS('border-top-color', await token(page, '--border'))
+    const [around, picture] = [await rectOf(stage), await rectOf(box)]
+    expect(picture.width / picture.height).toBeCloseTo(16 / 9, 1)
+    expect(picture.y).toBeGreaterThanOrEqual(around.y + 15)
+    expect(picture.y + picture.height).toBeLessThanOrEqual(around.y + around.height - 15)
+    expect(Math.abs(picture.x - around.x - (around.x + around.width - picture.x - picture.width))).toBeLessThan(2)
+  })
+
+  test(`a picture that failed and a removed one are an icon with words, ${mode}`, async ({ page }) => {
+    await page.addInitScript((m) => localStorage.setItem('ds-mode', m), mode)
+    await page.goto('/components/lightbox')
+    await page.getByRole('button', { name: 'A file that does not load' }).click()
+    const root = page.getByRole('dialog')
+    const message = root.locator('[data-slot=lightbox-message]')
+    await expect(message).toContainText('Could not load this picture')
+    await expect(message.locator('svg')).toHaveCSS('color', await token(page, '--danger'))
+    await expect(root.getByRole('button', { name: 'Retry' })).toBeVisible()
+    const [around, words] = [await rectOf(root.locator('[data-slot=lightbox-stage]')), await rectOf(message)]
+    expect(Math.abs(words.y - around.y - (around.y + around.height - words.y - words.height))).toBeLessThan(2)
+    await viewer(page, 999)
+    await expect(message).toContainText('No longer available')
+    await expect(message.locator('svg')).toHaveCSS('color', await token(page, '--fg-muted'))
+    await expect(root.getByRole('button')).toHaveCount(1)
+  })
+}
+
+test('a picture smaller than the stage keeps its own size', async ({ page }) => {
+  const { box } = await viewer(page, 7)
+  expect((await rectOf(box)).width).toBeCloseTo(160, 0)
+})
+
+test('below 480px the stage has no side padding and zoom and actions are in one menu', async ({ page }) => {
+  const { root, box } = await viewer(page, 1, 390, 760)
+  await expect(root.getByRole('button', { name: 'More', exact: true })).toBeVisible()
+  await expect(root.getByRole('button', { name: 'Download' })).toHaveCount(0)
+  await expect.poll(async () => (await rectOf(box)).width).toBeCloseTo(390, 0)
+})
+
+test('full size shows the picture at its own size, centred, and the stage scrolls both ways', async ({ page }) => {
+  const { root, stage, box } = await viewer(page, 4)
+  await root.getByRole('button', { name: 'Full size' }).click()
+  expect((await rectOf(box)).width).toBeCloseTo(1240, -1)
+  await page.setViewportSize({ width: 800, height: 600 })
+  await root.getByRole('button', { name: 'Fit to screen' }).click()
+  await root.getByRole('button', { name: 'Full size' }).click()
+  const scroll = () => stage.evaluate((e) => [e.scrollLeft, e.scrollTop, e.scrollWidth - e.clientWidth, e.scrollHeight - e.clientHeight])
+  const [left, top, across, down] = await scroll()
+  expect(across).toBeGreaterThan(0)
+  expect(down).toBeGreaterThan(0)
+  expect(Math.abs(left! - across! / 2)).toBeLessThan(2)
+  expect(Math.abs(top! - down! / 2)).toBeLessThan(2)
+  await page.keyboard.press('ArrowRight')
+  expect((await scroll())[0]).toBeGreaterThan(left!)
+})
+
+test('the stage at full size shows its focus ring over the picture', async ({ page, browserName }) => {
+  const { root, stage } = await viewer(page, 4, 800, 500)
+  await root.getByRole('button', { name: 'Full size' }).click()
+  const focused = () => stage.evaluate((e) => e === document.activeElement)
+  for (let i = 0; i < 8 && !(await focused()); i++) await page.keyboard.press(browserName === 'webkit' ? 'Alt+Tab' : 'Tab')
+  await expect(stage).toHaveCSS('outline-style', 'solid')
+  await expect(stage).toHaveCSS('outline-offset', '-2px')
+  const [ring, at] = [await token(page, '--ring'), await rectOf(stage)]
+  const edge = await page.screenshot({ clip: { x: at.x, y: at.y + at.height / 2, width: 1, height: 1 } })
+  const bare = await page.evaluate(async ([png, color]) => {
+    const paint = async (draw: (context: CanvasRenderingContext2D) => void) => {
+      const context = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d')!
+      context.fillStyle = '#fff'
+      context.fillRect(0, 0, 1, 1)
+      draw(context)
+      return [...context.getImageData(0, 0, 1, 1).data]
+    }
+    const image = new Image()
+    image.src = `data:image/png;base64,${png}`
+    await image.decode()
+    const [seen, wanted] = [await paint((c) => c.drawImage(image, 0, 0)), await paint((c) => ((c.fillStyle = color!), c.fillRect(0, 0, 1, 1)))]
+    return Math.max(...seen.map((value, i) => Math.abs(value - wanted[i]!)))
+  }, [edge.toString('base64'), ring])
+  expect(bare).toBeLessThan(12)
+})
+
+test('an open caption lies over the stage, which keeps its size', async ({ page }) => {
+  const { root, stage, caption } = await viewer(page, 1, 390, 760)
+  const before = await rectOf(stage)
+  await root.getByRole('button', { name: 'Show more' }).click()
+  const open = await rectOf(caption.getByRole('button', { name: 'Show less' }).locator('..'))
+  expect(await rectOf(stage)).toEqual(before)
+  expect(open.y).toBeLessThan(before.y + before.height - 20)
+  expect(open.height).toBeLessThanOrEqual(380)
+})
+
+test('under 400px high the caption keeps one line', async ({ page }) => {
+  const { caption } = await viewer(page, 1, 320, 256)
+  expect((await rectOf(caption)).height).toBeLessThan(50)
+})
+
+test('while the large file loads the small one stands at the final size', async ({ page }) => {
+  await page.route('**/media/*.svg?large=*', () => {})
+  const { box } = await viewer(page, 5)
+  const small = box.locator('img').first()
+  await expect(small).toHaveAttribute('src', '/media/square.svg')
+  await expect(small).toBeVisible()
+  const [picture, stretched] = [await rectOf(box), await rectOf(small)]
+  expect(picture.height).toBeGreaterThan(600)
+  expect(stretched.height).toBeCloseTo(picture.height - 2, 0)
+})
+
+test('a picture not fetched yet is a spinner in the middle of the stage', async ({ page }) => {
+  // The demo brings the data after 800ms; that timer never fires here.
+  await page.addInitScript(() => {
+    const wait = window.setTimeout.bind(window)
+    window.setTimeout = ((run: TimerHandler, ms?: number) => wait(ms === 800 ? () => {} : run, ms)) as typeof window.setTimeout
+  })
+  const { root, stage } = await viewer(page, 25)
+  const spinner = stage.locator('[data-slot=spinner]')
+  await expect(spinner).toBeVisible()
+  const [around, ring] = [await rectOf(stage), await rectOf(spinner)]
+  expect(Math.abs(ring.x + ring.width / 2 - around.x - around.width / 2)).toBeLessThan(3)
+  expect(Math.abs(ring.y + ring.height / 2 - around.y - around.height / 2)).toBeLessThan(3)
+  await expect(root.getByRole('button', { name: 'Download' })).toHaveCount(0)
+})
+
+test('a video on the stage keeps its bar in view, with its list beside from 760px and else below', async ({ page }) => {
+  const { root, stage } = await viewer(page, 3, 1280, 500)
+  const player = stage.locator('[data-slot=video-player]')
+  const video = player.locator('video')
+  const list = player.locator('[data-slot=video-player-panel]')
+  const bar = player.locator('[data-slot=video-player-bar]')
+  const [around, picture] = [await rectOf(stage), await rectOf(video)]
+  expect(picture.height).toBeLessThanOrEqual(around.height * 0.75 + 1)
+  const controls = await rectOf(bar)
+  expect(controls.y + controls.height).toBeLessThanOrEqual(around.y + around.height)
+  expect((await rectOf(list)).x).toBeGreaterThan(controls.x + controls.width - 1)
+  // Below the player's own 900px: only the viewer puts the list beside here.
+  await page.setViewportSize({ width: 850, height: 500 })
+  await expect.poll(async () => (await rectOf(list)).x - (await rectOf(bar)).x - (await rectOf(bar)).width).toBeGreaterThan(-1)
+  await page.setViewportSize({ width: 760, height: 500 })
+  await expect.poll(async () => (await rectOf(list)).y).toBeGreaterThan((await rectOf(bar)).y)
+  await expect(root.getByRole('button', { name: 'Full size' })).toHaveCount(0)
+})
+
+test('an open caption beside a video lowers the stage instead of covering the player’s bar', async ({ page }) => {
+  const { root, stage, caption } = await viewer(page, 3, 390, 760)
+  const before = await rectOf(stage)
+  await root.getByRole('button', { name: 'Show more' }).click()
+  const [after, open] = [await rectOf(stage), await rectOf(caption)]
+  expect(after.height).toBeLessThan(before.height - 20)
+  expect(open.y).toBeGreaterThanOrEqual(after.y + after.height - 1)
+  const bar = await rectOf(stage.locator('[data-slot=video-player-bar]'))
+  expect(bar.y + bar.height).toBeLessThanOrEqual(after.y + after.height)
+})
+
+test('below 480px the times of a player on the stage keep off the window’s edges', async ({ page }) => {
+  const { stage } = await viewer(page, 3, 320, 700)
+  const bar = stage.locator('[data-slot=video-player-bar]')
+  await expect.poll(async () => (await rectOf(bar.getByText('0:00', { exact: true }))).x).toBeGreaterThanOrEqual(8)
+})
+
+test('right-to-left puts the pair on the right with its chevrons turned', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('ds-dir', 'rtl'))
+  const { root } = await viewer(page, 1)
+  await page.evaluate(() => (document.documentElement.dir = 'rtl'))
+  const previous = await rectOf(root.getByRole('button', { name: 'Previous' }))
+  expect(previous.x).toBeGreaterThan((await rectOf(root.getByRole('button', { name: 'Next' }))).x)
+  expect(previous.x).toBeGreaterThan(1200)
+  await expect(root.getByRole('button', { name: 'Previous' }).locator('svg')).toHaveCSS('rotate', '180deg')
+  await expect(root.locator('[data-slot=lightbox-place]')).toHaveAttribute('dir', 'auto')
+})
+
+for (const [width, columns] of [[390, 2], [700, 3], [1280, 4]] as const) {
+  test(`the grid of pictures has ${columns} columns in a ${width}px window`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 })
+    await page.goto('/components/lightbox')
+    const tiles = page.getByRole('link', { name: / of 240$/ })
+    await expect(tiles).toHaveCount(24)
+    const tops = await tiles.evaluateAll((links) => links.map((link) => link.getBoundingClientRect().top))
+    expect(tops.filter((top) => Math.abs(top - tops[0]!) < 2)).toHaveLength(columns)
+  })
+}

@@ -2,7 +2,7 @@ import {
   Accordion, AccordionContent, AccordionItem, AccordionTrigger, Alert, AlertDescription, AlertTitle, Avatar,
   AvatarFallback, AvatarGroup, Badge, BarChart, Button, Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, CommentThread,
   DescriptionItem, DescriptionList,
-  EmptyState, FilterBar, List, ListItem, MediaThumbnail, Meter, Tag, TagGroup, FilterMultiSelect, FilterSelect, ScrollArea, Separator, Skeleton, Table, TableBody, TableCell, TableHead, TableHeader, TableRow, Timeline, TreeView,
+  EmptyState, FilterBar, List, ListItem, MediaThumbnail, Meter, Slider, Tag, TagGroup, FilterMultiSelect, FilterSelect, ScrollArea, Separator, Skeleton, Table, TableBody, TableCell, TableHead, TableHeader, TableRow, Timeline, TreeView,
 } from 'baseplate-ui'
 import { CalendarDays, Plus } from 'lucide-react'
 
@@ -221,6 +221,15 @@ export function MediaThumbnailThumb() {
     <div className="grid w-64 grid-cols-2 gap-3">
       <MediaThumbnail src="/media/bench.svg" play text="26 s" title="Set up" />
       <MediaThumbnail status="processing" title="Cleaning" />
+    </div>
+  )
+}
+
+export function VideoPlayerThumb() {
+  return (
+    <div className="grid w-56 gap-2">
+      <MediaThumbnail src="/media/clip.jpg" play text="12 s" />
+      <Slider aria-label="Position" value={[40]} marks={[{ value: 15 }, { value: 35, end: 60, current: true }, { value: 80 }]} />
     </div>
   )
 }

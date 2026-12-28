@@ -203,7 +203,7 @@ export interface BarChartProps extends ChartStateProps {
  * Compares categories or time buckets as horizontal bars from zero, each with its value.
  *
  * Rules:
- * - Use it to compare up to about 12 categories or buckets; fold the rest into "Other". Part of a whole is a bar too, never a pie.
+ * - Use it to compare up to about 12 categories or buckets; fold the rest into "Other". Part of a whole is a bar too, never a pie. To show how much of a whole each share is, stack Meters; a BarChart answers which is largest.
  * - Bars start at zero; each row ends with its value. Sort by value unless the order means something (days, steps).
  * - One series, in the brand colour. Hover or ← → reads a bar; Chart | Table shows the data as a table.
  * - In forced colors (Windows contrast themes) bars take the text colour, the zero line is grey and the row being read gets a Highlight outline.

@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react'
+import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { DirectionProvider } from '../../lib/direction.js'
 import { EmbeddedScreen } from '../../lib/main-landmark.js'
@@ -167,6 +167,12 @@ describe('AppShell skip link', () => {
     expect(screen.getByRole('main')).not.toHaveAttribute('tabindex')
   })
 
+  // Absolute, so the shell's safe-area padding does not move it; previews leave it out, so no browser case reaches it.
+  it('keeps clear of the top and side safe areas', () => {
+    renderShell()
+    expect(screen.getByRole('link', { name: 'Skip to content' })).toHaveClass('focus:[margin:env(safe-area-inset-top)_env(safe-area-inset-right)_0_env(safe-area-inset-left)]')
+  })
+
   it('takes its words from labels', () => {
     render(shell({ skipToContent: 'Zum Inhalt springen' }))
     expect(screen.getByRole('link', { name: 'Zum Inhalt springen' })).toHaveAttribute('href', `#${screen.getByRole('main').id}`)
@@ -175,5 +181,31 @@ describe('AppShell skip link', () => {
   it('is left out inside a page that has its own main', () => {
     render(<EmbeddedScreen>{shell()}</EmbeddedScreen>)
     expect(screen.queryByRole('link', { name: 'Skip to content' })).toBeNull()
+  })
+})
+
+describe('AppShell that becomes wide', () => {
+  afterEach(() => vi.unstubAllGlobals())
+
+  it('closes the drawer and moves focus to the current item of the sidebar', async () => {
+    let resize: ((width: number) => void) | undefined
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        constructor(private callback: ResizeObserverCallback) {}
+        observe(element: Element) {
+          if ((element as HTMLElement).dataset.slot === 'app-shell') resize = (width) => this.callback([{ contentRect: { width } } as ResizeObserverEntry], this)
+        }
+        unobserve() {}
+        disconnect() {}
+      },
+    )
+    renderShell()
+    act(() => resize?.(400))
+    await userEvent.click(screen.getByRole('button', { name: 'Open navigation' }))
+    await screen.findByRole('dialog')
+    act(() => resize?.(640))
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    await waitFor(() => expect(screen.getByRole('link', { name: 'Today' })).toHaveFocus())
   })
 })

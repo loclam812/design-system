@@ -899,6 +899,22 @@ for (const scheme of ['light', 'dark'] as const) {
       }
     })
 
+    test('a meter has a rail with an edge, a CanvasText fill, a dashed line when unknown and verdict icons in the text colour', async ({ page }) => {
+      const colors = await open(page, '/components/meter')
+      const named = (name: string) => page.locator('main [data-slot=meter]').filter({ has: page.getByText(name, { exact: true }) }).first()
+      const booked = named('Morning')
+      await expectBarFill(page, booked.locator('[data-slot=meter-rail]'), booked.locator('[data-slot=meter-fill]'), colors)
+      const none = named('None booked').locator('[data-slot=meter-rail]')
+      await expectOutline(none, colors.CanvasText)
+      await expect(none.locator('[data-slot=meter-fill]')).toHaveCSS('width', '0px')
+      const dashes = named('Evening').locator('[data-slot=meter-line] > span')
+      expect(await css(dashes, 'border-top-style')).toBe('dashed')
+      expect(await css(dashes, 'border-top-color')).toBe(colors.CanvasText)
+      for (const name of ['Standard', 'Priority']) {
+        await expect.poll(() => css(named(name).locator('svg'), 'color'), { message: name }).toBe(colors.CanvasText)
+      }
+    })
+
     test('the upload bar of a file row shows its amount', async ({ page }) => {
       const colors = await open(page, '/components/file-upload')
       const rail = page.getByRole('progressbar', { name: 'Uploading referral.pdf' }).first()
@@ -1596,6 +1612,76 @@ for (const scheme of ['light', 'dark'] as const) {
       expect(strays).toEqual([])
       // A sweep that found no icons would prove nothing.
       expect(checked).toBeGreaterThan(100)
+    })
+
+    test('the current destination of a top navigation has no fill and a Highlight line, its focus outline is inside and its count has an edge', async ({ page }) => {
+      const colors = await open(page, '/components/top-nav')
+      const shell = page.locator('main [data-slot=app-shell]').first()
+      await shell.evaluate((element) => {
+        const frame = element.closest<HTMLElement>('.resize-x')!
+        frame.style.width = '1000px'
+        frame.style.maxWidth = 'none'
+      })
+      const nav = shell.getByRole('navigation', { name: 'Main' })
+      const current = nav.getByRole('link', { name: 'Today' })
+      await current.scrollIntoViewIfNeeded()
+      expect(await css(current, 'background-color')).toMatch(/, 0\)$|^transparent$/)
+      expect(await current.evaluate((element) => getComputedStyle(element, '::after').backgroundColor)).toBe(colors.Highlight)
+      expect(await current.evaluate((element) => getComputedStyle(element, '::after').height)).toBe('2px')
+      expect(await nav.getByRole('link', { name: /^Team/ }).evaluate((element) => getComputedStyle(element, '::after').content)).toBe('none')
+      await expectOutline(nav.locator('[data-slot=badge]'), colors.CanvasText)
+      await focusByKeyboard(page, current)
+      await expectOutline(current, colors.Highlight)
+      expect(await css(current, 'outline-offset')).toBe('-2px')
+      // An outline around the page at rest runs along the bar's lower edge, over the Highlight line.
+      const main = shell.locator('[data-slot=app-shell-main]')
+      expect(await css(main, 'outline-style')).toBe('none')
+      await main.evaluate((element: HTMLElement) => {
+        element.tabIndex = -1
+        element.focus()
+      })
+      expect(await css(main, 'outline-style')).toBe('solid')
+    })
+
+    test('the current destination of a bottom bar has no pill and a Highlight line, More too, its focus outline is inside and its count has an edge', async ({ page }) => {
+      const colors = await open(page, '/components/bottom-nav')
+      const shells = page.locator('main [data-slot=app-shell]')
+      const bar = shells.first().locator('[data-slot=bottom-nav]')
+      const current = bar.getByRole('link', { name: 'Today' })
+      await current.scrollIntoViewIfNeeded()
+      expect(await background(current.locator('[data-slot=bottom-nav-pill]'))).toMatch(/, 0\)$|^transparent$/)
+      expect(await background(current, '::after')).toBe(colors.Highlight)
+      expect(await css(current, 'height', '::after')).toBe('2px')
+      expect(await css(bar.getByRole('link', { name: /^Team/ }), 'content', '::after')).toBe('none')
+      await expectOutline(bar.locator('[data-slot=badge]'), colors.CanvasText)
+      await focusByKeyboard(page, current)
+      await expectOutline(current, colors.Highlight)
+      expect(await css(current, 'outline-offset')).toBe('-2px')
+      // The booking form is outside the destinations the bar shows, so More holds the mark.
+      const more = shells.nth(3).getByRole('button', { name: /^More/ })
+      await more.scrollIntoViewIfNeeded()
+      expect(await background(more.locator('[data-slot=bottom-nav-pill]'))).toMatch(/, 0\)$|^transparent$/)
+      expect(await background(more, '::after')).toBe(colors.Highlight)
+      expect(await css(more.locator('svg'), 'color')).toBe(await css(more, 'color'))
+    })
+
+    test('a media thumbnail keeps the box’s border, gives the plate an edge, thickens on hover and draws its icons in the text colour', async ({ page }) => {
+      const colors = await open(page, '/components/media-thumbnail')
+      const tile = page.getByRole('link', { name: 'Play video: Cleaning, 8 minutes 46 seconds' })
+      const box = tile.locator('[data-slot=media-thumbnail-box]')
+      await tile.scrollIntoViewIfNeeded()
+      expect(await css(box, 'border-top-style')).toBe('solid')
+      expect(await css(box, 'border-top-width')).toBe('1px')
+      await expectOutline(tile.locator('[data-slot=media-thumbnail-plate]'), colors.CanvasText)
+      const edge = box.locator('span.border-primary')
+      expect(await css(edge, 'border-top-width')).toBe('0px')
+      await tile.hover()
+      await expect.poll(() => css(edge, 'border-top-width')).toBe('1px')
+      const failed = page.getByRole('group', { name: 'Opening the till, Could not be made' })
+      await expect.poll(async () => (await css(failed.locator('svg'), 'color')) === (await css(failed.locator('svg').locator('xpath=..'), 'color'))).toBe(true)
+      expect(await css(failed.locator('svg').locator('xpath=..'), 'color')).toBe(colors.CanvasText)
+      await focusByKeyboard(page, tile)
+      await expectOutline(tile, colors.Highlight)
     })
   })
 }

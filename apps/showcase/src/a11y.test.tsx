@@ -22,7 +22,12 @@ describe('accessibility (axe)', () => {
       </TooltipProvider>,
     )
     await waitFor(() => expect(container.childElementCount).toBeGreaterThan(0))
-    const { violations } = await axe.run(container, options)
+    // jsdom applies no container query, so a shell shows its sidebar and its bottom bar at once; a browser shows one of them (appearance.spec.ts).
+    // So for such a shell the names are checked without the sidebar, as a phone has it.
+    const bar = Boolean(container.querySelector('[data-slot=bottom-nav]'))
+    const all = await axe.run(container, { rules: { ...options.rules, 'landmark-unique': { enabled: !bar } } })
+    const phone = bar ? await axe.run({ include: [container], exclude: ['[data-slot=app-shell-sidebar]'] }, { runOnly: ['landmark-unique'] }) : { violations: [] }
+    const violations = [...all.violations, ...phone.violations]
     expect(violations.map((violation) => `${violation.id}: ${violation.nodes.map((node) => node.target.join(' ')).join(', ')}`)).toEqual([])
   })
 })

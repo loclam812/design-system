@@ -332,6 +332,24 @@
     outline-offset: -2px;
   }
 
+  /* A destination of the top navigation: no fill, the line on the bar's edge in Highlight. */
+  [data-slot="top-nav-item"][aria-current="page"] {
+    background-color: transparent;
+  }
+
+  [data-slot="top-nav-item"][aria-current="page"]::after {
+    background-color: Highlight;
+  }
+
+  /* A destination of the bottom bar: no pill, the line on the bar's upper edge in Highlight. */
+  :is([data-slot="bottom-nav-item"][aria-current="page"], [data-slot="bottom-nav-item"][data-current]) [data-slot="bottom-nav-pill"] {
+    background-color: transparent;
+  }
+
+  :is([data-slot="bottom-nav-item"][aria-current="page"], [data-slot="bottom-nav-item"][data-current])::after {
+    background-color: Highlight;
+  }
+
   /* Marks with nothing inside: selected or on */
   [data-slot="radio-group-indicator"] {
     width: 8px;
@@ -442,7 +460,8 @@
   [data-slot="table-toolbar"],
   [data-slot="timeline-note-block"],
   [data-slot="auth-layout-brand"],
-  [data-slot="stepper-marker"][data-done] {
+  [data-slot="stepper-marker"][data-done],
+  [data-slot="media-thumbnail-plate"] {
     outline: 1px solid CanvasText;
     outline-offset: -1px;
   }
@@ -513,12 +532,12 @@
   }
 
   /* A bar: the rail keeps an edge, drawn inside so a clipping parent cannot cut it, and the amount is a fill. */
-  :is([data-slot="progress"], [data-slot="slider-track"]) {
+  :is([data-slot="progress"], [data-slot="slider-track"], [data-slot="meter-rail"]) {
     outline: 1px solid CanvasText;
     outline-offset: -1px;
   }
 
-  :is([data-slot="progress-indicator"], [data-slot="slider-range"], [data-slot="stepper-connector"], [data-slot="scroll-area-thumb"]) {
+  :is([data-slot="progress-indicator"], [data-slot="meter-fill"], [data-slot="slider-range"], [data-slot="stepper-connector"], [data-slot="scroll-area-thumb"]) {
     background-color: CanvasText;
   }
 
@@ -620,6 +639,7 @@
     [data-slot="accordion-trigger"],
     [data-slot="app-bar"],
     [data-slot="badge"],
+    [data-slot="bottom-nav"],
     [data-slot="breadcrumb"],
     [data-slot="button"],
     [data-slot="calendar"],
@@ -648,6 +668,7 @@
     [data-slot="input-group-password-toggle"],
     [data-slot="link"],
     [data-slot="list-row"],
+    [data-slot="meter"],
     [data-slot="segmented-control-item"],
     [data-slot="side-nav-item"],
     [data-slot="stepper-marker"],

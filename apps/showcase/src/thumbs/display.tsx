@@ -2,7 +2,7 @@ import {
   Accordion, AccordionContent, AccordionItem, AccordionTrigger, Alert, AlertDescription, AlertTitle, Avatar,
   AvatarFallback, AvatarGroup, Badge, BarChart, Button, Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, CommentThread,
   DescriptionItem, DescriptionList,
-  EmptyState, FilterBar, List, ListItem, Tag, TagGroup, FilterMultiSelect, FilterSelect, ScrollArea, Separator, Skeleton, Table, TableBody, TableCell, TableHead, TableHeader, TableRow, Timeline, TreeView,
+  EmptyState, FilterBar, List, ListItem, MediaThumbnail, Meter, Tag, TagGroup, FilterMultiSelect, FilterSelect, ScrollArea, Separator, Skeleton, Table, TableBody, TableCell, TableHead, TableHeader, TableRow, Timeline, TreeView,
 } from 'baseplate-ui'
 import { CalendarDays, Plus } from 'lucide-react'
 
@@ -212,6 +212,24 @@ export function ListThumb() {
         <ListItem id="a" title="Returns" description="Waiting for a decision" trailing="7" />
         <ListItem id="b" title="Reviews to answer" description="Older than two days" trailing="2" />
       </List>
+    </div>
+  )
+}
+
+export function MediaThumbnailThumb() {
+  return (
+    <div className="grid w-64 grid-cols-2 gap-3">
+      <MediaThumbnail src="/media/bench.svg" play text="26 s" title="Set up" />
+      <MediaThumbnail status="processing" title="Cleaning" />
+    </div>
+  )
+}
+
+export function MeterThumb() {
+  return (
+    <div className="grid w-56 gap-3">
+      <Meter label="Morning" value={29} max={64} detail="29 of 64" />
+      <Meter label="Evening" value={null} reason="Not enough data" />
     </div>
   )
 }

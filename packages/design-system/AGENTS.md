@@ -614,9 +614,61 @@ Short, non-blocking feedback after an action. Mount one Toaster, call toast().
 - Closes by itself after about 4 seconds. A problem the user must act on is an Alert or a dialog.
 - A toast with an `action` (Undo) stays until people act or close it.
 - Bottom right, at most 3 stacked.
+- While a BottomNav shows, toasts rise above it, so neither is hidden. A product that passes its own `offset` or `mobileOffset` adds `var(--bottom-nav-height, 0px)` to its bottom value.
 - Render one Toaster near the app root; call `toast.success('Saved')` from anywhere.
 - In forced colors (Windows contrast themes) icons take the text colour: the tone is told by the icon shape and the words, not by hue.
 - Accessibility: Sonner renders one `region` named "Notifications" that is a polite live region (`aria-live="polite"`), so each toast is announced without taking focus; Alt+T moves focus into it; a toast with an `action` has real buttons (the action and a close button named "Close toast") and stays until used; the status icons are hidden from assistive tech, and the words carry the meaning, not the colour.
+
+### BottomNav
+
+The main destinations in a bar at the bottom of a phone.
+
+`dist/components/bottom-nav/bottom-nav.d.ts`
+
+- For 3 or more main destinations on a phone, with or without a sidebar. With 1 or 2 leave `bottomNav` out: the menu button and the drawer stay. With no destinations, or a list that failed to load, leave it out too.
+- Up to 5 destinations are all BottomNavItems; from 6, four BottomNavItems and a BottomNavMore. Never more cells, and the bar never scrolls sideways.
+- Navigation only: no action such as "New" in the bar.
+- Labels are one word chosen for the bar; one that still does not fit breaks onto a second line, never truncates. Set the page's `lang`, so it breaks at a hyphen; a capitalised English word may not, so put a soft hyphen in it (`Appoint&shy;ments` in JSX text).
+- It shows while the shell is narrower than 640px and at least 400px high, on every page, form pages too: a form's ActionBar sits on top of it. It does not hide while people scroll.
+- The on-screen keyboard covers the bar; do not set `interactive-widget=resizes-content` on the page.
+- With `viewport-fit=cover`, the bar pads the bottom safe area and AppShell the other three.
+- With 3 to 5 destinations no drawer is left on a phone, so what SideNavFooter holds must also be in a user menu.
+- `loading` only when the destinations depend on rights loaded later.
+- Words come in `labels` (main, loading).
+- Accessibility: A `nav` named "Main" (`labels.main`) of links after `main` in the reading order, as it looks; each is a Tab stop and arrow keys do nothing. The current one has `aria-current="page"`. While loading it is a `status` saying "Loading" (`labels.loading`), with no empty `nav`.
+- **BottomNavItem**: One per main destination, the same destinations as the drawer's SideNavItems, with an outlined icon and a short label. The item of the current section is `active`; a page outside the sections marks none.
+- **BottomNavItem**: Pass `asChild` with the router's link so navigation stays client-side. A tap on the current one is the same link again; the product may scroll `main` to the top.
+- **BottomNavItem**: The current one has a soft pill behind its icon and a 2px `primary` line on the bar's upper edge; hover and press do not change it. The icon stays outlined.
+- **BottomNavItem**: `count` only for work that waits in the section, never for news (that is the bell's): a neutral number up to 9, then "9+", on the icon's corner. The product writes the unit in `labels.count` ("4 open"), which is read in the link's name.
+- **BottomNavItem**: In forced colors (Windows contrast themes) the current destination has no pill; its line is Highlight.
+- **BottomNavItem**: In forced colors (Windows contrast themes) the focus outline is drawn inside the item, so nothing clips or covers it.
+- **BottomNavItem**: Accessibility: A link with `aria-current="page"` when current, shown by a line as well as a pill so it does not rest on hue; the icon is hidden from assistive tech, and the count's number is hidden and its exact value and unit end the link's name ("Orders, 4 open").
+- **BottomNavMore**: From 6 destinations, after four BottomNavItems; the product chooses the four.
+- **BottomNavMore**: When the current destination is one it hides, pass its label as `current`: More takes the mark and says so in its name ("More, current: Team").
+- **BottomNavMore**: `count` is the sum of the counts it hides, a number up to 9, then "9+", named "7 waiting" (`labels.count`).
+- **BottomNavMore**: Words come in `labels` (more, current, count).
+- **BottomNavMore**: Accessibility: A button named "More" (`labels.more`) with `aria-expanded`, plus the hidden current destination and count; it opens the modal drawer, and focus returns to it when the drawer closes.
+
+### TopNav
+
+The main destinations in the app bar, for a product without a sidebar.
+
+`dist/components/top-nav/top-nav.d.ts`
+
+- For 3 to 6 main sections of one or two words, one level only, text without icons, no submenus. With more, or with a sidebar, use SideNav; views inside a page are Tabs.
+- Put it in AppBar `nav` of an AppShell with `sidebar={false}`. Below the shell's `topNavFrom` it gives way to the menu button and the drawer.
+- Labels never truncate or wrap. A row that is still too wide (enlarged text) scrolls sideways, with the current destination in view.
+- A section with nothing in it stays and explains itself in the page; one a person has no right to open is left out. No disabled destination.
+- Destinations are normally known at once; `loading` only when they depend on rights loaded later.
+- Words come in `labels` (main, loading).
+- Accessibility: A `nav` named "Main" (`labels.main`) of links, each a Tab stop in order; arrow keys do nothing. The current one has `aria-current="page"`. While loading it is a `status` saying "Loading" (`labels.loading`), with no empty `nav`.
+- **TopNavItem**: One per main section, a word or two, the same destinations as the drawer's SideNavItems. The item of the current section is `active`; a page outside the sections marks none.
+- **TopNavItem**: Pass `asChild` with the router's link so navigation stays client-side.
+- **TopNavItem**: The current one has the sidebar's soft fill and a 2px `primary` line on the bar's lower edge; hover and press do not change it.
+- **TopNavItem**: `count` only for work that waits in the section, never for news (that is the bell's): a neutral number up to 9, then "9+". The product writes the unit in `labels.count` ("4 open"), which is read in the link's name.
+- **TopNavItem**: In forced colors (Windows contrast themes) the current destination has no fill; its line is Highlight.
+- **TopNavItem**: In forced colors (Windows contrast themes) the focus outline is drawn inside the item, so nothing clips or covers it.
+- **TopNavItem**: Accessibility: A link with `aria-current="page"` when current, shown by a line as well as a fill so it does not rest on hue; the count's number is hidden and its exact value and unit end the link's name ("Orders, 4 open").
 
 ### Tabs
 
@@ -722,7 +774,7 @@ Sparkline, BarChart and LineChart: the shape of a figure, a comparison and a tre
 - **LineChart**: In right-to-left the plot stays left to right; ← → follow the plot, not the reading direction.
 - **LineChart**: Words come in `chartLabels` (loading, error, retry, emptyTitle, emptyDescription, chart, table, legend, noData, view, lineSummary).
 - **LineChart**: Accessibility: The plot is a focusable `group` named by a summary of the series; ← → ↑ ↓, Home and End step through the points and Esc clears, reading every series at the point in a polite live region. Chart | Table shows the same data as a table; the legend is a labelled list; loading and error are `status` text.
-- **BarChart**: Use it to compare up to about 12 categories or buckets; fold the rest into "Other". Part of a whole is a bar too, never a pie.
+- **BarChart**: Use it to compare up to about 12 categories or buckets; fold the rest into "Other". Part of a whole is a bar too, never a pie. To show how much of a whole each share is, stack Meters; a BarChart answers which is largest.
 - **BarChart**: Bars start at zero; each row ends with its value. Sort by value unless the order means something (days, steps).
 - **BarChart**: One series, in the brand colour. Hover or ← → reads a bar; Chart | Table shows the data as a table.
 - **BarChart**: In forced colors (Windows contrast themes) bars take the text colour, the zero line is grey and the row being read gets a Highlight outline.
@@ -823,12 +875,58 @@ A short stack of items to open, act on or pick: one Tab stop, arrow keys, and �
 - The list is one Tab stop: ↑ ↓, Home and End move between items; → moves into the ⋯ menu and ← back (swapped in right-to-left inside DirectionProvider). Enter opens; Space picks (Enter too in single mode).
 - A row that opens something ends in an arrow, unless it has a ⋯ menu there.
 - Several picks show a checkbox look and the whole row toggles; a single pick shows a fill and a check.
-- Pass about 20 items, then `onShowMore`; set `showingMore` while it loads. Focus moves to the first new item once it loads, unless it has moved on. A removed item fades out and focus moves to the next item, else the previous, else the empty state.
+- Pass about 20 items, then `onShowMore`; set `showingMore` while it loads. Focus moves to the first new item once it loads, unless it has moved on. A removed item fades out and focus moves to the next item, else the previous, else the empty state. A row that loses its link or ⋯ menu while it has focus keeps the focus.
 - Loading shows skeleton rows; with no items it shows `empty` (an EmptyState).
 - It lays out by its own width (an `@container`), so give it a width: inside a shrink-to-fit parent (a centred grid cell) it would collapse.
+- A List of videos or images: rows are links (every item needs an address, one that opens in a Dialog too) with a MediaThumbnail, 16/9 or 1/1 and never 9/16, as `leading`; set `loadingThumbnail` to that shape. The thumbnail keeps its own mark and size.
 - In forced colors (Windows contrast themes) the selected row in single selection shows a Highlight bar at its start, GrayText when the row is disabled.
 - In forced colors (Windows contrast themes) icons, the leading one included, take the text colour of their row.
 - Accessibility: A list with selectable rows, links or actions is one Tab stop; ↑ ↓, Home and End move between rows; a static list has no Tab stop. A selectable list is a `listbox` named by `aria-label` or `aria-labelledby`, of `option`s with `aria-selected` (`aria-multiselectable` for several), and Space picks. The ⋯ menu button is named by `actionsLabel`; ← → move into and out of it. Show more is `loading` while it fetches and, when it brings items, focus moves to the first new one so it survives the button leaving (to the last item when the last page is empty), unless focus has left the list or sits on a row. Loading is `status` text.
+
+### MediaThumbnail
+
+The still picture of a video or an image, with its length, that opens it or says why it cannot.
+
+`dist/components/media-thumbnail/media-thumbnail.d.ts`
+
+- Use it for the picture of a video or image: in a grid with a title, or as the `leading` of a ListItem. It is not a player, a media card or a grid: List and plain layout do those.
+- The play mark and the short text share one solid plate at the bottom start. Under 120px wide, or where the text does not fit on one line, only the mark shows, so also say the length in the meta text. Text is never cut.
+- The product gives the length as finished text ("8 min 46 s").
+- Use one shape for a whole group: 16/9 for wide media, 1/1 when tall and wide mix, 9/16 only in a grid of tall media, and a List is 16/9 or 1/1. The picture is cropped from the centre.
+- Alone in a wide space it keeps its shape and stops at about 430px high. Give it a width: inside a shrink-to-fit parent (a centred grid cell) it is 240px wide.
+- While the picture loads the box already works; it pulses after 300ms. A failed and a missing picture look the same and the media still opens; there is no Retry for a picture. A new `src` is tried again; for the same address, give a new `key`.
+- Media that is being made, failed to be made or removed is not a target: an icon, and words from 120px (below that, say them in the meta text). A removed one never shows the old picture.
+- Failed to be made: give the reason in the meta text and put a Retry Button beside it (in a List, in the row's ⋯ menu), only when it can be retried. After Retry, call `focus()` on the thumbnail's `ref`.
+- Picture and title are one target. Meta text and other actions go outside; a Card around it is only a frame, with the thumbnail within its padding.
+- Hover and press show a 2px primary edge and plate, with no zoom or movement.
+- A long title takes two lines, then is cut.
+- The status words are English; replace them with `labels`.
+- A change of status is silent; use a Toast when the person should hear of it.
+- Loading items are Skeletons of the same shape with one "Loading" status; a failed request is a status text with Retry; none is an EmptyState.
+- In forced colors (Windows contrast themes) the box keeps its border and the plate gets an edge.
+- Accessibility: The target is one link or button named by `label`: its purpose, the title word for word and the spoken length ("Play video: Setting up the reader, 8 minutes 46 seconds"). The picture is silent; a lone picture with no title is described in `label`. Media that cannot be opened is no Tab stop; its box is a group named by the title and the status words, and keeps focus when the status changes under it.
+
+### Meter
+
+A share of a known whole, as a number and a bar, with good or bad news in words.
+
+`dist/components/meter/meter.d.ts`
+
+- A measurement that stays and may go down. Work that is running and ends is a Progress.
+- The value is the percentage of `max`, on a scale from 0; `detail` is the amount behind it ("33 of 64"). A figure with no known maximum, or one that must be large, is a DescriptionItem; there is one size.
+- Good or bad news is `verdict`: an icon and words. The fill keeps the brand colour, and the component holds no thresholds.
+- Unknown (`value={null}`) or nothing to measure against (`max={0}`): a dash, a dashed line and the `reason` ("Not enough data", "No slots today"). Never pass 0 for unknown.
+- A value that is not reliable: pass it with a `reason` ("Only 2 orders"). The number stays, muted, with no bar and no verdict.
+- Stack any number of meters under one Card title or heading, all on 0 to 100%. Use a BarChart only to ask which is largest.
+- Below 200px the value moves under the label; only a word wider than the column breaks. Set `lang` so it breaks with a hyphen.
+- Give it a width: inside a shrink-to-fit parent (a centred grid cell) it is 112px wide.
+- The text says "<1%", ">99%" or ">100%" where rounding would say none or all; a fill, or a gap, that exists is at least 6px wide. Past `max` the bar stops at full and the text does not.
+- The rail is faint, as in Progress and Slider; the text carries the value.
+- One meter may leave `label` out where a title or column heading names it: point `aria-labelledby` at it. In a stack every meter has a label.
+- While loading set `loading`, with one `role="status"` text per Card. One request fills a stack: on failure show one message with one Retry; where only some failed, those are unknown with the reason "Could not load".
+- The fixed word is English; replace it with `labels`, and format the percentage with `locale`.
+- In forced colors (Windows contrast themes) the rail is outlined with a `CanvasText` fill, unknown is a dashed line and a verdict keeps its icon and words.
+- Accessibility: With a bar the whole piece is one `role="meter"` named by its label (or `aria-labelledby`), whose spoken value is the percentage, amount and verdict; `aria-valuenow` is held between 0 and `max`, so put no link or button inside. Without a bar, and while loading, it is plain text and the dash is hidden. No focus, and changes are not announced.
 
 ### TreeView
 
@@ -987,21 +1085,34 @@ The application frame: side navigation, app bar and a responsive drawer.
 `dist/components/app-shell/app-shell.d.ts`
 
 - Sidebar 220px for the main sections, one level only. Second-level navigation is Tabs inside the page.
+- A product with 3 to 6 main sections of one or two words may do without the sidebar: pass `sidebar={false}`, put a TopNav and the brand in AppBar, and keep `nav` as the SideNav of the drawer, the same destinations with icons. With more than 6, keep the sidebar.
+- Without a sidebar, the whole row or the menu button and drawer, never a More menu: `topNavFrom` is 1024 (the default), 768 for up to 3 short labels (or 1 or 2 destinations), or 1280 for long labels or search beside 6. Check it once in the longest language, with its counts.
+- One set of main destinations is on screen at a time, whichever piece shows it, and it is always named "Main".
+- No destinations, or a list that failed to load: pass `nav={null}` and leave out AppBar `nav`, so there is no menu button, no empty sidebar and no empty `nav`; when it failed, an Alert with Retry inside the page. While the list loads, `<TopNav loading />` in the bar and Skeleton rows with a "Loading" status in `nav`.
+- While a page opens, the old destination stays marked and the page stays; after 150ms show a progress line with a "Loading page" status and set `aria-busy` on the content. When the page arrives, mark it and move focus to its heading; when it fails, a StatePage in the shell with the destination asked for marked. A page outside the destinations marks none.
+- When the drawer is open and the shell becomes wide enough for the sidebar or the row, it closes. Focus that would be lost goes to the current destination in the piece that now shows, else the first one; without a sidebar, when only the menu button shows, to it.
 - App bar 56px with global search and the user menu: the `search` slot holds a CommandPaletteTrigger that opens the CommandPalette (also on ⌘K / Ctrl+K).
 - The shell fills the screen (`h-dvh`) and never grows with its content: the sidebar and the page scroll on their own, and the app bar stays put. Inside a frame or preview, pass `h-full` (or another fixed height) in `className`.
 - The page scrolls inside `main`, not the window, so scroll restoration and `scrollTo` target the `[data-slot=app-shell-main]` element. A FormLayout page scrolls its own `[data-slot=form-layout-body]` instead.
-- Page padding 24px, 16px below 640px. Below 640px the sidebar becomes a drawer behind the menu button.
+- Page padding 24px, 16px below 640px. Below 640px (below `topNavFrom` without a sidebar) the navigation is a drawer behind the menu button.
 - Tables use the full width; forms and reading content cap at about 720px.
 - Error pages keep the AppShell around them, so navigation still works.
+- For phones, `bottomNav` takes a BottomNav, with or without a sidebar: a row under `main` that replaces the menu button while the shell is narrower than 640px and at least 400px high. Lower than that (zoom, a phone held sideways) the menu button and drawer are back, on every page. Optional; without it the menu button stays on phones.
+- With `bottomNav` the shell needs a height of its own (the default `h-dvh`, or a fixed one), because it also queries its height.
+- With `viewport-fit=cover` the shell pads the top and side safe areas and the BottomNav the bottom one.
 - Words come in `labels` (skipToContent, navigation: the drawer's title, close: its X).
-- Accessibility: The first Tab stop is a link, hidden until it has focus and named by `labels.skipToContent`, that moves focus past the navigation to the page (left out inside EmbeddedScreen), so a product adds none of its own. The sidebar is an `aside` around a SideNav (`nav` named by `labels.main`), the app bar is the `header` (banner) and the page is `main` (to show AppShell inside a page that has its own `main`, wrap it in EmbeddedScreen); the current SideNavItem has `aria-current="page"`; below 640px the menu button (named by `labels.openNavigation`, `aria-expanded`) opens the sidebar as a modal drawer named by `labels.navigation` that traps focus, closes with Escape, its close button or a chosen link, and returns focus to the menu button; the menu icon is hidden from assistive tech.
+- Accessibility: The first Tab stop is a link, hidden until it has focus and named by `labels.skipToContent`, that moves focus past the navigation to the page (left out inside EmbeddedScreen), so a product adds none of its own. The sidebar is an `aside` around a SideNav (`nav` named by `labels.main`), the app bar is the `header` (banner) and the page is `main` (to show AppShell inside a page that has its own `main`, wrap it in EmbeddedScreen); the current SideNavItem has `aria-current="page"`; below 640px the menu button (named by `labels.openNavigation`, `aria-expanded`) opens the sidebar as a modal drawer named by `labels.navigation` that traps focus, closes with Escape, its close button or a chosen link, and returns focus to the menu button (when the shell changes size instead, focus that would be lost goes to the current item of the BottomNav (or its More), sidebar or TopNav, else the first, or to the menu button when only that shows); without a sidebar the menu button shows below `topNavFrom`; the menu icon is hidden from assistive tech.
 - **SideNav**: Words come in `labels` (main).
 - **SideNavItem**: One item per main section, with an icon. The item of the current section is `active`.
 - **SideNavItem**: Pass `asChild` with the router's link so navigation stays client-side.
+- **SideNavItem**: `count` only for work that waits in the section, never for news (that is the bell's): a neutral number up to 9, then "9+". The product writes the unit in `labels.count` ("4 open"), which is read in the link's name.
 - **SideNavItem**: In forced colors (Windows contrast themes) the current item shows a Highlight bar at its start.
 - **SideNavItem**: In forced colors (Windows contrast themes) the focus outline is drawn inside the item, so nothing clips or covers it.
-- **AppBar**: 56px high. Slots: menu button (automatic below 640px), search, right actions.
-- **AppBar**: The menu button opens the AppShell drawer and only appears below 640px.
+- **AppBar**: 56px high. Slots: menu button (automatic), brand, TopNav (`nav`), search, right actions.
+- **AppBar**: The menu button opens the AppShell drawer and only appears below 640px; without a sidebar, below the shell's `topNavFrom`. While the shell's BottomNav shows, it is gone.
+- **AppBar**: `brand` is a link about 140px wide that opens the first destination, or a home page of its own on which nothing is marked. Below 640px show only its mark (about 28px) and keep its name for assistive tech.
+- **AppBar**: Beside a TopNav, search is an icon button that opens the CommandPalette, not a field. Controls after the destinations are those that hold everywhere: a scope switch, a language switch, the bell and the user.
+- **AppBar**: At 320px the scope, the bell and the user menu stay, the scope truncates, and "Language" moves into the user menu, where it opens a Dialog with a RadioGroup.
 - **AppBar**: Words come in `labels` (openNavigation).
 
 ### Page

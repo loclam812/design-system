@@ -237,7 +237,8 @@ const token = (page: Page, name: string) =>
 
 const thumbnailDemo = async (page: Page, mode = 'light') => {
   await page.addInitScript((m) => localStorage.setItem('ds-mode', m), mode)
-  await page.goto('/components/media-thumbnail')
+  // WebKit holds the load event for a picture in view that has begun to load, and one case never lets them finish.
+  await page.goto('/components/media-thumbnail', { waitUntil: 'domcontentloaded' })
   const clips = page.getByRole('list', { name: 'Shared clips' })
   await expect(clips).toBeVisible()
   await expect(page.getByRole('link', { name: 'Open picture: Hills at night' })).toBeAttached()

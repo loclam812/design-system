@@ -291,6 +291,10 @@ Choose one option from a list that opens on demand.
 
 - Select for more than 5 options, RadioGroup for fewer.
 - The open list marks the current value with a check. Unavailable options stay in the list, disabled, with the reason.
+- For an optional select pass `onClear` to the trigger and empty the value there (`''` shows the placeholder again): with a value it shows a ✕ before the chevron, and Delete or Backspace on the trigger do the same. A disabled, read-only or loading trigger has no ✕. Pass `onClear` always, not only while there is a value: the ✕ hides itself without one.
+- The ✕ is named `labels.clear` (the word alone, default "Clear") and then the field, from the Field label, `aria-labelledby` or `aria-label`: "Clear Doctor".
+- With `onClear` the trigger sits in a wrapper that follows a plain width class (`w-40`, `w-full`) or `flex-1` given to the trigger; a responsive or a percentage width and other layout classes (grid placement, margins) go on an element around the field.
+- In forced colors (Windows contrast themes) the ✕ takes the text colour.
 - In forced colors (Windows contrast themes) the open trigger keeps a focus outline while the list is open.
 - In forced colors (Windows contrast themes) the highlighted option has a Highlight outline inside; the check stays the mark for a chosen one.
 - In forced colors (Windows contrast themes) the placeholder is in the disabled colour, so it does not read as a picked value.
@@ -298,7 +302,7 @@ Choose one option from a list that opens on demand.
 - In forced colors (Windows contrast themes) the separator between groups is drawn in the text colour.
 - In forced colors (Windows contrast themes) an invalid trigger has a 2px border; a valid one has 1px.
 - In forced colors (Windows contrast themes) the chevron and the check take the text colour around them, so they are grey where the text is grey.
-- Accessibility: A Radix `combobox` trigger opening a `listbox` of `option`s: Enter, Space or ↓ opens it, arrow keys move, Enter picks; disabled options stay listed and cannot be picked. `aria-invalid` and `aria-required` reach the trigger, which a Field label names.
+- Accessibility: A Radix `combobox` trigger opening a `listbox` of `option`s: Enter, Space or ↓ opens it, arrow keys move, Enter picks; disabled options stay listed and cannot be picked. `aria-invalid` and `aria-required` reach the trigger, which a Field label names. The ✕ is a button beside the trigger, named with the field, not in the tab order; Delete or Backspace on the trigger clear the value, and focus stays on the trigger.
 
 ### Slider
 
@@ -322,13 +326,27 @@ A searchable select for long or grouped lists.
 
 - Use when the list is long (more than about 10) or needs search. It holds one value; for several, use MultiSelect.
 - Controlled: once `value` has held a string, `undefined` means no pick and shows the placeholder.
-- Group headers for categories; ↑ ↓ and Enter work without a mouse.
+- Group headers for categories; ↑ ↓ and Enter work without a mouse, and ↓ on the closed field opens the list.
+- After each change of the search the first match that can be picked is highlighted, else the first disabled one, and the list is at its top. The `Use` row is highlighted only when nothing matches.
+- An option takes one muted second line in `description`: a place, a count. An unavailable option stays listed with `disabled` and the reason in `description`; ↑ ↓ stop on it, Enter and a press do nothing.
+- Set `clearable` only on an optional field: with a value it shows a ✕ before the chevron, and Delete or Backspace on the trigger do the same. The value becomes `''`, as in a field never filled. A disabled, read-only or loading field has no ✕.
+- The ✕ is named `labels.clear` (the word alone, default "Clear") and then the field, from the Field label, `aria-labelledby` or `aria-label`: "Clear Supplier".
+- Set `creatable` when the list may lack the answer: typed text that is no option's label or value, in any case, gets a last row `Use "<text>"`, so Enter still picks the best match first.
+- For records on a server, give `onQueryChange`: the rows are then the product's, shown as `options` passes them, unfiltered. It gets the trimmed text 300ms after the last keystroke, and `''` at once when the search is emptied or the popup closes with text in it. Pass the rows back with `resultsFor`, the query they answer; before any typing, the rows for `''` (recent ones) or none, which shows "Type to search". There is no "load more": people narrow the search.
+- Rows that do not answer the text in the search are stale: grey from the first changed keystroke, none highlighted, Enter and a press pick nothing, and there is no `Use` row. A late answer to an old query stays stale, and one that lands after the current answer changes nothing. After 300ms more, "Searching…" replaces them.
+- Set `error` when a search fails and turn it off when it starts again: the list shows "Could not search." and, with `onRetry`, a Retry button, and no empty text. A retry for the empty search shows no "Searching…" while it runs.
+- In a server list give `valueLabel`, the text of the chosen record, as it is often not among `options`. A row picked here keeps its label while it is the value.
+- In forced colors (Windows contrast themes) a stale row and stale words are in the disabled colour.
+- In forced colors (Windows contrast themes) a disabled option is in the disabled colour, its second line too.
+- With `clearable` the trigger sits in a wrapper that follows a plain width class (`w-40`, `w-full`) or `flex-1` given to the trigger; a responsive or a percentage width and other layout classes (grid placement, margins) go on an element around the field.
+- Words come in `labels` (clear, useValue, typeToSearch, searching, searchFailed, retry, results).
+- In forced colors (Windows contrast themes) the ✕ takes the text colour.
 - In forced colors (Windows contrast themes) the open trigger keeps a focus outline until a part inside the popup shows keyboard focus.
 - In forced colors (Windows contrast themes) the highlighted option has a Highlight outline inside; the check stays the mark for a chosen one.
 - In forced colors (Windows contrast themes) the placeholder is in the disabled colour, so it does not read as a picked value.
 - In forced colors (Windows contrast themes) an invalid trigger has a 2px border; a valid one has 1px.
 - In forced colors (Windows contrast themes) the chevron and the check take the text colour around them, so they are grey where the text is grey.
-- Accessibility: The trigger is a button with `role="combobox"` and `aria-expanded`, named by `aria-label` or a Field label; Enter or Space opens a popover (a `dialog` named like the search input) with a search input named by `searchLabel` and a `listbox` of `option`s; focus goes to the search on open and back to the trigger on close; ↑ ↓ and typing move the highlight, which the search names through `aria-activedescendant`, Enter picks it and Escape closes; while `loading` the trigger keeps focus, is `aria-busy` and `aria-disabled` and does not open; icons are hidden from assistive tech. The empty text is announced politely: it appears inside a `role="status"` that is already mounted.
+- Accessibility: The trigger is a button with `role="combobox"` and `aria-expanded`, named by `aria-label` or a Field label; Enter, Space or ↓ opens a popover (a `dialog` named like the search input) with a search input named by `searchLabel` and a `listbox` of `option`s; focus goes to the search on open and back to the trigger on close; ↑ ↓ and typing move the highlight, which the search names through `aria-activedescendant`, Enter picks it and Escape closes; while `loading` the trigger keeps focus, is `aria-busy` and `aria-disabled` and does not open; icons are hidden from assistive tech. The empty text is announced politely: it appears inside a `role="status"` that is already mounted. A disabled option has `aria-disabled`, stays in the arrow-key order and reads its reason with its label. The ✕ is a button named by `labels.clear` and the field, beside the trigger and not in the tab order; Delete or Backspace on the closed trigger clear the value, and focus stays on the trigger. In a server list stale rows are `aria-disabled` and the search names none of them; "Type to search", "Searching…", the failure and the count of new results (heard, not seen) are in the same `role="status"`; Tab from the search reaches Retry, which puts focus back in the search.
 
 ### MultiSelect
 
@@ -341,7 +359,15 @@ Pick several values from a searchable list; the picks show as removable chips.
 - The list stays open while people pick; the search clears after each pick and picked options stay in place, checked. The footer shows the count and Clear.
 - `max` disables the other options once it is reached and says so in the footer.
 - Free text only with `creatable` (tags): an "Add "…"" row appears when nothing matches exactly. Without it, values come only from `options`.
-- Words come in `labels` (remove, noResults, selectedOption, selected, more, upTo, add, clear).
+- An option takes one muted second line in `description`: a place, a count. An unavailable option stays listed with `disabled` and the reason in `description`; ↑ ↓ stop on it, Enter and a press do nothing. One that is already picked stays live, so it can be unchecked, and cannot be picked again. The rows that `max` disables are skipped.
+- After each change of the search the `Add` row is highlighted, else the first result that can be picked, else the first disabled one. A "Selected" row is never highlighted by itself: the arrow keys and the pointer reach it.
+- Every picked value without a row in `options` (a created tag, a record outside the results) is listed first, checked, under "Selected", so it can be unchecked there. Give its text in `valueLabels`.
+- For records on a server, give `onQueryChange`: the rows are then the product's, shown as `options` passes them, unfiltered. It gets the trimmed text 300ms after the last keystroke, and `''` at once when the search is emptied (a pick empties it) or the popup closes with text in it. Pass the rows back with `resultsFor`, the query they answer; before any typing, the rows for `''` (recent ones) or none, which shows "Type to search". There is no "load more": people narrow the search.
+- Rows that do not answer the text in the search are stale: grey from the first changed keystroke, none highlighted, Enter and a press pick nothing, and there is no `Add` row. A late answer to an old query stays stale, and one that lands after the current answer changes nothing. After 300ms more, "Searching…" replaces them. The "Selected" rows are picks, not results: they stay and can be unchecked. While "Searching…" or a failure shows, every pick is listed there.
+- Set `error` when a search fails and turn it off when it starts again: the list shows "Could not search." and, with `onRetry`, a Retry button, and no empty text.
+- Words come in `labels` (remove, noResults, selectedOption, selected, more, upTo, add, clear, selectedGroup, resultsGroup, typeToSearch, searching, searchFailed, retry, results).
+- In forced colors (Windows contrast themes) a stale row and stale words are in the disabled colour.
+- In forced colors (Windows contrast themes) a disabled option is in the disabled colour, its second line too.
 - Wrap it in FieldControl like any field; errors show under it (form validation rule).
 - In forced colors (Windows contrast themes) the open trigger keeps a focus outline until a part inside the popup shows keyboard focus.
 - In forced colors (Windows contrast themes) the highlighted option has a Highlight outline inside; the check stays the mark for a chosen one.
@@ -350,25 +376,34 @@ Pick several values from a searchable list; the picks show as removable chips.
 - In forced colors (Windows contrast themes) an option that cannot be picked is grey.
 - In forced colors (Windows contrast themes) an invalid trigger has a 2px border; a valid one has 1px.
 - In forced colors (Windows contrast themes) the chevron and option icons take the text colour around them, so they are grey where the text is grey.
-- Accessibility: The trigger is a button with `role="combobox"` and `aria-expanded`, named by `aria-label` or a Field label; the chip × is a pointer shortcut hidden from assistive tech, so keyboard users remove with Backspace on the closed trigger or by unpicking in the list; Enter or Space opens a popover (a `dialog` named like the search input) with a search input and a `listbox` whose options carry `aria-checked` and the hidden text "selected" (`labels.selectedOption`); ↑ ↓ and typing move the highlight, which the search names through `aria-activedescendant`, Enter toggles it and the list stays open, Escape closes; focus goes to the search on open, back to the trigger on close and to the search after Clear; while `loading` the trigger keeps focus, is `aria-busy` and `aria-disabled` and does not open. "No results" is announced politely: it appears inside a `role="status"` that is already mounted; the selected count is not announced.
+- Accessibility: The trigger is a button with `role="combobox"` and `aria-expanded`, named by `aria-label` or a Field label; the chip × is a pointer shortcut hidden from assistive tech, so keyboard users remove with Backspace on the closed trigger or by unpicking in the list; Enter or Space opens a popover (a `dialog` named like the search input) with a search input and a `listbox` whose options carry `aria-checked` and the hidden text "selected" (`labels.selectedOption`); ↑ ↓ and typing move the highlight, which the search names through `aria-activedescendant`, Enter toggles it and the list stays open, Escape closes; focus goes to the search on open, back to the trigger on close and to the search after Clear; while `loading` the trigger keeps focus, is `aria-busy` and `aria-disabled` and does not open. A disabled option has `aria-disabled` unless it is picked (then it can be unchecked), stays in the arrow-key order and reads its reason with its label. Picks without a row are options of a group named by `labels.selectedGroup`. In a server list stale rows are `aria-disabled` and the search does not name them. "No results", "Type to search", "Searching…", the failure and the count of new results (heard, not seen) are announced politely: they appear inside a `role="status"` that is already mounted; Tab from the search reaches Retry, which puts focus back in the search; the selected count is not announced.
 
 ### DatePicker
 
-Pick a single date from a popover calendar.
+Type a date or pick it from a popover calendar.
 
 `dist/components/date-picker/date-picker.d.ts`
 
+- The date is typed or picked: a text field with a calendar button. Use `typed={false}`, a button that only opens the calendar, for a date nobody knows by heart, such as the next free delivery day.
 - The week starts on Monday.
-- Typing a date is not supported in v1; pick from the calendar.
+- The field accepts the locale's order of day, month and year with ".", "/", "-" or a space between them, one or two digits for day and month, two or four for the year, and digits alone ("24121984"). Spaces around a separator and one final dot are accepted, as in "24. 12. 1984.". A two-digit year is the one from 80 years back to 20 ahead of today, and a century earlier when that would be after `max`.
+- Leaving the field or Enter rewrites a date in the locale's order with two-digit day and month and a four-digit year; any other text stays as typed. In controlled use, a typed date the product did not take over is replaced there by `value`, or emptied when `value` is `null`. Digits are Latin and the calendar Gregorian in every locale; other digits and calendars are not read.
+- `onValueChange` runs on every keystroke that changes the reading, and on a pick: a `Date`, `null` when empty, or an invalid `Date` when the text is not a date. Check `date !== null && Number.isNaN(date.getTime())`, and in controlled use keep what you are given, the invalid `Date` included. With `typed={false}` it only ever reports a date.
+- The component shows no error of its own: the product checks on submit and puts its words in the `Field` ("Enter a date like 24.12.1984", "Choose a date from 01.01.2024").
+- `min` and `max` close the days outside them and stop the month arrows there; `calendarProps.disabled` closes further days; `calendarProps.startMonth` and `endMonth` replace where the arrows stop. A closed day can still be typed, whichever of these closes it, and is reported: the product's check refuses it and names the limit. `min`, `max` and `labels` exist only on the typed field; with `typed={false}`, use `calendarProps`.
+- The placeholder is the format ("dd.mm.yyyy"). Give it with an example in the Field's help text too ("Day.Month.Year, e.g. 24.12.1984"), because a placeholder disappears on the first key.
+- Rendered on a server, pass `locale`, so the format shown is the one that is read. Without it the field has no text and no format until it has mounted in the browser.
+- A field that is mounted again starts empty after text that was not a date, because an invalid `Date` cannot be turned back into text: reset it to `null` there.
 - The value is a local calendar date (midnight in the user's time zone). Never serialise it with `toISOString()`, which shifts the day east of UTC; use `toLocalDateString(date)` (yyyy-MM-dd from local parts).
-- Clicking the selected day keeps it; there is no clear action. A product that needs one controls the picker and renders its own clear button that sets `value={null}` (the placeholder shows). `value={undefined}` means uncontrolled.
-- Uncontrolled use: pass `defaultValue`. Pass `name` to submit the value with a form.
-- For dates far from today (date of birth), pass `calendarProps={{ captionLayout: 'dropdown', startMonth, endMonth }}`.
-- In forced colors (Windows contrast themes) the open trigger keeps a focus outline until a part inside the popup shows keyboard focus.
-- In forced colors (Windows contrast themes) the placeholder is in the disabled colour, so it does not read as a picked value.
-- In forced colors (Windows contrast themes) an invalid trigger has a 2px border; a valid one has 1px.
-- In forced colors (Windows contrast themes) the calendar icon takes the text colour of the trigger.
-- Accessibility: The trigger is a `combobox` with `aria-haspopup="dialog"` and `aria-expanded`, named by its Field label and reading the chosen date; Enter opens the calendar, a dialog named by `placeholder`, with focus on the selected day, arrow keys move between days, and Esc or a pick closes it and returns focus to the trigger.
+- Pass `name` to submit the value with a form: `yyyy-MM-dd` for a date, the text as typed when it is not a date, so a server refuses it, and an empty string when empty.
+- Deleting the text clears the value. With `typed={false}`, clicking the selected day keeps it and there is no clear action: a product that needs one controls the picker and renders its own button that sets `value={null}`.
+- Uncontrolled use: pass `defaultValue`. `value={undefined}` means uncontrolled.
+- For dates far from today picked in the calendar, pass `calendarProps={{ captionLayout: 'dropdown', startMonth, endMonth }}`.
+- In forced colors (Windows contrast themes) an invalid field or trigger has a 2px border; a valid one has 1px.
+- In forced colors (Windows contrast themes) the calendar icon takes the text colour around it.
+- In forced colors (Windows contrast themes) the open trigger of `typed={false}` keeps a focus outline until a part inside the popup shows keyboard focus.
+- In forced colors (Windows contrast themes) the placeholder of `typed={false}` is in the disabled colour, so it does not read as a picked value.
+- Accessibility: A text input named by its Field label or `aria-label`, followed by a button named "Open calendar" and then the name of the field, with `aria-haspopup="dialog"` and `aria-expanded`; the button or Alt+↓ in the input opens a dialog named like the field ("Choose a date" for a field without a name; both words in `labels`) with focus on the selected day, arrow keys move between days, and Esc or a pick closes it and returns focus to the input. With `typed={false}` the trigger is a `combobox` named by its Field label and reading the chosen date; Enter opens the dialog, named like the field (by `placeholder` for a field without a name), and closing returns focus to the trigger.
 
 ### DateRangePicker
 
@@ -386,7 +421,7 @@ Pick a start and end date, with quick presets.
 - In forced colors (Windows contrast themes) the placeholder is in the disabled colour, so it does not read as a picked value.
 - In forced colors (Windows contrast themes) an invalid trigger has a 2px border; a valid one has 1px.
 - In forced colors (Windows contrast themes) the calendar icon takes the text colour of the trigger.
-- Accessibility: the trigger is a `combobox` with `aria-haspopup="dialog"` and `aria-expanded`, named by `aria-label`, `aria-labelledby` or the Field label, and its text is the range in words; Enter or Space opens a popover with focus in the calendar, and Escape closes it and returns focus to the trigger; presets are buttons whose `aria-pressed` marks the matching range; the calendar icon is hidden.
+- Accessibility: the trigger is a `combobox` with `aria-haspopup="dialog"` and `aria-expanded`, named by `aria-label`, `aria-labelledby` or the Field label, and its text is the range in words; Enter or Space opens a popover, a `dialog` named like the trigger (the Field label, `aria-labelledby` or `aria-label`), else "Date range" (`labels.popup`), with focus in the calendar, and Escape closes it and returns focus to the trigger; presets are buttons whose `aria-pressed` marks the matching range; the calendar icon is hidden.
 
 ### TimePicker
 
@@ -394,7 +429,7 @@ Pick a time from a list of slots, some of which can be unavailable.
 
 `dist/components/time-picker/time-picker.d.ts`
 
-- Shows real slots, not a free clock. Booked slots are visible but disabled and struck through, so people see why a time is missing.
+- Shows real slots, not a free clock. Booked slots are visible but disabled and struck through, so people see why a time is missing. For a free time, such as opening hours, a TimeField.
 - Slot length comes from what is being booked (15 minutes in the demo).
 - Times use 24-hour format, tabular figures.
 - Arrow keys move between free slots (left and right by one, up and down by a row; ← → swap in right-to-left inside DirectionProvider), Home and End jump to the first and last free slot.
@@ -403,7 +438,24 @@ Pick a time from a list of slots, some of which can be unavailable.
 - In forced colors (Windows contrast themes) the placeholder is in the disabled colour, so it does not read as a picked value.
 - In forced colors (Windows contrast themes) an invalid trigger has a 2px border; a valid one has 1px.
 - In forced colors (Windows contrast themes) the clock icon takes the text colour of the trigger.
-- Accessibility: the trigger is a `combobox` with `aria-haspopup="dialog"` and `aria-expanded`, named by `aria-label`, `aria-labelledby` or the Field label; opening puts focus on the selected slot, else the first free one; the slots are a `listbox` named "Time slots" (`labels.slots`) of `option` buttons with `aria-selected`, one Tab stop; the arrow keys, Home and End move between free slots; a booked slot is `disabled`, named "09:00 booked" (`labels.booked`) and struck through, so it is not colour alone; Escape closes and returns focus to the trigger; the clock icon is hidden.
+- Accessibility: the trigger is a `combobox` with `aria-haspopup="dialog"` and `aria-expanded`, named by `aria-label`, `aria-labelledby` or the Field label; the popup is a `dialog` named like the trigger (the Field label, `aria-labelledby` or `aria-label`), else "Time" (`labels.popup`); opening puts focus on the selected slot, else the first free one; the slots are a `listbox` named "Time slots" (`labels.slots`) of `option` buttons with `aria-selected`, one Tab stop; the arrow keys, Home and End move between free slots; a booked slot is `disabled`, named "09:00 booked" (`labels.booked`) and struck through, so it is not colour alone; Escape closes and returns focus to the trigger; the clock icon is hidden.
+
+### TimeField
+
+A typed 24-hour time, for times that are not slots.
+
+`dist/components/time-field/time-field.d.ts`
+
+- Use it for a time that is not one of a set of slots, such as opening hours or a reminder; for bookable slots, a TimePicker.
+- It accepts "9", "930", "0930", "9:30", "09.30" and "9 30", and writes `09:30` on blur and Enter; Enter still submits the form.
+- The value is `HH:mm`, `null` when empty, or the text as typed when it is not a time: `isTime(value)` tells them apart. Keep in `value` whatever `onValueChange` reports, a text that is not a time included: on leaving the field or Enter, a typed time the product did not take over is replaced by `value`, or emptied when `value` is `null`. A new time or `null` in `value` replaces the text; a new text that is not a time is not shown.
+- The Field's help text gives the format with an example ("24-hour, e.g. 09:30"), because the placeholder disappears on the first key; translate `placeholder` (`hh:mm` by default).
+- What people typed stays; the Field shows the error on submit, in the product's words ("Enter a time like 09:30", "Choose a time from 08:00").
+- ↑ ↓ move the time by `step` minutes (1 by default), Shift ten steps, and never pass `min`, `max`, 00:00 or 23:59; from an empty or unreadable field the first press writes `min`, else 00:00. A typed time outside `min` and `max` is reported as that time, so the product's check names the limit.
+- Wrap it in FieldControl like any field; `name` submits `HH:mm`, the text as typed when it is not a time, or an empty string.
+- Times use 24-hour format, tabular figures.
+- In forced colors (Windows contrast themes) an invalid field has a 2px border; a valid one has 1px.
+- Accessibility: A text input with `role="spinbutton"`, named by a Field label or `aria-label` (the placeholder is not a name), exposing `aria-valuenow`, `aria-valuemin` and `aria-valuemax` in minutes after midnight (`aria-valuenow` is left out when empty or not a time) and `aria-valuetext` (the shown text); ↑ ↓ step, Shift with them ten steps, Enter writes the time out and submits the form; a disabled or read-only field does not step.
 
 ### Calendar
 
@@ -415,11 +467,12 @@ The month grid behind the date pickers, for single dates or ranges.
 - Pass a `locale` to localise month and weekday names; the week start stays Monday unless `weekStartsOn` is set.
 - Selected values are local calendar dates (midnight in the user's time zone). Never serialise them with `toISOString()`; use `toLocalDateString` from date-picker.
 - Inside DirectionProvider in right-to-left, the grid, the arrow keys and the month chevrons mirror.
+- A month arrow that stops at `startMonth` or `endMonth` is faded and does not answer the pointer.
 - Today has a dot under the number (light on a filled day, dark inside a range), the selected day a primary fill, and days outside the month are muted.
 - In forced colors (Windows contrast themes) today keeps its dot, and the month and year dropdowns keep a focus outline.
 - In forced colors (Windows contrast themes) selected days are filled, a range as one band; an unavailable selected day has a grey edge, which stays under keyboard focus.
 - In forced colors (Windows contrast themes) an unavailable day is grey at full strength; a day outside the month keeps the text colour, since it can be picked.
-- In forced colors (Windows contrast themes) the arrows take the text colour around them.
+- In forced colors (Windows contrast themes) the arrows take the text colour around them, and an arrow that stops is grey at full strength.
 - Accessibility: A `grid` named by its month and year, each day a button named by its full date in the locale, with the visible number as a word ("Monday, October 26, 2026") so voice control can say it; the grid is one Tab stop, arrow keys move by day and week, Home moves to the start of the week and PageUp or PageDown to another month (arrows mirror in right-to-left); the previous and next month buttons are named and their chevrons are hidden from assistive tech.
 
 ### FileUpload
@@ -497,16 +550,22 @@ A modal window for forms and details. Esc, X and the scrim only close it.
 
 `dist/components/dialog/dialog.d.ts`
 
-- A plain Dialog (forms, details) always has an X. X, Esc and the scrim only close; they never send a request.
+- A plain Dialog (forms, details) always has an X. X, Esc and the scrim only close (the scrim not in `full`); they never send a request.
 - Primary action on the right, everywhere in the library. Below 480px the buttons stack full width with the primary on top.
 - Default focus never lands on a destructive button.
 - Bold only the facts that decide the click: who, when, and what can't be undone. The rest stays muted.
 - Long content scrolls inside DialogBody; the header and footer stay visible.
+- In a window lower than 480px (400% zoom, a phone on its side) the header and footer scroll with the body, in every size.
 - `size="xl"` (960px) only for content that needs the width, such as a picture or video beside a list; a form stays `sm` to `lg`.
+- `size="full"` for a table or a document beside a form, in a task that returns to the same place on the page; a long form is a page.
+- `full` is the window less 16px on every side and always fills the height, with the footer at the bottom when the body is short; below 760px it is the whole window. Its content and X keep clear of the safe areas (a notch) at every width. Put the growing content in DialogBody; a form around the body and footer takes `className="contents"`.
+- A press on the scrim does not close a `full` dialog and leaves the focus where it was; X, Esc and the footer close it.
+- One more layer may open on a `full` dialog: an AlertDialog or a small Dialog, never a Sheet.
+- Closing a `full` dialog with unsaved work asks first with the "Save changes?" AlertDialog, opened by the product; when the work cannot be saved as it is (a flow not yet sent), it asks "Discard changes?" with Keep editing and Discard.
 - For a decision that needs an answer (destructive or irreversible), use AlertDialog.
 - Words come in `labels` (close).
 - When Save sends a request, keep the dialog open until it ends: control `open`, set `loading` on Save and `disabled` on Cancel and the fields, and ignore `onOpenChange` while it runs. Close on success; on failure stay open and show the error.
-- Accessibility: `role="dialog"` named by DialogTitle and described by DialogDescription, modal so Tab stays inside; focus moves into it on open and returns on close to what had it when the dialog opened, the trigger or any other control; when that is gone by then (a menu item, a removed row), send focus on with `onCloseAutoFocus` and `preventDefault()`; Escape, the X and the scrim close it; the X is an icon button named "Close" (`labels.close`) with its icon hidden.
+- Accessibility: `role="dialog"` named by DialogTitle and described by DialogDescription, modal so Tab stays inside; focus moves into it on open and returns on close to what had it when the dialog opened, the trigger or any other control; when that is gone by then (a menu item, a removed row), send focus on with `onCloseAutoFocus` and `preventDefault()`; Escape, the X and the scrim close it (in `size="full"` the scrim does not); the X is an icon button named "Close" (`labels.close`) with its icon hidden.
 
 ### Lightbox
 
@@ -578,8 +637,10 @@ A side panel for a record or a filter set, without leaving the page.
 
 - For the details or edit form of one item from a list. The list stays visible on wide screens.
 - Opens from the right, 400px wide (640px for long forms), full width below 480px.
+- `size="xl"` is for two things side by side (a preview and its details), not for a long form: 960px from 760px of window width, never wider than the window less 48px, the whole window below 760px. Its content keeps clear of the safe areas (a notch) at every width.
+- In a window lower than 480px (400% zoom, a phone on its side) the header and footer scroll with the body, in every size.
 - Always has an X (in SheetHeader), named from SheetHeader's `labels` (close). Primary action on the right in the footer.
-- Closing with unsaved changes asks first, using the "Save changes?" AlertDialog.
+- Closing with unsaved changes asks first, using the "Save changes?" AlertDialog, which the product opens; an `xl` sheet most of all. When the work cannot be saved as it is (a flow not yet sent), it asks "Discard changes?" with Keep editing and Discard.
 - A sheet or dialog opened without its own Trigger returns focus by itself. When the control that opened it is gone by then (a menu item, a removed row), send focus on with `onCloseAutoFocus` and `preventDefault()` on its content.
 - One level only. A sheet never opens another sheet.
 - Accessibility: A modal `dialog` named by SheetTitle; focus is trapped inside and returns on close to what had it when the sheet opened, the trigger or any other control; Esc, a scrim click and the X (named from `labels`) close it.
@@ -876,10 +937,12 @@ Narrows a list: a search, filters that show their value and a ×, and Clear all;
 - Keep the values in the URL (search params) so a reload or a shared link shows the same list; the bar is controlled.
 - The count stays in ListLayout's `summary`; pass `results` for the Sheet's "Show n results". No match: a TableEmpty with Clear filters.
 - A filter whose options come from a server takes `loading`, and `error` with `onRetry`.
-- Words come in `labels` (filters, clearAll, close, showResults); each filter takes its own `labels` (remove, search, loading, error, retry, noResults, selected, selectedOption, clear, chooseEndDate).
+- In the Sheet, a FilterSelect with 8 options or more is a Combobox with a ✕ that takes it back to `allLabel`, named "Clear" and the filter's label.
+- In forced colors (Windows contrast themes) that ✕ takes the text colour.
+- Words come in `labels` (filters, clearAll, close, showResults); each filter takes its own `labels` (remove, search, loading, error, retry, noResults, selected, selectedOption, selectedGroup, clear, chooseEndDate).
 - In forced colors (Windows contrast themes) the highlighted option has a Highlight outline inside; the check stays the mark for a chosen one.
 - In forced colors (Windows contrast themes) icons take the text colour around them.
-- Accessibility: the search is a `searchbox` named by `searchLabel`; each filter is a button that opens a popover and carries its value in its name ("Status: Shipped"), followed by a button named "Remove <label> filter" that returns focus to that trigger; opening one focuses its search, or its list of options (named by the filter) when it has none, so ↑ ↓ and Enter pick; in a filter without a search, Tab moves only between the list and Clear and never leaves the popover; Escape closes a popover; picked options are `aria-checked` and add "selected" for screen readers; loading and error rows are `role="status"`; Clear all moves focus to the search, or to the first filter or "Filters (n)" when there is none; below 480px the filters fold into a "Filters (n)" button that opens a Sheet dialog.
+- Accessibility: the search is a `searchbox` named by `searchLabel`; each filter is a button that opens a popover (a `dialog` named by the filter's label) and carries its value in its name ("Status: Shipped"), followed by a button named "Remove <label> filter" that returns focus to that trigger; opening one focuses its search, or its list of options (named by the filter) when it has none, so ↑ ↓ and Enter pick; in a filter without a search, Tab moves only between the list and Clear and never leaves the popover; Escape closes a popover; picked options are `aria-checked` and add "selected" for screen readers; loading and error rows are `role="status"`; Clear all moves focus to the search, or to the first filter or "Filters (n)" when there is none; below 480px the filters fold into a "Filters (n)" button that opens a Sheet dialog.
 
 ### Timeline
 

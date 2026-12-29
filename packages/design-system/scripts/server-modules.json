@@ -20,5 +20,6 @@
   "components/select/select-classes",
   "components/skeleton/skeleton",
   "components/state-page/state-page",
-  "components/time-picker/time-slots"
+  "components/time-picker/time-slots",
+  "components/time-field/time-text"
 ]

@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
 import { Sheet, SheetBody, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, SheetTrigger } from './sheet.js'
 
-function Example(props: { side?: 'left' | 'right'; size?: 'md' | 'lg' }) {
+function Example(props: { side?: 'left' | 'right'; size?: 'md' | 'lg' | 'xl' }) {
   return (
     <Sheet>
       <SheetTrigger>Open</SheetTrigger>
@@ -186,3 +186,26 @@ function holdExitAnimation() {
   })
   return { release: () => { held = false }, restore: () => spy.mockRestore() }
 }
+
+describe('Sheet size="xl" and low windows', () => {
+  it('is 960px from 760px, 48px short of the window at most, and clear of the safe areas at every width', async () => {
+    render(<Example size="xl" />)
+    await userEvent.click(screen.getByRole('button', { name: 'Open' }))
+    const dialog = screen.getByRole('dialog', { name: 'Anna Weber' })
+    expect(dialog).toHaveClass(
+      'w-full', 'min-[760px]:w-[min(960px,calc(100%-48px))]',
+      'pt-[env(safe-area-inset-top)]', 'pb-[env(safe-area-inset-bottom)]',
+      'px-[max(env(safe-area-inset-left),env(safe-area-inset-right))]',
+    )
+  })
+
+  it('makes the panel the one scroll container in a low window', async () => {
+    render(<Example />)
+    await userEvent.click(screen.getByRole('button', { name: 'Open' }))
+    expect(screen.getByRole('dialog')).toHaveClass('[@media(max-height:479px)]:overflow-y-auto')
+    const body = screen.getByText('Details')
+    expect(body).toHaveClass('[@media(max-height:479px)]:flex-[1_0_auto]', 'overflow-auto')
+    // wide content must scroll the body sideways, not the panel with its header and X
+    expect(body).not.toHaveClass('[@media(max-height:479px)]:overflow-visible')
+  })
+})

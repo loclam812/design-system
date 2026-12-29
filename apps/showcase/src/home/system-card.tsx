@@ -1,4 +1,4 @@
-import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, DatePicker, Label, TimePicker, timeSlots, toast } from 'baseplate-ui'
+import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, DatePicker, Field, FieldControl, FieldLabel, FieldMessage, Label, TimePicker, timeSlots, toast } from 'baseplate-ui'
 import { CalendarCheck, Check } from 'lucide-react'
 import { useEffect, useId, useRef, useState } from 'react'
 
@@ -10,17 +10,34 @@ function daysFromNow(days: number) {
   return date
 }
 
+function dateError(date: Date | null) {
+  const today = new Date()
+  today.setHours(0, 0, 0, 0)
+  if (!date) return 'Enter the date.'
+  if (Number.isNaN(date.getTime())) return `Enter a date like ${example}.`
+  if (date < today) return 'Choose today or a later day.'
+}
+
+const example = daysFromNow(2).toLocaleDateString('en-GB')
+
 /** The same booking card, assembled from the library. */
 export function SystemCard() {
-  const dateId = useId()
   const timeId = useId()
-  const [date, setDate] = useState<Date>(() => daysFromNow(2))
+  const dateField = useRef<HTMLInputElement>(null)
+  const [date, setDate] = useState<Date | null>(() => daysFromNow(2))
+  const [checked, setChecked] = useState(false)
+  const error = checked ? dateError(date) : undefined
   const [time, setTime] = useState('10:30')
   const [phase, setPhase] = useState<'idle' | 'saving' | 'done'>('idle')
   const timers = useRef<number[]>([])
   useEffect(() => () => timers.current.forEach(clearTimeout), [])
 
   function submit() {
+    setChecked(true)
+    if (!date || dateError(date)) {
+      dateField.current?.focus()
+      return
+    }
     setPhase('saving')
     timers.current.push(
       window.setTimeout(() => {
@@ -41,10 +58,13 @@ export function SystemCard() {
         <CardDescription>Dr. Weber, 20 minutes.</CardDescription>
       </CardHeader>
       <CardContent className="grid gap-4">
-        <div className="grid gap-1.5">
-          <Label htmlFor={dateId}>Date</Label>
-          <DatePicker id={dateId} value={date} onValueChange={(next) => next && setDate(next)} calendarProps={{ disabled: { before: new Date() } }} />
-        </div>
+        <Field error={error} help={`Day/Month/Year, e.g. ${example}`}>
+          <FieldLabel>Date</FieldLabel>
+          <FieldControl>
+            <DatePicker ref={dateField} value={date} onValueChange={setDate} locale="en-GB" min={new Date()} />
+          </FieldControl>
+          <FieldMessage />
+        </Field>
         <div className="grid gap-1.5">
           <Label htmlFor={timeId}>Time</Label>
           <TimePicker id={timeId} slots={slots} disabledSlots={['09:15', '09:30', '10:45']} value={time} onValueChange={setTime} />

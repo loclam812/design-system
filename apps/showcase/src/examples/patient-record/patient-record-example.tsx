@@ -25,6 +25,14 @@ import {
   EmptyState,
   PageHeader,
   PageHeaderMeta,
+  Sheet,
+  SheetBody,
+  SheetClose,
+  SheetContent,
+  SheetDescription,
+  SheetFooter,
+  SheetHeader,
+  SheetTitle,
   Table,
   TableBody,
   TableCell,
@@ -55,6 +63,9 @@ const folders = [...new Set(documents.map((d) => d.kind))]
 export function PatientRecordExample() {
   const [careTeam, setCareTeam] = useState(careTeamStart)
   const [folder, setFolder] = useState('all')
+  // Kept after closing, so the sheet does not empty while it slides out.
+  const [viewed, setViewed] = useState(documents[0])
+  const [documentOpen, setDocumentOpen] = useState(false)
 
   function send(body: string) {
     const comment: Comment = { id: crypto.randomUUID(), author: nurse, mine: true, at: new Date(), body, status: 'sending' }
@@ -216,7 +227,9 @@ export function PatientRecordExample() {
                   <TableBody>
                     {documents.filter((d) => folder === 'all' || d.kind === folder).map((d) => (
                       <TableRow key={d.name}>
-                        <TableCell><span className="font-medium">{d.name}</span></TableCell>
+                        <TableCell>
+                          <Button variant="link" aria-haspopup="dialog" onClick={() => { setViewed(d); setDocumentOpen(true) }}>{d.name}</Button>
+                        </TableCell>
                         <TableCell>{d.kind}</TableCell>
                         <TableCell>{d.added}</TableCell>
                         <TableCell>{d.size}</TableCell>
@@ -229,6 +242,31 @@ export function PatientRecordExample() {
           </TabsContent>
         </Tabs>
       </DetailLayout>
+      {viewed && (
+        <Sheet open={documentOpen} onOpenChange={setDocumentOpen}>
+          <SheetContent size="xl">
+            <SheetHeader>
+              <SheetTitle>{viewed.name}</SheetTitle>
+              <SheetDescription>{patient.name} · {patient.id}</SheetDescription>
+            </SheetHeader>
+            <SheetBody>
+              <div className="grid items-start gap-5 md:grid-cols-3">
+                <div role="img" aria-label={`Preview of ${viewed.name}`} className="grid aspect-3/4 md:col-span-2 content-start gap-3 rounded-md border border-border bg-surface-2 p-6">
+                  {Array.from({ length: 14 }, (_, i) => <div key={i} className={i % 4 === 3 ? 'h-2 w-2/3 rounded-sm bg-surface-3' : 'h-2 rounded-sm bg-surface-3'} />)}
+                </div>
+                <DescriptionList layout="stacked">
+                  <DescriptionItem label="Kind">{viewed.kind}</DescriptionItem>
+                  <DescriptionItem label="Added">{viewed.added}</DescriptionItem>
+                  <DescriptionItem label="Size">{viewed.size}</DescriptionItem>
+                </DescriptionList>
+              </div>
+            </SheetBody>
+            <SheetFooter>
+              <SheetClose asChild><Button variant="outline">Close</Button></SheetClose>
+            </SheetFooter>
+          </SheetContent>
+        </Sheet>
+      )}
     </ClinicShell>
   )
 }

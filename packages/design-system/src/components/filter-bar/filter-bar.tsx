@@ -48,6 +48,8 @@ export interface FilterLabels {
   chooseEndDate?: string
   /** Chips folded after the first ones in the sheet: "+2 more". */
   more?: (count: number) => string
+  /** Heading of the picks that are not among `options`, in the sheet's long list. */
+  selectedGroup?: string
 }
 
 const defaultBarLabels = {
@@ -73,6 +75,7 @@ const defaultFilterLabels = {
   removeOption: (label: string) => `Remove ${label}`,
   more: (count: number) => `+${count} more`,
   chooseEndDate: 'choose an end date',
+  selectedGroup: 'Selected',
 }
 
 const filterWords = (labels?: FilterLabels) => mergeLabels(defaultFilterLabels, labels)
@@ -125,10 +128,12 @@ export interface FilterBarProps extends Omit<ComponentProps<'div'>, 'children'> 
  * - Keep the values in the URL (search params) so a reload or a shared link shows the same list; the bar is controlled.
  * - The count stays in ListLayout's `summary`; pass `results` for the Sheet's "Show n results". No match: a TableEmpty with Clear filters.
  * - A filter whose options come from a server takes `loading`, and `error` with `onRetry`.
- * - Words come in `labels` (filters, clearAll, close, showResults); each filter takes its own `labels` (remove, search, loading, error, retry, noResults, selected, selectedOption, clear, chooseEndDate).
+ * - In the Sheet, a FilterSelect with 8 options or more is a Combobox with a ✕ that takes it back to `allLabel`, named "Clear" and the filter's label.
+ * - In forced colors (Windows contrast themes) that ✕ takes the text colour.
+ * - Words come in `labels` (filters, clearAll, close, showResults); each filter takes its own `labels` (remove, search, loading, error, retry, noResults, selected, selectedOption, selectedGroup, clear, chooseEndDate).
  * - In forced colors (Windows contrast themes) the highlighted option has a Highlight outline inside; the check stays the mark for a chosen one.
  * - In forced colors (Windows contrast themes) icons take the text colour around them.
- * - Accessibility: the search is a `searchbox` named by `searchLabel`; each filter is a button that opens a popover and carries its value in its name ("Status: Shipped"), followed by a button named "Remove <label> filter" that returns focus to that trigger; opening one focuses its search, or its list of options (named by the filter) when it has none, so ↑ ↓ and Enter pick; in a filter without a search, Tab moves only between the list and Clear and never leaves the popover; Escape closes a popover; picked options are `aria-checked` and add "selected" for screen readers; loading and error rows are `role="status"`; Clear all moves focus to the search, or to the first filter or "Filters (n)" when there is none; below 480px the filters fold into a "Filters (n)" button that opens a Sheet dialog.
+ * - Accessibility: the search is a `searchbox` named by `searchLabel`; each filter is a button that opens a popover (a `dialog` named by the filter's label) and carries its value in its name ("Status: Shipped"), followed by a button named "Remove <label> filter" that returns focus to that trigger; opening one focuses its search, or its list of options (named by the filter) when it has none, so ↑ ↓ and Enter pick; in a filter without a search, Tab moves only between the list and Clear and never leaves the popover; Escape closes a popover; picked options are `aria-checked` and add "selected" for screen readers; loading and error rows are `role="status"`; Clear all moves focus to the search, or to the first filter or "Filters (n)" when there is none; below 480px the filters fold into a "Filters (n)" button that opens a Sheet dialog.
  */
 export function FilterBar({
   children,
@@ -264,6 +269,7 @@ function FilterTrigger({ label, summary, open, onOpenChange, onRemove, removeLab
         )}
       </span>
       <PopoverContent
+        aria-label={label}
         align="start"
         className={contentClassName}
         onOpenAutoFocus={(event) => {
@@ -432,7 +438,7 @@ export function FilterSelect({ label, options, value, onValueChange, loading, er
         {(labelId) =>
           status ||
           (options.length >= searchFrom ? (
-            <Combobox aria-labelledby={labelId} options={options} value={value ?? ''} onValueChange={(next) => onValueChange(next || undefined)} placeholder={allLabel} />
+            <Combobox aria-labelledby={labelId} clearable labels={{ clear: words.clear }} searchLabel={words.search(label)} searchPlaceholder={words.search(label)} options={options} value={value ?? ''} onValueChange={(next) => onValueChange(next || undefined)} placeholder={allLabel} />
           ) : (
             <RadioGroup aria-labelledby={labelId} value={value ?? ''} onValueChange={(next) => onValueChange(next || undefined)}>
               <RadioGroupItem value="" label={allLabel} />
@@ -486,7 +492,7 @@ export function FilterMultiSelect({ label, options, value, onValueChange, loadin
         {(labelId) =>
           status ||
           (options.length >= searchFrom ? (
-            <MultiSelect aria-labelledby={labelId} options={options} value={value} onValueChange={onValueChange} searchLabel={words.search(label)} labels={{ noResults: words.noResults, selected: words.selected, selectedOption: words.selectedOption, clear: words.clear, remove: words.removeOption, more: words.more }} />
+            <MultiSelect aria-labelledby={labelId} options={options} value={value} onValueChange={onValueChange} searchLabel={words.search(label)} labels={{ noResults: words.noResults, selected: words.selected, selectedOption: words.selectedOption, clear: words.clear, remove: words.removeOption, more: words.more, selectedGroup: words.selectedGroup }} />
           ) : (
             <div className="grid gap-2">
               {options.map((option) => (

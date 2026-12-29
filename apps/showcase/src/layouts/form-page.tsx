@@ -1,6 +1,6 @@
 import {
   Button, Field, FieldControl, FieldLabel, FieldMessage, FormLayout, FormSection, Input, PageHeader,
-  MultiSelect, NumberInput, RadioGroup, RadioGroupItem, Textarea, ContextualHelp, Link,
+  Combobox, MultiSelect, NumberInput, RadioGroup, RadioGroupItem, Textarea, ContextualHelp, Link,
 } from 'baseplate-ui'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 
@@ -12,18 +12,36 @@ const priceError = (price: number | null) =>
 const stockError = (stock: number | null) =>
   stock === null || (Number.isInteger(stock) && stock >= 0) ? undefined : 'Enter a whole number from 0.'
 const categories = ['Shirts', 'Trousers', 'Jackets', 'Knitwear', 'Bags', 'Belts', 'Scarves', 'Shoes'].map((name) => ({ value: name.toLowerCase(), label: name }))
+const suppliers = ['Nordwind Textil', 'Hafen Logistik', 'Weber & Söhne', 'Alpen Wolle', 'Rhein Stoffe', 'Elbe Leder', 'Isar Garne', 'Baltic Linen'].map((name) => ({ value: name.toLowerCase(), label: name }))
+const recentSuppliers = suppliers.slice(0, 2).map((s) => ({ ...s, group: 'Recent' }))
 
 export default function FormPage() {
   const formRef = useRef<HTMLFormElement>(null)
   const [name, setName] = useState('')
   const [price, setPrice] = useState<number | null>(null)
   const [stock, setStock] = useState<number | null>(0)
+  const [supplier, setSupplier] = useState('')
+  const [supplierLabel, setSupplierLabel] = useState<string>()
+  const [found, setFound] = useState<{ query: string; rows: { value: string; label: string; group?: string }[] }>({ query: '', rows: recentSuppliers })
+  const request = useRef<ReturnType<typeof setTimeout>>(undefined)
   const [errors, setErrors] = useState<Errors>({})
   const [attempt, setAttempt] = useState(0)
 
   useEffect(() => {
     if (attempt > 0) formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus()
   }, [attempt])
+
+  useEffect(() => () => clearTimeout(request.current), [])
+
+  // Stands in for a request to the product's server.
+  function searchSuppliers(query: string) {
+    clearTimeout(request.current)
+    if (!query) return setFound({ query: '', rows: recentSuppliers })
+    request.current = setTimeout(
+      () => setFound({ query, rows: suppliers.filter((s) => s.label.toLowerCase().includes(query.toLowerCase())) }),
+      200,
+    )
+  }
 
   const check = (next: { name: string; price: number | null; stock: number | null }): Errors => ({
     name: nameError(next.name),
@@ -78,6 +96,27 @@ export default function FormPage() {
           <FieldLabel>Categories</FieldLabel>
           <FieldControl>
             <MultiSelect options={categories} defaultValue={['shirts']} placeholder="Choose categories" />
+          </FieldControl>
+          <FieldMessage />
+        </Field>
+        <Field className="col-span-full" help="Optional. Type a name that is not listed yet to add it.">
+          <FieldLabel>Supplier</FieldLabel>
+          <FieldControl>
+            <Combobox
+              options={found.rows}
+              resultsFor={found.query}
+              onQueryChange={searchSuppliers}
+              value={supplier}
+              valueLabel={supplierLabel}
+              onValueChange={(next) => {
+                setSupplier(next)
+                setSupplierLabel(found.rows.find((s) => s.value === next)?.label)
+              }}
+              clearable
+              creatable
+              placeholder="Choose a supplier"
+              searchPlaceholder="Search suppliers"
+            />
           </FieldControl>
           <FieldMessage />
         </Field>

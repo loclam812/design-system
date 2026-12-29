@@ -33,7 +33,8 @@ describe('cursor', () => {
         <SegmentedControl aria-label="View" defaultValue="day"><SegmentedControlItem value="day">Day</SegmentedControlItem></SegmentedControl>
         <Accordion type="single" collapsible><AccordionItem value="a"><AccordionTrigger>Allergies</AccordionTrigger><AccordionContent>None</AccordionContent></AccordionItem></Accordion>
         <Select><SelectTrigger aria-label="Doctor"><SelectValue placeholder="Pick" /></SelectTrigger></Select>
-        <DatePicker aria-label="Date" />
+        <DatePicker typed={false} aria-label="Date" />
+        <DatePicker aria-label="Birthday" />
         <Calendar mode="single" />
       </>,
     )
@@ -47,6 +48,7 @@ describe('cursor', () => {
       screen.getByRole('button', { name: 'Allergies' }),
       screen.getByRole('combobox', { name: 'Doctor' }),
       screen.getByRole('combobox', { name: 'Date' }),
+      screen.getByRole('button', { name: 'Open calendar Birthday' }),
       screen.getByRole('button', { name: /next month/i }),
     ]) {
       expect(control).toHaveClass('cursor-pointer')

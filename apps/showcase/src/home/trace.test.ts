@@ -5,7 +5,7 @@ import { describeElement, traceSlot } from './trace'
 const root = join(__dirname, '../../../..')
 
 describe('traceSlot', () => {
-  it.each(['card', 'card-header', 'card-title', 'badge', 'label', 'date-picker-trigger', 'time-picker-trigger', 'button'])(
+  it.each(['card', 'card-header', 'card-title', 'badge', 'label', 'date-picker', 'time-picker-trigger', 'button'])(
     'traces %s to a library folder that exists, with a rule',
     (slot) => {
       const trace = traceSlot(slot)!
@@ -15,7 +15,7 @@ describe('traceSlot', () => {
   )
 
   it('names the component behind a sub-part', () => {
-    expect(traceSlot('date-picker-trigger')?.component).toBe('DatePicker')
+    expect(traceSlot('date-picker')?.component).toBe('DatePicker')
     expect(traceSlot('card-header')?.component).toBe('CardHeader')
   })
 

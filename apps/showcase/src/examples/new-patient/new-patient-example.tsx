@@ -31,17 +31,23 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { ClinicShell } from '../_shared/clinic-shell'
 
 const steps = ['Personal details', 'Insurance', 'Review']
-type Values = { name: string; born?: Date; insuranceNumber: string }
-const empty: Values = { name: '', born: undefined, insuranceNumber: '' }
+type Values = { name: string; born: Date | null; insuranceNumber: string }
+const empty: Values = { name: '', born: null, insuranceNumber: '' }
 type Errors = Partial<Record<keyof Values, string>>
 
 const insuranceInUse: Record<string, string> = { 'TK 1048822': 'Ana Weber' }
+
+function bornError(born: Date | null) {
+  if (!born) return 'Enter the date of birth.'
+  if (Number.isNaN(born.getTime())) return 'Enter a date like 24/12/1984.'
+  if (born > new Date()) return 'Choose today or an earlier day.'
+}
 
 function check(step: number, values: Values): Errors {
   if (step === 0) {
     return {
       name: values.name.trim() ? undefined : 'Enter the full name.',
-      born: values.born ? undefined : 'Pick the date of birth.',
+      born: bornError(values.born),
     }
   }
   if (step === 1) return { insuranceNumber: values.insuranceNumber.trim() ? undefined : 'Enter the insurance number from the card.' }
@@ -118,7 +124,8 @@ export function NewPatientExample({ onLeave = leaveToList }: { state?: string; o
 
   function change<K extends keyof Values>(key: K, value: Values[K]) {
     setValues((current) => ({ ...current, [key]: value }))
-    if (errors[key]) setErrors((current) => ({ ...current, [key]: check(step, { ...values, [key]: value })[key] }))
+    // After a submit every field stays checked: a half-typed year can read as a date and clear an error too early.
+    if (key in errors) setErrors((current) => ({ ...current, [key]: check(step, { ...values, [key]: value })[key] }))
   }
 
   function submit(event: FormEvent) {
@@ -195,15 +202,15 @@ export function NewPatientExample({ onLeave = leaveToList }: { state?: string; o
         {step === 0 && (
           <FormSection title="Personal details" description="As written on the insurance card.">
             {field('name', 'Full name', { placeholder: 'Clara Neumann', autoComplete: 'name' })}
-            <Field required error={errors.born} className="col-span-full">
+            <Field required error={errors.born} help="Day/Month/Year, e.g. 24/12/1984" className="col-span-full">
               <FieldLabel>Date of birth</FieldLabel>
               <FieldControl>
                 <DatePicker
-                  value={values.born ?? null}
+                  value={values.born}
                   onValueChange={(date) => change('born', date)}
-                  placeholder="Pick a date"
                   locale="en-GB"
-                  calendarProps={{ captionLayout: 'dropdown', startMonth: new Date(1920, 0), endMonth: new Date(), defaultMonth: new Date(1990, 0) }}
+                  max={new Date()}
+                  calendarProps={{ captionLayout: 'dropdown', startMonth: new Date(1920, 0), defaultMonth: new Date(1990, 0) }}
                 />
               </FieldControl>
               <FieldMessage />

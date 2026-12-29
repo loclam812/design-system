@@ -12,8 +12,8 @@ Use when people scan, search and act on many records of one kind.
 
 ```tsx
 import {
-  Badge, Button, EmptyState, FilterBar, FilterDateRange, FilterMultiSelect, FilterSelect, ListLayout, PageHeader, Pagination,
-  Table, TableBody, TableCell, TableDetailRow, TableEmpty, TableExpandCell, TableHead, TableHeader, TableRow, toLocalDateString,
+  Badge, Button, Dialog, DialogBody, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger, EmptyState, FilterBar, FilterDateRange, FilterMultiSelect, FilterSelect, ListLayout, PageHeader, Pagination,
+  Table, TableBody, TableCell, TableDetailRow, TableEmpty, TableExpandCell, TableHead, TableHeader, TableRow, toast, toLocalDateString,
 } from 'baseplate-ui'
 import { Plus, Search } from 'lucide-react'
 import { Fragment, useState } from 'react'
@@ -34,6 +34,62 @@ const orders = [
 const parseDay = (value: string | null) => {
   const [year, month, day] = (value ?? '').split('-').map(Number)
   return year && month && day ? new Date(year, month - 1, day) : undefined
+}
+
+const newProducts = [
+  { code: 'SHO-201', name: 'Canvas sneakers, white', price: '€ 64.00' },
+  { code: 'BAG-114', name: 'Leather backpack, brown', price: '€ 129.50' },
+  { code: 'ACC-032', name: 'Wool scarf, grey', price: '€ 29.90' },
+]
+
+function ImportProducts() {
+  const [open, setOpen] = useState(false)
+  const [pending, setPending] = useState(false)
+
+  function save() {
+    setPending(true)
+    setTimeout(() => {
+      setPending(false)
+      setOpen(false)
+      toast.success(`${newProducts.length} products imported`)
+    }, 1500)
+  }
+
+  return (
+    <Dialog open={open} onOpenChange={(next) => !pending && setOpen(next)}>
+      <DialogTrigger asChild><Button variant="outline">Import products</Button></DialogTrigger>
+      <DialogContent size="full">
+        <DialogHeader>
+          <DialogTitle>Import products</DialogTitle>
+          <DialogDescription>Check the rows before they are added.</DialogDescription>
+        </DialogHeader>
+        <DialogBody>
+          <Table aria-label="New products">
+            <TableHeader>
+              <TableRow>
+                <TableHead>Code</TableHead>
+                <TableHead>Product</TableHead>
+                <TableHead numeric>Price</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {newProducts.map((product) => (
+                <TableRow key={product.code}>
+                  <TableCell>{product.code}</TableCell>
+                  <TableCell><span className="font-medium">{product.name}</span></TableCell>
+                  <TableCell numeric>{product.price}</TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </DialogBody>
+        <DialogFooter>
+          <DialogClose asChild><Button variant="outline" disabled={pending}>Cancel</Button></DialogClose>
+          <Button loading={pending} onClick={save}>Import</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  )
 }
 
 function useUrlFilters() {
@@ -88,7 +144,10 @@ export default function ListPage() {
           title="Orders"
           description="Orders this month"
           secondaryActions={[{ label: 'Export', onSelect: () => {} }]}
-          actions={<Button><Plus aria-hidden />New order</Button>}
+          actions={<>
+            <ImportProducts />
+            <Button><Plus aria-hidden />New order</Button>
+          </>}
         />
       }
       toolbar={

@@ -221,7 +221,7 @@ export function ComboboxThumb() {
 export function DatePickerThumb() {
   return (
     <Stack>
-      <div className={fakeTrigger}>20 Nov 2026 <CalendarDays className="size-4 text-fg-muted" /></div>
+      <div className={fakeTrigger}>20/11/2026 <CalendarDays className="size-4 text-fg-muted" /></div>
       <div className="flex items-center justify-between rounded-md border border-border bg-surface px-3 py-2 text-small shadow-md">
         <ChevronLeft className="size-4 text-fg-muted" />
         <span className="font-medium">November 2026</span>
@@ -240,6 +240,15 @@ export function DateRangePickerThumb() {
         <Badge variant="primary" dot={false}>Last 7 days</Badge>
         <Badge dot={false}>This month</Badge>
       </div>
+    </Stack>
+  )
+}
+
+export function TimeFieldThumb() {
+  return (
+    <Stack>
+      <div className={fakeTrigger}>09:30</div>
+      <div className={fakeTrigger}><span className="text-fg-muted">hh:mm</span></div>
     </Stack>
   )
 }

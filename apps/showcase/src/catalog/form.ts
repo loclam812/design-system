@@ -219,6 +219,7 @@ export const formEntries: CatalogEntry[] = [
       ['doctor', 'With a label'],
       ['grouped', 'Grouped options'],
       ['states', 'Invalid and disabled'],
+      ['optional', 'Optional: a ✕ empties it'],
     ]),
   },
   {
@@ -241,7 +242,7 @@ export const formEntries: CatalogEntry[] = [
     summary: 'A searchable select for long or grouped lists.',
     exports: ['Combobox'],
     Thumbnail: T.ComboboxThumb,
-    demos: demosOf('combobox', [['grouped-doctors', 'Grouped doctors'], ['loading', 'Options loading']]),
+    demos: demosOf('combobox', [['grouped-doctors', 'Grouped doctors'], ['loading', 'Options loading'], ['server-search', 'Records on a server: recent, searching, no results, failed'], ['local-list', 'Clearable, with free text and an unavailable option']]),
   },
   {
     slug: 'multi-select',
@@ -254,13 +255,14 @@ export const formEntries: CatalogEntry[] = [
       ['categories', 'Grouped categories in a Field'],
       ['tags', 'Tags that people can add'],
       ['maximum', 'A maximum of three'],
+      ['server-search', 'Records on a server, with picks outside the results'],
     ]),
   },
   {
     slug: 'date-picker',
     name: 'DatePicker',
     group: 'Form',
-    summary: 'Pick a single date from a popover calendar.',
+    summary: 'Type a date or pick it from a popover calendar.',
     exports: ['DatePicker'],
     Thumbnail: T.DatePickerThumb,
     demos: demosOf('date-picker', [
@@ -268,6 +270,7 @@ export const formEntries: CatalogEntry[] = [
       ['in-field', 'Inside a Field'],
       ['date-of-birth', 'Date of birth'],
       ['block-past-days', 'Block past days'],
+      ['calendar-only', 'Calendar only, for a day nobody knows by heart'],
     ]),
   },
   {
@@ -287,6 +290,15 @@ export const formEntries: CatalogEntry[] = [
     exports: ['TimePicker'],
     Thumbnail: T.TimePickerThumb,
     demos: demosOf('time-picker', [['slots', 'Slots with unavailable times'], ['disabled-selected', 'Selected time that is booked']]),
+  },
+  {
+    slug: 'time-field',
+    name: 'TimeField',
+    group: 'Form',
+    summary: 'A typed 24-hour time, for times that are not slots.',
+    exports: ['TimeField'],
+    Thumbnail: T.TimeFieldThumb,
+    demos: demosOf('time-field', [['free-time', 'A free time in a Field'], ['opening-hours', 'Opening hours, the end after the start']]),
   },
   {
     slug: 'calendar',

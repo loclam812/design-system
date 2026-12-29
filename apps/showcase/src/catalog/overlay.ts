@@ -11,7 +11,7 @@ export const overlayEntries: CatalogEntry[] = [
     exports: ['Dialog', 'DialogBody', 'DialogClose', 'DialogContent', 'DialogDescription', 'DialogFooter', 'DialogHeader', 'DialogTitle', 'DialogTrigger'],
     ruleKeys: ['DialogContent'],
     Thumbnail: T.DialogThumb,
-    demos: demosOf('dialog', [['edit-visit', 'Edit visit'], ['scrolling-body', 'Scrolling body'], ['save-with-request', 'Save with a request'], ['wide', 'Wide, for a picture beside a list']]),
+    demos: demosOf('dialog', [['edit-visit', 'Edit visit'], ['scrolling-body', 'Scrolling body'], ['save-with-request', 'Save with a request'], ['wide', 'Wide, for a picture beside a list'], ['import-products', 'Full size, a table to check in two steps']]),
   },
   {
     slug: 'lightbox',
@@ -50,7 +50,7 @@ export const overlayEntries: CatalogEntry[] = [
     exports: ['Sheet', 'SheetBody', 'SheetClose', 'SheetContent', 'SheetDescription', 'SheetFooter', 'SheetHeader', 'SheetTitle', 'SheetTrigger'],
     ruleKeys: ['SheetContent'],
     Thumbnail: T.SheetThumb,
-    demos: demosOf('sheet', [['patient-record', 'Patient record'], ['left-large', 'Left side, large']]),
+    demos: demosOf('sheet', [['patient-record', 'Patient record'], ['left-large', 'Left side, large'], ['document-details', 'Extra wide, a preview beside its details']]),
   },
   {
     slug: 'popover',

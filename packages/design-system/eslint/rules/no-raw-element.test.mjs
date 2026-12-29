@@ -37,7 +37,7 @@ ruleTester.run('no-raw-element', rule, {
     invalid('<hr />', 'Separator'),
     invalid('<input type="file" />', 'FileUpload'),
     invalid('<input type="date" />', 'DatePicker'),
-    invalid('<input type="time" />', 'TimePicker'),
+    invalid('<input type="time" />', 'TimeField'),
     invalid('<input type="number" />', 'NumberInput'),
     invalid('<input type="search" />', 'SearchField'),
     invalid('<button />', 'Button'),

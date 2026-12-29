@@ -1,4 +1,4 @@
-export const patients = [
+const recorded = [
   { value: 'p-4471', label: 'Ana Weber (TK 1048822)' },
   { value: 'p-4472', label: 'Jonas Keller (AOK 7731904)' },
   { value: 'p-4473', label: 'Mira Schulz (TK 2290417)' },
@@ -6,6 +6,24 @@ export const patients = [
   { value: 'p-4476', label: 'Omar Haddad (TK 6642130)' },
   { value: 'p-4477', label: 'Sofia Rossi (BKK 9035571)' },
 ]
+
+const firstNames = ['Ines', 'Karl', 'Frieda', 'Yusuf', 'Greta', 'Anton', 'Marie', 'David', 'Elif', 'Oskar', 'Julia', 'Moritz', 'Amara', 'Henrik', 'Paula', 'Rafael', 'Ida', 'Matteo', 'Lotte', 'Samir']
+const lastNames = ['Albrecht', 'Brandt', 'Demir', 'Engel', 'Franke', 'Graf', 'Huber', 'Jansen', 'Kaya', 'Lorenz', 'Maurer', 'Nowak', 'Otto', 'Peters', 'Roth', 'Seidel', 'Thiele', 'Ullrich', 'Voigt', 'Zimmer']
+const insurers = ['TK', 'AOK', 'BKK']
+
+export const patients = [
+  ...recorded,
+  ...lastNames.flatMap((last, l) =>
+    firstNames.map((first, f) => {
+      const n = l * firstNames.length + f
+      return { value: `p-${5000 + n}`, label: `${first} ${last} (${insurers[n % insurers.length]} ${2000000 + n * 7919})` }
+    }),
+  ),
+]
+
+export const recentPatients = recorded.map((patient) => ({ ...patient, group: 'Recent' }))
+
+export const findPatients = (query: string) => patients.filter((patient) => patient.label.toLowerCase().includes(query.toLowerCase())).slice(0, 20)
 
 export const appointmentTypes = [
   { value: 'checkup', label: 'Check-up', minutes: 30 },

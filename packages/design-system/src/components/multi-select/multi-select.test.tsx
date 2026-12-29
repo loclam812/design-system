@@ -1,6 +1,6 @@
-import { render, screen, waitFor, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { useState } from 'react'
+import { type ComponentProps, useState } from 'react'
 import { Field, FieldControl, FieldLabel, FieldMessage } from '../field/field.js'
 import { MultiSelect, type MultiSelectOption } from './multi-select.js'
 
@@ -266,5 +266,437 @@ describe('MultiSelect accessibility', () => {
     render(<Regions initial={['by']} />)
     const trigger = screen.getByRole('combobox', { name: /Regions/ })
     expect(trigger.querySelector('[data-slot=multi-select-chip] [title="Remove Bavaria"]')).toHaveAttribute('aria-hidden', 'true')
+  })
+})
+
+const suppliers = [
+  { value: 'n', label: 'Nordwind GmbH' },
+  { value: 'h', label: 'Hafen Logistik' },
+]
+const found = [
+  { value: 's', label: 'Webstuhl AG', description: 'Blocked: unpaid invoices', disabled: true },
+  { value: 'w', label: 'Weber & Sohne' },
+]
+
+describe('MultiSelect picks and options', () => {
+  const search = () => screen.getByRole('combobox', { name: 'Search' })
+  const highlighted = () => document.getElementById(search().getAttribute('aria-activedescendant') ?? '')?.textContent
+
+  it('names chips of picks outside the list with valueLabels', () => {
+    render(<Regions initial={['c_81', 'by']} valueLabels={{ c_81: 'Bremen' }} />)
+    expect(screen.getByRole('combobox', { name: 'Regions' })).toHaveTextContent('Bremen')
+    expect(screen.getByTitle('Remove Bremen')).toBeInTheDocument()
+  })
+
+  it('lists a created tag in a "Selected" group, where it can be unchecked', async () => {
+    const user = userEvent.setup()
+    render(<Regions initial={['by', 'be', 'sn', 'summer-sale']} creatable />)
+    await user.click(screen.getByRole('combobox', { name: 'Regions' }))
+    const group = screen.getByRole('group', { name: 'Selected' })
+    expect(within(group).getAllByRole('option')).toHaveLength(1)
+    expect(screen.getAllByRole('option')[0]).toHaveAccessibleName('summer-sale, selected')
+    expect(screen.getAllByRole('option')[0]).toHaveAttribute('aria-checked', 'true')
+    await user.type(search(), 'berl')
+    expect(screen.queryByRole('group', { name: 'Selected' })).toBeNull()
+    await user.clear(search())
+    await user.click(screen.getByRole('option', { name: 'summer-sale, selected' }))
+    expect(screen.queryByRole('group', { name: 'Selected' })).toBeNull()
+    expect(screen.getByText('3 selected')).toBeInTheDocument()
+  })
+
+  it('has no "Selected" group when every pick has a row', async () => {
+    render(<Regions initial={['by']} />)
+    await userEvent.click(screen.getByRole('combobox', { name: 'Regions' }))
+    expect(screen.queryByRole('group', { name: 'Selected' })).toBeNull()
+  })
+
+  it('reaches a disabled option with the arrow keys and picks nothing on it', async () => {
+    const user = userEvent.setup()
+    const onValueChange = vi.fn()
+    render(<MultiSelect aria-label="Suppliers" options={[{ value: 'w', label: 'Weber' }, found[0]!]} onValueChange={onValueChange} />)
+    await user.click(screen.getByRole('combobox', { name: 'Suppliers' }))
+    const blocked = screen.getByRole('option', { name: /Webstuhl AG.*Blocked: unpaid invoices/ })
+    expect(blocked).toHaveAttribute('aria-disabled', 'true')
+    expect(blocked).toHaveClass('text-fg-muted')
+    await user.keyboard('{ArrowDown}')
+    expect(highlighted()).toContain('Webstuhl AG')
+    await user.keyboard('{Enter}')
+    await user.click(blocked)
+    expect(onValueChange).not.toHaveBeenCalled()
+  })
+
+  it('still skips the rows max disables, also beside a disabled option', async () => {
+    const user = userEvent.setup()
+    render(<Regions initial={['by']} max={1} options={[...regions.slice(0, 3), { value: 'x', label: 'Hamburg', disabled: true, description: 'Closed' }]} />)
+    await user.click(screen.getByRole('combobox', { name: 'Regions' }))
+    expect(screen.getByRole('option', { name: 'Berlin' })).toHaveAttribute('aria-disabled', 'true')
+    await user.keyboard('{ArrowDown}')
+    expect(highlighted()).toContain('Hamburg')
+    await user.keyboard('{ArrowUp}')
+    expect(highlighted()).toContain('Bavaria')
+  })
+
+  it('never highlights a "Selected" row by itself when the list opens; the arrow keys still reach it', async () => {
+    const user = userEvent.setup()
+    render(<Regions initial={['summer-sale']} creatable />)
+    await user.click(screen.getByRole('combobox', { name: 'Regions' }))
+    await waitFor(() => expect(highlighted()).toBe('Bavaria'))
+    await user.keyboard('{ArrowUp}')
+    expect(highlighted()).toContain('summer-sale')
+  })
+
+  it.each([
+    { kind: 'the Add row', creatable: true, pick: 'north-west', label: undefined, options: ['South', 'North'], text: 'north', added: 'north' },
+    { kind: 'the first result', creatable: false, pick: 'x', label: 'Bernburg (closed)', options: ['Berlin'], text: 'ber', added: 'berlin' },
+  ])('takes $kind with Enter after typing, not the matching pick in "Selected"', async ({ creatable, pick, label, options, text, added }) => {
+    const user = userEvent.setup()
+    const onValueChange = vi.fn()
+    render(
+      <MultiSelect
+        aria-label="Tags"
+        options={options.map((name) => ({ value: name.toLowerCase(), label: name }))}
+        defaultValue={[pick]}
+        valueLabels={label ? { [pick]: label } : undefined}
+        creatable={creatable}
+        onValueChange={onValueChange}
+      />,
+    )
+    await user.click(screen.getByRole('combobox', { name: 'Tags' }))
+    await user.type(search(), text)
+    await user.keyboard('{Enter}')
+    expect(onValueChange).toHaveBeenLastCalledWith([pick, added])
+  })
+
+  it('leaves "Selected" for the first result when people type after an arrow key', async () => {
+    const user = userEvent.setup()
+    const onValueChange = vi.fn()
+    render(<MultiSelect aria-label="Tags" options={[{ value: 'be', label: 'Berlin' }]} defaultValue={['x']} valueLabels={{ x: 'Bernburg (closed)' }} onValueChange={onValueChange} />)
+    await user.click(screen.getByRole('combobox', { name: 'Tags' }))
+    await user.keyboard('{ArrowDown}')
+    await user.type(search(), 'ber')
+    await user.keyboard('{Enter}')
+    expect(onValueChange).toHaveBeenLastCalledWith(['x', 'be'])
+  })
+
+  it('removes no earlier pick with a second Enter after "Add"', async () => {
+    const user = userEvent.setup()
+    const onValueChange = vi.fn()
+    render(<MultiSelect aria-label="Tags" options={[]} defaultValue={['aa', 'bb']} creatable onValueChange={onValueChange} />)
+    await user.click(screen.getByRole('combobox', { name: 'Tags' }))
+    await user.type(search(), 'cc')
+    await user.keyboard('{Enter}{Enter}')
+    expect(onValueChange.mock.calls).toEqual([[['aa', 'bb', 'cc']]])
+  })
+
+  it('highlights a disabled option that is the only match, so its reason is read', async () => {
+    const user = userEvent.setup()
+    render(<MultiSelect aria-label="Suppliers" options={[{ value: 'h', label: 'Hafen' }, found[0]!]} />)
+    await user.click(screen.getByRole('combobox', { name: 'Suppliers' }))
+    await user.type(search(), 'web')
+    await waitFor(() => expect(highlighted()).toContain('Blocked: unpaid invoices'))
+  })
+
+  it('unchecks a picked option that is disabled, with Enter and a press, and cannot pick it again', async () => {
+    const user = userEvent.setup()
+    const onValueChange = vi.fn()
+    const options = [{ value: 'w', label: 'Weber', disabled: true }, { value: 's', label: 'Sohne' }]
+    const { unmount } = render(<MultiSelect aria-label="Suppliers" options={options} defaultValue={['w', 's']} onValueChange={onValueChange} />)
+    await user.click(screen.getByRole('combobox', { name: 'Suppliers' }))
+    const weber = () => screen.getByRole('option', { name: /Weber/ })
+    expect(weber()).not.toHaveAttribute('aria-disabled', 'true')
+    await user.keyboard('{Home}{Enter}')
+    expect(onValueChange).toHaveBeenLastCalledWith(['s'])
+    expect(weber()).toHaveAttribute('aria-disabled', 'true')
+    await user.keyboard('{Home}{Enter}')
+    await user.click(weber())
+    expect(onValueChange).toHaveBeenCalledTimes(1)
+    unmount()
+    render(<MultiSelect aria-label="Suppliers" options={options} defaultValue={['w']} onValueChange={onValueChange} />)
+    await user.click(screen.getByRole('combobox', { name: 'Suppliers' }))
+    await user.click(weber())
+    expect(onValueChange).toHaveBeenLastCalledWith([])
+  })
+
+  it('keeps focus in the search after a press on a disabled option', async () => {
+    const user = userEvent.setup()
+    render(<MultiSelect aria-label="Suppliers" options={found} />)
+    await user.click(screen.getByRole('combobox', { name: 'Suppliers' }))
+    await user.click(screen.getByRole('option', { name: /Webstuhl/ }))
+    expect(search()).toHaveFocus()
+  })
+
+  it('takes a typed tag that is named like a property of every object', async () => {
+    const user = userEvent.setup()
+    render(<Regions initial={['constructor']} creatable valueLabels={{ a: 'A' }} />)
+    await user.click(screen.getByRole('combobox', { name: 'Regions' }))
+    await user.type(search(), 'bav')
+    expect(screen.getByRole('combobox', { name: 'Regions' })).toHaveTextContent('constructor')
+  })
+
+  it('filters locally without onQueryChange', async () => {
+    const user = userEvent.setup()
+    render(<Regions />)
+    await user.click(screen.getByRole('combobox', { name: 'Regions' }))
+    await user.type(search(), 'sax')
+    expect(screen.getAllByRole('option').map((option) => option.textContent)).toEqual(['Saxony', 'Saxony-Anhalt'])
+  })
+})
+
+describe('MultiSelect with a server list', () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+  })
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
+  const wait = (ms: number) => act(() => vi.advanceTimersByTimeAsync(ms))
+  const search = () => screen.getByRole('combobox', { name: 'Search' })
+  const type = (text: string) => fireEvent.change(search(), { target: { value: text } })
+  const press = (key: string) => fireEvent.keyDown(search(), { key })
+  const trigger = () => screen.getByRole('combobox', { name: 'Suppliers' })
+  const row = (name: RegExp) => screen.getByRole('option', { name })
+  const rows = () => screen.queryAllByRole('option').map((option) => option.textContent)
+  const highlighted = () => document.getElementById(search().getAttribute('aria-activedescendant') ?? '')?.textContent
+  const status = () => screen.getByRole('status')
+
+  async function open(initial: Partial<ComponentProps<typeof MultiSelect>> = {}) {
+    const onQueryChange = vi.fn()
+    const onValueChange = vi.fn()
+    let props: ComponentProps<typeof MultiSelect> = { 'aria-label': 'Suppliers', options: suppliers, onQueryChange, onValueChange, ...initial }
+    function Controlled(next: ComponentProps<typeof MultiSelect>) {
+      const [value, setValue] = useState(next.defaultValue ?? [])
+      return (
+        <MultiSelect
+          {...next}
+          value={value}
+          onValueChange={(picked) => {
+            setValue(picked)
+            onValueChange(picked)
+          }}
+        />
+      )
+    }
+    const view = render(<Controlled {...props} />)
+    const update = async (next: Partial<ComponentProps<typeof MultiSelect>>) => {
+      props = { ...props, ...next }
+      view.rerender(<Controlled {...props} />)
+      await wait(0)
+    }
+    fireEvent.click(trigger())
+    await wait(0)
+    return { onQueryChange, onValueChange, update }
+  }
+
+  async function ask(text: string) {
+    type(text)
+    await wait(300)
+  }
+
+  it('reports the query after the pause and shows the rows unfiltered, with the count announced', async () => {
+    const { onQueryChange, update } = await open()
+    expect(highlighted()).toBe('Nordwind GmbH')
+    await ask('web')
+    expect(onQueryChange.mock.calls).toEqual([['web']])
+    await update({ options: found, resultsFor: 'web' })
+    expect(rows()).toHaveLength(2)
+    expect(status()).toHaveTextContent('2 results')
+  })
+
+  it('says to type when nothing is typed and there are no rows', async () => {
+    await open({ options: [] })
+    expect(status()).toHaveTextContent('Type to search')
+  })
+
+  it('cannot toggle stale rows, then shows "Searching…"', async () => {
+    const { onValueChange } = await open()
+    type('w')
+    await wait(0)
+    for (const option of screen.getAllByRole('option')) {
+      expect(option).toHaveAttribute('aria-disabled', 'true')
+      expect(option).toHaveAttribute('aria-selected', 'false')
+      expect(option).toHaveClass('text-fg-muted')
+    }
+    expect(search()).not.toHaveAttribute('aria-activedescendant')
+    press('ArrowDown')
+    press('Enter')
+    fireEvent.click(row(/Hafen/))
+    await wait(0)
+    expect(onValueChange).not.toHaveBeenCalled()
+    await wait(300)
+    await wait(300)
+    expect(status()).toHaveTextContent('Searching…')
+    expect(rows()).toEqual([])
+  })
+
+  it('ignores a late answer', async () => {
+    const { update } = await open()
+    await ask('we')
+    await ask('web')
+    await update({ options: found, resultsFor: 'we' })
+    expect(row(/Weber/)).toHaveAttribute('aria-disabled', 'true')
+  })
+
+  it('does not pick a row with the repeat of a held Enter', async () => {
+    const { onValueChange } = await open()
+    fireEvent.keyDown(search(), { key: 'Enter', repeat: true })
+    expect(onValueChange).not.toHaveBeenCalled()
+  })
+
+  it('shows a failed search with Retry and no empty text', async () => {
+    const onRetry = vi.fn()
+    const { update } = await open({ onRetry })
+    await ask('web')
+    await update({ error: true })
+    expect(status()).toHaveTextContent('Could not search.')
+    expect(status()).not.toHaveTextContent('No results')
+    fireEvent.click(screen.getByRole('button', { name: 'Retry' }))
+    expect(onRetry).toHaveBeenCalled()
+    expect(search()).toHaveFocus()
+  })
+
+  it('stays open after a pick, empties the search and reports "" at once', async () => {
+    const { onQueryChange, onValueChange, update } = await open()
+    await ask('web')
+    await update({ options: found, resultsFor: 'web' })
+    expect(highlighted()).toContain('Weber')
+    press('ArrowDown')
+    press('Enter')
+    await wait(0)
+    expect(onValueChange).toHaveBeenLastCalledWith(['w'])
+    expect(search()).toHaveValue('')
+    expect(onQueryChange.mock.calls).toEqual([['web'], ['']])
+    expect(trigger()).toHaveAttribute('aria-expanded', 'true')
+  })
+
+  it('keeps picks that are not in the results in "Selected", above them, unchecked there', async () => {
+    const { onValueChange, update } = await open({ defaultValue: ['n'], valueLabels: { n: 'Nordwind GmbH' } })
+    expect(screen.queryByRole('group', { name: 'Selected' })).toBeNull()
+    await ask('web')
+    await update({ options: found, resultsFor: 'web' })
+    const group = screen.getByRole('group', { name: 'Selected' })
+    expect(within(group).getByRole('option', { name: 'Nordwind GmbH, selected' })).toHaveAttribute('aria-checked', 'true')
+    expect(screen.getByRole('group', { name: 'Results' })).toBeInTheDocument()
+    expect(rows()[0]).toContain('Nordwind')
+    expect(highlighted()).toContain('Weber')
+    expect(status()).toHaveTextContent('2 results')
+    fireEvent.click(row(/Nordwind/))
+    await wait(0)
+    expect(onValueChange).toHaveBeenLastCalledWith([])
+  })
+
+  it('highlights no "Selected" row by itself while rows are stale, but lets the keys reach it', async () => {
+    const { onValueChange } = await open({ options: [{ value: 'h', label: 'Hafen Logistik' }], defaultValue: ['n'], valueLabels: { n: 'Nordwind GmbH' } })
+    type('w')
+    await wait(0)
+    expect(row(/Nordwind/)).toHaveAttribute('aria-selected', 'false')
+    expect(search()).not.toHaveAttribute('aria-activedescendant')
+    press('Enter')
+    await wait(300)
+    await wait(300)
+    expect(search()).not.toHaveAttribute('aria-activedescendant')
+    expect(onValueChange).not.toHaveBeenCalled()
+    press('ArrowDown')
+    await wait(0)
+    expect(highlighted()).toContain('Nordwind')
+    press('Enter')
+    await wait(0)
+    expect(onValueChange).toHaveBeenLastCalledWith([])
+  })
+
+  it('removes nothing with a second Enter after a pick in a server list without recent rows', async () => {
+    const { onValueChange, update } = await open({ options: [], defaultValue: ['n'] })
+    await ask('web')
+    await update({ options: found, resultsFor: 'web' })
+    press('Enter')
+    await wait(0)
+    await update({ options: [], resultsFor: '' })
+    press('Enter')
+    await wait(0)
+    expect(onValueChange.mock.calls).toEqual([[['n', 'w']]])
+  })
+
+  it('removes nothing with Enter on a search without results', async () => {
+    const { onValueChange, update } = await open({ defaultValue: ['x'] })
+    await ask('zz')
+    await update({ options: [], resultsFor: 'zz' })
+    expect(search()).not.toHaveAttribute('aria-activedescendant')
+    press('Enter')
+    await wait(0)
+    expect(onValueChange).not.toHaveBeenCalled()
+  })
+
+  it('highlights a disabled option that is the only result', async () => {
+    const { update } = await open({ defaultValue: ['n'] })
+    await ask('web')
+    await update({ options: [found[0]!], resultsFor: 'web' })
+    expect(highlighted()).toContain('Blocked: unpaid invoices')
+  })
+
+  it('reports an empty query when it closes with text in the search', async () => {
+    const { onQueryChange } = await open()
+    await ask('web')
+    press('Escape')
+    await wait(0)
+    expect(trigger()).toHaveAttribute('aria-expanded', 'false')
+    expect(onQueryChange.mock.calls).toEqual([['web'], ['']])
+  })
+
+  it('has no "Add" row while the search has failed', async () => {
+    const { update } = await open({ creatable: true })
+    await ask('web')
+    await update({ options: [], resultsFor: 'web', error: true })
+    expect(status()).toHaveTextContent('Could not search.')
+    expect(screen.queryByRole('option', { name: /Add/ })).toBeNull()
+  })
+
+  it('goes back to the first result when the text changes after an arrow key', async () => {
+    const { update } = await open()
+    press('ArrowDown')
+    await wait(0)
+    expect(highlighted()).toBe('Hafen Logistik')
+    await ask('n')
+    await update({ resultsFor: 'n' })
+    expect(highlighted()).toBe('Nordwind GmbH')
+  })
+
+  it('keeps the highlight where the pointer put it', async () => {
+    await open()
+    fireEvent.pointerMove(row(/Hafen/))
+    await wait(0)
+    expect(highlighted()).toBe('Hafen Logistik')
+  })
+
+  it('ignores the answer to an old query that lands after the right one', async () => {
+    const { update } = await open()
+    await ask('we')
+    await ask('web')
+    await update({ options: found, resultsFor: 'web' })
+    await update({ options: suppliers, resultsFor: 'we' })
+    expect(rows()).toHaveLength(2)
+    expect(row(/Weber/)).not.toHaveAttribute('aria-disabled', 'true')
+  })
+
+  it('lists every pick under "Selected" while the search has failed, so each can be unchecked', async () => {
+    const { onValueChange, update } = await open({ defaultValue: ['n'] })
+    await ask('web')
+    await update({ error: true })
+    const group = screen.getByRole('group', { name: 'Selected' })
+    fireEvent.click(within(group).getByRole('option', { name: 'Nordwind GmbH, selected' }))
+    await wait(0)
+    expect(onValueChange).toHaveBeenLastCalledWith([])
+  })
+
+  it('offers "Add" by the rows on screen and the picks, not while they are stale', async () => {
+    const { update } = await open({ creatable: true, defaultValue: ['c1'], valueLabels: { c1: 'Weber' } })
+    await ask('Weber')
+    expect(screen.queryByRole('option', { name: 'Add "Weber"' })).toBeNull()
+    await update({ options: [], resultsFor: 'Weber' })
+    expect(screen.queryByRole('option', { name: 'Add "Weber"' })).toBeNull()
+    await ask('Webers')
+    expect(screen.queryByRole('option', { name: 'Add "Webers"' })).toBeNull()
+    await update({ resultsFor: 'Webers' })
+    expect(row(/Add "Webers"/)).toBeInTheDocument()
+    expect(highlighted()).toBe('Add "Webers"')
   })
 })

@@ -1,4 +1,4 @@
-import { Button, ButtonGroup, Card, CardDescription, CardFooter, CardHeader, CardTitle, CommandPaletteTrigger, Separator } from 'baseplate-ui'
+import { Button, Card, CardDescription, CardFooter, CardHeader, CardTitle, CommandPaletteTrigger, Separator } from 'baseplate-ui'
 import { ChevronLeft, ChevronRight, CircleCheck, CircleHelp, LayoutDashboard, Pencil, Plus, Search, Trash2, Users, X } from 'lucide-react'
 
 // Overlays render through portals, so thumbnails draw them statically from library parts.
@@ -136,18 +136,16 @@ export function ContextualHelpThumb() {
 export function LightboxThumb() {
   return (
     <Scrim>
-      <div className="grid w-60 gap-2 rounded-md border border-border bg-surface p-2">
-        <div className="flex items-center gap-2 text-caption text-fg">
-          <ButtonGroup>
-            <Button variant="outline" size="sm" iconOnly aria-label="Previous"><ChevronLeft aria-hidden="true" className="rtl:rotate-180" /></Button>
-            <Button variant="outline" size="sm" iconOnly aria-label="Next"><ChevronRight aria-hidden="true" className="rtl:rotate-180" /></Button>
-          </ButtonGroup>
-          3 of 12
+      {/* The viewer's own slot gives the drawing its dark tokens. */}
+      <div data-slot="lightbox-root" className="grid w-60 gap-2 rounded-md bg-bg p-2 text-fg">
+        <Button variant="outline" size="sm" iconOnly aria-label="Close" className="justify-self-end rounded-full"><X aria-hidden="true" /></Button>
+        <div className="flex items-center gap-2">
+          <Button variant="outline" size="sm" iconOnly aria-label="Previous" className="rounded-full"><ChevronLeft aria-hidden="true" className="rtl:rotate-180" /></Button>
+          <img src="/media/bench.svg" alt="" className="min-w-0 flex-1" />
+          <Button variant="outline" size="sm" iconOnly aria-label="Next" className="rounded-full"><ChevronRight aria-hidden="true" className="rtl:rotate-180" /></Button>
         </div>
-        <div className="rounded-sm bg-surface-2 p-2">
-          <img src="/media/bench.svg" alt="" className="w-full border border-border" />
-        </div>
-        <p className="text-small text-fg">Reader on a table</p>
+        <span className="justify-self-center rounded-full border border-border bg-surface px-2 text-caption">3 of 12</span>
+        <p className="text-small">Reader on a table</p>
       </div>
     </Scrim>
   )

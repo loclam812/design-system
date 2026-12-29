@@ -1,6 +1,7 @@
 /*
  * Design tokens. A product overrides the brand inputs (--brand-h, --brand-c, --radius,
- * --control-h) or any semantic token on :root; every component follows.
+ * --control-h) or any semantic token on :root; every component follows. The Lightbox is the
+ * exception for semantic tokens: it takes the dark ones on [data-slot="lightbox-root"].
  * Dark mode: follows the OS, or set data-mode="light" | "dark" on <html>.
  */
 :root {
@@ -134,6 +135,8 @@
   }
 }
 
+/* The picture viewer is dark in both modes. */
+[data-slot="lightbox-root"],
 :root[data-mode="dark"] {
   color-scheme: dark;
   --bg: oklch(0.17 0.01 var(--brand-h));

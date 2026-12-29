@@ -19,8 +19,9 @@ in the `design-graph.md` of `video-player`, `heat-map` and `lightbox`.
   table view, an optional line drawing under the cells, and two maps on one scale. New tokens `--heat-1` to `--heat-5`
   and `--heat-3-fg`.
 - `Lightbox`: a set of pictures opened large over the page, with previous and next, a button for fitted or full size, a
-  caption, actions, and a `VideoPlayer` for a video among the pictures. A grid of pictures is a rule and a demo of
-  `MediaThumbnail`s, not a piece.
+  caption, actions, and a `VideoPlayer` for a video among the pictures. It is dark in light mode and in dark mode alike,
+  with round controls that float over it: `theme.css` sets the dark tokens on the viewer too. A grid of pictures is a
+  rule and a demo of `MediaThumbnail`s, not a piece.
 - `Slider`: `marks` for moments and stretches over the rail, `keyStep` for an arrow step apart from the pointer's, and
   `cancelOnEscape`.
 - `DropdownMenuContent` and `TooltipContent`: `container`, to open inside an element that is in full screen.
@@ -32,6 +33,8 @@ in the `design-graph.md` of `video-player`, `heat-map` and `lightbox`.
 - `BarChart` and `LineChart`: on a touch screen the first tap read the last bar or point. It reads the tapped one now, and
   the readout stays until a tap outside.
 - `Slider`: `aria-valuetext` reaches the thumb, so a screen reader speaks it. It sat on the root, where nothing read it.
+- `Tooltip`: it leaves at once. While it faded out it still took an Escape press, so a `Dialog` under it stayed open
+  for that press.
 
 ### Documentation
 

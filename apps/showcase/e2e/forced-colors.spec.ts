@@ -1831,7 +1831,7 @@ test('video player in forced colors', async ({ page }) => {
   for (const part of ['bar', 'panel']) await expectOutline(root.locator(`[data-slot=video-player-${part}]`), colors.CanvasText)
 })
 
-test('the picture viewer in forced colors keeps its edges and its failed picture', async ({ page }) => {
+test('the picture viewer in forced colors keeps the edges of its controls and its failed picture', async ({ page, browserName }) => {
   await page.emulateMedia({ forcedColors: 'active' })
   await page.setViewportSize({ width: 1280, height: 800 })
   const colors = await open(page, '/components/lightbox')
@@ -1840,14 +1840,14 @@ test('the picture viewer in forced colors keeps its edges and its failed picture
   const icon = root.locator('[data-slot=lightbox-message] svg')
   await expect(icon).toBeVisible()
   await expect.poll(() => css(icon, 'color')).toBe(colors.CanvasText)
-  await expect.poll(() => css(root.locator('[data-slot=lightbox-bar]'), 'border-bottom-color')).toBe(colors.CanvasText)
-  await expect.poll(() => css(root.locator('[data-slot=lightbox-bar]'), 'border-bottom-width')).toBe('1px')
-  await expect.poll(() => css(root.locator('[data-slot=lightbox-caption]'), 'border-top-width')).toBe('1px')
+  await expect.poll(() => background(root)).toBe(colors.Canvas)
+  for (const part of [root.getByRole('button', { name: 'Close' }), root.getByRole('button', { name: 'Next' }), root.locator('[data-slot=lightbox-place]')]) {
+    await expect.poll(() => css(part, 'border-top-width')).toBe('1px')
+  }
+  // Firefox draws a button's edge in ButtonBorder.
+  const edge = browserName === 'firefox' ? colors.ButtonBorder : colors.CanvasText
+  for (const name of ['Close', 'Next']) await expect.poll(() => css(root.getByRole('button', { name }), 'border-top-color')).toBe(edge)
+  await expect.poll(() => css(root.locator('[data-slot=lightbox-place]'), 'border-top-color')).toBe(colors.CanvasText)
   const ink = (name: string) => css(root.getByRole('button', { name }), 'color')
   expect(await ink('Previous')).not.toBe(await ink('Next'))
-  await root.getByRole('button', { name: 'Close' }).click()
-  await page.getByRole('link', { name: /, 1 of 240$/ }).click()
-  const box = root.locator('[data-slot=lightbox-picture]')
-  await expect.poll(() => css(box, 'border-top-width')).toBe('1px')
-  await expect.poll(() => css(box, 'border-top-color')).toBe(colors.CanvasText)
 })

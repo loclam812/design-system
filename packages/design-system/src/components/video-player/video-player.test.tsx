@@ -320,12 +320,12 @@ it('has no time bubble after Try again when the video failed with the keyboard o
   loaded()
   bar().focus()
   fireEvent.keyDown(bar(), { key: 'ArrowRight' })
-  expect(document.querySelector('[data-slot=video-player-bubble]')).toBeInTheDocument()
+  expect(document.querySelector('[data-slot=video-player-bubble]')).toBeVisible()
   fireEvent.error(document.querySelector('source')!)
   await userEvent.click(button('Try again'))
   loaded()
   expect(button('Pause')).toHaveFocus()
-  expect(document.querySelector('[data-slot=video-player-bubble]')).not.toBeInTheDocument()
+  expect(document.querySelector('[data-slot=video-player-bubble]')).not.toBeVisible()
 })
 
 it('cannot be played when a source failed before anyone listened', async () => {
@@ -527,6 +527,32 @@ it('hides the full screen controls after 3 seconds of playing, until a key, and 
   fireEvent.click(video())
   expect(controls()).not.toHaveClass('opacity-0')
   expect(media.paused).toBe(false)
+})
+
+it('keeps the time bubble in the page when focus leaves the seek bar, so a Dialog keeps the next Tab', () => {
+  setup()
+  running()
+  fireEvent.keyDown(bar(), { key: 'ArrowRight' })
+  const bubble = document.querySelector('[data-slot=video-player-bubble]')!
+  const removed = new MutationObserver(() => {})
+  removed.observe(bubble, { childList: true, subtree: true })
+  fireEvent.blur(bar())
+  expect(bubble).toBeInTheDocument()
+  expect(bubble).not.toBeVisible()
+  expect(removed.takeRecords().flatMap((record) => [...record.removedNodes])).toEqual([])
+})
+
+it('lets Escape through once the document has left full screen, before the event says so', () => {
+  fullScreen()
+  setup()
+  running()
+  fireEvent.click(button('Full screen'))
+  Object.defineProperty(document, 'fullscreenElement', { configurable: true, get: () => null })
+  const outside = vi.fn()
+  document.addEventListener('keydown', outside)
+  expect(fireEvent.keyDown(document.body, { key: 'Escape' })).toBe(true)
+  expect(outside).toHaveBeenCalled()
+  document.removeEventListener('keydown', outside)
 })
 
 it('leaves full screen when the video is removed', () => {

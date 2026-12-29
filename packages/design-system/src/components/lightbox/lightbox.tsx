@@ -107,29 +107,37 @@ type Words = typeof defaultLabels
 // What a swipe must not start on.
 const controls = 'button, a, input, [role=slider], [data-slot=video-player-bar], [data-slot=video-player-panel]'
 
-function Control({ name, ...props }: Omit<ButtonNativeProps, 'name'> & { name: string }) {
+// Each floating control has its own solid surface, so it reads over any picture, a disabled one too.
+const floating = 'rounded-full disabled:border-border disabled:text-border-strong disabled:opacity-100'
+
+const arrow = 'z-10 col-start-1 row-span-2 row-start-1 mx-[max(0.5rem,env(safe-area-inset-left),env(safe-area-inset-right))] self-center'
+// Over a video the arrows would take the presses meant for its buttons, so in a narrow window they sit in the place's row.
+const besidePlace = 'max-[759px]:row-end-2 max-[759px]:self-end'
+
+function Control({ name, container, className, ...props }: Omit<ButtonNativeProps, 'name'> & { name: string; container: HTMLElement | null }) {
   return (
     <Tooltip>
       <TooltipTrigger asChild>
-        <Button variant="ghost" iconOnly aria-label={name} {...props} />
+        <Button variant="outline" iconOnly aria-label={name} className={cn(floating, className)} {...props} />
       </TooltipTrigger>
-      <TooltipContent>{name}</TooltipContent>
+      <TooltipContent container={container}>{name}</TooltipContent>
     </Tooltip>
   )
 }
 
-function ActionControl({ action }: { action: LightboxAction }) {
+function ActionControl({ action, container }: { action: LightboxAction; container: HTMLElement | null }) {
   return (
     <Tooltip>
       <TooltipTrigger asChild>
         {action.href ? (
-          <Button asChild variant="ghost" iconOnly aria-label={action.label} onClick={action.onSelect}>
+          <Button asChild variant="outline" iconOnly className={floating} aria-label={action.label} onClick={action.onSelect}>
             <a href={action.href} download={action.download}>{action.icon}</a>
           </Button>
         ) : (
           <Button
-            variant="ghost"
+            variant="outline"
             iconOnly
+            className={floating}
             aria-label={action.label}
             onClick={(event) => {
               // Safari does not focus a clicked button, and a Dialog the action opens returns focus to what had it.
@@ -141,12 +149,12 @@ function ActionControl({ action }: { action: LightboxAction }) {
           </Button>
         )}
       </TooltipTrigger>
-      <TooltipContent>{action.label}</TooltipContent>
+      <TooltipContent container={container}>{action.label}</TooltipContent>
     </Tooltip>
   )
 }
 
-function Viewer({ pictures, index, onIndexChange, total, onRetry, onCloseAutoFocus, words }: Omit<LightboxProps, 'labels' | 'index'> & { index: number; words: Words }) {
+function Viewer({ pictures, index, onIndexChange, total, onRetry, onCloseAutoFocus, words, portal }: Omit<LightboxProps, 'labels' | 'index'> & { index: number; words: Words; portal: HTMLElement | null }) {
   const dir = useDirection()
   const returnFocus = useReturnFocus(onCloseAutoFocus)
   const [content, setContent] = useState<HTMLDivElement | null>(null)
@@ -305,7 +313,7 @@ function Viewer({ pictures, index, onIndexChange, total, onRetry, onCloseAutoFoc
 
   function keys(event: KeyboardEvent<HTMLDivElement>) {
     const target = event.target as HTMLElement
-    // A menu and a tooltip are portals: their keys pass here through React but are their own.
+    // What a portal outside the viewer holds, such as a Dialog an action opens, has its own keys.
     if (!content?.contains(target) || event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return
     // With the video in full screen neither the place nor the pair is seen, and a step would end it.
     if (content?.contains(document.fullscreenElement)) return
@@ -371,6 +379,7 @@ function Viewer({ pictures, index, onIndexChange, total, onRetry, onCloseAutoFoc
 
   const captioned = pictures.some((picture) => picture?.title || picture?.text)
   const described = view === 'removed' || view === 'pending' ? undefined : item
+  const step = cn(arrow, view === 'video' && [besidePlace, captioned ? 'max-[759px]:mb-1' : 'max-[759px]:mb-[max(0.5rem,env(safe-area-inset-bottom))]'])
   const expanded = open === index && Boolean(described?.title || described?.text)
   const caption = (
     <>
@@ -389,7 +398,7 @@ function Viewer({ pictures, index, onIndexChange, total, onRetry, onCloseAutoFoc
         aspectRatio: ratio,
       }
   const picture = item?.src && (view === 'loading' || view === 'shown') && (
-    <div data-slot="lightbox-picture" className={cn(size ? 'relative m-auto shrink-0 border border-border' : 'contents', zoomed && '-z-10')} style={size || undefined}>
+    <div data-slot="lightbox-picture" className={cn(size ? 'relative m-auto shrink-0' : 'contents', zoomed && '-z-10')} style={size || undefined}>
       {view === 'loading' && item.thumbnail && (
         <img
           src={item.thumbnail}
@@ -411,7 +420,7 @@ function Viewer({ pictures, index, onIndexChange, total, onRetry, onCloseAutoFoc
         onLoad={({ currentTarget }) => setLoaded({ key, ok: true, width: currentTarget.naturalWidth, height: currentTarget.naturalHeight })}
         onError={() => setLoaded({ key, ok: false, width: 0, height: 0 })}
         className={cn(
-          size ? 'absolute inset-0 size-full object-contain' : 'm-auto max-h-full max-w-full min-h-0 border border-border',
+          size ? 'absolute inset-0 size-full object-contain' : 'm-auto max-h-full max-w-full min-h-0',
           view === 'loading' && 'opacity-0',
         )}
       />
@@ -424,7 +433,7 @@ function Viewer({ pictures, index, onIndexChange, total, onRetry, onCloseAutoFoc
       data-slot="lightbox"
       aria-describedby={undefined}
       tabIndex={-1}
-      className="fixed inset-0 z-50 flex flex-col bg-surface text-fg focus-visible:outline-none motion-safe:animate-fade-in"
+      className="fixed inset-0 z-50 grid grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)_auto] bg-bg text-fg focus-visible:outline-none motion-safe:animate-fade-in"
       onOpenAutoFocus={(event) => {
         event.preventDefault()
         content?.focus()
@@ -441,68 +450,81 @@ function Viewer({ pictures, index, onIndexChange, total, onRetry, onCloseAutoFoc
           <DialogPrimitive.Title className="sr-only">{label}</DialogPrimitive.Title>
           <span role="status" className="sr-only">{stepped.current ? (view === 'pending' || !spot ? label : `${spot}, ${name}`) : ''}</span>
           <span role="status" className="sr-only">{notice}</span>
-          <div data-slot="lightbox-bar" className="flex items-center gap-2 border-b border-border px-[max(0.5rem,env(safe-area-inset-left),env(safe-area-inset-right))] pb-2 pt-[max(0.5rem,env(safe-area-inset-top))]">
-            {several && (
+          {several && (
+            <>
+              {/* No box of its own: one over the window would need pointer events back on the arrows, past an open menu. */}
+              <ButtonGroup aria-label={words.pair} className="contents *:rounded-full *:first:rounded-full *:last:rounded-full [&>*+*]:ms-0">
+                <Control container={portal} className={cn(step, 'justify-self-start')} name={words.previous} disabled={before === undefined} onClick={() => go(-1)}>
+                  <ChevronLeft aria-hidden="true" className="rtl:rotate-180" />
+                </Control>
+                <Control container={portal} className={cn(step, 'justify-self-end')} name={words.next} disabled={after === undefined} onClick={() => go(1)}>
+                  <ChevronRight aria-hidden="true" className="rtl:rotate-180" />
+                </Control>
+              </ButtonGroup>
+              <span
+                ref={place}
+                data-slot="lightbox-place"
+                dir="auto"
+                tabIndex={-1}
+                className={cn(
+                  'z-10 col-start-1 row-start-1 self-end justify-self-center rounded-full border border-border bg-surface px-3 py-1 text-small whitespace-nowrap tabular-nums',
+                  captioned ? 'mb-1' : 'mb-[max(0.5rem,env(safe-area-inset-bottom))]',
+                  focusRing,
+                )}
+              >
+                {spot}
+              </span>
+            </>
+          )}
+          <div
+            data-slot="lightbox-controls"
+            className="z-10 col-start-1 row-start-1 mx-[max(0.5rem,env(safe-area-inset-left),env(safe-area-inset-right))] mt-[max(0.5rem,env(safe-area-inset-top))] flex items-center gap-2 self-start justify-self-end"
+          >
+            {view === 'loading' && <Spinner />}
+            {menu ? (
+              <DropdownMenu>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <DropdownMenuTrigger asChild>
+                      <Button ref={more} variant="outline" iconOnly className={floating} aria-label={words.more}><Ellipsis aria-hidden="true" /></Button>
+                    </DropdownMenuTrigger>
+                  </TooltipTrigger>
+                  <TooltipContent container={portal}>{words.more}</TooltipContent>
+                </Tooltip>
+                <DropdownMenuContent
+                  container={portal}
+                  align="end"
+                  onCloseAutoFocus={(event) => {
+                    const run = pending.current
+                    pending.current = undefined
+                    if (!run) return
+                    // The button has focus before the action runs, so a Dialog it opens comes back to it.
+                    event.preventDefault()
+                    more.current?.focus()
+                    run()
+                  }}
+                >
+                  {zooming && <DropdownMenuItem onSelect={toggleZoom}>{zoomIcon}{zoomName}</DropdownMenuItem>}
+                  {actions.map((action) =>
+                    action.href ? (
+                      <DropdownMenuItem key={action.label} asChild onSelect={action.onSelect}>
+                        <a href={action.href} download={action.download}>{action.icon}{action.label}</a>
+                      </DropdownMenuItem>
+                    ) : (
+                      <DropdownMenuItem key={action.label} onSelect={() => (pending.current = action.onSelect)}>{action.icon}{action.label}</DropdownMenuItem>
+                    ),
+                  )}
+                </DropdownMenuContent>
+              </DropdownMenu>
+            ) : (
               <>
-                <ButtonGroup aria-label={words.pair}>
-                  <Control variant="outline" name={words.previous} disabled={before === undefined} onClick={() => go(-1)}>
-                    <ChevronLeft aria-hidden="true" className="rtl:rotate-180" />
-                  </Control>
-                  <Control variant="outline" name={words.next} disabled={after === undefined} onClick={() => go(1)}>
-                    <ChevronRight aria-hidden="true" className="rtl:rotate-180" />
-                  </Control>
-                </ButtonGroup>
-                <span ref={place} data-slot="lightbox-place" dir="auto" tabIndex={-1} className={cn('rounded-sm px-1 text-small whitespace-nowrap tabular-nums', focusRing)}>
-                  {spot}
-                </span>
+                {zooming && <Control container={portal} name={zoomName} onClick={toggleZoom}>{zoomIcon}</Control>}
+                {actions.map((action) => <ActionControl key={action.label} action={action} container={portal} />)}
               </>
             )}
-            {view === 'loading' && <Spinner />}
-            <span className="ms-auto flex shrink-0 items-center gap-1">
-              {menu ? (
-                <DropdownMenu>
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <DropdownMenuTrigger asChild>
-                        <Button ref={more} variant="ghost" iconOnly aria-label={words.more}><Ellipsis aria-hidden="true" /></Button>
-                      </DropdownMenuTrigger>
-                    </TooltipTrigger>
-                    <TooltipContent>{words.more}</TooltipContent>
-                  </Tooltip>
-                  <DropdownMenuContent
-                    align="end"
-                    onCloseAutoFocus={(event) => {
-                      const run = pending.current
-                      pending.current = undefined
-                      if (!run) return
-                      // The button has focus before the action runs, so a Dialog it opens comes back to it.
-                      event.preventDefault()
-                      more.current?.focus()
-                      run()
-                    }}
-                  >
-                    {zooming && <DropdownMenuItem onSelect={toggleZoom}>{zoomIcon}{zoomName}</DropdownMenuItem>}
-                    {actions.map((action) =>
-                      action.href ? (
-                        <DropdownMenuItem key={action.label} asChild onSelect={action.onSelect}>
-                          <a href={action.href} download={action.download}>{action.icon}{action.label}</a>
-                        </DropdownMenuItem>
-                      ) : (
-                        <DropdownMenuItem key={action.label} onSelect={() => (pending.current = action.onSelect)}>{action.icon}{action.label}</DropdownMenuItem>
-                      ),
-                    )}
-                  </DropdownMenuContent>
-                </DropdownMenu>
-              ) : (
-                <>
-                  {zooming && <Control name={zoomName} onClick={toggleZoom}>{zoomIcon}</Control>}
-                  {actions.map((action) => <ActionControl key={action.label} action={action} />)}
-                </>
-              )}
-              <DialogPrimitive.Close asChild>
-                <Control name={words.close}><X aria-hidden="true" /></Control>
-              </DialogPrimitive.Close>
-            </span>
+            <DialogPrimitive.Close asChild>
+              <Control container={portal} name={words.close}><X aria-hidden="true" /></Control>
+            </DialogPrimitive.Close>
           </div>
 
           <div
@@ -525,7 +547,13 @@ function Viewer({ pictures, index, onIndexChange, total, onRetry, onCloseAutoFoc
               if (Math.hypot(event.clientX - from.x, event.clientY - from.y) <= 5) onIndexChange(undefined)
             }}
             className={cn(
-              'relative flex min-h-0 flex-1 overflow-auto overscroll-contain bg-surface-2 px-4 py-4 [container-type:size] max-[479px]:px-0',
+              'relative col-start-1 row-start-1 flex min-h-0 overflow-auto overscroll-contain [container-type:size]',
+              // The padding keeps a fitted picture clear of the top controls, the place and, when wide, the arrows.
+              'px-4 pt-[calc(max(0.5rem,env(safe-area-inset-top))+var(--control-h)+0.5rem)] pb-[calc(var(--control-h)+1rem)] max-[479px]:px-0',
+              !captioned && 'pb-[calc(max(0.5rem,env(safe-area-inset-bottom))+var(--control-h)+0.5rem)]',
+              several && 'min-[760px]:px-[calc(max(0.5rem,env(safe-area-inset-left),env(safe-area-inset-right))+var(--control-h)+0.5rem)]',
+              // A focused control of a player scrolls clear of the place.
+              'scroll-pb-[calc(var(--control-h)+1rem)]',
               // The full-size picture lies under the stage's outline (`isolate` and `-z-10`), or it would cover the ring.
               focusOutlineInset,
               zoomed ? 'isolate cursor-grab select-none' : !pinched && '[touch-action:pan-y_pinch-zoom]',
@@ -536,7 +564,7 @@ function Viewer({ pictures, index, onIndexChange, total, onRetry, onCloseAutoFoc
             ) : view === 'pending' ? (
               <Spinner className="m-auto size-6" />
             ) : view === 'failed' || view === 'removed' ? (
-              <div data-slot="lightbox-message" className="m-auto grid justify-items-center gap-2 p-3 text-center text-body">
+              <div data-slot="lightbox-message" className={cn('m-auto grid justify-items-center gap-2 p-3 text-center text-body', several && 'max-[759px]:px-14')}>
                 {view === 'failed' ? <TriangleAlert aria-hidden="true" className="size-6 text-danger" /> : <CircleSlash aria-hidden="true" className="size-6 text-fg-muted" />}
                 <p>{view === 'failed' ? words.failed : words.removed}</p>
                 {view === 'failed' && (item?.status !== 'failed' || onRetry) && (
@@ -549,14 +577,14 @@ function Viewer({ pictures, index, onIndexChange, total, onRetry, onCloseAutoFoc
           </div>
 
           {captioned && (
-            <div data-slot="lightbox-caption" className="relative border-t border-border">
+            <div data-slot="lightbox-caption" className="relative z-10 col-start-1 row-start-2">
               {/* Keeps the closed height while the open caption lies over the stage. */}
               {expanded && view !== 'video' && <div className="h-[calc(2lh+1rem)] [@media(max-height:399px)]:h-[calc(1lh+1rem)]" />}
               <div
                 className={cn(
                   'flex gap-2 px-[max(0.75rem,env(safe-area-inset-left),env(safe-area-inset-right))] pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] text-body',
                   expanded ? 'flex-col items-start' : 'items-end',
-                  expanded && view !== 'video' && 'absolute inset-x-0 bottom-0 border-t border-border bg-surface',
+                  expanded && view !== 'video' && 'absolute inset-x-0 bottom-0 bg-bg',
                 )}
               >
                 {expanded ? (
@@ -593,25 +621,30 @@ function Viewer({ pictures, index, onIndexChange, total, onRetry, onCloseAutoFoc
  * - Give each picture an address (`/record/7/pictures/3`) and make each thumbnail a link to it: opening adds a history entry and a step replaces it, so one Back closes, as the X and Escape do (they go to the grid's address when a link led there). Keep the open picture in state only where no lasting address exists, such as a message not sent yet.
  * - Every picture has a short `title` or an `alt`; a longer `text` is separate. `thumbnail` is a separate, uncropped small file, and `width` and `height` come with the data.
  * - The viewer covers the whole window. The empty space around the picture closes it, by mouse and by touch; a drag does not.
- * - Previous and next sit in the top bar beside the place, at every width. A swipe steps too. There is no swipe down to close.
+ * - The viewer is dark in light mode and in dark mode alike: it takes the dark tokens itself, so a product's own semantic tokens on `:root` do not reach it unless it also names `[data-slot="lightbox-root"]`. A Dialog that an action opens keeps the page's mode.
+ * - Previous and next are round buttons at the middle of the window's start and end edges, and lie over the picture's edges where the window is narrow; under a video in a window below 760px they sit at the bottom corners, beside the place, clear of the player's buttons. They and the place, a pill at the bottom centre, show only with two or more pictures. A swipe steps too. There is no swipe down to close.
  * - "Full size" shows for a picture larger than the stage: a drag or the arrow keys scroll it, and a step brings back the fitted one. There is no free zoom. A picture is never stretched past its own size.
- * - A video is a VideoPlayer in `video`: it stands on the stage, at most 75% of the stage high, with its list beside it from 760px. The player's own box plays and pauses, so beside a video only the padding around the player closes. Arrow keys on its sliders stay its own; a step or closing stops it, and stepping onto it does not start it. With the video in full screen the viewer does not step. A video being made or failed is a stop like any other.
- * - The caption keeps two lines (one under 400px high), so no picture jumps; "Show more" opens the rest over the stage.
+ * - A video is a VideoPlayer in `video`: it stands on the stage, at most 75% of the stage high, with its list beside it from 688px of the player's width. The player's own box plays and pauses, so beside a video only the padding around the player closes. Arrow keys on its sliders stay its own; a step or closing stops it, and stepping onto it does not start it. With the video in full screen the viewer does not step. A video being made or failed is a stop like any other.
+ * - The caption is under the picture, on the viewer's backdrop. It keeps two lines (one under 400px high), so no picture jumps; "Show more" opens the rest over the stage.
  * - While a picture loads, its `thumbnail` stands in at the final size, and one neighbour each side is fetched ahead.
  * - A picture that fails says "Could not load this picture" with Retry. `status="removed"` says "No longer available" until the person steps or closes: keep it in the set while the viewer is open, and the viewer drops it from the count.
- * - Actions are icon buttons in the top bar; below 480px, two or more, zoom included, are in a ⋯ menu. A Dialog that an action opens lies on top of the viewer.
+ * - Close and the actions are round icon buttons in the top end corner; below 480px, two or more, zoom included, are in a ⋯ menu. A Dialog that an action opens lies on top of the viewer.
  * - On closing, put focus on the thumbnail that opened it, by its picture and not the last one seen (Safari does not focus a clicked button), in `onCloseAutoFocus` after `preventDefault()`. When that thumbnail is gone or never opened the viewer (an address), use that picture's tile or its neighbour, else the heading above the grid. After an address past what the grid shows, the grid does not load further.
  * - It fades in, and slides for 200ms after a swipe; other steps are at once. The words come in `labels`.
  * - Accessibility: a modal `dialog` named by the picture's title, else its `alt`, else "Picture", with the place ("Reader on a table, 3 of 12"); focus starts on the viewer itself. A step keeps focus and is announced; "Loading" (after 300ms), a failure and a removal are polite status messages. ← and → step (mirrored right to left), Escape closes. A focused control that leaves or is disabled hands focus to the place. A picture is described once: its `alt` is silent when the title already says it.
  */
 export function Lightbox({ index, labels, ...props }: LightboxProps) {
   const container = usePortalContainer()
+  const [root, setRoot] = useState<HTMLDivElement | null>(null)
   return (
     <DialogPrimitive.Root open={index !== undefined} onOpenChange={(open) => !open && props.onIndexChange(undefined)}>
       <DialogPrimitive.Portal container={container}>
-        {/* The page behind does not scroll: the scroll lock is the overlay's. */}
-        <DialogPrimitive.Overlay data-slot="lightbox-overlay" className="fixed inset-0 z-50" />
-        {index !== undefined && <Viewer {...props} index={index} words={mergeLabels(defaultLabels, labels)} />}
+        {/* The dark tokens are set here, so the menus and tooltips beside the dialog have them too. */}
+        <div ref={setRoot} data-slot="lightbox-root" className="contents text-fg">
+          {/* The page behind does not scroll: the scroll lock is the overlay's. */}
+          <DialogPrimitive.Overlay data-slot="lightbox-overlay" className="fixed inset-0 z-50" />
+          {index !== undefined && <Viewer {...props} index={index} portal={root} words={mergeLabels(defaultLabels, labels)} />}
+        </div>
       </DialogPrimitive.Portal>
     </DialogPrimitive.Root>
   )

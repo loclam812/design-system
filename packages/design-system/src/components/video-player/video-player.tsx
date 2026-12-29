@@ -165,7 +165,7 @@ function Control({ name, container, tip = true, ...props }: Omit<ComponentProps<
  * - The controls are the library's own and sit under the picture, always there. In full screen they are over it and go after 3 seconds while playing, until a key, a move or a tap; they stay while the menu or the moments are open.
  * - Every button stays at 320px, 10 seconds back and forward too; below 480px the times move to the ends of the seek bar and there is no volume bar.
  * - Seek bar: marks over the rail are not buttons; the list carries the names, and the bubble names the mark under the pointer. A press lands where it is pressed; dragging moves the video on release, and Escape gives the drag up.
- * - The moments are a list of the player's own buttons, beside the video from 900px (760px on a Lightbox's stage) and else below it, 5 and a half rows high. The playing row is the marker that started last and is not over. A marker plays from its start, also while paused or ended.
+ * - The moments are a list of the player's own buttons, beside the video from 900px (688px on a Lightbox's stage) and else below it, 5 and a half rows high. The playing row is the marker that started last and is not over. A marker plays from its start, also while paused or ended.
  * - The list scrolls along until the person scrolls it; "Follow the video" turns that on again. Nothing is read aloud as markers pass; only "Loading" and errors are.
  * - The video is shown whole, never cropped, at most 75% of the window high; `--video-max-height` on an ancestor gives another limit, such as 75% of a viewer's stage.
  * - Streams that the browser cannot play need the product's library, attached through `videoRef`.
@@ -430,14 +430,15 @@ export function VideoPlayer({
   useEffect(() => {
     if (!full || menuOpen) return
     const escape = (event: globalThis.KeyboardEvent) => {
-      if (event.key !== 'Escape') return
+      // The document can have left full screen before its event arrives, and that Escape is then the Dialog's.
+      if (event.key !== 'Escape' || document.fullscreenElement !== root) return
       event.preventDefault()
       event.stopPropagation()
       void document.exitFullscreen()
     }
     window.addEventListener('keydown', escape, true)
     return () => window.removeEventListener('keydown', escape, true)
-  }, [full, menuOpen])
+  }, [full, menuOpen, root])
 
   useEffect(() => {
     if (!video) return
@@ -555,7 +556,8 @@ export function VideoPlayer({
     setHover({ at: share * media.duration, near: (4 / box.width) * media.duration })
   }
 
-  const container = full && root ? root : undefined
+  // On a Lightbox's stage its menu and tooltips stay under the viewer's root, which is dark in both modes.
+  const container = (full ? root : root?.closest<HTMLElement>('[data-slot=lightbox-root]')) ?? undefined
   const list = sorted.length > 0 || Boolean(markersStatus)
   const box = { '--video-ratio': ratios[shape], maxWidth: 'calc(var(--video-max-height, 75dvh) * var(--video-ratio))' }
 
@@ -621,7 +623,7 @@ export function VideoPlayer({
             'grid grid-cols-[minmax(0,1fr)]',
             // In full screen the picture takes both rows, under the bar and the panel.
             full ? 'absolute inset-0 grid-rows-[minmax(0,1fr)_auto]' : 'content-start gap-x-4 gap-y-2',
-            !full && list && '@min-[900px]:grid-cols-[minmax(0,1fr)_17.5rem] @min-[760px]:in-data-[slot=lightbox-video]:grid-cols-[minmax(0,1fr)_17.5rem]',
+            !full && list && '@min-[900px]:grid-cols-[minmax(0,1fr)_17.5rem] @min-[688px]:in-data-[slot=lightbox-video]:grid-cols-[minmax(0,1fr)_17.5rem]',
           )}
         >
           <div
@@ -749,16 +751,16 @@ export function VideoPlayer({
               <div dir="ltr" className="flex items-center gap-2 text-small text-fg tabular-nums max-[479px]:in-data-[slot=lightbox-video]:px-2">
                 <span className="@min-[480px]/bar:hidden">{clock(time)}</span>
                 <div className="relative min-w-0 flex-1" onPointerMove={point} onPointerLeave={() => setHover(undefined)}>
-                  {at !== undefined && media.duration && (
-                    <span
-                      aria-hidden="true"
-                      data-slot="video-player-bubble"
-                      className="pointer-events-none absolute bottom-full z-10 mb-1 w-max max-w-56 rounded-sm bg-fg px-2 py-1 text-caption text-bg"
-                      style={{ insetInlineStart: `${share}%`, translate: `-${share}% 0` }}
-                    >
-                      {clock(at)}{pointed && <span dir="auto"> {pointed.title}</span>}
-                    </span>
-                  )}
+                  {/* Never unmounted, nor its text emptied: a node removed on blur makes a Dialog's focus trap take the next Tab. */}
+                  <span
+                    aria-hidden="true"
+                    data-slot="video-player-bubble"
+                    hidden={at === undefined || !media.duration}
+                    className="pointer-events-none absolute bottom-full z-10 mb-1 w-max max-w-56 rounded-sm bg-fg px-2 py-1 text-caption text-bg"
+                    style={{ insetInlineStart: `${share}%`, translate: `-${share}% 0` }}
+                  >
+                    {at === undefined ? ' ' : clock(at)}<span dir="auto">{` ${pointed?.title ?? ''}`}</span>
+                  </span>
                   <Slider
                     dir="ltr"
                     data-seek=""
@@ -885,10 +887,10 @@ export function VideoPlayer({
               className={cn(
                 full
                   ? panel ? 'relative col-start-1 row-start-1 flex min-h-0 w-70 max-w-full flex-col justify-self-end bg-surface p-2 text-fg' : 'hidden'
-                  : 'relative min-h-0 min-w-0 @min-[900px]:col-start-2 @min-[900px]:row-start-1 @min-[760px]:in-data-[slot=lightbox-video]:col-start-2 @min-[760px]:in-data-[slot=lightbox-video]:row-start-1',
+                  : 'relative min-h-0 min-w-0 @min-[900px]:col-start-2 @min-[900px]:row-start-1 @min-[688px]:in-data-[slot=lightbox-video]:col-start-2 @min-[688px]:in-data-[slot=lightbox-video]:row-start-1',
               )}
             >
-              <div className={cn('flex min-h-0 flex-col', full ? 'flex-1' : '@min-[900px]:absolute @min-[900px]:inset-0 @min-[760px]:in-data-[slot=lightbox-video]:absolute @min-[760px]:in-data-[slot=lightbox-video]:inset-0')}>{moments}</div>
+              <div className={cn('flex min-h-0 flex-col', full ? 'flex-1' : '@min-[900px]:absolute @min-[900px]:inset-0 @min-[688px]:in-data-[slot=lightbox-video]:absolute @min-[688px]:in-data-[slot=lightbox-video]:inset-0')}>{moments}</div>
             </div>
           )}
         </div>

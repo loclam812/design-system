@@ -147,7 +147,7 @@ table            reader            shape for all: square when mixed
 │ ▒▒▒▒▒▒ (video) ▒▒▒▒▒▒▐│ the product's VideoPlayer on the stage; the
 │  ━━●──╷───  [⏸][♪]   ▐│ video is at most 75% of the stage high, so
 │ 0:00  Unpacking      ▐│ its bar is in view. Its list is beside it from
-│ 1:12▶ Reader on      ▐│ 760px, else below, where the stage scrolls
+│ 1:12▶ Reader on      ▐│ 688px, else below, where the stage scrolls
 ```
 
 Other combinations:
@@ -260,6 +260,33 @@ Why hard: the first control is "Previous", the least likely wish, and a screen r
 ## 7. Decisions for the owner
 
 Confirmed by the owner on 2026-12-28: every recommendation and assumption below, as written.
+
+Revised by the owner on 2026-12-29, before the first release. These replace 5a and 6a and restyle 10a and 17a; the
+sketches of section 5 keep their content, without the two bars. Everything else stands.
+
+- 5c. The viewer is dark in light mode and in dark mode alike: one solid dark backdrop over the whole window, and the
+  picture on it with no frame and no bars. The empty space still closes it.
+- 6b. Previous and next are round buttons that float at the middle of the start and the end edge, at every width. On
+  a narrow window they lie over the edges of the picture. They show only with two or more pictures.
+  With a video in a window under 760px the pair sits beside the place instead, since over the player it took the
+  presses meant for its buttons.
+- The place is a pill at the bottom centre, only with two or more pictures.
+- Close and the actions, zoom included, are round buttons that float in the top end corner. 17a stands: below 480px
+  two or more are in a ⋯ menu.
+- 10a stands: the caption keeps its lines under the picture, on the backdrop, with no bar and no border.
+
+```
++--------------------------------------+
+|                      (zoom) (dl) (X) |
+|                                      |
+| (<)        +------------+        (>) |
+|            |  picture   |            |
+|            +------------+            |
+|              ( 3 of 12 )             |
+| Title                                |
+| Two lines of text…         Show more |
++--------------------------------------+
+```
 
 1. New pieces? Recommended: 1a, one, the viewer, on Dialog's base; the grid is a rule and a demo of MediaThumbnails.
 2. Hundreds in the grid? Recommended: 2a, 24, then "Show more" by 24.

@@ -233,6 +233,19 @@ describe('Lightbox', () => {
     expect(focused).toBe(button('More'))
   })
 
+  it('opens its menu and tooltips inside the viewer, where the dark tokens reach them', async () => {
+    const user = userEvent.setup()
+    sized(360, 600)
+    render(<Viewer pictures={[{ ...set[0]!, actions: [{ label: 'Share', icon: null }, { label: 'Print', icon: null }] }]} />)
+    await user.tab()
+    expect(document.querySelector('[data-slot=lightbox-root]')).toContainElement(screen.getByRole('tooltip'))
+    await user.click(button('More'))
+    const root = document.querySelector('[data-slot=lightbox-root]')
+    expect(root).toContainElement(screen.getByRole('menu'))
+    // Beside the dialog, not inside: Radix's focus trap takes a part that leaves it as focus lost.
+    expect(screen.getByRole('dialog', { hidden: true })).not.toContainElement(screen.getByRole('menu'))
+  })
+
   it('keeps a single action a button, and focuses it before it acts', async () => {
     const user = userEvent.setup()
     sized(360, 600)

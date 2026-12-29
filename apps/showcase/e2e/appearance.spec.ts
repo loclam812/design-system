@@ -848,16 +848,25 @@ test('a toast rises by the height of the bottom bar', async ({ page }) => {
 
 const heatMap = (page: Page, title: RegExp) => page.locator('main [data-slot=chart]').filter({ has: page.getByRole('group', { name: title }) })
 
-/** The WCAG luminance of the pixel painted near a part's corner, clear of its dot or number. */
-async function luminanceOf(part: Locator) {
-  const shot = (await part.screenshot({ animations: 'disabled' })).toString('base64')
-  return part.page().evaluate(async (data) => {
+/** The WCAG luminance of the pixel painted near each part's corner, clear of its dot or number, read from one picture of them all. */
+async function luminancesOf(parts: Locator[]) {
+  const page = parts[0]!.page()
+  // One picture, and of the page: an element screenshot first waits for animation frames, which cost headless WebKit on Linux seconds each.
+  await parts[0]!.evaluate((element) => element.scrollIntoView({ block: 'center' }))
+  const boxes = (await Promise.all(parts.map((part) => part.boundingBox()))).map((box) => box!)
+  const [x, y] = [Math.min(...boxes.map((box) => box.x)), Math.min(...boxes.map((box) => box.y))]
+  const clip = { x, y, width: Math.max(...boxes.map((box) => box.x + box.width)) - x, height: Math.max(...boxes.map((box) => box.y + box.height)) - y }
+  const shot = (await page.screenshot({ clip, animations: 'disabled' })).toString('base64')
+  return page.evaluate(async ([data, boxes, clip]) => {
     const image = await createImageBitmap(await (await fetch(`data:image/png;base64,${data}`)).blob())
     const context = new OffscreenCanvas(image.width, image.height).getContext('2d')!
     context.drawImage(image, 0, 0)
-    const [r, g, b] = [...context.getImageData(Math.floor(image.width * 0.15), Math.floor(image.height * 0.2), 1, 1).data].map((v) => (v / 255 <= 0.04045 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4))
-    return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!
-  }, shot)
+    const scale = image.width / clip.width
+    return boxes.map((box) => {
+      const [r, g, b] = [...context.getImageData(Math.floor((box.x - clip.x + box.width * 0.15) * scale), Math.floor((box.y - clip.y + box.height * 0.2) * scale), 1, 1).data].map((v) => (v / 255 <= 0.04045 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4))
+      return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!
+    })
+  }, [shot, boxes, clip] as const)
 }
 
 for (const mode of ['light', 'dark'] as const) {
@@ -865,15 +874,16 @@ for (const mode of ['light', 'dark'] as const) {
     await page.addInitScript((m) => localStorage.setItem('ds-mode', m), mode)
     await page.goto('/components/chart')
     const week = heatMap(page, /^Appointments by day and hour/)
-    const levels: number[] = []
-    for (const step of [1, 2, 3, 4, 5]) levels.push(await luminanceOf(week.locator(`[data-slot=heat-cell] > [data-step="${step}"]`).first()))
+    const levels = await luminancesOf([1, 2, 3, 4, 5].map((step) => week.locator(`[data-slot=heat-cell] > [data-step="${step}"]`).first()))
     expect(levels).toEqual([...levels].sort((a, b) => (mode === 'light' ? b - a : a - b)))
     expect(new Set(levels).size).toBe(5)
 
     const cells = heatMap(page, /^Bookings by room/).locator('[data-slot=heat-cell][data-print]:has([data-step])')
     await expect(cells.first()).toBeVisible()
     const seen = new Set<string>()
-    for (const cell of await cells.all()) {
+    const printed = await cells.all()
+    const fills = await luminancesOf(printed)
+    for (const [index, cell] of printed.entries()) {
       const text = cell.locator('span:not([data-slot])')
       seen.add((await cell.locator('[data-step]').getAttribute('data-step'))!)
       // The computed colour may be oklch, so a canvas turns it into the pixel it paints.
@@ -884,7 +894,7 @@ for (const mode of ['light', 'dark'] as const) {
         const [r, g, b] = [...context.getImageData(0, 0, 1, 1).data].map((v) => (v / 255 <= 0.04045 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4))
         return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!
       })
-      const fill = await luminanceOf(cell)
+      const fill = fills[index]!
       expect((Math.max(ink, fill) + 0.05) / (Math.min(ink, fill) + 0.05), await text.textContent() ?? '').toBeGreaterThanOrEqual(4.5)
     }
     expect([...seen].sort()).toEqual(['1', '2', '3', '4', '5'])
@@ -1211,6 +1221,20 @@ for (const [slug, trigger, role] of [['dropdown-menu', 'Playback speed', 'menu']
   })
 }
 
+test('a tooltip that has closed is gone at once, so it does not take the next Escape', async ({ page }) => {
+  await page.goto('/components/tooltip')
+  await expect(page.getByText('Loading demo…')).toHaveCount(0)
+  const button = page.getByRole('button', { name: 'Edit', exact: true })
+  await button.focus()
+  await expect(page.locator('[data-slot=tooltip-content]')).toBeVisible()
+  // Read after React's own microtask and before any frame: an exit animation waits for one, which a headless engine may give seconds later.
+  expect(await button.evaluate(async (element) => {
+    element.blur()
+    await new Promise<void>((resolve) => queueMicrotask(resolve))
+    return document.querySelectorAll('[data-slot=tooltip-content]').length
+  })).toBe(0)
+})
+
 test('the wide dialog is 960px, its picture 622px beside the list, and it fits a narrow window', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 })
   await page.goto('/components/dialog')
@@ -1290,7 +1314,7 @@ test('the browser draws the caption chosen with the CC button', async ({ page })
 })
 
 test('the video does not move while the time bar is dragged, seeks on release, and Escape gives the drag up', async ({ page }) => {
-  const { seek, at, button } = await player(page)
+  const { root, seek, at, button } = await player(page)
   await expect(seek).not.toHaveAttribute('data-disabled')
   const track = await rectOf(seek.locator('xpath=ancestor::*[@data-seek][1]'))
   const drag = async (to: number) => {
@@ -1304,11 +1328,11 @@ test('the video does not move while the time bar is dragged, seeks on release, a
   await page.mouse.up()
   expect(await at()).toBe(0)
   await drag(0.5)
-  await expect(page.locator('[data-slot=video-player-bubble]')).toHaveText('0:06 Green light')
+  await expect(root.locator('[data-slot=video-player-bubble]')).toHaveText('0:06 Green light')
   await page.mouse.move(track.x + track.width * 0.42, track.y + track.height / 2, { steps: 4 })
-  await expect(page.locator('[data-slot=video-player-bubble]')).toHaveText('0:05 Pairing')
+  await expect(root.locator('[data-slot=video-player-bubble]')).toHaveText('0:05 Pairing')
   await page.mouse.move(track.x + track.width * 0.75, track.y + track.height / 2, { steps: 4 })
-  await expect(page.locator('[data-slot=video-player-bubble]')).toHaveText('0:09 Back on the stand')
+  await expect(root.locator('[data-slot=video-player-bubble]')).toHaveText('0:09 Back on the stand')
   await page.mouse.move(track.x + track.width * 0.5, track.y + track.height / 2, { steps: 4 })
   await page.mouse.up()
   await expect.poll(async () => Math.abs((await at()) - 6)).toBeLessThanOrEqual(1)
@@ -1567,21 +1591,46 @@ async function viewer(page: Page, picture: number, width = 1280, height = 800) {
   return { root, stage, box, caption }
 }
 
+/** A token as dark mode sets it, whatever the page's own mode. */
+async function darkToken(page: Page, name: string) {
+  const mode = await page.evaluate(() => {
+    const root = document.documentElement
+    const before = root.getAttribute('data-mode')
+    root.setAttribute('data-mode', 'dark')
+    return before
+  })
+  const color = await token(page, name)
+  await page.evaluate((before) => (before ? document.documentElement.setAttribute('data-mode', before) : document.documentElement.removeAttribute('data-mode')), mode)
+  return color
+}
+
 for (const mode of ['light', 'dark'] as const) {
-  test(`the viewer covers the window with the whole picture on its stage, ${mode}`, async ({ page }) => {
+  test(`the viewer is dark over the whole window with nothing framed, ${mode}`, async ({ page }) => {
     await page.addInitScript((m) => localStorage.setItem('ds-mode', m), mode)
-    const { root, stage, box } = await viewer(page, 1)
+    const { root, stage, box, caption } = await viewer(page, 1)
     await expect(box.locator('img')).toHaveCount(1)
     expect(await rectOf(root)).toMatchObject({ x: 0, y: 0, width: 1280, height: 800 })
-    await expect(root).toHaveCSS('background-color', await token(page, '--surface'))
-    await expect(stage).toHaveCSS('background-color', await token(page, '--surface-2'))
-    await expect(box).toHaveCSS('border-top-width', '1px')
-    await expect(box).toHaveCSS('border-top-color', await token(page, '--border'))
-    const [around, picture] = [await rectOf(stage), await rectOf(box)]
-    expect(picture.width / picture.height).toBeCloseTo(16 / 9, 1)
-    expect(picture.y).toBeGreaterThanOrEqual(around.y + 15)
-    expect(picture.y + picture.height).toBeLessThanOrEqual(around.y + around.height - 15)
-    expect(Math.abs(picture.x - around.x - (around.x + around.width - picture.x - picture.width))).toBeLessThan(2)
+    await expect(root).toHaveCSS('background-color', await darkToken(page, '--bg'))
+    await expect(root).toHaveCSS('color', await darkToken(page, '--fg'))
+    await expect(stage).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
+    await expect(box).toHaveCSS('border-top-width', '0px')
+    await expect(caption).toHaveCSS('border-top-width', '0px')
+    const close = root.getByRole('button', { name: 'Close' })
+    await expect(close).toHaveCSS('background-color', await darkToken(page, '--surface'))
+    await expect(close).toHaveCSS('border-top-color', await darkToken(page, '--border-strong'))
+    await close.hover()
+    await expect(page.locator('[data-slot=tooltip-content]')).toHaveCSS('background-color', await darkToken(page, '--fg'))
+  })
+
+  test(`what the viewer and a player on its stage open is dark too, ${mode}`, async ({ page }) => {
+    await page.addInitScript((m) => localStorage.setItem('ds-mode', m), mode)
+    const { root } = await viewer(page, 1, 390, 760)
+    await root.getByRole('button', { name: 'More', exact: true }).click()
+    const menu = page.getByRole('menu')
+    await expect(menu).toHaveCSS('background-color', await darkToken(page, '--surface'))
+    await viewer(page, 3)
+    await root.locator('[data-slot=video-player-bar]').getByRole('button', { name: 'Settings' }).click()
+    await expect(menu).toHaveCSS('background-color', await darkToken(page, '--surface'))
   })
 
   test(`a picture that failed and a removed one are an icon with words, ${mode}`, async ({ page }) => {
@@ -1591,16 +1640,128 @@ for (const mode of ['light', 'dark'] as const) {
     const root = page.getByRole('dialog')
     const message = root.locator('[data-slot=lightbox-message]')
     await expect(message).toContainText('Could not load this picture')
-    await expect(message.locator('svg')).toHaveCSS('color', await token(page, '--danger'))
+    await expect(message.locator('svg')).toHaveCSS('color', await darkToken(page, '--danger'))
     await expect(root.getByRole('button', { name: 'Retry' })).toBeVisible()
     const [around, words] = [await rectOf(root.locator('[data-slot=lightbox-stage]')), await rectOf(message)]
     expect(Math.abs(words.y - around.y - (around.y + around.height - words.y - words.height))).toBeLessThan(2)
     await viewer(page, 999)
     await expect(message).toContainText('No longer available')
-    await expect(message.locator('svg')).toHaveCSS('color', await token(page, '--fg-muted'))
+    await expect(message.locator('svg')).toHaveCSS('color', await darkToken(page, '--fg-muted'))
     await expect(root.getByRole('button')).toHaveCount(1)
   })
 }
+
+for (const width of [1280, 390]) {
+  test(`previous and next float at the middle of the window's two edges, ${width}px`, async ({ page }) => {
+    const { root } = await viewer(page, 2, width, 760)
+    const [previous, next] = [await rectOf(root.getByRole('button', { name: 'Previous' })), await rectOf(root.getByRole('button', { name: 'Next' }))]
+    expect(previous.x).toBeCloseTo(8, 0)
+    expect(next.x + next.width).toBeCloseTo(width - 8, 0)
+    for (const arrow of [previous, next]) {
+      expect(arrow.y + arrow.height / 2).toBeCloseTo(380, 0)
+      expect([arrow.width, arrow.height]).toEqual([36, 36])
+    }
+    await expect(root.getByRole('button', { name: 'Next' })).toHaveCSS('border-top-left-radius', /^([2-9]\d|\d{3,}|[\d.]+e\+?\d+)(\.\d+)?px$/)
+  })
+
+  test(`the place is a pill in the middle above the caption, ${width}px`, async ({ page }) => {
+    const { root, caption } = await viewer(page, 1, width, 760)
+    const place = root.locator('[data-slot=lightbox-place]')
+    await expect(place).toHaveCSS('border-top-width', '1px')
+    await expect(place).toHaveCSS('background-color', await darkToken(page, '--surface'))
+    const [pill, under] = [await rectOf(place), await rectOf(caption)]
+    expect(pill.x + pill.width / 2).toBeCloseTo(width / 2, 0)
+    expect(under.y - pill.y - pill.height).toBeGreaterThanOrEqual(0)
+    expect(under.y - pill.y - pill.height).toBeLessThanOrEqual(12)
+  })
+}
+
+test('a fitted picture stays clear of the top controls, the place and, when wide, the arrows', async ({ page }) => {
+  for (const picture of [4, 6]) {
+    const { root, box } = await viewer(page, picture)
+    const [fitted, close] = [await rectOf(box), await rectOf(root.getByRole('button', { name: 'Close' }))]
+    const pill = await rectOf(root.locator('[data-slot=lightbox-place]'))
+    const [previous, next] = [await rectOf(root.getByRole('button', { name: 'Previous' })), await rectOf(root.getByRole('button', { name: 'Next' }))]
+    expect(fitted.y).toBeGreaterThanOrEqual(close.y + close.height)
+    expect(fitted.y + fitted.height).toBeLessThanOrEqual(pill.y)
+    expect(fitted.x).toBeGreaterThanOrEqual(previous.x + previous.width)
+    expect(fitted.x + fitted.width).toBeLessThanOrEqual(next.x)
+  }
+})
+
+test('one picture has no arrows and no place', async ({ page }) => {
+  await page.goto('/components/lightbox')
+  await page.getByRole('button', { name: 'Open picture: The only picture' }).click()
+  const root = page.getByRole('dialog')
+  await expect(root.getByRole('button', { name: 'Close' })).toBeVisible()
+  await expect(root.getByRole('button', { name: /^(Previous|Next)$/ })).toHaveCount(0)
+  await expect(root.locator('[data-slot=lightbox-place]')).toHaveCount(0)
+})
+
+test('a menu in the viewer closes straight back to its button', async ({ page }) => {
+  for (const [picture, name, width] of [[1, 'More', 390], [3, 'Settings', 1280]] as const) {
+    const { root } = await viewer(page, picture, width, 760)
+    const button = root.getByRole('button', { name, exact: true })
+    await button.click()
+    await expect(page.getByRole('menu')).toBeVisible()
+    await page.evaluate(() => {
+      const seen: string[] = []
+      Object.assign(window, { seen })
+      addEventListener('focusin', (event) => {
+        const target = event.target as Element
+        seen.push(target.getAttribute('aria-label') ?? target.getAttribute('data-slot') ?? target.tagName)
+      })
+    })
+    await page.keyboard.press('Escape')
+    await expect(button).toBeFocused()
+    expect(await page.evaluate(() => (window as unknown as { seen: string[] }).seen)).toEqual([name])
+  }
+})
+
+test('with a menu open, a press on an arrow only closes the menu', async ({ page }) => {
+  // The player's menu is at the end side and lies over Next, so the other arrow is pressed.
+  for (const [picture, name, width, arrow] of [[1, 'More', 390, 'Next'], [3, 'Settings', 1280, 'Previous']] as const) {
+    const { root } = await viewer(page, picture, width, 760)
+    const at = await rectOf(root.getByRole('button', { name: arrow }))
+    await root.getByRole('button', { name, exact: true }).click()
+    await expect(page.getByRole('menu')).toBeVisible()
+    // Radix listens for a press outside one task after the menu shows.
+    await page.evaluate(() => new Promise((done) => setTimeout(done)))
+    await page.mouse.click(at.x + at.width / 2, at.y + at.height / 2)
+    await expect(page.getByRole('menu')).toHaveCount(0)
+    await expect(root.locator('[data-slot=lightbox-place]')).toHaveText(new RegExp(`^${picture} of `))
+  }
+})
+
+test('a disabled arrow and an open caption are solid over the picture', async ({ page }) => {
+  const { root, caption } = await viewer(page, 1, 390, 760)
+  await expect(root.getByRole('button', { name: 'Previous' })).toBeDisabled()
+  await expect(root.getByRole('button', { name: 'Previous' })).toHaveCSS('opacity', '1')
+  await root.getByRole('button', { name: 'Show more' }).click()
+  await expect(caption.locator('> div').last()).toHaveCSS('background-color', await darkToken(page, '--bg'))
+})
+
+test('at 320px the words of a failed picture stand between the arrows', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 })
+  await page.goto('/components/lightbox')
+  await page.getByRole('button', { name: 'A file that does not load' }).click()
+  const root = page.getByRole('dialog')
+  const text = root.locator('[data-slot=lightbox-message] p')
+  // A longer translation fills the whole width it is given.
+  await text.evaluate((element) => (element.textContent = 'Dieses Bild konnte leider nicht geladen werden, bitte später erneut versuchen'))
+  const words = await rectOf(text)
+  const [previous, next] = [await rectOf(root.getByRole('button', { name: 'Previous' })), await rectOf(root.getByRole('button', { name: 'Next' }))]
+  expect(words.x).toBeGreaterThanOrEqual(previous.x + previous.width)
+  expect(words.x + words.width).toBeLessThanOrEqual(next.x)
+})
+
+test('a focused player button is scrolled clear of the place', async ({ page }) => {
+  const { root, stage } = await viewer(page, 3, 320, 256)
+  const button = stage.locator('[data-slot=video-player-bar]').getByRole('button', { name: /sound/ })
+  await button.focus()
+  const [focused, pill] = [await rectOf(button), await rectOf(root.locator('[data-slot=lightbox-place]'))]
+  expect(focused.y + focused.height).toBeLessThanOrEqual(pill.y + 1)
+})
 
 test('a picture smaller than the stage keeps its own size', async ({ page }) => {
   const { box } = await viewer(page, 7)
@@ -1638,7 +1799,7 @@ test('the stage at full size shows its focus ring over the picture', async ({ pa
   for (let i = 0; i < 8 && !(await focused()); i++) await page.keyboard.press(browserName === 'webkit' ? 'Alt+Tab' : 'Tab')
   await expect(stage).toHaveCSS('outline-style', 'solid')
   await expect(stage).toHaveCSS('outline-offset', '-2px')
-  const [ring, at] = [await token(page, '--ring'), await rectOf(stage)]
+  const [ring, at] = [await darkToken(page, '--ring'), await rectOf(stage)]
   const edge = await page.screenshot({ clip: { x: at.x, y: at.y + at.height / 2, width: 1, height: 1 } })
   const bare = await page.evaluate(async ([png, color]) => {
     const paint = async (draw: (context: CanvasRenderingContext2D) => void) => {
@@ -1680,7 +1841,7 @@ test('while the large file loads the small one stands at the final size', async 
   await expect(small).toBeVisible()
   const [picture, stretched] = [await rectOf(box), await rectOf(small)]
   expect(picture.height).toBeGreaterThan(600)
-  expect(stretched.height).toBeCloseTo(picture.height - 2, 0)
+  expect(stretched.height).toBeCloseTo(picture.height, 0)
 })
 
 test('a picture not fetched yet is a spinner in the middle of the stage', async ({ page }) => {
@@ -1698,7 +1859,7 @@ test('a picture not fetched yet is a spinner in the middle of the stage', async 
   await expect(root.getByRole('button', { name: 'Download' })).toHaveCount(0)
 })
 
-test('a video on the stage keeps its bar in view, with its list beside from 760px and else below', async ({ page }) => {
+test('a video on the stage keeps its bar in view, with its list beside from 688px and else below', async ({ page }) => {
   const { root, stage } = await viewer(page, 3, 1280, 500)
   const player = stage.locator('[data-slot=video-player]')
   const video = player.locator('video')
@@ -1734,13 +1895,74 @@ test('below 480px the times of a player on the stage keep off the window’s edg
   await expect.poll(async () => (await rectOf(bar.getByText('0:00', { exact: true }))).x).toBeGreaterThanOrEqual(8)
 })
 
-test('right-to-left puts the pair on the right with its chevrons turned', async ({ page }) => {
+test('in a narrow window the pair sits beside the place under a video, clear of the player’s buttons', async ({ page }) => {
+  const { root, stage } = await viewer(page, 3, 320, 640)
+  const place = root.locator('[data-slot=lightbox-place]')
+  const button = (name: string) => root.getByRole('button', { name, exact: true })
+  await expect(root.getByRole('slider', { name: 'Position' })).not.toHaveAttribute('data-disabled')
+  const spot = await place.textContent()
+  // A real press on the middle of the button, whatever lies there.
+  const press = async (name: string) => {
+    const box = await rectOf(button(name))
+    const [x, y] = [box.x + box.width / 2, box.y + box.height / 2]
+    expect(await page.evaluate(([left, top]) => document.elementFromPoint(left!, top!)?.closest('button')?.getAttribute('aria-label'), [x, y])).toBe(name)
+    await page.mouse.click(x, y)
+  }
+  for (const name of ['Back 10 seconds', 'Forward 10 seconds']) {
+    await press(name)
+    await expect(place).toHaveText(spot!)
+  }
+  await press('Full screen')
+  await expect.poll(() => page.evaluate(() => document.fullscreenElement?.getAttribute('data-slot'))).toBe('video-player')
+  await expect(place).toHaveText(spot!)
+  await button('Leave full screen').click()
+  await expect.poll(() => page.evaluate(() => document.fullscreenElement === null)).toBe(true)
+  await expect(async () => {
+    const [previous, pill, next, bar] = [await rectOf(button('Previous')), await rectOf(place), await rectOf(button('Next')), await rectOf(stage.locator('[data-slot=video-player-bar]'))]
+    expect(previous.x + previous.width).toBeLessThanOrEqual(pill.x)
+    expect(next.x).toBeGreaterThanOrEqual(pill.x + pill.width)
+    for (const arrow of [previous, next]) {
+      expect(Math.abs(arrow.y + arrow.height / 2 - pill.y - pill.height / 2)).toBeLessThan(8)
+      expect(arrow.y).toBeGreaterThanOrEqual(bar.y + bar.height)
+    }
+  }).toPass()
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await expect.poll(async () => Math.abs((await rectOf(button('Previous'))).y + (await rectOf(button('Previous'))).height / 2 - 400)).toBeLessThan(2)
+  expect((await rectOf(button('Previous'))).x).toBeCloseTo(8, 0)
+  const next = await rectOf(button('Next'))
+  expect(next.x + next.width).toBeCloseTo(1272, 0)
+})
+
+for (const where of ['in the viewer', 'in a Dialog'] as const) {
+  test(`Tab goes on from a video’s seek bar to the rest of the player ${where}`, async ({ page, browserName }) => {
+    if (where === 'in the viewer') await viewer(page, 3)
+    else {
+      await page.goto('/components/video-player')
+      await page.getByRole('button', { name: 'Watch the clip' }).click()
+    }
+    const dialog = page.getByRole('dialog')
+    const position = dialog.getByRole('slider', { name: 'Position' })
+    await expect(position).not.toHaveAttribute('data-disabled')
+    await position.focus()
+    await position.press('ArrowRight')
+    const seen: string[] = []
+    for (let i = 0; i < 10 && !/full screen/i.test(seen.at(-1) ?? ''); i++) {
+      await page.keyboard.press(browserName === 'webkit' ? 'Alt+Tab' : 'Tab')
+      seen.push(await page.evaluate(() => document.activeElement!.getAttribute('aria-label') ?? ''))
+    }
+    expect(seen[0]).toBe('Back 10 seconds')
+    expect(seen).toEqual(expect.arrayContaining([expect.stringMatching(/^(Play|Pause)$/), expect.stringMatching(/^Turn sound o/), 'Settings', 'Full screen']))
+  })
+}
+
+test('right-to-left swaps the arrows and the top corner, with the chevrons turned', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('ds-dir', 'rtl'))
   const { root } = await viewer(page, 1)
   await page.evaluate(() => (document.documentElement.dir = 'rtl'))
   const previous = await rectOf(root.getByRole('button', { name: 'Previous' }))
   expect(previous.x).toBeGreaterThan((await rectOf(root.getByRole('button', { name: 'Next' }))).x)
   expect(previous.x).toBeGreaterThan(1200)
+  expect((await rectOf(root.getByRole('button', { name: 'Close' }))).x).toBeCloseTo(8, 0)
   await expect(root.getByRole('button', { name: 'Previous' }).locator('svg')).toHaveCSS('rotate', '180deg')
   await expect(root.locator('[data-slot=lightbox-place]')).toHaveAttribute('dir', 'auto')
 })

@@ -2087,11 +2087,14 @@ test('a double press on Next shows the rows and does not start the import', asyn
   await expect(dialog.getByRole('button', { name: 'Cancel' })).toBeEnabled()
 })
 
+// Demos load one by one, so "the last on the page" is another demo until the last one has arrived.
+const demoRegion = (page: Page, title: RegExp) => page.getByRole('region', { name: title })
+
 /** The optional fields of the list demos: the trigger, its ✕ and what opens them. */
 const clearableFields: [string, string, (page: Page) => Promise<unknown>, string, string][] = [
   ['combobox', '/components/combobox', async () => {}, 'Supplier', 'Clear Supplier'],
   ['select', '/components/select', async () => {}, 'Preferred doctor', 'Clear Preferred doctor'],
-  ['filter in the narrow sheet', '/components/filter-bar', (page) => page.getByRole('button', { name: /^Filters/ }).last().click(), 'Owner', 'Clear Owner'],
+  ['filter in the narrow sheet', '/components/filter-bar', (page) => demoRegion(page, /Eight or more options/).getByRole('button', { name: /^Filters/ }).click(), 'Owner', 'Clear Owner'],
 ]
 
 for (const [name, route, reach, field, clear] of clearableFields) {

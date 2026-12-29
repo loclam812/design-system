@@ -88,8 +88,9 @@ describe('overlay motion', () => {
     floats(document.querySelector('[data-slot=popover-content]'))
     floats(document.querySelector('[data-slot=dropdown-menu-content]'))
     const tooltip = document.querySelector('[data-slot=tooltip-content]')
-    floats(tooltip)
-    expect(tooltip).toHaveClass('data-[state=delayed-open]:animate-float-in', 'data-[state=instant-open]:animate-float-in')
+    expect(tooltip).toHaveClass('data-[state=delayed-open]:animate-float-in', 'data-[state=instant-open]:animate-float-in', 'data-[side=bottom]:[--float-y:-4px]', 'data-[side=top]:[--float-y:4px]')
+    // A tooltip that fades out is still the top layer, and takes the Escape meant for the Dialog under it.
+    expect(tooltip).not.toHaveClass('data-[state=closed]:animate-float-out')
     unmount()
     render(
       <Select>

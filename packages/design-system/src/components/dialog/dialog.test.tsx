@@ -53,6 +53,18 @@ describe('Dialog', () => {
     expect(screen.getByRole('button', { name: 'Save' }).parentElement).toHaveClass('flex-col-reverse')
   })
 
+  it('has a wide size for a picture beside a list', () => {
+    render(
+      <Dialog defaultOpen>
+        <DialogContent size="xl">
+          <DialogTitle>Recording</DialogTitle>
+          <DialogDescription>d</DialogDescription>
+        </DialogContent>
+      </Dialog>,
+    )
+    expect(screen.getByRole('dialog')).toHaveClass('max-w-[960px]')
+  })
+
   it('closes on a scrim click without calling the action', async () => {
     const onAction = vi.fn()
     render(<Example onAction={onAction} />)

@@ -7,6 +7,7 @@ export { buttonVariants } from './components/button/button-variants.js'
 export { Button, ButtonGroup, type ButtonNativeProps, type ButtonProps } from './components/button/button.js'
 export { Calendar, type CalendarOptions, type CalendarProps } from './components/calendar/calendar.js'
 export { BarChart, type BarChartProps, LineChart, type LineChartProps, type LineSeries, Sparkline, type SparklineProps, type ChartLabels } from './components/chart/chart.js'
+export { HeatMap, type HeatMapData, type HeatMapDrawing, type HeatMapProps } from './components/chart/heat-map.js'
 export { Checkbox, type CheckboxProps } from './components/checkbox/checkbox.js'
 export { Combobox, type ComboboxOption, type ComboboxProps } from './components/combobox/combobox.js'
 export { type Comment, type CommentAuthor, CommentThread, type CommentThreadProps, type CommentThreadLabels } from './components/comment-thread/comment-thread.js'
@@ -29,6 +30,7 @@ export {
   type FilterBarLabels,
   type FilterLabels,
 } from './components/filter-bar/filter-bar.js'
+export { Lightbox, type LightboxAction, type LightboxLabels, type LightboxPicture, type LightboxProps } from './components/lightbox/lightbox.js'
 export { Link, type LinkProps } from './components/link/link.js'
 export { List, ListItem, type ListItemProps, type ListProps } from './components/list/list.js'
 export { MediaThumbnail, type MediaThumbnailLabels, type MediaThumbnailProps } from './components/media-thumbnail/media-thumbnail.js'
@@ -172,6 +174,14 @@ export { type TimelineEvent, Timeline, type TimelineProps, type TimelineLabels }
 export { TreeView, type TreeViewItem, type TreeViewLabels, type TreeViewProps } from './components/tree-view/tree-view.js'
 export { Tag, TagGroup, type TagGroupLabels, type TagGroupProps, type TagProps } from './components/tag/tag.js'
 export { Toaster, toast } from './components/toast/toast.js'
+export {
+  VideoPlayer,
+  type VideoPlayerCaptions,
+  type VideoPlayerLabels,
+  type VideoPlayerMarker,
+  type VideoPlayerProps,
+  type VideoPlayerSource,
+} from './components/video-player/video-player.js'
 export { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './components/tooltip/tooltip.js'
 export {
   AppBar,

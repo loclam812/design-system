@@ -20,7 +20,7 @@ export const dialogPanelVariants = cva(
     dialogMotion,
   ],
   {
-    variants: { size: { sm: 'max-w-[360px]', md: 'max-w-[420px]', lg: 'max-w-[560px]' } },
+    variants: { size: { sm: 'max-w-[360px]', md: 'max-w-[420px]', lg: 'max-w-[560px]', xl: 'max-w-[960px]' } },
     defaultVariants: { size: 'md' },
   },
 )
@@ -66,6 +66,7 @@ export interface DialogContentProps extends ComponentProps<typeof DialogPrimitiv
  * - Default focus never lands on a destructive button.
  * - Bold only the facts that decide the click: who, when, and what can't be undone. The rest stays muted.
  * - Long content scrolls inside DialogBody; the header and footer stay visible.
+ * - `size="xl"` (960px) only for content that needs the width, such as a picture or video beside a list; a form stays `sm` to `lg`.
  * - For a decision that needs an answer (destructive or irreversible), use AlertDialog.
  * - Words come in `labels` (close).
  * - When Save sends a request, keep the dialog open until it ends: control `open`, set `loading` on Save and `disabled` on Cancel and the fields, and ignore `onOpenChange` while it runs. Close on success; on failure stay open and show the error.

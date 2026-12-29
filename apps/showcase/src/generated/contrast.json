@@ -208,6 +208,60 @@
   },
   {
     "tenant": "default",
+    "mode": "light",
+    "pair": "fg / heat-1",
+    "ratio": 12.81,
+    "min": 4.5,
+    "pass": true,
+    "use": "value printed on heat step 1"
+  },
+  {
+    "tenant": "default",
+    "mode": "light",
+    "pair": "fg / heat-2",
+    "ratio": 9.49,
+    "min": 4.5,
+    "pass": true,
+    "use": "value printed on heat step 2"
+  },
+  {
+    "tenant": "default",
+    "mode": "light",
+    "pair": "heat-3-fg / heat-3",
+    "ratio": 6.56,
+    "min": 4.5,
+    "pass": true,
+    "use": "value printed on heat step 3"
+  },
+  {
+    "tenant": "default",
+    "mode": "light",
+    "pair": "primary-fg / heat-4",
+    "ratio": 5.21,
+    "min": 4.5,
+    "pass": true,
+    "use": "value printed on heat step 4"
+  },
+  {
+    "tenant": "default",
+    "mode": "light",
+    "pair": "primary-fg / heat-5",
+    "ratio": 8.84,
+    "min": 4.5,
+    "pass": true,
+    "use": "value printed on heat step 5"
+  },
+  {
+    "tenant": "default",
+    "mode": "light",
+    "pair": "heat-5 / surface",
+    "ratio": 9.1,
+    "min": 3,
+    "pass": true,
+    "use": "darkest heat step against the card (non-text)"
+  },
+  {
+    "tenant": "default",
     "mode": "dark",
     "pair": "fg / bg",
     "ratio": 16.52,
@@ -412,6 +466,60 @@
     "min": 3,
     "pass": true,
     "use": "switch thumb on off-track (non-text)"
+  },
+  {
+    "tenant": "default",
+    "mode": "dark",
+    "pair": "fg / heat-1",
+    "ratio": 10.28,
+    "min": 4.5,
+    "pass": true,
+    "use": "value printed on heat step 1"
+  },
+  {
+    "tenant": "default",
+    "mode": "dark",
+    "pair": "fg / heat-2",
+    "ratio": 6.61,
+    "min": 4.5,
+    "pass": true,
+    "use": "value printed on heat step 2"
+  },
+  {
+    "tenant": "default",
+    "mode": "dark",
+    "pair": "heat-3-fg / heat-3",
+    "ratio": 4.98,
+    "min": 4.5,
+    "pass": true,
+    "use": "value printed on heat step 3"
+  },
+  {
+    "tenant": "default",
+    "mode": "dark",
+    "pair": "primary-fg / heat-4",
+    "ratio": 7.73,
+    "min": 4.5,
+    "pass": true,
+    "use": "value printed on heat step 4"
+  },
+  {
+    "tenant": "default",
+    "mode": "dark",
+    "pair": "primary-fg / heat-5",
+    "ratio": 11.77,
+    "min": 4.5,
+    "pass": true,
+    "use": "value printed on heat step 5"
+  },
+  {
+    "tenant": "default",
+    "mode": "dark",
+    "pair": "heat-5 / surface",
+    "ratio": 11.2,
+    "min": 3,
+    "pass": true,
+    "use": "darkest heat step against the card (non-text)"
   },
   {
     "tenant": "clinic",
@@ -622,6 +730,60 @@
   },
   {
     "tenant": "clinic",
+    "mode": "light",
+    "pair": "fg / heat-1",
+    "ratio": 12.89,
+    "min": 4.5,
+    "pass": true,
+    "use": "value printed on heat step 1"
+  },
+  {
+    "tenant": "clinic",
+    "mode": "light",
+    "pair": "fg / heat-2",
+    "ratio": 9.73,
+    "min": 4.5,
+    "pass": true,
+    "use": "value printed on heat step 2"
+  },
+  {
+    "tenant": "clinic",
+    "mode": "light",
+    "pair": "heat-3-fg / heat-3",
+    "ratio": 6.91,
+    "min": 4.5,
+    "pass": true,
+    "use": "value printed on heat step 3"
+  },
+  {
+    "tenant": "clinic",
+    "mode": "light",
+    "pair": "primary-fg / heat-4",
+    "ratio": 4.63,
+    "min": 4.5,
+    "pass": true,
+    "use": "value printed on heat step 4"
+  },
+  {
+    "tenant": "clinic",
+    "mode": "light",
+    "pair": "primary-fg / heat-5",
+    "ratio": 7.5,
+    "min": 4.5,
+    "pass": true,
+    "use": "value printed on heat step 5"
+  },
+  {
+    "tenant": "clinic",
+    "mode": "light",
+    "pair": "heat-5 / surface",
+    "ratio": 7.72,
+    "min": 3,
+    "pass": true,
+    "use": "darkest heat step against the card (non-text)"
+  },
+  {
+    "tenant": "clinic",
     "mode": "dark",
     "pair": "fg / bg",
     "ratio": 16.55,
@@ -826,6 +988,60 @@
     "min": 3,
     "pass": true,
     "use": "switch thumb on off-track (non-text)"
+  },
+  {
+    "tenant": "clinic",
+    "mode": "dark",
+    "pair": "fg / heat-1",
+    "ratio": 10.03,
+    "min": 4.5,
+    "pass": true,
+    "use": "value printed on heat step 1"
+  },
+  {
+    "tenant": "clinic",
+    "mode": "dark",
+    "pair": "fg / heat-2",
+    "ratio": 6.26,
+    "min": 4.5,
+    "pass": true,
+    "use": "value printed on heat step 2"
+  },
+  {
+    "tenant": "clinic",
+    "mode": "dark",
+    "pair": "heat-3-fg / heat-3",
+    "ratio": 5.34,
+    "min": 4.5,
+    "pass": true,
+    "use": "value printed on heat step 3"
+  },
+  {
+    "tenant": "clinic",
+    "mode": "dark",
+    "pair": "primary-fg / heat-4",
+    "ratio": 8.4,
+    "min": 4.5,
+    "pass": true,
+    "use": "value printed on heat step 4"
+  },
+  {
+    "tenant": "clinic",
+    "mode": "dark",
+    "pair": "primary-fg / heat-5",
+    "ratio": 12.49,
+    "min": 4.5,
+    "pass": true,
+    "use": "value printed on heat step 5"
+  },
+  {
+    "tenant": "clinic",
+    "mode": "dark",
+    "pair": "heat-5 / surface",
+    "ratio": 11.94,
+    "min": 3,
+    "pass": true,
+    "use": "darkest heat step against the card (non-text)"
   },
   {
     "tenant": "warm",
@@ -1036,6 +1252,60 @@
   },
   {
     "tenant": "warm",
+    "mode": "light",
+    "pair": "fg / heat-1",
+    "ratio": 12.76,
+    "min": 4.5,
+    "pass": true,
+    "use": "value printed on heat step 1"
+  },
+  {
+    "tenant": "warm",
+    "mode": "light",
+    "pair": "fg / heat-2",
+    "ratio": 9.4,
+    "min": 4.5,
+    "pass": true,
+    "use": "value printed on heat step 2"
+  },
+  {
+    "tenant": "warm",
+    "mode": "light",
+    "pair": "heat-3-fg / heat-3",
+    "ratio": 6.48,
+    "min": 4.5,
+    "pass": true,
+    "use": "value printed on heat step 3"
+  },
+  {
+    "tenant": "warm",
+    "mode": "light",
+    "pair": "primary-fg / heat-4",
+    "ratio": 5.25,
+    "min": 4.5,
+    "pass": true,
+    "use": "value printed on heat step 4"
+  },
+  {
+    "tenant": "warm",
+    "mode": "light",
+    "pair": "primary-fg / heat-5",
+    "ratio": 8.75,
+    "min": 4.5,
+    "pass": true,
+    "use": "value printed on heat step 5"
+  },
+  {
+    "tenant": "warm",
+    "mode": "light",
+    "pair": "heat-5 / surface",
+    "ratio": 9.01,
+    "min": 3,
+    "pass": true,
+    "use": "darkest heat step against the card (non-text)"
+  },
+  {
+    "tenant": "warm",
     "mode": "dark",
     "pair": "fg / bg",
     "ratio": 16.51,
@@ -1240,5 +1510,59 @@
     "min": 3,
     "pass": true,
     "use": "switch thumb on off-track (non-text)"
+  },
+  {
+    "tenant": "warm",
+    "mode": "dark",
+    "pair": "fg / heat-1",
+    "ratio": 10.34,
+    "min": 4.5,
+    "pass": true,
+    "use": "value printed on heat step 1"
+  },
+  {
+    "tenant": "warm",
+    "mode": "dark",
+    "pair": "fg / heat-2",
+    "ratio": 6.67,
+    "min": 4.5,
+    "pass": true,
+    "use": "value printed on heat step 2"
+  },
+  {
+    "tenant": "warm",
+    "mode": "dark",
+    "pair": "heat-3-fg / heat-3",
+    "ratio": 4.93,
+    "min": 4.5,
+    "pass": true,
+    "use": "value printed on heat step 3"
+  },
+  {
+    "tenant": "warm",
+    "mode": "dark",
+    "pair": "primary-fg / heat-4",
+    "ratio": 7.83,
+    "min": 4.5,
+    "pass": true,
+    "use": "value printed on heat step 4"
+  },
+  {
+    "tenant": "warm",
+    "mode": "dark",
+    "pair": "primary-fg / heat-5",
+    "ratio": 11.74,
+    "min": 4.5,
+    "pass": true,
+    "use": "value printed on heat step 5"
+  },
+  {
+    "tenant": "warm",
+    "mode": "dark",
+    "pair": "heat-5 / surface",
+    "ratio": 11.16,
+    "min": 3,
+    "pass": true,
+    "use": "darkest heat step against the card (non-text)"
   }
 ]

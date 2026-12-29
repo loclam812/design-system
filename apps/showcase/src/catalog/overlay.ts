@@ -11,7 +11,16 @@ export const overlayEntries: CatalogEntry[] = [
     exports: ['Dialog', 'DialogBody', 'DialogClose', 'DialogContent', 'DialogDescription', 'DialogFooter', 'DialogHeader', 'DialogTitle', 'DialogTrigger'],
     ruleKeys: ['DialogContent'],
     Thumbnail: T.DialogThumb,
-    demos: demosOf('dialog', [['edit-visit', 'Edit visit'], ['scrolling-body', 'Scrolling body'], ['save-with-request', 'Save with a request']]),
+    demos: demosOf('dialog', [['edit-visit', 'Edit visit'], ['scrolling-body', 'Scrolling body'], ['save-with-request', 'Save with a request'], ['wide', 'Wide, for a picture beside a list']]),
+  },
+  {
+    slug: 'lightbox',
+    name: 'Lightbox',
+    group: 'Overlay',
+    summary: 'Look through a set of pictures and videos as large as the window allows, opened from a grid.',
+    exports: ['Lightbox'],
+    Thumbnail: T.LightboxThumb,
+    demos: demosOf('lightbox', [['grid', 'A grid of 240 with an address for each picture'], ['ticket', 'A few in state: shapes, actions, a long caption and videos'], ['problems', 'A picture that fails, data that fails, and a removal']]),
   },
   {
     slug: 'command-palette',
@@ -61,7 +70,7 @@ export const overlayEntries: CatalogEntry[] = [
     exports: ['Tooltip', 'TooltipContent', 'TooltipProvider', 'TooltipTrigger'],
     ruleKeys: ['TooltipContent'],
     Thumbnail: T.TooltipThumb,
-    demos: demosOf('tooltip', [['icon-button', 'Icon buttons']]),
+    demos: demosOf('tooltip', [['icon-button', 'Icon buttons'], ['full-screen', 'In an element shown full screen']]),
   },
   {
     slug: 'contextual-help',
@@ -84,7 +93,7 @@ export const overlayEntries: CatalogEntry[] = [
     ],
     ruleKeys: ['DropdownMenuContent'],
     Thumbnail: T.DropdownMenuThumb,
-    demos: demosOf('dropdown-menu', [['actions', 'Row actions'], ['checkbox-and-radio', 'Checkbox and radio items']]),
+    demos: demosOf('dropdown-menu', [['actions', 'Row actions'], ['checkbox-and-radio', 'Checkbox and radio items'], ['full-screen', 'A setting that acts at once, also in full screen']]),
   },
   {
     slug: 'toast',

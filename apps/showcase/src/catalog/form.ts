@@ -231,6 +231,7 @@ export const formEntries: CatalogEntry[] = [
     demos: demosOf('slider', [
       ['duration', 'With a live value'],
       ['disabled', 'Disabled'],
+      ['marks', 'A time bar: marks, spoken time, arrow step and Escape'],
     ]),
   },
   {

@@ -56,7 +56,7 @@ const ratios = { '16/9': 'aspect-video', '9/16': 'aspect-[9/16]', '1/1': 'aspect
  * A still picture of a video or an image, that opens it.
  *
  * Rules:
- * - Use it for the picture of a video or image: in a grid with a title, or as the `leading` of a ListItem. It is not a player, a media card or a grid: List and plain layout do those.
+ * - Use it for the picture of a video or image: in a grid with a title, or as the `leading` of a ListItem. It is not a player (that is VideoPlayer), a media card or a grid: List and plain layout do those, and Lightbox is what a grid of pictures opens into.
  * - The play mark and the short text share one solid plate at the bottom start. Under 120px wide, or where the text does not fit on one line, only the mark shows, so also say the length in the meta text. Text is never cut.
  * - The product gives the length as finished text ("8 min 46 s").
  * - Use one shape for a whole group: 16/9 for wide media, 1/1 when tall and wide mix, 9/16 only in a grid of tall media, and a List is 16/9 or 1/1. The picture is cropped from the centre.

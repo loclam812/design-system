@@ -14,7 +14,7 @@ Build screens by composing these components and layouts. Never re-create them.
 - When no component fits, ask before building one.
 - For right-to-left, set `dir` on `<html>` (a `lang` alone is not enough, and a nested `dir="ltr"` island still flips the `rtl:` icons) and wrap the app in `DirectionProvider` with the same value, so keys and chevrons mirror.
 
-Tokens (Tailwind utilities, nothing else): colours `bg|text|border-{bg, surface, surface-2, surface-3, fg, fg-muted, border, border-strong, primary, primary-hover, primary-press, primary-hi, glow, primary-fg, primary-soft, primary-soft-fg, ring, danger, danger-hover, danger-fg, danger-soft, danger-soft-fg, danger-ring, success, success-soft, success-soft-fg, warning, warning-soft, warning-soft-fg, info, info-soft, info-soft-fg, chart-1, chart-2, chart-3, chart-4, chart-5, chart-6, chart-7, chart-8, scrim}`; type `text-{display, h1, h2, body-lg, body, small, caption, micro}`; radius `rounded-{sm, md, lg}`; shadow `shadow-{sm, md, lg, primary}`; control height `h-{control-sm, control, control-lg}`; motion `duration-(--duration-{0, 50, 100, 150, 200, 250, 400})`, `ease-(--ease-{enter, exit, standard})`; spacing Tailwind default scale (`p-4`, `gap-2`), never `[...]` values.
+Tokens (Tailwind utilities, nothing else): colours `bg|text|border-{bg, surface, surface-2, surface-3, fg, fg-muted, border, border-strong, primary, primary-hover, primary-press, primary-hi, glow, primary-fg, primary-soft, primary-soft-fg, ring, danger, danger-hover, danger-fg, danger-soft, danger-soft-fg, danger-ring, success, success-soft, success-soft-fg, warning, warning-soft, warning-soft-fg, info, info-soft, info-soft-fg, heat-1, heat-2, heat-3, heat-4, heat-5, heat-3-fg, chart-1, chart-2, chart-3, chart-4, chart-5, chart-6, chart-7, chart-8, scrim}`; type `text-{display, h1, h2, body-lg, body, small, caption, micro}`; radius `rounded-{sm, md, lg}`; shadow `shadow-{sm, md, lg, primary}`; control height `h-{control-sm, control, control-lg}`; motion `duration-(--duration-{0, 50, 100, 150, 200, 250, 400})`, `ease-(--ease-{enter, exit, standard})`; spacing Tailwind default scale (`p-4`, `gap-2`), never `[...]` values.
 
 ## Check your work
 
@@ -307,8 +307,12 @@ Pick a number or range by dragging, with keyboard steps.
 `dist/components/slider/slider.d.ts`
 
 - Slider only when an approximate value is fine, and the current value is always shown.
+- A value that is not a plain number (a time) gets its words in `aria-valuetext`, so it is not read as "526"; a single thumb only.
+- `marks` only point at places on the rail and are not buttons: list their names beside the slider, so keyboard and touch can reach them. Stretches that overlap are drawn on two levels; a third over the same time shares the upper one, so the list carries what the bar cannot. The slider then is one target, 24px high. Horizontal only.
+- `keyStep` when a key should move further than the pointer's `step`, as on a time bar; `cancelOnEscape` when a drag acts on release (`onValueCommit`) and must be possible to give up.
+- In forced colors (Windows contrast themes) marks are drawn in the text colour, and only height tells the current one.
 - In forced colors (Windows contrast themes) the rail is outlined, the range is solid and a pressed thumb is filled; a disabled slider is grey at full strength.
-- Accessibility: each thumb is a `slider` with `aria-valuenow`, `aria-valuemin` and `aria-valuemax`, named by `thumbLabels`, `aria-label`, `aria-labelledby` or the Field label, and is its own Tab stop; the arrow keys change the value by `step`, and Home and End jump to the ends; `id`, `aria-describedby`, `aria-invalid` and `aria-required` sit on the thumb.
+- Accessibility: each thumb is a `slider` with `aria-valuenow`, `aria-valuemin` and `aria-valuemax`, named by `thumbLabels`, `aria-label`, `aria-labelledby` or the Field label, and is its own Tab stop; the arrow keys change the value by `step`, or by `keyStep`, and Home and End jump to the ends; `id`, `aria-describedby`, `aria-invalid` and `aria-required` sit on the thumb.
 
 ### Combobox
 
@@ -498,10 +502,36 @@ A modal window for forms and details. Esc, X and the scrim only close it.
 - Default focus never lands on a destructive button.
 - Bold only the facts that decide the click: who, when, and what can't be undone. The rest stays muted.
 - Long content scrolls inside DialogBody; the header and footer stay visible.
+- `size="xl"` (960px) only for content that needs the width, such as a picture or video beside a list; a form stays `sm` to `lg`.
 - For a decision that needs an answer (destructive or irreversible), use AlertDialog.
 - Words come in `labels` (close).
 - When Save sends a request, keep the dialog open until it ends: control `open`, set `loading` on Save and `disabled` on Cancel and the fields, and ignore `onOpenChange` while it runs. Close on success; on failure stay open and show the error.
 - Accessibility: `role="dialog"` named by DialogTitle and described by DialogDescription, modal so Tab stays inside; focus moves into it on open and returns on close to what had it when the dialog opened, the trigger or any other control; when that is gone by then (a menu item, a removed row), send focus on with `onCloseAutoFocus` and `preventDefault()`; Escape, the X and the scrim close it; the X is an icon button named "Close" (`labels.close`) with its icon hidden.
+
+### Lightbox
+
+Look through a set of pictures and videos as large as the window allows, opened from a grid.
+
+`dist/components/lightbox/lightbox.d.ts`
+
+- For looking through pictures, and videos among them, opened from a grid of MediaThumbnails. Not for uploading, editing, reordering or selecting, and there is no strip of small pictures, slide show or full screen. It is built for up to about 240 pictures and four actions.
+- The grid is the product's, not a piece: MediaThumbnails with `gap-3`, 2 per row, 3 from 480px and 4 from 760px of the container; one shape per group (1/1 when tall and wide mix). No pictures is an EmptyState.
+- More than 24 pictures: show 24, then a "Show more" Button (outline) that brings 24, with "24 of 240" beside it. It shows `loading`, moves focus to the first new tile, and after a failure reads "Retry" under "Could not load more" and keeps the tiles.
+- The product knows how many pictures the set has and their order (`total`), and passes the ones it has at their places. Next stops at the real ends; the place counts the whole set; a step past what is loaded shows as not fetched until the product brings it.
+- Give each picture an address (`/record/7/pictures/3`) and make each thumbnail a link to it: opening adds a history entry and a step replaces it, so one Back closes, as the X and Escape do (they go to the grid's address when a link led there). Keep the open picture in state only where no lasting address exists, such as a message not sent yet.
+- Every picture has a short `title` or an `alt`; a longer `text` is separate. `thumbnail` is a separate, uncropped small file, and `width` and `height` come with the data.
+- The viewer covers the whole window. The empty space around the picture closes it, by mouse and by touch; a drag does not.
+- The viewer is dark in light mode and in dark mode alike: it takes the dark tokens itself, so a product's own semantic tokens on `:root` do not reach it unless it also names `[data-slot="lightbox-root"]`. A Dialog that an action opens keeps the page's mode.
+- Previous and next are round buttons at the middle of the window's start and end edges, and lie over the picture's edges where the window is narrow; under a video in a window below 760px they sit at the bottom corners, beside the place, clear of the player's buttons. They and the place, a pill at the bottom centre, show only with two or more pictures. A swipe steps too. There is no swipe down to close.
+- "Full size" shows for a picture larger than the stage: a drag or the arrow keys scroll it, and a step brings back the fitted one. There is no free zoom. A picture is never stretched past its own size.
+- A video is a VideoPlayer in `video`: it stands on the stage, at most 75% of the stage high, with its list beside it from 688px of the player's width. The player's own box plays and pauses, so beside a video only the padding around the player closes. Arrow keys on its sliders stay its own; a step or closing stops it, and stepping onto it does not start it. With the video in full screen the viewer does not step. A video being made or failed is a stop like any other.
+- The caption is under the picture, on the viewer's backdrop. It keeps two lines (one under 400px high), so no picture jumps; "Show more" opens the rest over the stage.
+- While a picture loads, its `thumbnail` stands in at the final size, and one neighbour each side is fetched ahead.
+- A picture that fails says "Could not load this picture" with Retry. `status="removed"` says "No longer available" until the person steps or closes: keep it in the set while the viewer is open, and the viewer drops it from the count.
+- Close and the actions are round icon buttons in the top end corner; below 480px, two or more, zoom included, are in a ⋯ menu. A Dialog that an action opens lies on top of the viewer.
+- On closing, put focus on the thumbnail that opened it, by its picture and not the last one seen (Safari does not focus a clicked button), in `onCloseAutoFocus` after `preventDefault()`. When that thumbnail is gone or never opened the viewer (an address), use that picture's tile or its neighbour, else the heading above the grid. After an address past what the grid shows, the grid does not load further.
+- It fades in, and slides for 200ms after a swipe; other steps are at once. The words come in `labels`.
+- Accessibility: a modal `dialog` named by the picture's title, else its `alt`, else "Picture", with the place ("Reader on a table, 3 of 12"); focus starts on the viewer itself. A step keeps focus and is announced; "Loading" (after 300ms), a failure and a removal are polite status messages. ← and → step (mirrored right to left), Escape closes. A focused control that leaves or is disabled hands focus to the place. A picture is described once: its `alt` is silent when the title already says it.
 
 ### CommandPalette
 
@@ -571,7 +601,9 @@ A short label for an icon-only control, shown on hover and focus.
 
 - Tooltip: a short label for an icon-only control. Shows on hover and on keyboard focus. Never holds buttons or links.
 - Wrap the app (or the area) once in TooltipProvider; the open delay is 300ms.
+- It fades in and leaves at once: the next Escape goes to the Dialog or the menu under it.
 - In forced colors (Windows contrast themes) the tooltip has an edge.
+- `container` shows the tooltip inside that element instead of `document.body`, for an element shown full screen, where anything outside it is not seen.
 - Accessibility: `role="tooltip"`, linked to its trigger by `aria-describedby` while open; it opens on keyboard focus as well as on hover, and Escape closes it; it holds no focusable content, so the trigger needs its own accessible name.
 
 ### ContextualHelp
@@ -594,7 +626,8 @@ A menu of actions or view options opened from a button.
 
 `dist/components/dropdown-menu/dropdown-menu.d.ts`
 
-- For actions. Choosing a value is a Select.
+- For actions, and for a setting that takes effect at once (playback speed, caption language): radio or checkbox items that show the present choice. A value that a form saves is a Select.
+- `container` opens the menu inside that element instead of `document.body`, for an element shown full screen, where anything outside it is not seen.
 - The destructive item comes last, after a separator, in red (`variant="danger"`). It opens a confirm dialog.
 - A dialog opened from a menu item has no Trigger of its own, and the item is gone when it closes, so the dialog cannot return focus by itself: keep a ref on the menu button and focus it in `onCloseAutoFocus` on the dialog content (after `preventDefault()`).
 - Row actions: leave out an action that does not apply to the row, rather than disabling it, since keyboard users skip disabled items without knowing why. When no action applies, leave out the menu button.
@@ -762,7 +795,7 @@ Label and value pairs for detail pages, and the key figures of a dashboard with 
 
 ### Charts
 
-Sparkline, BarChart and LineChart: the shape of a figure, a comparison and a trend, readable by keyboard and as a table.
+Sparkline, BarChart, LineChart and HeatMap: the shape of a figure, a comparison, a trend and where a quantity gathers, readable by keyboard and as a table.
 
 `dist/components/chart/chart.d.ts`
 
@@ -770,18 +803,37 @@ Sparkline, BarChart and LineChart: the shape of a figure, a comparison and a tre
 - **LineChart**: One series uses the brand colour and needs no legend. Two to four take the chart palette in order, with a legend and, from 480px wide, a label at each line's end; colour follows the series, never its rank.
 - **LineChart**: In forced colors (Windows contrast themes) hues are given up: lines and text take the text colour, the grid is grey, and each of two to four series has its own dash pattern, shown in the legend and tooltip too.
 - **LineChart**: Missing values are `null`: the line breaks there instead of dropping to zero.
-- **LineChart**: Hover or ← → reads every series at a point; Chart | Table shows the data as a table. Loading, error with `onRetry`, and empty are built in.
+- **LineChart**: Hover, a tap or ← → reads every series at a point, and a tap keeps it until a tap outside; Chart | Table shows the data as a table. Loading, error with `onRetry`, and empty are built in.
 - **LineChart**: In right-to-left the plot stays left to right; ← → follow the plot, not the reading direction.
 - **LineChart**: Words come in `chartLabels` (loading, error, retry, emptyTitle, emptyDescription, chart, table, legend, noData, view, lineSummary).
 - **LineChart**: Accessibility: The plot is a focusable `group` named by a summary of the series; ← → ↑ ↓, Home and End step through the points and Esc clears, reading every series at the point in a polite live region. Chart | Table shows the same data as a table; the legend is a labelled list; loading and error are `status` text.
 - **BarChart**: Use it to compare up to about 12 categories or buckets; fold the rest into "Other". Part of a whole is a bar too, never a pie. To show how much of a whole each share is, stack Meters; a BarChart answers which is largest.
 - **BarChart**: Bars start at zero; each row ends with its value. Sort by value unless the order means something (days, steps).
-- **BarChart**: One series, in the brand colour. Hover or ← → reads a bar; Chart | Table shows the data as a table.
+- **BarChart**: One series, in the brand colour. Hover, a tap or ← → reads a bar, and a tap keeps it until a tap outside; Chart | Table shows the data as a table.
 - **BarChart**: In forced colors (Windows contrast themes) bars take the text colour, the zero line is grey and the row being read gets a Highlight outline.
 - **BarChart**: Loading, error with `onRetry`, and empty are built in.
 - **BarChart**: In right-to-left the plot stays left to right; ← → follow the plot, not the reading direction.
 - **BarChart**: Words come in `chartLabels` (loading, error, retry, emptyTitle, emptyDescription, chart, table, view, barSummary).
 - **BarChart**: Accessibility: The plot is a focusable `group` named by the title and a summary; ← → ↑ ↓, Home and End step through the bars and Esc clears. The bar reached is read from a polite live region and as the group's description. Chart | Table shows the same data as a table; loading and error are `status` text.
+- **HeatMap**: Use it for up to 7 rows by 24 columns of values of zero or more, already grouped into cells, to see at a glance where a quantity gathers. For a trend use a LineChart, to compare up to about 12 amounts a BarChart. There is no scale around a midpoint such as more or less than planned: show two maps or a Table.
+- **HeatMap**: Five steps of the brand hue, darker is more in light mode and lighter is more in dark mode. They cannot be told apart from a status colour: with a red brand a map can read as an alarm. The palest step is only about 1.3 to 1.5:1 on the card, so the readout and the table carry the values.
+- **HeatMap**: Equal steps from zero to a round number. `max` fixes the top, and the legend then ends in "more" when a value lies beyond. Without it one value far above the rest leaves the map nearly all pale: fix the top where that can happen. Whole numbers below 5 get one step each.
+- **HeatMap**: Zero is a small dot and no data (`null`) a slanted line; the legend shows both and a sentence counts the missing cells. When every value is zero the grid stays and the legend says so; when every value is missing the empty state shows.
+- **HeatMap**: In forced colors (Windows contrast themes) a block rises a fifth of the cell with each step, printed values stand without blocks, and the cell being read gets a Highlight edge.
+- **HeatMap**: Over a `drawing` the cells and the legend are half see-through and no values are printed; a line in the drawing can make a cell look further along than its step.
+- **HeatMap**: A `drawing` is a line drawing in SVG shapes, drawn in the theme's colours, at most 430px high; photos are not supported.
+- **HeatMap**: At most 24 columns. All stay on screen at 320px, about 7px a cell with long row names, so a tap can hit the neighbour; slide to the right cell or open the table. A cell is at most 72px wide and 28px high, 24px below 480px.
+- **HeatMap**: Hover, a tap or a sideways slide, or the keys read one cell; a vertical swipe scrolls. A cell does nothing on click.
+- **HeatMap**: `printValues` prints short numbers in every cell, and none at all when the longest does not fit; so they go when the map narrows.
+- **HeatMap**: Two `maps` share rows, columns, scale, legend and Tab stop, side by side from 760px; they load and fail together, so one failed load hides both.
+- **HeatMap**: Long row names are cut at 30% of the width and column names are thinned: put names on rows, and put what differs first in a name.
+- **HeatMap**: The legend is always under the grid and cannot be clicked.
+- **HeatMap**: Numbers are short in the legend and cells, and full in the readout and the table. Pass `formatValue` or `unit` for a unit.
+- **HeatMap**: In right-to-left the rows, columns, legend and drawing stay left to right; the title, switch, sentence and the order of two maps follow the page.
+- **HeatMap**: Chart | Table shows every value as text; the longer side runs down and the first column stays in place. Two maps give two tables.
+- **HeatMap**: Loading, error with `onRetry`, and empty are built in.
+- **HeatMap**: Words come in `chartLabels` (loading, error, retry, emptyTitle, emptyDescription, chart, table, view, legend, noData, more, allZero, missingCells, heatSummary).
+- **HeatMap**: Accessibility: the grid is one focusable `group` named by the title, the highest and lowest cell and the number without data. Tab starts at the highest cell; arrows move, Home and End go to the row's ends, Ctrl+Home and Ctrl+End to the first and last cell, Esc clears. The cell reached is read from a polite live region and as the group's description. A screen reader in browse mode keeps the arrow keys: its user opens the table view, which holds every value.
 - **Sparkline**: Put it under a key figure (DescriptionItem `chart`); the figure and its change text carry the numbers, the sparkline only the shape.
 - **Sparkline**: One series, in the brand colour. `label` names the figure for screen readers.
 - **Sparkline**: In forced colors (Windows contrast themes) the line takes the text colour.
@@ -889,7 +941,7 @@ The still picture of a video or an image, with its length, that opens it or says
 
 `dist/components/media-thumbnail/media-thumbnail.d.ts`
 
-- Use it for the picture of a video or image: in a grid with a title, or as the `leading` of a ListItem. It is not a player, a media card or a grid: List and plain layout do those.
+- Use it for the picture of a video or image: in a grid with a title, or as the `leading` of a ListItem. It is not a player (that is VideoPlayer), a media card or a grid: List and plain layout do those, and Lightbox is what a grid of pictures opens into.
 - The play mark and the short text share one solid plate at the bottom start. Under 120px wide, or where the text does not fit on one line, only the mark shows, so also say the length in the meta text. Text is never cut.
 - The product gives the length as finished text ("8 min 46 s").
 - Use one shape for a whole group: 16/9 for wide media, 1/1 when tall and wide mix, 9/16 only in a grid of tall media, and a List is 16/9 or 1/1. The picture is cropped from the centre.
@@ -905,6 +957,35 @@ The still picture of a video or an image, with its length, that opens it or says
 - Loading items are Skeletons of the same shape with one "Loading" status; a failed request is a status text with Retry; none is an EmptyState.
 - In forced colors (Windows contrast themes) the box keeps its border and the plate gets an edge.
 - Accessibility: The target is one link or button named by `label`: its purpose, the title word for word and the spoken length ("Play video: Setting up the reader, 8 minutes 46 seconds"). The picture is silent; a lone picture with no title is described in `label`. Media that cannot be opened is no Tab stop; its box is a group named by the title and the status words, and keeps focus when the status changes under it.
+
+### VideoPlayer
+
+One video to watch, stop, replay and jump through by named moments, with captions, speed and full screen.
+
+`dist/components/video-player/video-player.d.ts`
+
+- For one video in a page or a Dialog (`size="xl"`). Not for live streams, playlists, advertisements, protected content, uploading or editing. A still picture that opens a video is a MediaThumbnail.
+- The product gives the title, the sources, the poster, the markers (name, start, maybe end) and the captions with their language names. Captions, a transcript and a described version (WCAG 1.2.2, 1.2.3, 1.2.5) are the product's to make.
+- The controls are the library's own and sit under the picture, always there. In full screen they are over it and go after 3 seconds while playing, until a key, a move or a tap; they stay while the menu or the moments are open.
+- Every button stays at 320px, 10 seconds back and forward too; below 480px the times move to the ends of the seek bar and there is no volume bar.
+- Seek bar: marks over the rail are not buttons; the list carries the names, and the bubble names the mark under the pointer. A press lands where it is pressed; dragging moves the video on release, and Escape gives the drag up.
+- The moments are a list of the player's own buttons, beside the video from 900px (688px on a Lightbox's stage) and else below it, 5 and a half rows high. The playing row is the marker that started last and is not over. A marker plays from its start, also while paused or ended.
+- The list scrolls along until the person scrolls it; "Follow the video" turns that on again. Nothing is read aloud as markers pass; only "Loading" and errors are.
+- The video is shown whole, never cropped, at most 75% of the window high; `--video-max-height` on an ancestor gives another limit, such as 75% of a viewer's stage.
+- Streams that the browser cannot play need the product's library, attached through `videoRef`.
+- Two errors: "The connection was lost" when it fails after the video was ready, else "This video cannot be played", both with Try again. Add `errorReason`, set `canRetry={false}` where trying cannot help, or `status="removed"`.
+- It never starts on page load. `autoPlay` only right after the press that opened it; when the browser refuses, the video waits for Play.
+- Keys work while focus is in the player and its menu is closed: k (and Space on the seek bar) play or pause, m sound, c captions, f full screen, j and l 10 seconds, Ctrl (Option on a Mac) with ← → previous and next marker, ← → on the seek bar 5 seconds (1 under a minute), with Shift ten times that.
+- Speed (0.5 to 2 times) and caption language are radio items in one menu and act at once.
+- Captions are drawn by the browser in its own look. The CC button turns on the language chosen last, else the page's, else the first.
+- Before Play only the length is fetched.
+- A press on the picture plays or pauses and moves focus to the player; in full screen a tap only shows or hides the controls.
+- On an iPhone the full screen button opens the browser's own player, without marks and list.
+- Right-to-left: the seek bar, the times and the back, play and forward buttons stay left to right; the rest mirrors.
+- In full screen a Moments button opens the list as a panel beside the picture.
+- Left out on purpose: seek pictures, the downloaded part, frame steps, remembering or sharing a place, one player pausing another.
+- In forced colors (Windows contrast themes) the playing row has a Highlight bar at its start, and the plates get an edge.
+- Accessibility: a `group` named by `title`; every control is a button with a name and a tooltip; the seek bar is a `slider` whose value is spoken as a time; the moments are a list of buttons, one Tab stop, where ↑ ↓ Home End move and the playing one has `aria-current`; "Loading" and errors are `role="status"`; full screen keeps the hidden controls in the accessibility tree.
 
 ### Meter
 

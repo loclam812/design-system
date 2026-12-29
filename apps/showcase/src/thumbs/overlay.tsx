@@ -1,5 +1,5 @@
 import { Button, Card, CardDescription, CardFooter, CardHeader, CardTitle, CommandPaletteTrigger, Separator } from 'baseplate-ui'
-import { CircleCheck, CircleHelp, LayoutDashboard, Pencil, Plus, Search, Trash2, Users, X } from 'lucide-react'
+import { ChevronLeft, ChevronRight, CircleCheck, CircleHelp, LayoutDashboard, Pencil, Plus, Search, Trash2, Users, X } from 'lucide-react'
 
 // Overlays render through portals, so thumbnails draw them statically from library parts.
 function Scrim({ children, className = '' }: { children: React.ReactNode; className?: string }) {
@@ -130,5 +130,23 @@ export function ContextualHelpThumb() {
         <span className="text-caption text-fg-muted">What customers pay, VAT included.</span>
       </Card>
     </div>
+  )
+}
+
+export function LightboxThumb() {
+  return (
+    <Scrim>
+      {/* The viewer's own slot gives the drawing its dark tokens. */}
+      <div data-slot="lightbox-root" className="grid w-60 gap-2 rounded-md bg-bg p-2 text-fg">
+        <Button variant="outline" size="sm" iconOnly aria-label="Close" className="justify-self-end rounded-full"><X aria-hidden="true" /></Button>
+        <div className="flex items-center gap-2">
+          <Button variant="outline" size="sm" iconOnly aria-label="Previous" className="rounded-full"><ChevronLeft aria-hidden="true" className="rtl:rotate-180" /></Button>
+          <img src="/media/bench.svg" alt="" className="min-w-0 flex-1" />
+          <Button variant="outline" size="sm" iconOnly aria-label="Next" className="rounded-full"><ChevronRight aria-hidden="true" className="rtl:rotate-180" /></Button>
+        </div>
+        <span className="justify-self-center rounded-full border border-border bg-surface px-2 text-caption">3 of 12</span>
+        <p className="text-small">Reader on a table</p>
+      </div>
+    </Scrim>
   )
 }

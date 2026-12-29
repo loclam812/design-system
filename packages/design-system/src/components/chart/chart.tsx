@@ -1,4 +1,4 @@
-import { type KeyboardEvent, type ReactNode, useId, useLayoutEffect, useState } from 'react'
+import { type KeyboardEvent, type PointerEvent, type ReactNode, useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { cn } from '../../lib/cn.js'
 import { focusRing } from '../../lib/focus.js'
 import { Button } from '../button/button.js'
@@ -30,6 +30,13 @@ export interface ChartLabels {
   table?: string
   legend?: string
   noData?: string
+  /** HeatMap: the legend's last end when values lie above a fixed `max`. */
+  more?: string
+  /** HeatMap: follows the 0 in the legend when every cell is zero. */
+  allZero?: string
+  missingCells?: (missing: number, total: number) => string
+  /** HeatMap: `highest` and `lowest` name a cell and its value. */
+  heatSummary?: (title: string, highest: string, lowest: string, missing: number) => string
   view?: (title: string) => string
   sparklineSummary?: (label: string, from: string, to: string, high: string, low: string) => string
   barSummary?: (title: string, highest: string, lowest: string) => string
@@ -37,7 +44,7 @@ export interface ChartLabels {
   lineSummary?: (title: string, series: string[], from: string, to: string, latest: { name: string; value: string | null }[]) => string
 }
 
-interface ChartStateProps {
+export interface ChartStateProps {
   /** Names the chart: its table, its view switch, and the start of its summary. */
   title: string
   formatValue?: Format
@@ -51,7 +58,7 @@ interface ChartStateProps {
   className?: string
 }
 
-function useWidth() {
+export function useWidth() {
   const [element, ref] = useState<HTMLDivElement | null>(null)
   const [width, setWidth] = useState(0)
   useLayoutEffect(() => {
@@ -65,6 +72,28 @@ function useWidth() {
     return () => observer.disconnect()
   }, [element])
   return [ref, width] as const
+}
+
+/** A mouse reads while it is over the plot; a finger leaves its reading until a tap outside, or a scroll takes the gesture. */
+export function usePointerReading(reading: boolean, clear: () => void) {
+  const plot = useRef<Element | null>(null)
+  const latest = useRef(clear)
+  latest.current = clear
+  useEffect(() => {
+    if (!reading) return
+    const outside = (event: Event) => {
+      if (plot.current && !plot.current.contains(event.target as Node)) latest.current()
+    }
+    document.addEventListener('pointerdown', outside)
+    return () => document.removeEventListener('pointerdown', outside)
+  }, [reading])
+  return {
+    ref: plot,
+    onPointerLeave: (event: PointerEvent) => {
+      if (event.pointerType !== 'touch') latest.current()
+    },
+    onPointerCancel: () => latest.current(),
+  }
 }
 
 function useActivePoint(count: number) {
@@ -91,10 +120,11 @@ function useActivePoint(count: number) {
       setRaw(moves[event.key])
     }
   }
-  return { active, announce: byKey, setActive, onKeyDown, onFocus: () => setRaw((current) => current ?? count - 1), onBlur: () => setActive(undefined) }
+  const { ref: touched, ...pointer } = usePointerReading(active !== undefined, () => setActive(undefined))
+  return { active, announce: byKey, setActive, touched, pointer, onKeyDown, onFocus: () => setRaw((current) => current ?? count - 1), onBlur: () => setActive(undefined) }
 }
 
-function ChartFrame({
+export function ChartFrame({
   title,
   loading,
   error,
@@ -102,15 +132,16 @@ function ChartFrame({
   chartLabels,
   empty,
   table,
+  skeleton = <Skeleton className="h-45 w-full" />,
   className,
   children,
-}: Omit<ChartStateProps, 'formatValue' | 'locale'> & { empty: boolean; table: ReactNode; children: ReactNode }) {
+}: Omit<ChartStateProps, 'formatValue' | 'locale'> & { empty: boolean; table: ReactNode; skeleton?: ReactNode; children: ReactNode }) {
   const [view, setView] = useState('chart')
   if (loading) {
     return (
       <div data-slot="chart" className={cn('grid gap-2', className)}>
         <span role="status" className="sr-only">{chartLabels?.loading ?? 'Loading chart'}</span>
-        <Skeleton className="h-45 w-full" />
+        {skeleton}
       </div>
     )
   }
@@ -134,12 +165,12 @@ function ChartFrame({
   )
 }
 
-function ChartTooltip({ x, y, children }: { x: number | string; y: number | string; children: ReactNode }) {
+export function ChartTooltip({ x, y, shift, children }: { x: number | string; y: number | string; shift?: string; children: ReactNode }) {
   return (
     <div
       role="tooltip"
       className="pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-full rounded-md border border-border bg-surface px-2.5 py-1.5 text-small text-fg shadow-md"
-      style={{ left: x, top: y }}
+      style={{ left: x, top: y, translate: shift }}
     >
       {children}
     </div>
@@ -205,7 +236,7 @@ export interface BarChartProps extends ChartStateProps {
  * Rules:
  * - Use it to compare up to about 12 categories or buckets; fold the rest into "Other". Part of a whole is a bar too, never a pie. To show how much of a whole each share is, stack Meters; a BarChart answers which is largest.
  * - Bars start at zero; each row ends with its value. Sort by value unless the order means something (days, steps).
- * - One series, in the brand colour. Hover or ← → reads a bar; Chart | Table shows the data as a table.
+ * - One series, in the brand colour. Hover, a tap or ← → reads a bar, and a tap keeps it until a tap outside; Chart | Table shows the data as a table.
  * - In forced colors (Windows contrast themes) bars take the text colour, the zero line is grey and the row being read gets a Highlight outline.
  * - Loading, error with `onRetry`, and empty are built in.
  * - In right-to-left the plot stays left to right; ← → follow the plot, not the reading direction.
@@ -214,7 +245,7 @@ export interface BarChartProps extends ChartStateProps {
  */
 export function BarChart({ title, data, formatValue, locale, labelHeading = 'Label', valueHeading = 'Value', className, chartLabels, ...state }: BarChartProps) {
   const format = formatValue ?? defaultFormat(locale)
-  const { active, announce, setActive, onKeyDown, onFocus, onBlur } = useActivePoint(data.length)
+  const { active, announce, setActive, touched, pointer, onKeyDown, onFocus, onBlur } = useActivePoint(data.length)
   const liveId = useId()
   const descId = useId()
   const values = data.map((item) => item.value)
@@ -244,7 +275,7 @@ export function BarChart({ title, data, formatValue, locale, labelHeading = 'Lab
         onKeyDown={onKeyDown}
         onFocus={onFocus}
         onBlur={onBlur}
-        onPointerLeave={() => setActive(undefined)}
+        {...pointer}
         className={cn('relative grid gap-0.5 rounded-md', focusRing)}
       >
         {data.map((item, index) => {
@@ -256,6 +287,10 @@ export function BarChart({ title, data, formatValue, locale, labelHeading = 'Lab
               data-slot="bar-row"
               data-active={active === index || undefined}
               onPointerEnter={() => setActive(index)}
+              onPointerDown={(event) => {
+                touched.current = event.currentTarget.parentElement
+                setActive(index)
+              }}
               className={cn('grid h-8 grid-cols-[minmax(4rem,30%)_minmax(0,1fr)_auto] items-center gap-3 rounded-sm px-1', active === index && 'bg-surface-2')}
             >
               <span className="truncate text-small text-fg-muted">{item.label}</span>
@@ -311,7 +346,7 @@ export interface LineChartProps extends ChartStateProps {
  * - One series uses the brand colour and needs no legend. Two to four take the chart palette in order, with a legend and, from 480px wide, a label at each line's end; colour follows the series, never its rank.
  * - In forced colors (Windows contrast themes) hues are given up: lines and text take the text colour, the grid is grey, and each of two to four series has its own dash pattern, shown in the legend and tooltip too.
  * - Missing values are `null`: the line breaks there instead of dropping to zero.
- * - Hover or ← → reads every series at a point; Chart | Table shows the data as a table. Loading, error with `onRetry`, and empty are built in.
+ * - Hover, a tap or ← → reads every series at a point, and a tap keeps it until a tap outside; Chart | Table shows the data as a table. Loading, error with `onRetry`, and empty are built in.
  * - In right-to-left the plot stays left to right; ← → follow the plot, not the reading direction.
  * - Words come in `chartLabels` (loading, error, retry, emptyTitle, emptyDescription, chart, table, legend, noData, view, lineSummary).
  * - Accessibility: The plot is a focusable `group` named by a summary of the series; ← → ↑ ↓, Home and End step through the points and Esc clears, reading every series at the point in a polite live region. Chart | Table shows the same data as a table; the legend is a labelled list; loading and error are `status` text.
@@ -319,7 +354,7 @@ export interface LineChartProps extends ChartStateProps {
 export function LineChart({ title, labels, series, formatValue, locale, labelHeading = 'Label', className, chartLabels, ...state }: LineChartProps) {
   const format = formatValue ?? defaultFormat(locale)
   const [ref, width] = useWidth()
-  const { active, announce, setActive, onKeyDown, onFocus, onBlur } = useActivePoint(labels.length)
+  const { active, announce, setActive, touched, pointer, onKeyDown, onFocus, onBlur } = useActivePoint(labels.length)
   const liveId = useId()
   const descId = useId()
   const lines = series.slice(0, 4)
@@ -348,6 +383,12 @@ export function LineChart({ title, labels, series, formatValue, locale, labelHea
     labels.at(-1) ?? '',
     latest.map((point) => ({ name: point.name, value: point.value === null ? null : format(point.value) })),
   )
+
+  const readAt = (event: PointerEvent) => {
+    const offset = event.clientX - event.currentTarget.getBoundingClientRect().left
+    const step = labels.length > 1 ? (plot.right - plot.left) / (labels.length - 1) : 1
+    setActive(Math.min(labels.length - 1, Math.max(0, Math.round((offset - plot.left) / step))))
+  }
 
   const path = (values: (number | null)[]) =>
     values.reduce((d, value, index) => (value === null ? `${d} ` : `${d}${d === '' || d.endsWith(' ') ? 'M' : 'L'}${x(index).toFixed(1)},${y(value).toFixed(1)}`), '').replace(/\s+/g, '')
@@ -393,12 +434,12 @@ export function LineChart({ title, labels, series, formatValue, locale, labelHea
           onKeyDown={onKeyDown}
           onFocus={onFocus}
           onBlur={onBlur}
-          onPointerLeave={() => setActive(undefined)}
-          onPointerMove={(event) => {
-            const offset = event.clientX - event.currentTarget.getBoundingClientRect().left
-            const step = labels.length > 1 ? (plot.right - plot.left) / (labels.length - 1) : 1
-            setActive(Math.min(labels.length - 1, Math.max(0, Math.round((offset - plot.left) / step))))
+          {...pointer}
+          onPointerDown={(event) => {
+            touched.current = event.currentTarget
+            readAt(event)
           }}
+          onPointerMove={readAt}
           className={cn('relative rounded-md', focusRing)}
         >
           {width > 0 && (

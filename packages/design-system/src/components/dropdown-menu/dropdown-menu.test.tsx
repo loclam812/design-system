@@ -4,6 +4,7 @@ import {
   DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator,
   DropdownMenuShortcut, DropdownMenuTrigger,
 } from './dropdown-menu.js'
+import { PortalContainer } from '../../lib/portal-container.js'
 
 function Example({ onEdit = () => {}, onCancel = () => {} }) {
   return (
@@ -87,5 +88,33 @@ describe('DropdownMenu', () => {
     await userEvent.keyboard('{Enter}')
     await userEvent.click(await screen.findByRole('menuitemcheckbox', { name: 'Phone' }))
     expect(onChange).toHaveBeenCalledWith(true)
+  })
+})
+
+describe('DropdownMenu container', () => {
+  const menu = (container?: HTMLElement) => (
+    <DropdownMenu open>
+      <DropdownMenuTrigger>Speed</DropdownMenuTrigger>
+      <DropdownMenuContent container={container}>
+        <DropdownMenuItem>Normal</DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  )
+
+  it('opens inside the given element', () => {
+    const box = document.body.appendChild(document.createElement('div'))
+    const { unmount } = render(menu(box))
+    expect(box).toContainElement(screen.getByRole('menu'))
+    unmount()
+    box.remove()
+  })
+
+  it('opens in the body without one, inside a PortalContainer too', () => {
+    const box = document.body.appendChild(document.createElement('div'))
+    const { unmount } = render(<PortalContainer container={box}>{menu()}</PortalContainer>)
+    expect(document.body).toContainElement(screen.getByRole('menu'))
+    expect(box).not.toContainElement(screen.getByRole('menu'))
+    unmount()
+    box.remove()
   })
 })

@@ -5,6 +5,16 @@ code and a patch (0.4.0 to 0.4.1) does not. Every entry under "Breaking" says wh
 
 A change to `theme.css` can move screens that do not use a component, so it is listed too.
 
+## 0.13.2
+
+### Added
+
+- `dateProblem(date, { min, max, disabled })`: why a form should refuse what a typed `DatePicker` reported. It returns
+  `'invalid'` for a text that is not a date, `'min'`, `'max'` or `'disabled'` for a day the calendar closes, and
+  `undefined` for an allowed date and an empty field. It compares whole days, as the calendar does. The field still
+  shows no error of its own: a form checks on submit and puts its own words in the `Field`.
+  `disabled` is the field's `calendarProps.disabled`. Call it from client code: a server action cannot.
+
 ## 0.13.1
 
 ### Added

@@ -13,6 +13,7 @@ import {
   Button,
   Checkbox,
   Combobox,
+  dateProblem,
   DatePicker,
   Field,
   FieldControl,
@@ -49,16 +50,11 @@ const empty: Values = { patient: '', type: '', doctor: '', date: null, time: nul
 
 type Errors = Partial<Record<'patient' | 'type' | 'doctor' | 'date' | 'time', string>>
 
-function startOfToday() {
-  const today = new Date()
-  today.setHours(0, 0, 0, 0)
-  return today
-}
-
 function dateError(date: Date | null) {
   if (!date) return 'Enter the date.'
-  if (Number.isNaN(date.getTime())) return 'Enter a date like 24/12/2026.'
-  if (date < startOfToday()) return 'Choose today or a later day.'
+  const problem = dateProblem(date, { min: new Date() })
+  if (problem === 'invalid') return 'Enter a date like 24/12/2026.'
+  if (problem) return 'Choose today or a later day.'
 }
 
 function validate(v: Values): Errors {
@@ -220,7 +216,7 @@ export function BookingFormExample() {
           <Field required error={errors.date} help="Day/Month/Year, e.g. 24/12/2026">
             <FieldLabel>Date</FieldLabel>
             <FieldControl>
-              <DatePicker value={values.date} onValueChange={(date) => change({ date })} locale="en-GB" min={startOfToday()} />
+              <DatePicker value={values.date} onValueChange={(date) => change({ date })} locale="en-GB" min={new Date()} />
             </FieldControl>
             <FieldMessage />
           </Field>

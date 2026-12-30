@@ -1,4 +1,4 @@
-import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, DatePicker, Field, FieldControl, FieldLabel, FieldMessage, Label, TimePicker, timeSlots, toast } from 'baseplate-ui'
+import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, dateProblem, DatePicker, Field, FieldControl, FieldLabel, FieldMessage, Label, TimePicker, timeSlots, toast } from 'baseplate-ui'
 import { CalendarCheck, Check } from 'lucide-react'
 import { useEffect, useId, useRef, useState } from 'react'
 
@@ -11,11 +11,10 @@ function daysFromNow(days: number) {
 }
 
 function dateError(date: Date | null) {
-  const today = new Date()
-  today.setHours(0, 0, 0, 0)
   if (!date) return 'Enter the date.'
-  if (Number.isNaN(date.getTime())) return `Enter a date like ${example}.`
-  if (date < today) return 'Choose today or a later day.'
+  const problem = dateProblem(date, { min: new Date() })
+  if (problem === 'invalid') return `Enter a date like ${example}.`
+  if (problem) return 'Choose today or a later day.'
 }
 
 const example = daysFromNow(2).toLocaleDateString('en-GB')

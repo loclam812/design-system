@@ -270,6 +270,7 @@ export const formEntries: CatalogEntry[] = [
       ['in-field', 'Inside a Field'],
       ['date-of-birth', 'Date of birth'],
       ['block-past-days', 'Block past days'],
+      ['closed-days', 'Closed days, typed or picked'],
       ['calendar-only', 'Calendar only, for a day nobody knows by heart'],
     ]),
   },

@@ -233,8 +233,9 @@ Confirmed by the owner on 2026-12-29: every recommendation and assumption below,
    Recommended: 6.6a.
 7. Closing a full dialog or a wide sheet with unsaved work asks first with the "Save changes?" AlertDialog, which
    the product opens, as the Sheet rule says today. Assumed.
-   Added on 2026-12-29 while building the demo, for the owner to confirm: work that cannot be saved as it is (a
-   flow not yet sent, such as an import at its first step) asks "Discard changes?" with Keep editing and Discard.
+   Added on 2026-12-29 while building the demo, confirmed by the owner on 2026-12-30: work that cannot be saved
+   as it is (a flow not yet sent, such as an import at its first step) asks "Discard changes?" with Keep editing and
+   Discard.
 8. One more layer may open on a full dialog (an AlertDialog or a small Dialog); a Sheet never opens on one, and a
    sheet still never opens another sheet. Assumed.
 9. Focus moves into the layer on open and returns on close, as today; no reference documents a different rule for

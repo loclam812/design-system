@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import Basic from './basic'
 import BlockPastDays from './block-past-days'
 import CalendarOnly from './calendar-only'
+import ClosedDays from './closed-days'
 import DateOfBirth from './date-of-birth'
 import InField from './in-field'
 
@@ -23,6 +24,7 @@ describe('date picker demos', () => {
     ['basic', Basic, 'Appointment date'],
     ['block past days', BlockPastDays, 'Appointment date'],
     ['date of birth', DateOfBirth, 'Date of birth'],
+    ['closed days', ClosedDays, 'Delivery date'],
   ])('%s takes a typed date and tells the format', async (_, Demo, name) => {
     const user = userEvent.setup()
     render(<Demo />)
@@ -54,8 +56,12 @@ describe('date picker demos', () => {
 
   it.each([
     ['block past days', BlockPastDays, 'Appointment date', 'Book', '19/11/2026', 'Choose a date from 20/11/2026.', '20/11/2026'],
+    ['basic', Basic, 'Appointment date', 'Save', '31/02/2027', 'Enter a date like 18/03/2027.', '18/03/2027'],
+    ['closed days', ClosedDays, 'Delivery date', 'Order', '21/11/2026', 'Choose a day from Monday to Friday.', '20/11/2026'],
+    ['closed days', ClosedDays, 'Delivery date', 'Order', '01/11/2026', 'Choose a date from 02/11/2026.', '02/11/2026'],
+    ['date of birth', DateOfBirth, 'Date of birth', 'Save', '24/12/1084', 'Choose a date from 01/01/1900.', '01/01/1900'],
     ['date of birth', DateOfBirth, 'Date of birth', 'Save', '01/01/2999', 'The date of birth cannot be in the future.', '24/12/1984'],
-  ])('%s refuses a typed day outside its limit on submit, in the product words', async (_, Demo, name, action, outside, words, inside) => {
+  ])('%s refuses a typed day it cannot take on submit, in the product words', async (_, Demo, name, action, outside, words, inside) => {
     const user = userEvent.setup()
     render(<Demo />)
     const field = screen.getByRole('textbox', { name: new RegExp(name) })

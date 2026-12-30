@@ -1,4 +1,4 @@
-import { Button, DatePicker, Field, FieldControl, FieldLabel, FieldMessage } from 'baseplate-ui'
+import { Button, dateProblem, DatePicker, Field, FieldControl, FieldLabel, FieldMessage } from 'baseplate-ui'
 import { type FormEvent, useState } from 'react'
 
 const earliest = new Date(2027, 0, 4)
@@ -6,8 +6,9 @@ const latest = new Date(2027, 11, 31)
 
 function dateError(date: Date | null) {
   if (!date) return 'Enter the follow-up date.'
-  if (Number.isNaN(date.getTime())) return 'Enter a date like 18/03/2027.'
-  if (date < earliest || date > latest) return 'Choose a date from 04/01/2027 to 31/12/2027.'
+  const problem = dateProblem(date, { min: earliest, max: latest })
+  if (problem === 'invalid') return 'Enter a date like 18/03/2027.'
+  if (problem) return 'Choose a date from 04/01/2027 to 31/12/2027.'
 }
 
 export default function InField() {

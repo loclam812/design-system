@@ -57,7 +57,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
 - Next.js: no `transpilePackages`. Modules that need the client start with `"use client"`, so their components work in
   the App Router without wrappers. `cn`, `focusRing`, `buttonVariants`, `badgeVariants`, `controlFocusClasses`,
   `selectTriggerClasses`, `toLocalDateString`, `paginationSlots`, `timeSlots`, `inlineKey` and `isTime` do not, so a
-  Server Component can call them; `Badge`, the `Card` parts, `Skeleton`, `EmptyState`, `StatePage` and the page layouts render on the server.
+  Server Component can call them (`dateProblem` is for client code only); `Badge`, the `Card` parts, `Skeleton`, `EmptyState`, `StatePage` and the page layouts render on the server.
 - Fonts: the tokens name Plus Jakarta Sans (display), Inter (text) and JetBrains Mono (code). Load them in the product.
 - Brand: override the inputs after the import, e.g.
   `:root { --brand-h: 195; --brand-c: 0.1; --radius: 6px; --control-h: 32px; }`.

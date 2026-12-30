@@ -1,6 +1,7 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
 import { readdirSync } from 'node:fs'
 import { join } from 'node:path'
+import { openPage } from './open-page'
 
 // What a person sees in the normal mode. The unit tests run without layout or paint, and forced colors has its own spec.
 
@@ -20,7 +21,7 @@ async function across(item: Locator, distances: number[]) {
 for (const mode of ['light', 'dark'] as const) {
   test(`a chosen radio is a ring, a gap and a dot, ${mode}`, async ({ page }) => {
     await page.addInitScript((m) => localStorage.setItem('ds-mode', m), mode)
-    await page.goto('/components/radio-group')
+    await openPage(page, '/components/radio-group')
     const chosen = page.getByRole('radio', { name: 'Clinic visit', exact: true })
     await expect(chosen).toBeChecked()
     const [surface] = await across(page.getByRole('radio', { name: 'Video call', exact: true }), [0])
@@ -31,7 +32,7 @@ for (const mode of ['light', 'dark'] as const) {
 }
 
 test('an invalid control has the danger border, on or off', async ({ page }) => {
-  await page.goto('/components/field')
+  await openPage(page, '/components/field')
   const invalid = page.locator('main :is([role=switch], [role=checkbox], [role=combobox], input:not([type=file]), textarea)[aria-invalid=true]')
   await expect(invalid.first()).toBeVisible()
   const danger = await invalid.first().evaluate((element) => {
@@ -51,7 +52,7 @@ test('an invalid control has the danger border, on or off', async ({ page }) => 
 })
 
 test('no avatar in a group covers the initials beside it', async ({ page }) => {
-  await page.goto('/components/avatar')
+  await openPage(page, '/components/avatar')
   const group = page.locator('main [data-slot=avatar-group]').first()
   await expect(group).toBeVisible()
   const room = await group.evaluate((element) => {
@@ -73,7 +74,7 @@ for (const [part, slug, selector] of [
   ['a segmented item', 'segmented-control', '[data-slot=segmented-control-item]:disabled'],
 ] as const) {
   test(`${part} that is not available looks the same under the pointer`, async ({ page }) => {
-    await page.goto(`/components/${slug}`)
+    await openPage(page, `/components/${slug}`)
     const target = page.locator(`main ${selector}`).first()
     await target.scrollIntoViewIfNeeded()
     const rest = await target.screenshot({ animations: 'disabled' })
@@ -83,7 +84,7 @@ for (const [part, slug, selector] of [
 }
 
 test('a chosen time that is booked keeps its fill under the pointer', async ({ page }) => {
-  await page.goto('/components/time-picker')
+  await openPage(page, '/components/time-picker')
   await page.getByRole('combobox', { name: 'Current appointment, locked' }).click()
   const slot = page.locator('[data-slot=time-picker-slot][aria-selected=true]:disabled')
   // A popup is placed a frame after it mounts.
@@ -94,7 +95,7 @@ test('a chosen time that is booked keeps its fill under the pointer', async ({ p
 })
 
 test('an invalid drop zone keeps its danger border under the pointer', async ({ page }) => {
-  await page.goto('/components/field')
+  await openPage(page, '/components/field')
   const zone = page.locator('main [data-slot=file-upload]')
   await zone.scrollIntoViewIfNeeded()
   const danger = await zone.evaluate((element) => getComputedStyle(element).borderTopColor)
@@ -104,7 +105,7 @@ test('an invalid drop zone keeps its danger border under the pointer', async ({ 
 
 test('a segmented item and a toggle answer the pointer', async ({ page }) => {
   for (const slug of ['segmented-control', 'toggle-group']) {
-    await page.goto(`/components/${slug}`)
+    await openPage(page, `/components/${slug}`)
     const off = page.locator(`main [data-slot=${slug}-item][data-state=off]:enabled`).last()
     const rest = await off.evaluate((element) => getComputedStyle(element).color)
     await off.hover()
@@ -122,7 +123,7 @@ test('the segmented thumb stays under the chosen item in both directions', async
         return item.width === 0 || Math.abs(thumb.left - item.left) + Math.abs(thumb.right - item.right) <= 2 ? [] : [control.textContent]
       }),
     )
-  await page.goto('/components/segmented-control')
+  await openPage(page, '/components/segmented-control')
   await expect(page.locator('main [data-slot=segmented-control]').first()).toBeVisible()
   await expect.poll(misplaced).toEqual([])
   for (const direction of ['RTL', 'LTR', 'RTL']) {
@@ -137,7 +138,7 @@ test('the segmented thumb stays under the chosen item in both directions', async
 
 test('numbers keep their order in right-to-left', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('ds-dir', 'rtl'))
-  await page.goto('/components/otp-input')
+  await openPage(page, '/components/otp-input')
   const code = page.locator('main [data-slot=otp-input]').first()
   await expect(code).toBeVisible()
   const { boxes, end, holder } = await code.evaluate((element) => ({
@@ -147,15 +148,15 @@ test('numbers keep their order in right-to-left', async ({ page }) => {
   }))
   expect(boxes).toEqual([...boxes].sort((a, b) => a - b))
   expect(Math.abs(end - holder)).toBeLessThanOrEqual(1)
-  await page.goto('/components/avatar')
+  await openPage(page, '/components/avatar')
   await expect(page.locator('main [data-slot=avatar-group]').getByText('+2')).toHaveCSS('direction', 'ltr')
-  await page.goto('/components/file-upload')
+  await openPage(page, '/components/file-upload')
   await expect(page.locator('main [data-slot=file-item]').getByText('1.2 MB')).toHaveCSS('direction', 'ltr')
 })
 
 test('the columns of a table line up with their heads in right-to-left', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('ds-dir', 'rtl'))
-  await page.goto('/components/table')
+  await openPage(page, '/components/table')
   const table = page.getByRole('table', { name: 'Appointments' }).first()
   await expect(table).toBeVisible()
   for (const cell of await table.getByRole('row').nth(1).getByRole('cell').all()) {
@@ -164,7 +165,7 @@ test('the columns of a table line up with their heads in right-to-left', async (
 })
 
 test('a switch that is saving looks the same under the pointer', async ({ page }) => {
-  await page.goto('/components/switch')
+  await openPage(page, '/components/switch')
   const switches = page.locator('main [role=switch][aria-busy=true]')
   await expect(switches).toHaveCount(2)
   for (const saving of await switches.all()) {
@@ -182,7 +183,7 @@ test.describe('on a touch screen', () => {
   // Safari on iPhone zooms the page into a field whose text is smaller.
   test('the text of every field is at least 16px', async ({ page }) => {
     for (const [slug, open] of [['input'], ['number-input'], ['search-field'], ['combobox', 'combobox-trigger'], ['multi-select', 'multi-select-trigger'], ['command-palette', 'command-palette-trigger']]) {
-      await page.goto(`/components/${slug}`)
+      await openPage(page, `/components/${slug}`)
       if (open) await page.locator(`main [data-slot=${open}]`).first().click()
       const fields = page.locator('input:is([type=text], [type=search], [role=combobox], :not([type])):visible, textarea:visible')
       await expect(fields.first()).toBeVisible()
@@ -205,9 +206,8 @@ test('a page of previews has one main and none of their skip links', async ({ pa
 for (const file of readdirSync(join(import.meta.dirname, '../dist/components'), { withFileTypes: true }).filter((entry) => entry.isDirectory())) {
   const slug = file.name
   test(`every painted part of ${slug} has a size, and every button the hand`, async ({ page }) => {
-    await page.goto(`/components/${slug}`)
+    await openPage(page, `/components/${slug}`)
     await page.waitForLoadState('networkidle')
-    await expect(page.getByText('Loading demo…')).toHaveCount(0)
     const collapsed = await page.locator('main [data-slot]').evaluateAll((parts) =>
       parts
         .filter((part) => {
@@ -371,8 +371,7 @@ test('the loading rows of a List of clips have the thumbnail’s shape', async (
 
 const meterDemo = async (page: Page, mode = 'light') => {
   await page.addInitScript((m) => localStorage.setItem('ds-mode', m), mode)
-  await page.goto('/components/meter')
-  await expect(page.getByText('Loading demo…')).toHaveCount(0)
+  await openPage(page, '/components/meter')
 }
 
 const meterNamed = (page: Page, name: string) => page.locator('main [data-slot=meter]').filter({ has: page.getByText(name, { exact: true }) }).first()
@@ -544,8 +543,7 @@ test('a meter’s fill moves to a new length, at once under reduced motion', asy
 const topNavDemo = async (page: Page, { mode = 'light', demo = 0, width = 1000 } = {}) => {
   await page.setViewportSize({ width: 1400, height: 900 })
   await page.addInitScript((m) => localStorage.setItem('ds-mode', m), mode)
-  await page.goto('/components/top-nav')
-  await expect(page.getByText('Loading demo…')).toHaveCount(0)
+  await openPage(page, '/components/top-nav')
   const shell = page.locator('main [data-slot=app-shell]').nth(demo)
   const resize = (to: number) =>
     shell.evaluate((element, px) => {
@@ -677,7 +675,7 @@ const bottomNavDemo = async (page: Page, { mode = 'light', demo = 0, dir = 'ltr'
     localStorage.setItem('ds-mode', m!)
     localStorage.setItem('ds-dir', d!)
   }, [mode, dir])
-  await page.goto('/components/bottom-nav')
+  await openPage(page, '/components/bottom-nav')
   await expect(page.locator('main [data-slot=app-shell]')).toHaveCount(6)
   const shell = page.locator('main [data-slot=app-shell]').nth(demo)
   await shell.scrollIntoViewIfNeeded()
@@ -873,7 +871,7 @@ async function luminancesOf(parts: Locator[]) {
 for (const mode of ['light', 'dark'] as const) {
   test(`heat map steps are ordered by lightness and printed values stay readable, ${mode}`, async ({ page }) => {
     await page.addInitScript((m) => localStorage.setItem('ds-mode', m), mode)
-    await page.goto('/components/chart')
+    await openPage(page, '/components/chart')
     const week = heatMap(page, /^Appointments by day and hour/)
     const levels = await luminancesOf([1, 2, 3, 4, 5].map((step) => week.locator(`[data-slot=heat-cell] > [data-step="${step}"]`).first()))
     expect(levels).toEqual([...levels].sort((a, b) => (mode === 'light' ? b - a : a - b)))
@@ -903,7 +901,7 @@ for (const mode of ['light', 'dark'] as const) {
 
   test(`the heat cell being read has an edge in the text colour and a box inside the frame, ${mode}`, async ({ page }) => {
     await page.addInitScript((m) => localStorage.setItem('ds-mode', m), mode)
-    await page.goto('/components/chart')
+    await openPage(page, '/components/chart')
     const week = heatMap(page, /^Appointments by day and hour/)
     for (const cell of ['0,0', '6,11']) {
       await week.locator(`[data-cell="${cell}"]`).hover()
@@ -919,7 +917,7 @@ for (const mode of ['light', 'dark'] as const) {
 }
 
 test('over a drawing the heat cells are half see-through and a missing one is a solid patch', async ({ page }) => {
-  await page.goto('/components/chart')
+  await openPage(page, '/components/chart')
   const plan = heatMap(page, /^Where people wait/)
   await expect(plan.locator('[data-slot=heat-cell] > [data-step]').first()).toHaveCSS('opacity', '0.5')
   await expect(plan.locator('[data-slot=heat-swatch] > [data-step]').first()).toHaveCSS('opacity', '0.5')
@@ -932,7 +930,7 @@ test('over a drawing the heat cells are half see-through and a missing one is a 
 })
 
 test('two heat maps stand side by side, and one above the other below 760px', async ({ page }) => {
-  await page.goto('/components/chart')
+  await openPage(page, '/components/chart')
   const names = ['This week', 'Last week'].map((name) => heatMap(page, /^Orders by weekday/).getByText(name, { exact: true }))
   const boxes = async () => [(await names[0]!.boundingBox())!, (await names[1]!.boundingBox())!] as const
   await expect(names[0]!).toBeVisible()
@@ -944,7 +942,7 @@ test('two heat maps stand side by side, and one above the other below 760px', as
 
 test('at 320px the whole heat grid stays, cells 24px high, the legend steps on one line', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 800 })
-  await page.goto('/components/chart')
+  await openPage(page, '/components/chart')
   const rooms = heatMap(page, /^Visitors by room/)
   const cells = rooms.locator('[data-slot=heat-cell]')
   await expect(cells).toHaveCount(72)
@@ -958,10 +956,9 @@ test('at 320px the whole heat grid stays, cells 24px high, the legend steps on o
 
 test('at 320px no two ends of a heat legend run into each other, with thousands too', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 800 })
-  await page.goto('/components/chart')
+  await openPage(page, '/components/chart')
   const plan = heatMap(page, /^Where people wait/)
   await expect(plan).toBeVisible()
-  await expect(page.getByText('Loading demo…')).toHaveCount(0)
   const clashes = () =>
     page.locator('main [data-slot=heat-map]').evaluateAll((maps) =>
       maps.flatMap((map) => {
@@ -984,10 +981,9 @@ test('at 320px no two ends of a heat legend run into each other, with thousands 
 
 test('at 320px the box of a heat cell stays inside the frame with long names', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 800 })
-  await page.goto('/components/chart')
+  await openPage(page, '/components/chart')
   const rooms = heatMap(page, /^Visitors by room/)
   await expect(rooms).toBeVisible()
-  await expect(page.getByText('Loading demo…')).toHaveCount(0)
   for (const cell of ['0,0', '0,12', '2,23']) {
     await rooms.locator(`[data-cell="${cell}"]`).hover()
     const [frame, box] = [(await rooms.boundingBox())!, (await rooms.getByRole('tooltip').boundingBox())!]
@@ -999,7 +995,7 @@ test('at 320px the box of a heat cell stays inside the frame with long names', a
 for (const mode of ['light', 'dark'] as const) {
   test(`the zero dot and the no-data line of a heat map stand out from the card, ${mode}`, async ({ page }) => {
     await page.addInitScript((m) => localStorage.setItem('ds-mode', m), mode)
-    await page.goto('/components/chart')
+    await openPage(page, '/components/chart')
     const gaps = heatMap(page, /^Calls with gaps/)
     for (const [part, property] of [['circle', 'fill'], ['line', 'stroke']] as const) {
       const ratio = await gaps.locator(`[data-slot=heat-cell] ${part}`).first().evaluate((element, name) => {
@@ -1022,16 +1018,15 @@ for (const mode of ['light', 'dark'] as const) {
 
 test('a heat cell stops growing at 72px wide', async ({ page }) => {
   await page.setViewportSize({ width: 1600, height: 900 })
-  await page.goto('/components/chart')
+  await openPage(page, '/components/chart')
   await expect(heatMap(page, /^Bookings by room/)).toBeVisible()
-  await expect(page.getByText('Loading demo…')).toHaveCount(0)
   const widths = await page.locator('main [data-slot=heat-cell]').evaluateAll((all) => all.map((item) => item.getBoundingClientRect().width))
   expect(Math.max(...widths)).toBeLessThanOrEqual(72.5)
 })
 
 test('in right-to-left a heat map and its legend keep left to right', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('ds-dir', 'rtl'))
-  await page.goto('/components/chart')
+  await openPage(page, '/components/chart')
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl')
   const week = heatMap(page, /^Appointments by day and hour/)
   const left = async (part: Locator) => (await part.boundingBox())!.x
@@ -1042,7 +1037,7 @@ test('in right-to-left a heat map and its legend keep left to right', async ({ p
 
 test('in the table view of a heat map the first column stays while the rest scrolls sideways', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 800 })
-  await page.goto('/components/chart')
+  await openPage(page, '/components/chart')
   const chart = heatMap(page, /^Appointments by day and hour/)
   const radio = page.getByRole('radiogroup', { name: 'Appointments by day and hour view' }).getByRole('radio', { name: 'Table' })
   await expect(chart).toBeVisible()
@@ -1060,10 +1055,9 @@ test.describe('touch', () => {
 
   test('a finger sliding across a heat map reads each cell it reaches', async ({ page, browserName }) => {
     test.skip(browserName !== 'chromium', 'Only Chromium can dispatch a sliding touch')
-    await page.goto('/components/chart')
+    await openPage(page, '/components/chart')
     const week = heatMap(page, /^Appointments by day and hour/)
     await week.locator('[data-cell="2,1"]').scrollIntoViewIfNeeded()
-    await expect(page.getByText('Loading demo…')).toHaveCount(0)
     await week.locator('[data-cell="2,1"]').scrollIntoViewIfNeeded()
     await expect(week.locator('[data-cell="2,1"]').locator('..')).toHaveCSS('touch-action', 'pan-y')
     const middle = async (cell: string) => {
@@ -1079,7 +1073,7 @@ test.describe('touch', () => {
   })
 
   test('a tap reads the tapped bar and the tapped heat cell until a tap outside', async ({ page }) => {
-    await page.goto('/components/chart')
+    await openPage(page, '/components/chart')
     const tapMiddle = async (part: Locator) => {
       await part.scrollIntoViewIfNeeded()
       const box = (await part.boundingBox())!
@@ -1099,8 +1093,7 @@ test.describe('touch', () => {
 
 /** The time bar of the slider demo, its thumb and its marks by what they are. */
 async function timeBar(page: Page) {
-  await page.goto('/components/slider')
-  await expect(page.getByText('Loading demo…')).toHaveCount(0)
+  await openPage(page, '/components/slider')
   const thumb = page.getByRole('slider', { name: 'Position', exact: true })
   const bar = page.locator('main [data-slot=slider]').filter({ has: thumb })
   // In the middle of the window, so a pointer meets the bar and not the sticky header.
@@ -1198,8 +1191,7 @@ test('a drag on the time bar lands on any second, the arrows move five, and Esca
 
 for (const [slug, trigger, role] of [['dropdown-menu', 'Playback speed', 'menu'], ['tooltip', 'Full screen', 'tooltip']] as const) {
   test(`a ${role} shows inside an element that is full screen`, async ({ page }) => {
-    await page.goto(`/components/${slug}`)
-    await expect(page.getByText('Loading demo…')).toHaveCount(0)
+    await openPage(page, `/components/${slug}`)
     const section = page.getByRole('region', { name: /full screen/i })
     await section.getByRole('button', { name: 'Full screen', exact: true }).click()
     await expect.poll(() => page.evaluate(() => document.fullscreenElement !== null)).toBe(true)
@@ -1223,8 +1215,7 @@ for (const [slug, trigger, role] of [['dropdown-menu', 'Playback speed', 'menu']
 }
 
 test('a tooltip that has closed is gone at once, so it does not take the next Escape', async ({ page }) => {
-  await page.goto('/components/tooltip')
-  await expect(page.getByText('Loading demo…')).toHaveCount(0)
+  await openPage(page, '/components/tooltip')
   const button = page.getByRole('button', { name: 'Edit', exact: true })
   await button.focus()
   await expect(page.locator('[data-slot=tooltip-content]')).toBeVisible()
@@ -1238,7 +1229,7 @@ test('a tooltip that has closed is gone at once, so it does not take the next Es
 
 test('the wide dialog is 960px, its picture 622px beside the list, and it fits a narrow window', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 })
-  await page.goto('/components/dialog')
+  await openPage(page, '/components/dialog')
   await page.getByRole('button', { name: 'Open recording' }).click()
   const dialog = page.getByRole('dialog')
   const width = async (part: Locator) => Math.round((await part.boundingBox())!.width)
@@ -1251,8 +1242,7 @@ test('the wide dialog is 960px, its picture 622px beside the list, and it fits a
 })
 
 async function player(page: Page, name = 'Setting up the reader') {
-  await page.goto('/components/video-player')
-  await expect(page.getByText('Loading demo…')).toHaveCount(0)
+  await openPage(page, '/components/video-player')
   const root = page.getByRole('group', { name, exact: true })
   await root.scrollIntoViewIfNeeded()
   const video = root.locator('video')
@@ -1416,7 +1406,7 @@ for (const [width, height] of [[844, 390], [390, 700]] as const) {
 
 test('in a Dialog it starts with the press, the first Escape only leaves full screen, and closing stops it', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 })
-  await page.goto('/components/video-player')
+  await openPage(page, '/components/video-player')
   await page.getByRole('button', { name: 'Watch the clip' }).click()
   const dialog = page.getByRole('dialog')
   const video = (await dialog.locator('video').elementHandle())!
@@ -1584,7 +1574,7 @@ test('in full screen the caption is painted above the controls', async ({ page }
 
 async function viewer(page: Page, picture: number, width = 1280, height = 800) {
   await page.setViewportSize({ width, height })
-  await page.goto(`/components/lightbox?picture=${picture}`)
+  await openPage(page, `/components/lightbox?picture=${picture}`)
   const root = page.getByRole('dialog')
   await expect(root).toBeVisible()
   const stage = root.locator('[data-slot=lightbox-stage]')
@@ -1637,7 +1627,7 @@ for (const mode of ['light', 'dark'] as const) {
 
   test(`a picture that failed and a removed one are an icon with words, ${mode}`, async ({ page }) => {
     await page.addInitScript((m) => localStorage.setItem('ds-mode', m), mode)
-    await page.goto('/components/lightbox')
+    await openPage(page, '/components/lightbox')
     await page.getByRole('button', { name: 'A file that does not load' }).click()
     const root = page.getByRole('dialog')
     const message = root.locator('[data-slot=lightbox-message]')
@@ -1692,7 +1682,7 @@ test('a fitted picture stays clear of the top controls, the place and, when wide
 })
 
 test('one picture has no arrows and no place', async ({ page }) => {
-  await page.goto('/components/lightbox')
+  await openPage(page, '/components/lightbox')
   await page.getByRole('button', { name: 'Open picture: The only picture' }).click()
   const root = page.getByRole('dialog')
   await expect(root.getByRole('button', { name: 'Close' })).toBeVisible()
@@ -1745,7 +1735,7 @@ test('a disabled arrow and an open caption are solid over the picture', async ({
 
 test('at 320px the words of a failed picture stand between the arrows', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 })
-  await page.goto('/components/lightbox')
+  await openPage(page, '/components/lightbox')
   await page.getByRole('button', { name: 'A file that does not load' }).click()
   const root = page.getByRole('dialog')
   const text = root.locator('[data-slot=lightbox-message] p')
@@ -1939,7 +1929,7 @@ for (const where of ['in the viewer', 'in a Dialog'] as const) {
   test(`Tab goes on from a video’s seek bar to the rest of the player ${where}`, async ({ page, browserName }) => {
     if (where === 'in the viewer') await viewer(page, 3)
     else {
-      await page.goto('/components/video-player')
+      await openPage(page, '/components/video-player')
       await page.getByRole('button', { name: 'Watch the clip' }).click()
     }
     const dialog = page.getByRole('dialog')
@@ -1972,7 +1962,7 @@ test('right-to-left swaps the arrows and the top corner, with the chevrons turne
 for (const [width, columns] of [[390, 2], [700, 3], [1280, 4]] as const) {
   test(`the grid of pictures has ${columns} columns in a ${width}px window`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 })
-    await page.goto('/components/lightbox')
+    await openPage(page, '/components/lightbox')
     const tiles = page.getByRole('link', { name: / of 240$/ })
     await expect(tiles).toHaveCount(24)
     const tops = await tiles.evaluateAll((links) => links.map((link) => link.getBoundingClientRect().top))
@@ -1987,7 +1977,7 @@ const roundBox = async (part: Locator) => {
 
 async function openImport(page: Page, width: number, height: number) {
   await page.setViewportSize({ width, height })
-  await page.goto('/components/dialog')
+  await openPage(page, '/components/dialog')
   await page.getByRole('button', { name: 'Import products' }).click()
   const dialog = page.getByRole('dialog', { name: 'Import products' })
   await expect(dialog).toBeVisible()
@@ -2033,7 +2023,7 @@ test('a press on the scrim of a full dialog leaves the focus in its field', asyn
 
 test('an extra wide sheet is 960px, the window less 48px when narrower, and the whole window below 760px', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 })
-  await page.goto('/components/sheet')
+  await openPage(page, '/components/sheet')
   await page.getByRole('button', { name: 'Open document' }).click()
   const sheet = page.getByRole('dialog')
   for (const [width, expected] of [[1280, 960], [900, 852], [760, 712], [759, 759], [700, 700]] as const) {
@@ -2049,7 +2039,7 @@ for (const [name, route, opener, height] of [
 ] as const) {
   test(`in a low window ${name} scrolls its header and footer with the body`, async ({ page }) => {
     await page.setViewportSize({ width: 640, height })
-    await page.goto(route)
+    await openPage(page, route)
     await page.getByRole('button', { name: opener }).click()
     const dialog = page.getByRole('dialog')
     const title = dialog.getByRole('heading').first()
@@ -2065,7 +2055,7 @@ for (const [name, route, opener, height] of [
 
 test('in a low window content wider than a dialog scrolls in the body, not the whole panel', async ({ page }) => {
   await page.setViewportSize({ width: 640, height: 320 })
-  await page.goto('/components/dialog')
+  await openPage(page, '/components/dialog')
   await page.getByRole('button', { name: 'Visit notes' }).click()
   const body = page.getByRole('dialog').locator('[data-slot=dialog-body]')
   await body.evaluate((element) => element.prepend(Object.assign(document.createElement('pre'), { textContent: 'x'.repeat(300) })))
@@ -2103,7 +2093,7 @@ for (const [name, route, reach, field, clear] of clearableFields) {
     test(`the ✕ of a ${name} sits between a long value and the chevron, ${dir}`, async ({ page }) => {
       await page.addInitScript((d) => localStorage.setItem('ds-dir', d), dir)
       await page.setViewportSize({ width: 390, height: 800 })
-      await page.goto(route)
+      await openPage(page, route)
       await reach(page)
       const trigger = page.getByRole('combobox', { name: field, exact: true }).first()
       const button = page.getByRole('button', { name: clear, exact: true })
@@ -2122,7 +2112,7 @@ for (const [name, route, reach, field, clear] of clearableFields) {
 }
 
 test('the ✕ stays in a trigger that is given a width', async ({ page }) => {
-  await page.goto('/components/combobox')
+  await openPage(page, '/components/combobox')
   const trigger = page.getByRole('combobox', { name: 'Supplier', exact: true })
   await expect(trigger).toBeVisible()
   await trigger.evaluate((element) => element.classList.replace('w-full', 'w-40'))
@@ -2137,7 +2127,7 @@ test('the ✕ stays in a trigger that is given a width', async ({ page }) => {
 /** Opens the server list of suppliers and stops time, so that each step of a search can be held. */
 async function searchSuppliers(page: Page, ...switches: string[]) {
   await page.clock.install()
-  await page.goto('/components/combobox')
+  await openPage(page, '/components/combobox')
   for (const name of switches) await page.getByRole('switch', { name }).click()
   await page.getByRole('combobox', { name: 'Supplier', exact: true }).click()
   const search = page.getByRole('combobox', { name: 'Search suppliers' })
@@ -2193,7 +2183,7 @@ test('a failed search shows its words and an outlined Retry, and no empty text',
 
 test('a stale picked row of a MultiSelect has a dimmed box, its "Selected" rows a live one', async ({ page }) => {
   await page.clock.install()
-  await page.goto('/components/multi-select')
+  await openPage(page, '/components/multi-select')
   await page.getByRole('combobox', { name: 'Suppliers', exact: true }).click()
   const list = page.getByRole('dialog', { name: 'Search suppliers' })
   const box = (name: RegExp) => list.getByRole('option', { name }).locator('span[aria-hidden]').first()
@@ -2227,7 +2217,7 @@ async function inkOf(field: Locator) {
 for (const mode of ['light', 'dark'] as const) {
   test(`a typed date is a field and a square button, the danger edge on the field alone, ${mode}`, async ({ page }) => {
     await page.addInitScript((m) => localStorage.setItem('ds-mode', m), mode)
-    await page.goto('/components/date-picker')
+    await openPage(page, '/components/date-picker')
     const form = dateForm(page, 'Follow-up date')
     const field = form.getByRole('textbox')
     const button = form.getByRole('button', { name: 'Open calendar' })
@@ -2246,7 +2236,7 @@ for (const mode of ['light', 'dark'] as const) {
 
   test(`days outside min are faded, and so is the arrow that stops there, ${mode}`, async ({ page }) => {
     await page.addInitScript((m) => localStorage.setItem('ds-mode', m), mode)
-    await page.goto('/components/date-picker')
+    await openPage(page, '/components/date-picker')
     await dateForm(page, 'Follow-up date').getByRole('button', { name: 'Open calendar' }).click()
     const calendar = page.getByRole('dialog')
     const day = (name: string) => calendar.getByRole('button', { name })
@@ -2270,7 +2260,7 @@ for (const [part, slug, role, name, typed] of [
 ] as const) {
   test(`a typed ${part} in right-to-left keeps its digits left to right, at the end side`, async ({ page }) => {
     await page.addInitScript(() => localStorage.setItem('ds-dir', 'rtl'))
-    await page.goto(`/components/${slug}`)
+    await openPage(page, `/components/${slug}`)
     const field = page.getByRole(role, { name }).first()
     await field.fill(typed)
     await field.blur()
@@ -2287,7 +2277,7 @@ for (const [part, slug, role, name, typed] of [
 
 test('a typed date in a 140px field keeps all ten characters and its button', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 800 })
-  await page.goto('/components/date-picker')
+  await openPage(page, '/components/date-picker')
   const wrapper = page.locator('main [data-slot=date-picker]').first()
   await wrapper.evaluate((element) => (element.style.width = '140px'))
   const field = wrapper.getByRole('textbox')
@@ -2300,7 +2290,7 @@ test('a typed date in a 140px field keeps all ten characters and its button', as
 })
 
 test('Alt+Down opens the calendar of a typed date and Escape returns to the field, digits are written out on leaving', async ({ page }) => {
-  await page.goto('/components/date-picker')
+  await openPage(page, '/components/date-picker')
   const field = page.getByRole('textbox', { name: 'Appointment date' }).first()
   await field.pressSequentially('24121984')
   await field.press('Tab')
@@ -2321,7 +2311,7 @@ test('Alt+Down opens the calendar of a typed date and Escape returns to the fiel
 })
 
 test('the opening hours sit side by side, each error under its own field', async ({ page }) => {
-  await page.goto('/components/time-field')
+  await openPage(page, '/components/time-field')
   const from = page.getByRole('spinbutton', { name: 'From' })
   const to = page.getByRole('spinbutton', { name: 'To' })
   await expect(page.getByRole('spinbutton', { name: 'Reminder time' })).toHaveAttribute('placeholder', 'hh:mm')

@@ -334,11 +334,12 @@ Confirmed by the owner on 2026-12-29: every recommendation and assumption below,
     filter popups of `FilterBar` named in the same finding too. Assumed.
 14. Demos: the date of birth in the new-patient example, and opening hours on the settings page. Assumed.
 
-Added on 2026-12-29 after the final review, for the owner to confirm: the calendar button is named "Open calendar"
-and then the field ("Open calendar Start"), as the ✕ is ("Clear Supplier"), and the popup is named like the field,
-as the popup of `TimePicker` is, so two date fields in one form can be told apart. A day the calendar closes can
-still be typed, whichever prop closes it. A time the product did not take over is put back on leaving the field,
-as a date is.
+Added on 2026-12-29 after the final review, confirmed by the owner on 2026-12-30: the calendar button is named "Open
+calendar" and then the field ("Open calendar Start"), as the ✕ is ("Clear Supplier"), and the popup is named like the
+field, as the popup of `TimePicker` is, so two date fields in one form can be told apart. A time the product did not
+take over is put back on leaving the field, as a date is.
+
+From decision 6: a day the calendar closes can still be typed, whichever prop closes it.
 
 Deferred, by name: shorthand such as "today" or "+7" (no reference documents one, and the letters differ by
 language); a list of suggested times under the free time field; the typed range of 6.7a.

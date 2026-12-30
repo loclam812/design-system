@@ -1,6 +1,7 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
 import { readdirSync } from 'node:fs'
 import { join } from 'node:path'
+import { openPage } from './open-page'
 
 // Forced colors (Windows contrast themes): each assertion names the system colour that must carry the state.
 // Emulation gives one light and one dark palette; a real theme is checked by a person.
@@ -750,7 +751,7 @@ for (const scheme of ['light', 'dark'] as const) {
           const colors = await open(page, '/components/list')
           const row = page.getByRole('listbox', { name: 'Locked billing cycle' }).getByRole('option', { name: /^Yearly/ })
           expect(await background(row, '::before')).toBe(colors.GrayText)
-          await page.goto('/components/tree-view')
+          await openPage(page, '/components/tree-view')
           const item = page.getByRole('tree', { name: 'Locked archive' }).getByRole('treeitem', { name: 'Billing 2024' })
           await expect.poll(() => background(item, '::before')).toBe(colors.GrayText)
           const enabled = page.getByRole('tree', { name: 'Folders' }).first().getByRole('treeitem', { name: 'Lab reports' })
@@ -1720,7 +1721,7 @@ for (const scheme of ['light', 'dark'] as const) {
 test('a pressed day in the middle of a range keeps its soft fill', async ({ page, browserName }) => {
   test.skip(browserName === 'firefox', 'Playwright Firefox does not set :active for a held Space key')
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  await page.goto('/components/calendar')
+  await openPage(page, '/components/calendar')
   const day = page.locator('main td.ds-range-middle > button').first()
   await focusByKeyboard(page, day)
   const rest = await background(day)
@@ -1885,7 +1886,7 @@ test('the picture viewer in forced colors keeps the edges of its controls and it
 test('a server list in forced colors: the ✕, stale, disabled, highlighted and "Use" rows', async ({ page }) => {
   await page.emulateMedia({ forcedColors: 'active' })
   await page.clock.install()
-  await page.goto('/components/combobox')
+  await openPage(page, '/components/combobox')
   const trigger = page.getByRole('combobox', { name: 'Supplier', exact: true })
   await expect(trigger).toBeVisible()
   const colors = await palette(page)

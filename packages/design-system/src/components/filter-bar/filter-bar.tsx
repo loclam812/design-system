@@ -438,7 +438,7 @@ export function FilterSelect({ label, options, value, onValueChange, loading, er
         {(labelId) =>
           status ||
           (options.length >= searchFrom ? (
-            <Combobox aria-labelledby={labelId} clearable labels={{ clear: words.clear }} searchLabel={words.search(label)} searchPlaceholder={words.search(label)} options={options} value={value ?? ''} onValueChange={(next) => onValueChange(next || undefined)} placeholder={allLabel} />
+            <Combobox aria-labelledby={labelId} clearable labels={{ clear: words.clear, noResults: words.noResults }} searchLabel={words.search(label)} searchPlaceholder={words.search(label)} options={options} value={value ?? ''} onValueChange={(next) => onValueChange(next || undefined)} placeholder={allLabel} />
           ) : (
             <RadioGroup aria-labelledby={labelId} value={value ?? ''} onValueChange={(next) => onValueChange(next || undefined)}>
               <RadioGroupItem value="" label={allLabel} />

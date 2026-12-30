@@ -1,5 +1,6 @@
 import { Direction, Slider as SliderPrimitive } from 'radix-ui'
 import { type ComponentProps, type KeyboardEvent, type PointerEvent, useEffect, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 import { cn } from '../../lib/cn.js'
 import { controlFocusClasses } from '../input/input.js'
 
@@ -53,13 +54,20 @@ export function Slider({
 }: SliderProps) {
   const { min = 0, max = 100, inverted, disabled, orientation } = props
   const direction = Direction.useDirection(props.dir as 'ltr' | 'rtl' | undefined)
-  // Radix keeps its value to itself, so the two features that change it from outside hold it here.
-  const held = keyStep !== undefined || cancelOnEscape === true
+  // Radix keeps its value to itself, and Escape and `keyStep` change it from outside, so it is held here.
   const [own, setOwn] = useState(defaultValue ?? [min])
   const values = value ?? own
+  const moving = useRef(false)
   const change = (next: number[]) => {
-    setOwn(next)
-    onValueChange?.(next)
+    const apply = () => {
+      setOwn(next)
+      onValueChange?.(next)
+    }
+    // A pointer move is drawn at once: Radix commits the value of its last render, and React draws a move later, so a release right after a move committed an older place.
+    // Nothing else is: a form reset reaches this from inside a React commit, that of the move's own drawing too, where flushSync is an error.
+    if (!moving.current) return apply()
+    moving.current = false
+    flushSync(apply)
   }
   const drag = useRef<{ cancelled: boolean; end: () => void }>(null)
   useEffect(() => () => drag.current?.end(), [])
@@ -118,16 +126,20 @@ export function Slider({
   return (
     <SliderPrimitive.Root
       data-slot="slider"
-      defaultValue={defaultValue}
-      value={held ? values : value}
-      onValueChange={held ? change : onValueChange}
+      value={values}
+      onValueChange={change}
       onValueCommit={onValueCommit}
       onKeyDown={stepByKey}
       onPointerDown={startDrag}
       onPointerMove={(event) => {
         onPointerMove?.(event)
         // Radix skips a prevented move, and on release finds nothing changed.
-        if (drag.current?.cancelled) event.preventDefault()
+        if (drag.current?.cancelled) return event.preventDefault()
+        // Radix's handler runs after this one, in the same event; a move that changes nothing leaves the mark for the microtask.
+        moving.current = true
+        queueMicrotask(() => {
+          moving.current = false
+        })
       }}
       onPointerUp={(event) => {
         onPointerUp?.(event)

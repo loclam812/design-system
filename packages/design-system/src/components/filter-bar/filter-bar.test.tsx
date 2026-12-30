@@ -487,4 +487,17 @@ describe('FilterBar popup names and the sheet clear', () => {
     expect(field).toHaveTextContent('All')
     expect(field).toHaveFocus()
   })
+
+  it('words an empty search of a long one-of filter in the sheet with the filter\'s noResults', async () => {
+    const user = userEvent.setup()
+    render(
+      <FilterBar onClearAll={() => {}}>
+        <FilterSelect label="Owner" options={owners} value="ana" onValueChange={() => {}} labels={{ noResults: (query) => `Kein Treffer für „${query}“` }} />
+      </FilterBar>,
+    )
+    await user.click(screen.getByRole('button', { name: /^Filters/ }))
+    await user.click(within(screen.getByRole('dialog', { name: 'Filters' })).getByRole('combobox', { name: 'Owner' }))
+    await user.type(screen.getByRole('combobox', { name: 'Search Owner' }), 'zz')
+    expect(screen.getByText('Kein Treffer für „zz“')).toBeInTheDocument()
+  })
 })

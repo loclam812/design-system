@@ -190,6 +190,44 @@ describe('MultiSelect', () => {
   })
 })
 
+describe('MultiSelect keys of the closed field and the list position', () => {
+  it('opens with ArrowDown on the closed field, and not while it loads', async () => {
+    const user = userEvent.setup()
+    const { rerender } = render(<Regions loading />)
+    screen.getByRole('combobox', { name: /Regions/ }).focus()
+    await user.keyboard('{ArrowDown}')
+    expect(screen.queryByRole('listbox')).toBeNull()
+    rerender(<Regions />)
+    await user.keyboard('{ArrowDown}')
+    expect(screen.getByRole('combobox', { name: 'Search' })).toHaveFocus()
+  })
+
+  it('scrolls the list to its top when the search text changes', async () => {
+    const user = userEvent.setup()
+    render(<Regions />)
+    await user.click(screen.getByRole('combobox', { name: /Regions/ }))
+    const list = screen.getByRole('listbox')
+    list.scrollTop = 40
+    await user.type(screen.getByRole('combobox', { name: 'Search' }), 'b')
+    expect(list.scrollTop).toBe(0)
+  })
+
+  it('scrolls the list to its top when a pick empties the search, and leaves it when nothing was searched', async () => {
+    const user = userEvent.setup()
+    render(<Regions />)
+    await user.click(screen.getByRole('combobox', { name: /Regions/ }))
+    const list = screen.getByRole('listbox')
+    list.scrollTop = 40
+    await user.click(screen.getByRole('option', { name: /Bavaria/ }))
+    expect(list.scrollTop).toBe(40)
+    await user.type(screen.getByRole('combobox', { name: 'Search' }), 'b')
+    list.scrollTop = 40
+    await user.click(screen.getByRole('option', { name: /Berlin/ }))
+    expect(screen.getByRole('combobox', { name: 'Search' })).toHaveValue('')
+    expect(list.scrollTop).toBe(0)
+  })
+})
+
 describe('MultiSelect labels', () => {
   it('names Add and Clear from German labels', async () => {
     const user = userEvent.setup()

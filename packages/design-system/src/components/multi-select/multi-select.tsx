@@ -107,7 +107,7 @@ const navigationKeys = ['ArrowUp', 'ArrowDown', 'Home', 'End']
  * - `max` disables the other options once it is reached and says so in the footer.
  * - Free text only with `creatable` (tags): an "Add "…"" row appears when nothing matches exactly. Without it, values come only from `options`.
  * - An option takes one muted second line in `description`: a place, a count. An unavailable option stays listed with `disabled` and the reason in `description`; ↑ ↓ stop on it, Enter and a press do nothing. One that is already picked stays live, so it can be unchecked, and cannot be picked again. The rows that `max` disables are skipped.
- * - After each change of the search the `Add` row is highlighted, else the first result that can be picked, else the first disabled one. A "Selected" row is never highlighted by itself: the arrow keys and the pointer reach it.
+ * - After each change of the search, a pick that empties it included, the list is at its top and the `Add` row is highlighted, else the first result that can be picked, else the first disabled one. A "Selected" row is never highlighted by itself: the arrow keys and the pointer reach it.
  * - Every picked value without a row in `options` (a created tag, a record outside the results) is listed first, checked, under "Selected", so it can be unchecked there. Give its text in `valueLabels`.
  * - For records on a server, give `onQueryChange`: the rows are then the product's, shown as `options` passes them, unfiltered. It gets the trimmed text 300ms after the last keystroke, and `''` at once when the search is emptied (a pick empties it) or the popup closes with text in it. Pass the rows back with `resultsFor`, the query they answer; before any typing, the rows for `''` (recent ones) or none, which shows "Type to search". There is no "load more": people narrow the search.
  * - Rows that do not answer the text in the search are stale: grey from the first changed keystroke, none highlighted, Enter and a press pick nothing, and there is no `Add` row. A late answer to an old query stays stale, and one that lands after the current answer changes nothing. After 300ms more, "Searching…" replaces them. The "Selected" rows are picks, not results: they stay and can be unchecked. While "Searching…" or a failure shows, every pick is listed there.
@@ -123,7 +123,7 @@ const navigationKeys = ['ArrowUp', 'ArrowDown', 'Home', 'End']
  * - In forced colors (Windows contrast themes) an option that cannot be picked is grey.
  * - In forced colors (Windows contrast themes) an invalid trigger has a 2px border; a valid one has 1px.
  * - In forced colors (Windows contrast themes) the chevron and option icons take the text colour around them, so they are grey where the text is grey.
- * - Accessibility: The trigger is a button with `role="combobox"` and `aria-expanded`, named by `aria-label` or a Field label; the chip × is a pointer shortcut hidden from assistive tech, so keyboard users remove with Backspace on the closed trigger or by unpicking in the list; Enter or Space opens a popover (a `dialog` named like the search input) with a search input and a `listbox` whose options carry `aria-checked` and the hidden text "selected" (`labels.selectedOption`); ↑ ↓ and typing move the highlight, which the search names through `aria-activedescendant`, Enter toggles it and the list stays open, Escape closes; focus goes to the search on open, back to the trigger on close and to the search after Clear; while `loading` the trigger keeps focus, is `aria-busy` and `aria-disabled` and does not open. A disabled option has `aria-disabled` unless it is picked (then it can be unchecked), stays in the arrow-key order and reads its reason with its label. Picks without a row are options of a group named by `labels.selectedGroup`. In a server list stale rows are `aria-disabled` and the search does not name them. "No results", "Type to search", "Searching…", the failure and the count of new results (heard, not seen) are announced politely: they appear inside a `role="status"` that is already mounted; Tab from the search reaches Retry, which puts focus back in the search; the selected count is not announced.
+ * - Accessibility: The trigger is a button with `role="combobox"` and `aria-expanded`, named by `aria-label` or a Field label; the chip × is a pointer shortcut hidden from assistive tech, so keyboard users remove with Backspace on the closed trigger or by unpicking in the list; Enter, Space or ↓ opens a popover (a `dialog` named like the search input) with a search input and a `listbox` whose options carry `aria-checked` and the hidden text "selected" (`labels.selectedOption`); ↑ ↓ and typing move the highlight, which the search names through `aria-activedescendant`, Enter toggles it and the list stays open, Escape closes; focus goes to the search on open, back to the trigger on close and to the search after Clear; while `loading` the trigger keeps focus, is `aria-busy` and `aria-disabled` and does not open. A disabled option has `aria-disabled` unless it is picked (then it can be unchecked), stays in the arrow-key order and reads its reason with its label. Picks without a row are options of a group named by `labels.selectedGroup`. In a server list stale rows are `aria-disabled` and the search does not name them. "No results", "Type to search", "Searching…", the failure and the count of new results (heard, not seen) are announced politely: they appear inside a `role="status"` that is already mounted; Tab from the search reaches Retry, which puts focus back in the search; the selected count is not announced.
  */
 export function MultiSelect({
   options,
@@ -156,6 +156,7 @@ export function MultiSelect({
   const [moved, setMoved] = useState(false)
   const [uncontrolled, setUncontrolled] = useState(defaultValue)
   const searchRef = useRef<HTMLInputElement>(null)
+  const listRef = useRef<HTMLDivElement>(null)
   const picked = value ?? uncontrolled
   const listed = server.remote ? server.rows : options
   // Picks can be typed tags, so a name such as "constructor" must not read an inherited key.
@@ -205,6 +206,7 @@ export function MultiSelect({
     change(picked.includes(item) ? picked.filter((current) => current !== item) : [...picked, item])
     setHighlight(item)
     setMoved(!search)
+    if (search && listRef.current) listRef.current.scrollTop = 0
     server.type('')
   }
 
@@ -275,11 +277,16 @@ export function MultiSelect({
     )
   }
 
-  function removeLast(event: KeyboardEvent<HTMLButtonElement>) {
+  function closedKeys(event: KeyboardEvent<HTMLButtonElement>) {
     onKeyDown?.(event)
-    if (event.defaultPrevented || loading || event.key !== 'Backspace' || open || picked.length === 0) return
-    event.preventDefault()
-    change(picked.slice(0, -1))
+    if (event.defaultPrevented || loading || open) return
+    if (event.key === 'ArrowDown') {
+      event.preventDefault()
+      changeOpen(true)
+    } else if (event.key === 'Backspace' && picked.length > 0) {
+      event.preventDefault()
+      change(picked.slice(0, -1))
+    }
   }
 
   return (
@@ -293,7 +300,7 @@ export function MultiSelect({
           data-slot="multi-select-trigger"
           data-placeholder={picked.length === 0 ? '' : undefined}
           disabled={disabled}
-          onKeyDown={removeLast}
+          onKeyDown={closedKeys}
           className={cn(selectTriggerClasses, 'h-auto min-h-control py-1', className)}
           {...props}
           {...blockWhile(loading)}
@@ -345,11 +352,12 @@ export function MultiSelect({
             onValueChange={(next) => {
               server.type(next)
               setMoved(false)
+              if (listRef.current) listRef.current.scrollTop = 0
             }}
             placeholder={searchLabel}
             className={cn('mb-1 h-control-sm w-full rounded-sm border border-border-strong bg-surface px-2 text-body placeholder:text-fg-muted', touchTextClasses, focusRing)}
           />
-          <Command.List className="max-h-60 overflow-y-auto" onPointerMove={() => setMoved(true)}>
+          <Command.List ref={listRef} className="max-h-60 overflow-y-auto" onPointerMove={() => setMoved(true)}>
             {canAdd && (
               <Command.Item data-slot="multi-select-option" value={createRow} onSelect={() => toggle(typed)} disabled={full} className={rowClasses({ label: typed })}>
                 <Plus className="size-4 text-fg-muted" aria-hidden />

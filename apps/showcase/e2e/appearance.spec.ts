@@ -1488,7 +1488,8 @@ test('Loading takes the place of the length on the picture', async ({ page }) =>
   const { root, button } = await player(page, 'Waiting')
   await expect(root.getByText('12 s', { exact: true })).toBeVisible()
   await page.getByRole('button', { name: 'Run out of data' }).click()
-  await expect(root.getByRole('status').filter({ hasText: 'Loading' })).toBeVisible()
+  // By its slot: the list has a hidden status of its own here, "Loading the moments".
+  await expect(root.locator('[data-slot=video-player-status]')).toHaveText('Loading')
   await expect(root.locator('[data-slot=media-thumbnail-plate]')).toBeHidden()
   await expect(button('Play')).toBeVisible()
 })

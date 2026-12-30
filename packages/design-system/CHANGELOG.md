@@ -5,6 +5,24 @@ code and a patch (0.4.0 to 0.4.1) does not. Every entry under "Breaking" says wh
 
 A change to `theme.css` can move screens that do not use a component, so it is listed too.
 
+## 0.13.1
+
+### Added
+
+- `Combobox` `labels.noResults`: the words of the empty list, given the text that was searched, as in `MultiSelect`. It
+  replaces `emptyText` once something was searched.
+
+### Fixed
+
+- ↓ on a closed `MultiSelect` opens the list, and its list is at the top after each change of the search text, a pick
+  that empties it included, as in `Combobox`.
+- In the narrow-screen sheet, the search of a `FilterSelect` with eight or more options words its empty list with the
+  filter's `labels.noResults`; it said "No results" in English whatever the labels. Without labels it now reads
+  `No results for "zz"` instead of `No results`, as in the popup: a test that looks for the old words needs the new ones.
+- `Slider`: a release right after a move commits where the pointer was let go. On a busy device `onValueCommit` got an
+  older place, so a `VideoPlayer` time bar could seek short of the release. Each pointer move is now drawn at once, so an
+  `onValueChange` that is slow to draw is felt during the drag.
+
 ## 0.13.0
 
 Typed dates and times, lists that search a server, and two larger overlay sizes. The decisions are in the

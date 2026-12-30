@@ -1,5 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '../dialog/dialog.js'
 import { Slider } from './slider.js'
 
@@ -143,10 +144,11 @@ beforeAll(() => {
       this.pointerId = init.pointerId ?? 0
     }
   } as unknown as typeof PointerEvent
-  const captured = new WeakSet<Element>()
-  HTMLElement.prototype.setPointerCapture = function () { captured.add(this) }
-  HTMLElement.prototype.hasPointerCapture = function () { return captured.has(this) }
-  HTMLElement.prototype.releasePointerCapture = function () { captured.delete(this) }
+  const captured = new WeakMap<Element, Set<number>>()
+  const held = (element: Element) => captured.get(element) ?? captured.set(element, new Set()).get(element)!
+  HTMLElement.prototype.setPointerCapture = function (id) { held(this).add(id) }
+  HTMLElement.prototype.hasPointerCapture = function (id) { return held(this).has(id) }
+  HTMLElement.prototype.releasePointerCapture = function (id) { held(this).delete(id) }
 })
 
 /** jsdom has no pointer events or capture (stubbed above); the rail is 100px wide, so a pixel is one unit. */
@@ -156,6 +158,16 @@ function drag(from: number, ...to: number[]) {
   for (const clientX of to) fireEvent.pointerMove(root(), { pointerId: 1, clientX })
 }
 const release = () => fireEvent.pointerUp(root(), { pointerId: 1 })
+/** Outside act, as in a browser: React draws a pointer move later, not before a release that follows at once. */
+function quietly(events: () => void) {
+  const react = globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }
+  react.IS_REACT_ACT_ENVIRONMENT = false
+  try {
+    events()
+  } finally {
+    react.IS_REACT_ACT_ENVIRONMENT = true
+  }
+}
 
 describe('Slider drag', () => {
   function setup(props: { cancelOnEscape?: boolean }) {
@@ -171,6 +183,93 @@ describe('Slider drag', () => {
     release()
     expect(onValueCommit).toHaveBeenCalledExactlyOnceWith([70])
     expect(thumb).toHaveAttribute('aria-valuenow', '70')
+  })
+
+  it.each([
+    ['holds its own value', () => setup({}).onValueCommit],
+    ['can be cancelled', () => setup({ cancelOnEscape: true }).onValueCommit],
+    ['gets its value from the product', () => {
+      const onValueCommit = vi.fn()
+      function Held() {
+        const [value, setValue] = useState([10])
+        return <Slider aria-label="Position" value={value} onValueChange={setValue} onValueCommit={onValueCommit} />
+      }
+      render(<Held />)
+      return onValueCommit
+    }],
+  ])('commits where the pointer is released at once after a move, when it %s', (_, start) => {
+    const onValueCommit = start()
+    drag(40, 70)
+    quietly(() => {
+      for (const clientX of [80, 90]) root().dispatchEvent(new PointerEvent('pointermove', { bubbles: true, pointerId: 1, clientX }))
+      root().dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerId: 1 }))
+    })
+    expect(onValueCommit).toHaveBeenCalledExactlyOnceWith([90])
+  })
+
+  it('commits where the first pointer is released after a second one came and went', () => {
+    const { onValueCommit } = setup({})
+    drag(40, 70)
+    fireEvent.pointerDown(root(), { pointerId: 2, clientX: 50 })
+    fireEvent.pointerUp(root(), { pointerId: 2 })
+    quietly(() => {
+      for (const clientX of [80, 90]) root().dispatchEvent(new PointerEvent('pointermove', { bubbles: true, pointerId: 1, clientX }))
+      root().dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerId: 1 }))
+    })
+    expect(onValueCommit).toHaveBeenLastCalledWith([90])
+  })
+
+  it('goes back to its first value without an error when the form is reset from an effect', async () => {
+    const user = userEvent.setup()
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {})
+    function Form() {
+      const [sent, setSent] = useState(0)
+      const form = useRef<HTMLFormElement>(null)
+      useEffect(() => {
+        if (sent) form.current!.reset()
+      }, [sent])
+      return (
+        <form ref={form}>
+          <Slider aria-label="Position" name="position" defaultValue={[10]} />
+          <button type="button" onClick={() => setSent(sent + 1)}>Send</button>
+        </form>
+      )
+    }
+    render(<Form />)
+    const thumb = screen.getByRole('slider', { name: 'Position' })
+    drag(40, 70)
+    release()
+    expect(thumb).toHaveAttribute('aria-valuenow', '70')
+    await user.click(screen.getByRole('button', { name: 'Send' }))
+    expect(thumb).toHaveAttribute('aria-valuenow', '10')
+    // Held down too, after a move that changed nothing.
+    drag(40, 70, 70)
+    await user.click(screen.getByRole('button', { name: 'Send' }))
+    expect(thumb).toHaveAttribute('aria-valuenow', '10')
+    expect(error).not.toHaveBeenCalled()
+    error.mockRestore()
+  })
+
+  it('goes back without an error when the product resets the form in answer to the move itself', () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {})
+    function Form() {
+      const [at, setAt] = useState(10)
+      const form = useRef<HTMLFormElement>(null)
+      useLayoutEffect(() => {
+        if (at > 80) form.current!.reset()
+      }, [at])
+      return (
+        <form ref={form}>
+          <Slider aria-label="Position" name="position" defaultValue={[10]} onValueChange={([next]) => setAt(next!)} />
+        </form>
+      )
+    }
+    render(<Form />)
+    drag(40, 70)
+    quietly(() => root().dispatchEvent(new PointerEvent('pointermove', { bubbles: true, pointerId: 1, clientX: 90 })))
+    expect(screen.getByRole('slider', { name: 'Position' })).toHaveAttribute('aria-valuenow', '10')
+    expect(error).not.toHaveBeenCalled()
+    error.mockRestore()
   })
 
   it('with cancelOnEscape, Escape puts the value back and nothing is committed', () => {

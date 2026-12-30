@@ -30,6 +30,8 @@ export interface ComboboxLabels extends ServerSearchLabels {
   clear?: string
   /** The row that takes the typed text as the value. */
   useValue?: (text: string) => string
+  /** The empty list, with the text that was searched; it replaces `emptyText` once something was searched. */
+  noResults?: (query: string) => string
 }
 
 export interface ComboboxProps extends Omit<ComponentProps<'button'>, 'value' | 'defaultValue' | 'onChange' | 'name'>,
@@ -104,7 +106,7 @@ const rowClasses = (option: ComboboxOption, current: string | undefined) =>
  * - In forced colors (Windows contrast themes) a stale row and stale words are in the disabled colour.
  * - In forced colors (Windows contrast themes) a disabled option is in the disabled colour, its second line too.
  * - With `clearable` the trigger sits in a wrapper that follows a plain width class (`w-40`, `w-full`) or `flex-1` given to the trigger; a responsive or a percentage width and other layout classes (grid placement, margins) go on an element around the field.
- * - Words come in `labels` (clear, useValue, typeToSearch, searching, searchFailed, retry, results).
+ * - Words come in `labels` (clear, useValue, noResults, typeToSearch, searching, searchFailed, retry, results). `labels.noResults` receives the text that was searched and replaces `emptyText` once there is such a text.
  * - In forced colors (Windows contrast themes) the ✕ takes the text colour.
  * - In forced colors (Windows contrast themes) the open trigger keeps a focus outline until a part inside the popup shows keyboard focus.
  * - In forced colors (Windows contrast themes) the highlighted option has a Highlight outline inside; the check stays the mark for a chosen one.
@@ -162,6 +164,7 @@ export function Combobox({
   const matches = server.remote ? listed : matching(options, search)
   const groups = [...new Set(matches.map((option) => option.group))]
   const custom = search.trim()
+  const searched = server.stale ? server.answered : custom
   const sameAsTyped = (text: string) => text.toLowerCase() === custom.toLowerCase()
   const offerCustom =
     creatable && custom !== '' && !server.stale && !server.failed && !listed.some((option) => sameAsTyped(option.label) || sameAsTyped(option.value))
@@ -261,7 +264,7 @@ export function Combobox({
             placeholder={searchPlaceholder}
             className={cn('mb-1 h-control-sm w-full rounded-sm border border-border-strong bg-surface px-2 text-body placeholder:text-fg-muted', touchTextClasses, focusRing)}
           />
-          <SearchStatus server={server} words={words} emptyText={emptyText} count={matches.length} onRetry={onRetry} />
+          <SearchStatus server={server} words={words} emptyText={(searched && labels?.noResults?.(searched)) || emptyText} count={matches.length} onRetry={onRetry} />
           <Command.List ref={listRef} className="max-h-60 overflow-y-auto" onPointerMove={() => setMoved(true)}>
             {!server.blocked && groups.map((group) => (
               <Command.Group

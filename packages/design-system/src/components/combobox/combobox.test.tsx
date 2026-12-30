@@ -50,6 +50,20 @@ describe('Combobox', () => {
     await waitFor(() => expect(announced()).toBe(screen.getByRole('option', { selected: true }).textContent))
   })
 
+  it('words the empty list with labels.noResults and the text that was searched', async () => {
+    render(<Combobox aria-label="Doctor" options={options} emptyText="No doctor found" labels={{ noResults: (query) => `Nothing for "${query}"` }} searchPlaceholder="Search" />)
+    await userEvent.click(screen.getByRole('combobox', { name: 'Doctor' }))
+    await userEvent.type(screen.getByPlaceholderText('Search'), ' zzz ')
+    expect(screen.getByText('Nothing for "zzz"')).toBeInTheDocument()
+    expect(screen.queryByText('No doctor found')).toBeNull()
+  })
+
+  it('keeps emptyText for a list that is empty before anything is searched', async () => {
+    render(<Combobox aria-label="Doctor" options={[]} emptyText="No doctor found" labels={{ noResults: (query) => `Nothing for "${query}"` }} />)
+    await userEvent.click(screen.getByRole('combobox', { name: 'Doctor' }))
+    expect(screen.getByText('No doctor found')).toBeInTheDocument()
+  })
+
   it('shows the empty text when nothing matches', async () => {
     render(<Combobox aria-label="Doctor" options={options} emptyText="No doctor found" searchPlaceholder="Search" />)
     await userEvent.click(screen.getByRole('combobox', { name: 'Doctor' }))

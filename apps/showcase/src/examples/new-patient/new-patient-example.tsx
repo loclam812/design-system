@@ -11,6 +11,7 @@ import {
   AlertDialogTitle,
   AlertTitle,
   Button,
+  dateProblem,
   DatePicker,
   DescriptionItem,
   DescriptionList,
@@ -37,10 +38,14 @@ type Errors = Partial<Record<keyof Values, string>>
 
 const insuranceInUse: Record<string, string> = { 'TK 1048822': 'Ana Weber' }
 
+const earliestBirth = new Date(1900, 0, 1)
+
 function bornError(born: Date | null) {
   if (!born) return 'Enter the date of birth.'
-  if (Number.isNaN(born.getTime())) return 'Enter a date like 24/12/1984.'
-  if (born > new Date()) return 'Choose today or an earlier day.'
+  const problem = dateProblem(born, { min: earliestBirth, max: new Date() })
+  if (problem === 'invalid') return 'Enter a date like 24/12/1984.'
+  if (problem === 'min') return 'Choose a date from 01/01/1900.'
+  if (problem) return 'Choose today or an earlier day.'
 }
 
 function check(step: number, values: Values): Errors {
@@ -209,8 +214,9 @@ export function NewPatientExample({ onLeave = leaveToList }: { state?: string; o
                   value={values.born}
                   onValueChange={(date) => change('born', date)}
                   locale="en-GB"
+                  min={earliestBirth}
                   max={new Date()}
-                  calendarProps={{ captionLayout: 'dropdown', startMonth: new Date(1920, 0), defaultMonth: new Date(1990, 0) }}
+                  calendarProps={{ captionLayout: 'dropdown', defaultMonth: new Date(1990, 0) }}
                 />
               </FieldControl>
               <FieldMessage />

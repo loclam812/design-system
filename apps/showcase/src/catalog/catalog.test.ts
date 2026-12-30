@@ -13,6 +13,7 @@ const NOT_COMPONENTS = [
   'paginationSlots',
   'timeSlots',
   'toLocalDateString',
+  'dateProblem',
   'isTime',
   'toast',
   'PortalContainer',

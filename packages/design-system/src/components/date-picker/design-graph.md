@@ -339,7 +339,10 @@ calendar" and then the field ("Open calendar Start"), as the ✕ is ("Clear Supp
 field, as the popup of `TimePicker` is, so two date fields in one form can be told apart. A time the product did not
 take over is put back on leaving the field, as a date is.
 
-From decision 6: a day the calendar closes can still be typed, whichever prop closes it.
+From decision 6: a day the calendar closes can still be typed, whichever prop closes it. A text that is not a date and a
+day outside the limits must end in an error, the owner said on 2026-12-30. The form still shows it, in its own words
+and on submit; `dateProblem` tells it which limit was broken, so no form compares dates by itself, and every showcase
+form with a typed date shows the error.
 
 Deferred, by name: shorthand such as "today" or "+7" (no reference documents one, and the letters differ by
 language); a list of suggested times under the free time field; the typed range of 6.7a.

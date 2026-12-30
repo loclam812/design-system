@@ -37,6 +37,7 @@ export { MediaThumbnail, type MediaThumbnailLabels, type MediaThumbnailProps } f
 export { Meter, type MeterLabels, type MeterProps } from './components/meter/meter.js'
 export { MultiSelect, type MultiSelectOption, type MultiSelectProps, type MultiSelectLabels } from './components/multi-select/multi-select.js'
 export { DatePicker, type CalendarDatePickerProps, type DatePickerProps, type TypedDatePickerProps } from './components/date-picker/date-picker.js'
+export { dateProblem, type DateLimits } from './components/date-picker/date-problem.js'
 export { toLocalDateString } from './components/date-picker/local-date.js'
 export { DateRangePicker, type DateRangePickerProps, type DateRangePreset } from './components/date-range-picker/date-range-picker.js'
 export { Field, FieldControl, FieldGroup, FieldLabel, FieldMessage, type FieldGroupProps, type FieldProps } from './components/field/field.js'

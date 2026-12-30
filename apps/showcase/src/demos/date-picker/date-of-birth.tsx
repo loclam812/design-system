@@ -1,11 +1,15 @@
-import { Button, DatePicker, Field, FieldControl, FieldLabel, FieldMessage } from 'baseplate-ui'
+import { Button, dateProblem, DatePicker, Field, FieldControl, FieldLabel, FieldMessage } from 'baseplate-ui'
 import { type FormEvent, useState } from 'react'
 
-// `max` closes the days in the calendar; a typed day still arrives, so the form checks it.
+const earliest = new Date(1900, 0, 1)
+
+// `min` and `max` close the days in the calendar; a typed day still arrives, so the form checks it.
 function dateError(date: Date | null) {
   if (!date) return 'Enter the date of birth.'
-  if (Number.isNaN(date.getTime())) return 'Enter a date like 24/12/1984.'
-  if (date > new Date()) return 'The date of birth cannot be in the future.'
+  const problem = dateProblem(date, { min: earliest, max: new Date() })
+  if (problem === 'invalid') return 'Enter a date like 24/12/1984.'
+  if (problem === 'min') return 'Choose a date from 01/01/1900.'
+  if (problem) return 'The date of birth cannot be in the future.'
 }
 
 export default function DateOfBirth() {
@@ -28,8 +32,9 @@ export default function DateOfBirth() {
             value={value}
             onValueChange={setValue}
             locale="en-GB"
+            min={earliest}
             max={new Date()}
-            calendarProps={{ captionLayout: 'dropdown', startMonth: new Date(1920, 0), defaultMonth: new Date(1990, 0) }}
+            calendarProps={{ captionLayout: 'dropdown', defaultMonth: new Date(1990, 0) }}
           />
         </FieldControl>
         <FieldMessage />

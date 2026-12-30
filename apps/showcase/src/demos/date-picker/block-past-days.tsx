@@ -1,4 +1,4 @@
-import { Button, DatePicker, Field, FieldControl, FieldLabel, FieldMessage } from 'baseplate-ui'
+import { Button, dateProblem, DatePicker, Field, FieldControl, FieldLabel, FieldMessage } from 'baseplate-ui'
 import { type FormEvent, useState } from 'react'
 
 const earliest = new Date(2026, 10, 20)
@@ -6,8 +6,9 @@ const earliest = new Date(2026, 10, 20)
 // `min` closes the days in the calendar; a typed day still arrives, so the form checks it.
 function dateError(date: Date | null) {
   if (!date) return 'Enter the appointment date.'
-  if (Number.isNaN(date.getTime())) return 'Enter a date like 24/11/2026.'
-  if (date < earliest) return 'Choose a date from 20/11/2026.'
+  const problem = dateProblem(date, { min: earliest })
+  if (problem === 'invalid') return 'Enter a date like 24/11/2026.'
+  if (problem) return 'Choose a date from 20/11/2026.'
 }
 
 export default function BlockPastDays() {

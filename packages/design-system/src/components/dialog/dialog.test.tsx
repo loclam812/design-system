@@ -324,3 +324,97 @@ function holdExitAnimation() {
   })
   return { release: () => { held = false }, restore: () => spy.mockRestore() }
 }
+
+describe('Dialog size="full"', () => {
+  function Full({ size = 'full', onPointerDownOutside }: { size?: 'md' | 'full'; onPointerDownOutside?: () => void }) {
+    return (
+      <Dialog>
+        <DialogTrigger>Open</DialogTrigger>
+        <DialogContent size={size} onPointerDownOutside={onPointerDownOutside}>
+          <form className="contents">
+            <DialogHeader>
+              <DialogTitle>Import products</DialogTitle>
+              <DialogDescription>Check the rows.</DialogDescription>
+            </DialogHeader>
+            <DialogBody>Rows</DialogBody>
+            <DialogFooter><button type="button">Import</button></DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
+    )
+  }
+  const open = async () => userEvent.click(screen.getByRole('button', { name: 'Open' }))
+  const pressScrim = () => userEvent.click(document.querySelector('[data-slot="dialog-overlay"]') as HTMLElement)
+
+  it('fills the window less 16px, and the whole window below 760px', async () => {
+    render(<Full />)
+    await open()
+    const dialog = screen.getByRole('dialog', { name: 'Import products' })
+    expect(dialog).toHaveClass('inset-4', 'translate-x-0', 'translate-y-0', 'h-[calc(100dvh-32px)]')
+    expect(dialog).not.toHaveClass('left-1/2', 'top-1/2', 'max-w-[420px]')
+    expect(dialog).toHaveClass(
+      'max-[760px]:inset-0', 'max-[760px]:h-dvh', 'max-[760px]:max-h-none', 'max-[760px]:w-full', 'max-[760px]:rounded-none', 'max-[760px]:border-0',
+    )
+  })
+
+  it('keeps clear of the safe areas at every width, since a phone on its side is wider than 760px', async () => {
+    render(<Full />)
+    await open()
+    expect(screen.getByRole('dialog')).toHaveClass(
+      'pt-[max(1.25rem,env(safe-area-inset-top))]', 'pb-[max(1.25rem,env(safe-area-inset-bottom))]',
+      'px-[max(1.25rem,env(safe-area-inset-left),env(safe-area-inset-right))]',
+    )
+    expect(screen.getByRole('button', { name: 'Close' })).toHaveClass(
+      'top-[max(0.75rem,env(safe-area-inset-top))]', 'end-[max(0.75rem,env(safe-area-inset-left),env(safe-area-inset-right))]',
+    )
+  })
+
+  it('stays open on a press outside, keeps the focus where it was and still calls the product handler', async () => {
+    const onPointerDownOutside = vi.fn()
+    render(<Full onPointerDownOutside={onPointerDownOutside} />)
+    await open()
+    const field = screen.getByRole('button', { name: 'Import' })
+    field.focus()
+    await pressScrim()
+    expect(field).toHaveFocus()
+    expect(screen.getByRole('dialog', { name: 'Import products' })).toBeInTheDocument()
+    expect(onPointerDownOutside).toHaveBeenCalledOnce()
+  })
+
+  it('still closes on a press outside at md', async () => {
+    render(<Full size="md" />)
+    await open()
+    await pressScrim()
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
+
+  it.each(['{Escape}', 'X'])('closes on %s and returns focus to the trigger', async (way) => {
+    render(<Full />)
+    await open()
+    if (way === 'X') await userEvent.click(screen.getByRole('button', { name: 'Close' }))
+    else await userEvent.keyboard(way)
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Open' })).toHaveFocus()
+  })
+
+  it('keeps the footer at the bottom with a form around the body and footer', async () => {
+    render(<Full />)
+    await open()
+    const dialog = screen.getByRole('dialog')
+    const body = screen.getByText('Rows')
+    expect(dialog).toHaveClass('flex', 'flex-col', 'h-[calc(100dvh-32px)]')
+    expect(body.parentElement).toHaveClass('contents')
+    expect(body.parentElement?.parentElement).toBe(dialog)
+    expect(body).toHaveClass('flex-1')
+  })
+
+  it('scrolls the header and footer with the body in a low window', async () => {
+    render(<Full size="md" />)
+    await open()
+    expect(screen.getByRole('dialog')).toHaveClass('overflow-y-auto')
+    const body = screen.getByText('Rows')
+    expect(body).toHaveClass('[@media(max-height:479px)]:flex-[1_0_auto]', 'overflow-y-auto')
+    // wide content must scroll the body sideways, not the panel with its header and X
+    expect(body).not.toHaveClass('[@media(max-height:479px)]:overflow-visible')
+  })
+})

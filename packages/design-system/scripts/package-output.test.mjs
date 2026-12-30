@@ -72,7 +72,7 @@ it('leaves the entry, the helpers and the static components callable on the serv
   expect(isClient('index.js')).toBe(false)
   const helpers = [
     'cn', 'focusRing', 'buttonVariants', 'badgeVariants', 'controlFocusClasses', 'selectTriggerClasses',
-    'toLocalDateString', 'paginationSlots', 'timeSlots', 'inlineKey',
+    'toLocalDateString', 'paginationSlots', 'timeSlots', 'inlineKey', 'isTime',
   ]
   const components = [
     'Badge', 'Card', 'CardHeader', 'CardTitle', 'CardDescription', 'CardContent', 'CardFooter', 'Skeleton', 'EmptyState',

@@ -207,3 +207,37 @@ describe('TimePicker focus', () => {
     expect(trigger).toHaveFocus()
   })
 })
+
+describe('TimePicker popup name', () => {
+  async function open(picker: React.ReactElement) {
+    render(picker)
+    await userEvent.setup().click(screen.getByRole('combobox'))
+  }
+
+  it('is "Time" for a picker with no label of its own', async () => {
+    await open(<TimePicker slots={['09:00']} />)
+    expect(screen.getByRole('dialog', { name: 'Time' })).toBeInTheDocument()
+  })
+
+  it('comes from labels.popup', async () => {
+    await open(<TimePicker slots={['09:00']} labels={{ popup: 'Uhrzeit' }} />)
+    expect(screen.getByRole('dialog', { name: 'Uhrzeit' })).toBeInTheDocument()
+  })
+
+  it('is the aria-label of the trigger', async () => {
+    await open(<TimePicker slots={['09:00']} aria-label="Visit time" />)
+    expect(screen.getByRole('dialog', { name: 'Visit time' })).toBeInTheDocument()
+  })
+
+  it('is the Field label', async () => {
+    await open(
+      <Field>
+        <FieldLabel>Visit time</FieldLabel>
+        <FieldControl>
+          <TimePicker slots={['09:00']} />
+        </FieldControl>
+      </Field>,
+    )
+    expect(screen.getByRole('dialog', { name: 'Visit time' })).toBeInTheDocument()
+  })
+})

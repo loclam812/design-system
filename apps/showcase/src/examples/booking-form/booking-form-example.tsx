@@ -33,7 +33,7 @@ import {
 } from 'baseplate-ui'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { ClinicShell } from '../_shared/clinic-shell'
-import { appointmentTypes, bookedSlots, doctors, patients } from './data'
+import { appointmentTypes, bookedSlots, doctors, findPatients, recentPatients } from './data'
 
 interface Values {
   patient: string
@@ -49,12 +49,25 @@ const empty: Values = { patient: '', type: '', doctor: '', date: null, time: nul
 
 type Errors = Partial<Record<'patient' | 'type' | 'doctor' | 'date' | 'time', string>>
 
+function startOfToday() {
+  const today = new Date()
+  today.setHours(0, 0, 0, 0)
+  return today
+}
+
+function dateError(date: Date | null) {
+  if (!date) return 'Enter the date.'
+  if (Number.isNaN(date.getTime())) return 'Enter a date like 24/12/2026.'
+  if (date < startOfToday()) return 'Choose today or a later day.'
+}
+
 function validate(v: Values): Errors {
   const errors: Errors = {}
   if (!v.patient) errors.patient = 'Choose a patient.'
   if (!v.type) errors.type = 'Choose an appointment type.'
   if (!v.doctor) errors.doctor = 'Choose a doctor.'
-  if (!v.date) errors.date = 'Pick a date.'
+  const date = dateError(v.date)
+  if (date) errors.date = date
   if (!v.time) errors.time = 'Pick a time.'
   return errors
 }
@@ -63,11 +76,24 @@ export function BookingFormExample() {
   const formRef = useRef<HTMLFormElement>(null)
   const [values, setValues] = useState<Values>(empty)
   const [errors, setErrors] = useState<Errors>({})
+  const [checked, setChecked] = useState(false)
   const [saving, setSaving] = useState(false)
   const [attempt, setAttempt] = useState(0)
   const [booked, setBooked] = useState<string>()
   const [confirmDiscard, setConfirmDiscard] = useState(false)
-  const dirty = JSON.stringify(values) !== JSON.stringify(empty)
+  // An invalid Date serialises as null, the same as an empty field.
+  const dirty = JSON.stringify({ ...values, date: values.date && String(values.date) }) !== JSON.stringify(empty)
+  const [found, setFound] = useState<{ query: string; rows: { value: string; label: string; group?: string }[] }>({ query: '', rows: recentPatients })
+  const [patientLabel, setPatientLabel] = useState<string>()
+  const request = useRef<ReturnType<typeof setTimeout>>(undefined)
+  useEffect(() => () => clearTimeout(request.current), [])
+
+  // Stands in for a request to the product's server.
+  function searchPatients(query: string) {
+    clearTimeout(request.current)
+    if (!query) return setFound({ query: '', rows: recentPatients })
+    request.current = setTimeout(() => setFound({ query, rows: findPatients(query) }), 200)
+  }
 
   useEffect(() => {
     if (attempt > 0) formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus()
@@ -77,13 +103,14 @@ export function BookingFormExample() {
     const next = { ...values, ...patch }
     if (patch.doctor && patch.doctor !== values.doctor) next.time = null
     setValues(next)
-    if (Object.keys(errors).length > 0) setErrors(validate(next))
+    if (checked) setErrors(validate(next))
   }
 
   function submit(event: FormEvent) {
     event.preventDefault()
     const found = validate(values)
     setErrors(found)
+    setChecked(true)
     if (Object.keys(found).length > 0) {
       setAttempt((n) => n + 1)
       return
@@ -91,9 +118,10 @@ export function BookingFormExample() {
     setSaving(true)
     setTimeout(() => {
       setSaving(false)
-      const who = patients.find((p) => p.value === values.patient)!.label.split(' (')[0]
+      const who = patientLabel!.split(' (')[0]
       setBooked(`${who}, ${values.date!.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })} at ${values.time}`)
       setValues(empty)
+      setChecked(false)
       toast.success('Appointment booked')
     }, 600)
   }
@@ -129,9 +157,15 @@ export function BookingFormExample() {
             <FieldLabel>Patient</FieldLabel>
             <FieldControl>
               <Combobox
-                options={patients}
+                options={found.rows}
+                resultsFor={found.query}
+                onQueryChange={searchPatients}
                 value={values.patient}
-                onValueChange={(patient) => change({ patient })}
+                valueLabel={patientLabel}
+                onValueChange={(patient) => {
+                  setPatientLabel(found.rows.find((p) => p.value === patient)?.label)
+                  change({ patient })
+                }}
                 placeholder="Search by name or insurance"
                 searchPlaceholder="Search patients"
                 emptyText="No patient found."
@@ -183,10 +217,10 @@ export function BookingFormExample() {
           </Field>
         </FormSection>
         <FormSection title="When" description={`Slots are ${minutes} minutes. Booked times are struck through.`}>
-          <Field required error={errors.date}>
+          <Field required error={errors.date} help="Day/Month/Year, e.g. 24/12/2026">
             <FieldLabel>Date</FieldLabel>
             <FieldControl>
-              <DatePicker value={values.date} onValueChange={(date) => change({ date })} placeholder="Pick a date" locale="en-GB" />
+              <DatePicker value={values.date} onValueChange={(date) => change({ date })} locale="en-GB" min={startOfToday()} />
             </FieldControl>
             <FieldMessage />
           </Field>
@@ -227,6 +261,7 @@ export function BookingFormExample() {
               onClick={() => {
                 setValues(empty)
                 setErrors({})
+                setChecked(false)
               }}
             >
               Discard

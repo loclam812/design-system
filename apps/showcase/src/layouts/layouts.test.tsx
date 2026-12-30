@@ -1,10 +1,14 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, it } from 'vitest'
+import { Toaster, toast } from 'baseplate-ui'
+import { afterEach, describe, expect, it } from 'vitest'
 import { violations } from '../test/source-guards'
 import { findLayout, layouts } from './index'
 
 describe('layouts', () => {
+  // Toasts are kept outside React, so one case's toast would show in the next case's Toaster.
+  afterEach(() => toast.dismiss())
+
   it('lists nine layouts in order', () => {
     expect(layouts.map((l) => l.slug)).toEqual(['dashboard', 'list', 'detail', 'split', 'form', 'flow', 'settings', 'state', 'auth'])
     for (const layout of layouts) {
@@ -32,6 +36,78 @@ describe('layouts', () => {
     // Radix returns focus from a timeout.
     await new Promise((resolve) => setTimeout(resolve))
     expect(screen.getByRole('button', { name: 'Cancel' })).toHaveFocus()
+  })
+
+  it('list opens Import products in a full dialog that a scrim press leaves open', async () => {
+    const user = userEvent.setup()
+    const { Screen } = findLayout('list')!
+    render(<Screen />)
+    const action = screen.getByRole('button', { name: 'Import products' })
+    await user.click(action)
+    const dialog = screen.getByRole('dialog', { name: 'Import products' })
+    expect(within(dialog).getByRole('table', { name: 'New products' })).toBeInTheDocument()
+    await user.click(document.querySelector<HTMLElement>('[data-slot="dialog-overlay"]')!)
+    expect(dialog).toBeInTheDocument()
+    await user.keyboard('{Escape}')
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    await waitFor(() => expect(action).toHaveFocus())
+  })
+
+  it('form takes a supplier from the server or as typed text, and can clear it', async () => {
+    const user = userEvent.setup()
+    const { Screen } = findLayout('form')!
+    render(<Screen />)
+    const supplier = screen.getByRole('combobox', { name: 'Supplier' })
+    await user.click(supplier)
+    expect(screen.getByRole('group', { name: 'Recent' })).toBeInTheDocument()
+    const search = screen.getByRole('combobox', { name: 'Search suppliers' })
+    await user.type(search, 'web')
+    expect(await screen.findByRole('option', { name: /Weber & Söhne/ }, { timeout: 3000 })).toBeInTheDocument()
+    await user.clear(search)
+    await user.type(search, 'Webers Garten')
+    await user.click(await screen.findByRole('option', { name: 'Use "Webers Garten"' }, { timeout: 3000 }))
+    expect(supplier).toHaveTextContent('Webers Garten')
+    await user.click(screen.getByRole('button', { name: 'Clear Supplier' }))
+    expect(supplier).not.toHaveTextContent('Webers Garten')
+  })
+
+  it('settings saves opening hours on Enter, and puts the saved times back when they cannot be saved', async () => {
+    const user = userEvent.setup()
+    const { Screen } = findLayout('settings')!
+    render(<><Screen /><Toaster /></>)
+    const opens = screen.getByRole('spinbutton', { name: /Opens at/ })
+    await user.clear(opens)
+    await user.type(opens, '730{Enter}')
+    expect(opens).toHaveValue('07:30')
+    expect(await screen.findByText('Saved')).toBeInTheDocument()
+    await user.clear(opens)
+    await user.type(opens, '1900{Enter}')
+    expect(opens).toHaveValue('07:30')
+    expect(await screen.findByText(/closing time after the opening time/)).toBeInTheDocument()
+  })
+
+  it('settings checks opening hours when focus leaves the pair, so both can move later in reading order', async () => {
+    const user = userEvent.setup()
+    const { Screen } = findLayout('settings')!
+    render(<><Screen /><Toaster /></>)
+    const opens = screen.getByRole('spinbutton', { name: /Opens at/ })
+    const closes = screen.getByRole('spinbutton', { name: /Closes at/ })
+    await user.clear(opens)
+    await user.type(opens, '1900')
+    await user.click(closes)
+    expect(opens).toHaveValue('19:00')
+    expect(screen.queryByText(/closing time after the opening time/)).not.toBeInTheDocument()
+    await user.clear(closes)
+    await user.type(closes, '2300')
+    await user.tab()
+    expect(await screen.findByText('Saved')).toBeInTheDocument()
+    expect(opens).toHaveValue('19:00')
+    expect(closes).toHaveValue('23:00')
+    await user.clear(opens)
+    await user.type(opens, '2330')
+    await user.click(screen.getByRole('heading', { level: 1 }))
+    expect(await screen.findByText(/closing time after the opening time/)).toBeInTheDocument()
+    expect(opens).toHaveValue('19:00')
   })
 
   it('findLayout returns undefined for an unknown slug', () => {

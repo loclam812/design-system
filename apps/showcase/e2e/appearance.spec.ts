@@ -1978,3 +1978,361 @@ for (const [width, columns] of [[390, 2], [700, 3], [1280, 4]] as const) {
     expect(tops.filter((top) => Math.abs(top - tops[0]!) < 2)).toHaveLength(columns)
   })
 }
+
+const roundBox = async (part: Locator) => {
+  const { x, y, width, height } = (await part.boundingBox())!
+  return [x, y, width, height].map(Math.round)
+}
+
+async function openImport(page: Page, width: number, height: number) {
+  await page.setViewportSize({ width, height })
+  await page.goto('/components/dialog')
+  await page.getByRole('button', { name: 'Import products' }).click()
+  const dialog = page.getByRole('dialog', { name: 'Import products' })
+  await expect(dialog).toBeVisible()
+  return dialog
+}
+
+test('a full dialog leaves 16px of scrim and keeps its footer at the bottom, with a short body and a long one', async ({ page }) => {
+  const dialog = await openImport(page, 1280, 800)
+  const footer = dialog.locator('[data-slot=dialog-footer]')
+  const bottom = async () => {
+    const [, y, , height] = await roundBox(footer)
+    return y! + height!
+  }
+  // 16px of scrim, the 1px border and 20px of padding.
+  for (const step of ['Next', 'Import']) {
+    await expect(dialog.getByRole('button', { name: step })).toBeVisible()
+    await expect.poll(() => roundBox(dialog)).toEqual([16, 16, 1248, 768])
+    expect(await bottom()).toBe(763)
+    if (step === 'Next') await dialog.getByRole('button', { name: step }).click()
+  }
+})
+
+test('a full dialog below 760px is the whole window, and its buttons stack below 480px', async ({ page }) => {
+  const dialog = await openImport(page, 700, 800)
+  await expect.poll(() => roundBox(dialog)).toEqual([0, 0, 700, 800])
+  await expect(dialog).toHaveCSS('border-top-left-radius', '0px')
+  const cancel = dialog.getByRole('button', { name: 'Cancel' })
+  const next = dialog.getByRole('button', { name: 'Next' })
+  expect((await roundBox(next))[1]).toBe((await roundBox(cancel))[1])
+  await page.setViewportSize({ width: 400, height: 700 })
+  await expect.poll(() => roundBox(dialog)).toEqual([0, 0, 400, 700])
+  expect((await roundBox(next))[1]).toBeLessThan((await roundBox(cancel))[1]!)
+  expect((await roundBox(next))[2]).toBe(360)
+})
+
+test('a press on the scrim of a full dialog leaves the focus in its field', async ({ page }) => {
+  const dialog = await openImport(page, 1000, 700)
+  const supplier = dialog.getByRole('combobox', { name: 'Supplier' })
+  await supplier.focus()
+  await page.mouse.click(8, 350)
+  await expect(supplier).toBeFocused()
+})
+
+test('an extra wide sheet is 960px, the window less 48px when narrower, and the whole window below 760px', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await page.goto('/components/sheet')
+  await page.getByRole('button', { name: 'Open document' }).click()
+  const sheet = page.getByRole('dialog')
+  for (const [width, expected] of [[1280, 960], [900, 852], [760, 712], [759, 759], [700, 700]] as const) {
+    await page.setViewportSize({ width, height: 800 })
+    await expect.poll(() => roundBox(sheet), `${width}px`).toEqual([width - expected, 0, expected, 800])
+  }
+})
+
+for (const [name, route, opener, height] of [
+  ['a full dialog', '/components/dialog', 'Import products', 240],
+  ['an extra wide sheet', '/components/sheet', 'Open document', 360],
+  ['a dialog of the default sizes', '/components/dialog', 'Visit notes', 320],
+] as const) {
+  test(`in a low window ${name} scrolls its header and footer with the body`, async ({ page }) => {
+    await page.setViewportSize({ width: 640, height })
+    await page.goto(route)
+    await page.getByRole('button', { name: opener }).click()
+    const dialog = page.getByRole('dialog')
+    const title = dialog.getByRole('heading').first()
+    // The last button of the footer.
+    const action = dialog.locator('[data-slot$=-footer] button').last()
+    await expect(title).toBeInViewport({ ratio: 1 })
+    await expect(action).not.toBeInViewport()
+    await dialog.evaluate((element) => element.scrollTo(0, element.scrollHeight))
+    await expect(action).toBeInViewport({ ratio: 1 })
+    await expect(title).not.toBeInViewport()
+  })
+}
+
+test('in a low window content wider than a dialog scrolls in the body, not the whole panel', async ({ page }) => {
+  await page.setViewportSize({ width: 640, height: 320 })
+  await page.goto('/components/dialog')
+  await page.getByRole('button', { name: 'Visit notes' }).click()
+  const body = page.getByRole('dialog').locator('[data-slot=dialog-body]')
+  await body.evaluate((element) => element.prepend(Object.assign(document.createElement('pre'), { textContent: 'x'.repeat(300) })))
+  const sideways = (part: Locator) => part.evaluate((element) => element.scrollWidth > element.clientWidth)
+  expect(await sideways(body)).toBe(true)
+  expect(await sideways(page.getByRole('dialog'))).toBe(false)
+})
+
+test('the next step of a full dialog shows its title in a low window', async ({ page }) => {
+  const dialog = await openImport(page, 800, 400)
+  await dialog.getByRole('button', { name: 'Next' }).click()
+  await expect(dialog.getByRole('group', { name: 'Rows to check' })).toBeFocused()
+  await expect(dialog.getByRole('heading', { name: 'Import products' })).toBeInViewport({ ratio: 1 })
+})
+
+test('a double press on Next shows the rows and does not start the import', async ({ page }) => {
+  const dialog = await openImport(page, 1280, 800)
+  await dialog.getByRole('button', { name: 'Next' }).dblclick()
+  await expect(dialog.getByRole('group', { name: 'Rows to check' })).toBeFocused()
+  await expect(dialog.getByRole('button', { name: 'Cancel' })).toBeEnabled()
+})
+
+// Demos load one by one, so "the last on the page" is another demo until the last one has arrived.
+const demoRegion = (page: Page, title: RegExp) => page.getByRole('region', { name: title })
+
+/** The optional fields of the list demos: the trigger, its ✕ and what opens them. */
+const clearableFields: [string, string, (page: Page) => Promise<unknown>, string, string][] = [
+  ['combobox', '/components/combobox', async () => {}, 'Supplier', 'Clear Supplier'],
+  ['select', '/components/select', async () => {}, 'Preferred doctor', 'Clear Preferred doctor'],
+  ['filter in the narrow sheet', '/components/filter-bar', (page) => demoRegion(page, /Eight or more options/).getByRole('button', { name: /^Filters/ }).click(), 'Owner', 'Clear Owner'],
+]
+
+for (const [name, route, reach, field, clear] of clearableFields) {
+  for (const dir of ['ltr', 'rtl']) {
+    test(`the ✕ of a ${name} sits between a long value and the chevron, ${dir}`, async ({ page }) => {
+      await page.addInitScript((d) => localStorage.setItem('ds-dir', d), dir)
+      await page.setViewportSize({ width: 390, height: 800 })
+      await page.goto(route)
+      await reach(page)
+      const trigger = page.getByRole('combobox', { name: field, exact: true }).first()
+      const button = page.getByRole('button', { name: clear, exact: true })
+      await trigger.scrollIntoViewIfNeeded()
+      await trigger.locator('span').first().evaluate((element) => (element.textContent = 'A very long name that cannot fit '.repeat(4)))
+      const [value, x, chevron] = [(await trigger.locator('span').first().boundingBox())!, (await button.boundingBox())!, (await trigger.locator('svg').last().boundingBox())!]
+      expect([Math.round(x.width), Math.round(x.height)]).toEqual([24, 24])
+      const [first, last] = dir === 'ltr' ? [value, chevron] : [chevron, value]
+      expect(first.x + first.width).toBeLessThanOrEqual(x.x)
+      expect(x.x + x.width).toBeLessThanOrEqual(last.x)
+      const rest = await button.evaluate((element) => getComputedStyle(element).backgroundColor)
+      await button.hover()
+      await expect(button).not.toHaveCSS('background-color', rest)
+    })
+  }
+}
+
+test('the ✕ stays in a trigger that is given a width', async ({ page }) => {
+  await page.goto('/components/combobox')
+  const trigger = page.getByRole('combobox', { name: 'Supplier', exact: true })
+  await expect(trigger).toBeVisible()
+  await trigger.evaluate((element) => element.classList.replace('w-full', 'w-40'))
+  const box = (await trigger.boundingBox())!
+  const x = (await page.getByRole('button', { name: 'Clear Supplier' }).boundingBox())!
+  expect(box.width).toBe(160)
+  // The ✕ follows the trigger's end, not the end of the room around the field.
+  expect(x.x).toBeGreaterThan(box.x)
+  expect(x.x + x.width).toBeLessThan(box.x + box.width)
+})
+
+/** Opens the server list of suppliers and stops time, so that each step of a search can be held. */
+async function searchSuppliers(page: Page, ...switches: string[]) {
+  await page.clock.install()
+  await page.goto('/components/combobox')
+  for (const name of switches) await page.getByRole('switch', { name }).click()
+  await page.getByRole('combobox', { name: 'Supplier', exact: true }).click()
+  const search = page.getByRole('combobox', { name: 'Search suppliers' })
+  await expect(search).toBeFocused()
+  await page.clock.pauseAt(await page.evaluate(() => Date.now() + 60_000))
+  return { search, list: page.getByRole('dialog', { name: 'Search suppliers' }) }
+}
+
+const colorOf = (target: Locator) => target.evaluate((element) => getComputedStyle(element).color)
+const fill = (target: Locator) => target.evaluate((element) => getComputedStyle(element).backgroundColor)
+
+for (const mode of ['light', 'dark'] as const) {
+  test(`a server list greys its old rows, says it is searching, then shows results, ${mode}`, async ({ page }) => {
+    await page.addInitScript((m) => localStorage.setItem('ds-mode', m), mode)
+    const { search, list } = await searchSuppliers(page)
+    await expect(list.getByText('Recent', { exact: true })).toBeVisible()
+    const name = (text: string) => list.getByText(text, { exact: true })
+    const live = await colorOf(name('Hafen Logistik'))
+    const grey = await colorOf(list.getByText('Bremen · 7 orders'))
+    await search.pressSequentially('web')
+    await expect.poll(() => colorOf(name('Hafen Logistik'))).toBe(grey)
+    expect(grey).not.toBe(live)
+    for (const row of await list.getByRole('option').all()) await expect(row).toHaveAttribute('aria-selected', 'false')
+
+    await page.clock.runFor(600)
+    const [best, blocked, use] = [list.getByRole('option', { name: /Weber/ }), list.getByRole('option', { name: /Webstuhl/ }), list.getByRole('option', { name: 'Use "web"' })]
+    await expect(best).toHaveAttribute('aria-selected', 'true')
+    expect(await fill(best)).not.toBe(await fill(use))
+    expect(await colorOf(blocked.getByText('Webstuhl AG'))).toBe(grey)
+    expect((await use.boundingBox())!.y).toBeGreaterThanOrEqual((await blocked.boundingBox())!.y + (await blocked.boundingBox())!.height)
+  })
+}
+
+test('a slow search puts "Searching…" in the place of the old rows', async ({ page }) => {
+  const { search, list } = await searchSuppliers(page, 'Slow answers')
+  await search.pressSequentially('web')
+  await page.clock.runFor(300)
+  await expect(list.getByRole('option')).toHaveCount(2)
+  await page.clock.runFor(400)
+  await expect(list.getByRole('status')).toHaveText('Searching…')
+  await expect(list.getByRole('option')).toHaveCount(0)
+})
+
+test('a failed search shows its words and an outlined Retry, and no empty text', async ({ page }) => {
+  const { search, list } = await searchSuppliers(page, 'Search fails')
+  await search.pressSequentially('web')
+  await page.clock.runFor(600)
+  await expect(list.getByRole('status')).toHaveText('Could not search.Retry')
+  const retry = list.getByRole('button', { name: 'Retry' })
+  expect(await retry.evaluate((element) => getComputedStyle(element).borderTopColor)).not.toBe('rgba(0, 0, 0, 0)')
+  await expect(retry).toHaveCSS('border-top-width', '1px')
+})
+
+test('a stale picked row of a MultiSelect has a dimmed box, its "Selected" rows a live one', async ({ page }) => {
+  await page.clock.install()
+  await page.goto('/components/multi-select')
+  await page.getByRole('combobox', { name: 'Suppliers', exact: true }).click()
+  const list = page.getByRole('dialog', { name: 'Search suppliers' })
+  const box = (name: RegExp) => list.getByRole('option', { name }).locator('span[aria-hidden]').first()
+  await list.getByRole('option', { name: /Weber/ }).click()
+  await expect(box(/Weber/)).toHaveCSS('opacity', '1')
+  await page.clock.pauseAt(await page.evaluate(() => Date.now() + 60_000))
+  await page.getByRole('combobox', { name: 'Search suppliers' }).pressSequentially('web')
+  await expect(box(/Weber/)).toHaveCSS('opacity', '0.5')
+  await expect(box(/Webstuhl/)).toHaveCSS('opacity', '0.5')
+  await expect(list.getByRole('group', { name: 'Selected' })).toBeVisible()
+  await expect(box(/Nordwind/)).toHaveCSS('opacity', '1')
+})
+
+const dateForm = (page: Page, name: string) => page.locator('main form').filter({ has: page.getByRole('textbox', { name }) })
+
+/** The first and last painted column of a field's text, as shares of its width, the edge and padding left out. */
+async function inkOf(field: Locator) {
+  const shot = (await field.screenshot({ animations: 'disabled' })).toString('base64')
+  return field.page().evaluate(async (data) => {
+    const image = await createImageBitmap(await (await fetch(`data:image/png;base64,${data}`)).blob())
+    const context = new OffscreenCanvas(image.width, image.height).getContext('2d')!
+    context.drawImage(image, 0, 0)
+    const [left, top] = [20, Math.round(image.height / 4)]
+    const { data: pixels, width } = context.getImageData(left, top, image.width - 2 * left, image.height - 2 * top)
+    const columns: number[] = []
+    for (let i = 0; i < pixels.length; i += 4) if (Math.abs(pixels[i]! - pixels[0]!) > 40) columns.push((i / 4) % width)
+    return [(left + Math.min(...columns)) / image.width, (left + Math.max(...columns)) / image.width] as const
+  }, shot)
+}
+
+for (const mode of ['light', 'dark'] as const) {
+  test(`a typed date is a field and a square button, the danger edge on the field alone, ${mode}`, async ({ page }) => {
+    await page.addInitScript((m) => localStorage.setItem('ds-mode', m), mode)
+    await page.goto('/components/date-picker')
+    const form = dateForm(page, 'Follow-up date')
+    const field = form.getByRole('textbox')
+    const button = form.getByRole('button', { name: 'Open calendar' })
+    await expect(field).toHaveAttribute('placeholder', 'dd/mm/yyyy')
+    await expect(field).toHaveAttribute('inputmode', 'numeric')
+    const [text, square] = await boxes(field, button)
+    expect(square!.width).toBeCloseTo(square!.height, 0)
+    expect(square!.height).toBeCloseTo(text!.height, 0)
+    expect(square!.y).toBeCloseTo(text!.y, 0)
+    expect(square!.x).toBeGreaterThanOrEqual(text!.x + text!.width)
+    await field.fill('31/02/2027')
+    await form.getByRole('button', { name: 'Book follow-up' }).click()
+    await expect(field).toHaveCSS('border-top-color', await token(page, '--danger'))
+    await expect(button).toHaveCSS('border-top-color', 'rgba(0, 0, 0, 0)')
+  })
+
+  test(`days outside min are faded, and so is the arrow that stops there, ${mode}`, async ({ page }) => {
+    await page.addInitScript((m) => localStorage.setItem('ds-mode', m), mode)
+    await page.goto('/components/date-picker')
+    await dateForm(page, 'Follow-up date').getByRole('button', { name: 'Open calendar' }).click()
+    const calendar = page.getByRole('dialog')
+    const day = (name: string) => calendar.getByRole('button', { name })
+    await expect(day('Sunday, January 3, 2027')).toBeDisabled()
+    await expect(day('Sunday, January 3, 2027')).toHaveCSS('opacity', '0.4')
+    await expect(day('Monday, January 4, 2027')).toHaveCSS('opacity', '1')
+    const previous = calendar.getByRole('button', { name: /Previous Month/ })
+    await expect(previous).toHaveAttribute('aria-disabled', 'true')
+    await expect(previous).toHaveCSS('opacity', '0.4')
+    await expect(calendar.getByRole('button', { name: /Next Month/ })).toHaveCSS('opacity', '1')
+    // The popup is drawn off screen until it is placed.
+    await expect(previous).toBeInViewport()
+    await previous.hover({ force: true })
+    await expect(previous).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
+  })
+}
+
+for (const [part, slug, role, name, typed] of [
+  ['date', 'date-picker', 'textbox', 'Appointment date', '24/12/2026'],
+  ['time', 'time-field', 'spinbutton', 'Reminder time', '09:30'],
+] as const) {
+  test(`a typed ${part} in right-to-left keeps its digits left to right, at the end side`, async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem('ds-dir', 'rtl'))
+    await page.goto(`/components/${slug}`)
+    const field = page.getByRole(role, { name }).first()
+    await field.fill(typed)
+    await field.blur()
+    await expect(field).toHaveCSS('direction', 'ltr')
+    const [from, to] = await inkOf(field)
+    expect(from).toBeGreaterThan(0.5)
+    expect(to).toBeGreaterThan(0.85)
+    if (part === 'date') {
+      const [text, button] = await boxes(field, page.locator('main [data-slot=date-picker] button').first())
+      expect(button!.x + button!.width).toBeLessThanOrEqual(text!.x)
+    }
+  })
+}
+
+test('a typed date in a 140px field keeps all ten characters and its button', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 })
+  await page.goto('/components/date-picker')
+  const wrapper = page.locator('main [data-slot=date-picker]').first()
+  await wrapper.evaluate((element) => (element.style.width = '140px'))
+  const field = wrapper.getByRole('textbox')
+  await field.fill('24/12/2026')
+  await field.blur()
+  expect(await field.evaluate((element) => element.scrollWidth - element.clientWidth)).toBeLessThanOrEqual(0)
+  const [all, button] = await boxes(wrapper, wrapper.getByRole('button'))
+  expect(button!.x + button!.width).toBeLessThanOrEqual(all!.x + all!.width + 0.5)
+  expect(button!.width).toBeCloseTo(36, 0)
+})
+
+test('Alt+Down opens the calendar of a typed date and Escape returns to the field, digits are written out on leaving', async ({ page }) => {
+  await page.goto('/components/date-picker')
+  const field = page.getByRole('textbox', { name: 'Appointment date' }).first()
+  await field.pressSequentially('24121984')
+  await field.press('Tab')
+  await expect(field).toHaveValue('24/12/1984')
+  await field.press('Alt+ArrowDown')
+  const calendar = page.getByRole('dialog', { name: 'Appointment date' })
+  await expect(calendar.getByRole('button', { name: /December 24, 1984/ })).toBeFocused()
+  await page.keyboard.press('Escape')
+  await expect(calendar).toBeHidden()
+  await expect(field).toBeFocused()
+  await field.press('Alt+ArrowDown')
+  await expect(calendar.getByRole('button', { name: /December 24, 1984/ })).toBeFocused()
+  // A popup is placed a frame after it mounts, and hears presses outside only from then on.
+  await expect(calendar).toBeInViewport()
+  await page.mouse.click(2, 300)
+  await expect(calendar).toBeHidden()
+  await expect(field).toBeFocused()
+})
+
+test('the opening hours sit side by side, each error under its own field', async ({ page }) => {
+  await page.goto('/components/time-field')
+  const from = page.getByRole('spinbutton', { name: 'From' })
+  const to = page.getByRole('spinbutton', { name: 'To' })
+  await expect(page.getByRole('spinbutton', { name: 'Reminder time' })).toHaveAttribute('placeholder', 'hh:mm')
+  await expect(from).toHaveValue('08:00')
+  await from.fill('5')
+  await to.fill('late')
+  await page.getByRole('button', { name: 'Save hours' }).click()
+  const [a, b, below, beside] = await boxes(from, to, page.getByText('Choose a time from 06:00 to 22:00.'), page.getByText('Enter a time like 18:00.'))
+  expect(a!.y).toBeCloseTo(b!.y, 0)
+  expect(a!.x + a!.width).toBeLessThan(b!.x)
+  expect(below!.y).toBeGreaterThan(a!.y + a!.height)
+  expect(below!.x + below!.width).toBeLessThanOrEqual(a!.x + a!.width + 0.5)
+  expect(beside!.x).toBeGreaterThanOrEqual(b!.x)
+  for (const field of [from, to]) await expect(field).toHaveCSS('border-top-color', await token(page, '--danger'))
+})

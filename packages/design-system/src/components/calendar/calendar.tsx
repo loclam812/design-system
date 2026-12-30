@@ -17,7 +17,7 @@ function Chevron({ orientation = 'right' }: { orientation?: keyof typeof chevron
 }
 
 const navButton =
-  `inline-flex size-control-sm cursor-pointer items-center justify-center rounded-sm text-fg hover:bg-surface-2 disabled:cursor-not-allowed aria-disabled:cursor-not-allowed ${focusRing}`
+  `inline-flex size-control-sm cursor-pointer items-center justify-center rounded-sm text-fg hover:bg-surface-2 disabled:cursor-not-allowed aria-disabled:cursor-not-allowed aria-disabled:opacity-40 aria-disabled:hover:bg-transparent forced-colors:aria-disabled:text-[GrayText] forced-colors:aria-disabled:opacity-100 ${focusRing}`
 
 const dayButton = [
   'size-8 cursor-pointer rounded-sm text-small tabular-nums text-fg transition-colors enabled:hover:bg-surface-2 enabled:active:bg-surface-3',
@@ -50,11 +50,12 @@ const labelDayButton: Labels['labelDayButton'] = (date, modifiers, options) => {
  * - Pass a `locale` to localise month and weekday names; the week start stays Monday unless `weekStartsOn` is set.
  * - Selected values are local calendar dates (midnight in the user's time zone). Never serialise them with `toISOString()`; use `toLocalDateString` from date-picker.
  * - Inside DirectionProvider in right-to-left, the grid, the arrow keys and the month chevrons mirror.
+ * - A month arrow that stops at `startMonth` or `endMonth` is faded and does not answer the pointer.
  * - Today has a dot under the number (light on a filled day, dark inside a range), the selected day a primary fill, and days outside the month are muted.
  * - In forced colors (Windows contrast themes) today keeps its dot, and the month and year dropdowns keep a focus outline.
  * - In forced colors (Windows contrast themes) selected days are filled, a range as one band; an unavailable selected day has a grey edge, which stays under keyboard focus.
  * - In forced colors (Windows contrast themes) an unavailable day is grey at full strength; a day outside the month keeps the text colour, since it can be picked.
- * - In forced colors (Windows contrast themes) the arrows take the text colour around them.
+ * - In forced colors (Windows contrast themes) the arrows take the text colour around them, and an arrow that stops is grey at full strength.
  * - Accessibility: A `grid` named by its month and year, each day a button named by its full date in the locale, with the visible number as a word ("Monday, October 26, 2026") so voice control can say it; the grid is one Tab stop, arrow keys move by day and week, Home moves to the start of the week and PageUp or PageDown to another month (arrows mirror in right-to-left); the previous and next month buttons are named and their chevrons are hidden from assistive tech.
  */
 export function Calendar({ className, classNames, weekStartsOn = 1, showOutsideDays = true, labels, ...props }: CalendarProps) {

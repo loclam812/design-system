@@ -18,7 +18,7 @@ export const statusVariant = {
   Cancelled: 'danger',
 } as const
 
-export const doctors = ['Dr. Hahn', 'Dr. Okafor', 'Dr. Lindqvist']
+export const doctors = ['Dr. Hahn', 'Dr. Okafor', 'Dr. Lindqvist', 'Dr. Becker', 'Dr. Nguyen', 'Dr. Klein', 'Dr. Tran', 'Dr. Schneider']
 
 export const appointments: Appointment[] = [
   { id: 'A-1201', time: '08:30', patient: 'Ana Weber', type: 'Check-up', doctor: 'Dr. Hahn', room: 'Room 204', status: 'Completed' },

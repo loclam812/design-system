@@ -203,3 +203,37 @@ describe('DateRangePicker focus', () => {
     expect(trigger()).toHaveFocus()
   })
 })
+
+describe('DateRangePicker popup name', () => {
+  async function open(picker: React.ReactElement) {
+    render(picker)
+    await userEvent.setup().click(screen.getByRole('combobox'))
+  }
+
+  it('is "Date range" for a picker with no label of its own', async () => {
+    await open(<DateRangePicker />)
+    expect(screen.getByRole('dialog', { name: 'Date range' })).toBeInTheDocument()
+  })
+
+  it('comes from labels.popup', async () => {
+    await open(<DateRangePicker labels={{ popup: 'Zeitraum' }} />)
+    expect(screen.getByRole('dialog', { name: 'Zeitraum' })).toBeInTheDocument()
+  })
+
+  it('is the aria-label of the trigger', async () => {
+    await open(<DateRangePicker aria-label="Report period" />)
+    expect(screen.getByRole('dialog', { name: 'Report period' })).toBeInTheDocument()
+  })
+
+  it('is the Field label', async () => {
+    await open(
+      <Field>
+        <FieldLabel>Report period</FieldLabel>
+        <FieldControl>
+          <DateRangePicker />
+        </FieldControl>
+      </Field>,
+    )
+    expect(screen.getByRole('dialog', { name: 'Report period' })).toBeInTheDocument()
+  })
+})

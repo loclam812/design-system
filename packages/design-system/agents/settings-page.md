@@ -12,11 +12,11 @@ Use when people tune preferences that take effect as soon as they change.
 
 ```tsx
 import {
-  DropdownMenuItem, FieldControl, FormSection, List, ListItem, NumberInput, PageHeader, SegmentedControl, SegmentedControlItem, SettingRow, SettingsLayout, Switch,
-  toast, ContextualHelp,
+  DropdownMenuItem, FieldControl, FormSection, isTime, List, ListItem, NumberInput, PageHeader, SegmentedControl, SegmentedControlItem, SettingRow, SettingsLayout, Switch,
+  TimeField, toast, ContextualHelp,
 } from 'baseplate-ui'
 import { HardDrive, MessageSquare } from 'lucide-react'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 
 const saved = () => toast.success('Saved')
 
@@ -43,6 +43,37 @@ export default function SettingsPage() {
     setDaysAhead(savedDays)
     toast.error('Enter a whole number of days from 1 to 365.')
   }
+
+  const [hours, setHours] = useState<{ opens: string | null; closes: string | null }>({ opens: '08:00', closes: '18:00' })
+  const [savedHours, setSavedHours] = useState(hours)
+
+  function commitHours() {
+    const { opens, closes } = hours
+    if (opens === savedHours.opens && closes === savedHours.closes) return
+    if (isTime(opens) && isTime(closes) && opens < closes) {
+      setSavedHours(hours)
+      saved()
+      return
+    }
+    setHours(savedHours)
+    toast.error('Enter both times as 24-hour, with the closing time after the opening time.')
+  }
+
+  const hourInputs = { opens: useRef<HTMLInputElement>(null), closes: useRef<HTMLInputElement>(null) }
+  const hourField = (key: 'opens' | 'closes') => (
+    <TimeField
+      ref={hourInputs[key]}
+      step={15}
+      className="w-36"
+      value={hours[key]}
+      onValueChange={(time) => setHours((current) => ({ ...current, [key]: time }))}
+      // The two times are one setting: it is checked when focus leaves both, so each can be typed in turn.
+      onBlur={(event) => {
+        if (event.relatedTarget !== hourInputs.opens.current && event.relatedTarget !== hourInputs.closes.current) commitHours()
+      }}
+      onKeyDown={(event) => event.key === 'Enter' && commitHours()}
+    />
+  )
 
   return (
     <SettingsLayout header={<PageHeader title="Settings" description="Changes are saved as you make them." />}>
@@ -76,6 +107,12 @@ export default function SettingsPage() {
           <FieldControl>
             <NumberInput decimals={0} min={1} max={365} unit="days" className="w-36" value={daysAhead} onValueChange={setDaysAhead} onValueCommit={commitDays} />
           </FieldControl>
+        </SettingRow>
+        <SettingRow title="Opens at" description="The first time people can book. 24-hour, e.g. 08:00.">
+          <FieldControl>{hourField('opens')}</FieldControl>
+        </SettingRow>
+        <SettingRow title="Closes at" description="The last booking ends by this time. 24-hour, e.g. 18:00.">
+          <FieldControl>{hourField('closes')}</FieldControl>
         </SettingRow>
       </FormSection>
       <FormSection title="Connected apps" description="Apps that read or write workspace data.">

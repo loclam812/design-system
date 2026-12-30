@@ -41,7 +41,7 @@ export const displayEntries: CatalogEntry[] = [
     exports: ['FilterBar', 'FilterDateRange', 'FilterMultiSelect', 'FilterSelect'],
     ruleKeys: ['FilterBar'],
     Thumbnail: T.FilterBarThumb,
-    demos: demosOf('filter-bar', [['orders', 'Orders: one of, any of with search, a date range', { frame: true }], ['server-options', 'Options from a server: loading, error and Retry', { frame: true }]]),
+    demos: demosOf('filter-bar', [['orders', 'Orders: one of, any of with search, a date range', { frame: true }], ['server-options', 'Options from a server: loading, error and Retry', { frame: true }], ['long-list', 'Eight or more options: searched in the narrow-screen sheet', { frame: true }]]),
   },
   {
     slug: 'timeline',

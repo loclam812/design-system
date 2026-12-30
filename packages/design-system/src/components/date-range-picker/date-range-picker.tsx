@@ -25,7 +25,7 @@ export interface DateRangePickerProps extends Omit<ComponentProps<'button'>, 'va
   placeholder?: string
   /** BCP 47 tag for the trigger text. Defaults to the runtime locale. The calendar uses `calendarProps.locale`. */
   locale?: string
-  labels?: { chooseEndDate?: string }
+  labels?: { chooseEndDate?: string; popup?: string }
   /** Forwarded to Calendar, e.g. `disabled`, `startMonth`, `endMonth`, `locale`. */
   calendarProps?: CalendarOptions
 }
@@ -110,7 +110,7 @@ export function DateRangePanel({
  * - In forced colors (Windows contrast themes) the placeholder is in the disabled colour, so it does not read as a picked value.
  * - In forced colors (Windows contrast themes) an invalid trigger has a 2px border; a valid one has 1px.
  * - In forced colors (Windows contrast themes) the calendar icon takes the text colour of the trigger.
- * - Accessibility: the trigger is a `combobox` with `aria-haspopup="dialog"` and `aria-expanded`, named by `aria-label`, `aria-labelledby` or the Field label, and its text is the range in words; Enter or Space opens a popover with focus in the calendar, and Escape closes it and returns focus to the trigger; presets are buttons whose `aria-pressed` marks the matching range; the calendar icon is hidden.
+ * - Accessibility: the trigger is a `combobox` with `aria-haspopup="dialog"` and `aria-expanded`, named by `aria-label`, `aria-labelledby` or the Field label, and its text is the range in words; Enter or Space opens a popover, a `dialog` named like the trigger (the Field label, `aria-labelledby` or `aria-label`), else "Date range" (`labels.popup`), with focus in the calendar, and Escape closes it and returns focus to the trigger; presets are buttons whose `aria-pressed` marks the matching range; the calendar icon is hidden.
  */
 export function DateRangePicker(allProps: DateRangePickerProps) {
   const {
@@ -151,7 +151,7 @@ export function DateRangePicker(allProps: DateRangePickerProps) {
             <CalendarIcon className="size-4 shrink-0 text-fg-muted" aria-hidden />
           </button>
         </PopoverTrigger>
-        <PopoverContent className="w-fit p-2">
+        <PopoverContent aria-label={props['aria-label'] ?? labels?.popup ?? 'Date range'} aria-labelledby={props['aria-labelledby']} className="w-fit p-2">
           <DateRangePanel
             current={current}
             presets={presets}

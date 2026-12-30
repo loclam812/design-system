@@ -14,7 +14,7 @@ export const AlertDialogTrigger = AlertDialogPrimitive.Trigger
 
 export interface AlertDialogContentProps
   extends ComponentProps<typeof AlertDialogPrimitive.Content>, Pick<DialogContentProps, 'showClose' | 'labels'> {
-  size?: Exclude<DialogContentProps['size'], 'xl'>
+  size?: Exclude<DialogContentProps['size'], 'xl' | 'full'>
 }
 
 /**

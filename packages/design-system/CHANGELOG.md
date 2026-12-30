@@ -5,6 +5,78 @@ code and a patch (0.4.0 to 0.4.1) does not. Every entry under "Breaking" says wh
 
 A change to `theme.css` can move screens that do not use a component, so it is listed too.
 
+## 0.13.0
+
+Typed dates and times, lists that search a server, and two larger overlay sizes. The decisions are in the
+`design-graph.md` of `combobox`, `date-picker` and `dialog`.
+
+### Breaking
+
+`DatePicker` is a typed field by default. For the field as it was, pass `typed={false}`.
+
+- The field is a text input with a calendar button after it, not a button with `role="combobox"`. Other DOM props and
+  `ref` reach the `input`, `className` the wrapper, whose `data-slot` is `date-picker` (there is no
+  `date-picker-trigger`). Enter or a press on the field no longer opens the calendar: the button or Alt+↓ does, and the
+  field has one more Tab stop. In tests, find it with `getByRole('textbox', ...)`.
+- `onValueChange` also receives `null` for an empty field and an invalid `Date` for a text that is not a date. Check for
+  both, `if (date && !Number.isNaN(date.getTime()))`, and in controlled use keep in `value` what you are given.
+- A day closed with `calendarProps.disabled`, `startMonth` or `endMonth` can be typed and is reported: check it in the
+  form, or pass `typed={false}`. The same holds for the new `min` and `max`.
+- With `name`, a form receives the text as typed when it is not a date, where it used to receive `yyyy-MM-dd` or
+  nothing: refuse it on the server. Enter in the field submits the form.
+- The placeholder is the format (`dd.mm.yyyy`) and no longer names the popup, which is named like the field. Drop a
+  "Pick a date" `placeholder`.
+- `formatDate` applies only with `typed={false}`: add `typed={false}` or drop `formatDate`.
+- `DatePickerProps` is a union type: an `interface X extends DatePickerProps` becomes
+  `interface X extends TypedDatePickerProps` or `CalendarDatePickerProps`.
+
+### Added
+
+- `DatePicker` takes a typed date. It reads the locale's order with ".", "/", "-" or a space, short forms and digits
+  alone, and writes two-digit days and months and a four-digit year on blur and Enter. `min` and `max` limit the
+  calendar; a typed date outside them is still reported, for the form's own check. The button is named "Open calendar"
+  and the field, the popup like the field; the words are in `labels` (`openCalendar`, and `calendar` for a field
+  without a name). Rendered on a server, pass `locale`, so the format shown is the one that is read; without it the text
+  and the format appear after mount.
+- `TimeField`: a typed 24-hour time for times that are not slots, such as opening hours, with `step`, `min` and `max`
+  for the arrow keys. `isTime` tells a time from a text that could not be read, and a Server Component or a server
+  action can call it.
+- `Combobox` and `MultiSelect` search a server list: `onQueryChange` (300ms after typing stops) and `resultsFor`. Rows
+  that no longer answer the text are grey and cannot be picked, then "Searching…"; a late answer to an old query changes
+  nothing; `error` and `onRetry` for a failed search. `valueLabel` and `valueLabels` give the text of chosen values that
+  are not among `options`. New words in `labels`.
+- `Combobox` and `MultiSelect` options take a second line (`description`) and `disabled`. A disabled option stays
+  reachable with the arrow keys so its reason is read; in `MultiSelect` one that is already picked can still be
+  unchecked.
+- `Combobox` `clearable` and `SelectTrigger` `onClear`: a ✕ in the field, named "Clear" and the field, and Delete or
+  Backspace on the field. With it the trigger sits in a wrapper that follows a plain width class or `flex-1` given to
+  the trigger; a responsive or a percentage width goes on an element around the field.
+- `Combobox` `creatable`: a `Use "<text>"` row takes a text that is not in the list.
+- `Dialog` `size="full"`: the window less 16px, always the full height, and the whole window below 760px, clear of the
+  safe areas. A press on the scrim does not close it and does not move the focus.
+- `Sheet` `size="xl"`: 960px, never wider than the window less 48px, and the whole window below 760px.
+- `labels.popup` on `TimePicker` and `DateRangePicker`, and `labels.selectedGroup` on the filters of a `FilterBar`.
+
+### Changed
+
+- The calendar popup of a `DatePicker` with `typed={false}` is named like its field; `placeholder` names it only when
+  the field has no name.
+- In a window lower than 480px, such as a page at 400% zoom, the header and footer of every `Dialog` and `Sheet`
+  scroll with the body.
+- ↓ on a closed `Combobox` opens the list, and its list is at the top after each change of the search text.
+- `baseplate-ui/eslint`: `no-raw-element` points `<input type="time">` to `TimeField`.
+
+### Fixed
+
+- `Calendar`: the month arrow that stops at `startMonth` or `endMonth` is faded (grey at full strength in forced
+  colors) and no longer answers the pointer.
+- A `MultiSelect` pick that is not among `options`, such as a created tag, is listed under "Selected" and can be
+  unchecked there.
+- In the narrow-screen sheet a `FilterSelect` with eight or more options can go back to "All", and its search is named
+  after the filter.
+- The popups of `TimePicker`, `DateRangePicker` and the `FilterBar` filters have an accessible name.
+- `toLocalDateString` writes four digits for a year before 1000.
+
 ## 0.12.0
 
 Three new pieces: a video player with named moments, a heat map, and a viewer for a set of pictures. Their decisions are

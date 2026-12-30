@@ -1,7 +1,7 @@
 import { branches, staticText } from '../class-names.mjs'
 
 const REPLACEMENTS = { button: 'Button', select: 'Select', textarea: 'Textarea', table: 'Table', dialog: 'Dialog', details: 'Accordion', progress: 'Progress', hr: 'Separator' }
-const INPUT_REPLACEMENTS = { checkbox: 'Checkbox', radio: 'RadioGroup', range: 'Slider', file: 'FileUpload', date: 'DatePicker', time: 'TimePicker', number: 'NumberInput', search: 'SearchField' }
+const INPUT_REPLACEMENTS = { checkbox: 'Checkbox', radio: 'RadioGroup', range: 'Slider', file: 'FileUpload', date: 'DatePicker', time: 'TimeField', number: 'NumberInput', search: 'SearchField' }
 // a, label and summary are left out: they take clicks by themselves.
 const NON_INTERACTIVE = new Set(
   'div span li ul ol dl dt dd p section article aside header footer main nav h1 h2 h3 h4 h5 h6 img figure figcaption blockquote pre code strong em b i small form fieldset legend tr td th thead tbody tfoot caption address canvas video svg g path rect circle ellipse line polygon polyline text tspan'.split(' '),

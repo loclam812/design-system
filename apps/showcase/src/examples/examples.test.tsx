@@ -4,6 +4,7 @@ import { createMemoryRouter, RouterProvider } from 'react-router'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { routes } from '../routes'
 import { BookingFormExample } from './booking-form/booking-form-example'
+import { PatientRecordExample } from './patient-record/patient-record-example'
 import { SettingsExample } from './settings/settings-example'
 import { TeamExample } from './team/team-example'
 import { AppointmentsExample } from './appointments/appointments-example'
@@ -54,6 +55,25 @@ describe('appointments', () => {
     expect(await screen.findByText('No appointments match "Zzyzx"')).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Clear filters' }))
     expect(screen.getByRole('region', { name: 'Appointments' })).toBeInTheDocument()
+  })
+
+  it('has a doctor filter long enough to be searched in the narrow-screen sheet', async () => {
+    const user = userEvent.setup()
+    render(<AppointmentsExample />)
+    await user.click(screen.getByRole('button', { name: 'Doctor' }))
+    expect(screen.getAllByRole('option').length).toBeGreaterThanOrEqual(8)
+  })
+
+  it('takes a doctor picked in the narrow-screen sheet back to All with its ✕', async () => {
+    const user = userEvent.setup()
+    render(<AppointmentsExample />)
+    await user.click(screen.getByRole('button', { name: /^Filters/ }))
+    const sheet = screen.getByRole('dialog')
+    await user.click(within(sheet).getByRole('combobox', { name: 'Doctor' }))
+    await user.click(screen.getByRole('option', { name: 'Dr. Okafor' }))
+    expect(within(sheet).getByRole('combobox', { name: 'Doctor' })).toHaveTextContent('Dr. Okafor')
+    await user.click(within(sheet).getByRole('button', { name: 'Clear Doctor' }))
+    expect(within(sheet).getByRole('combobox', { name: 'Doctor' })).toHaveTextContent('All')
   })
 })
 
@@ -140,6 +160,36 @@ describe('booking form', () => {
     await user.click(screen.getByRole('button', { name: 'Book appointment' }))
     expect(screen.getByText('Choose a patient.')).toBeInTheDocument()
     expect(screen.getAllByRole('combobox')[0]).toHaveFocus()
+  })
+
+  it('picks the patient from a long list searched on a server, after the recent ones', async () => {
+    const user = userEvent.setup()
+    render(<BookingFormExample />)
+    await user.click(screen.getByRole('combobox', { name: /Patient/ }))
+    expect(screen.getByRole('group', { name: 'Recent' })).toBeInTheDocument()
+    expect(screen.getByRole('option', { name: /Ana Weber/ })).toBeInTheDocument()
+    await user.type(screen.getByRole('combobox', { name: 'Search patients' }), 'Ines Albrecht')
+    await user.click(await screen.findByRole('option', { name: /Ines Albrecht/ }, { timeout: 3000 }))
+    expect(screen.getByRole('combobox', { name: /Patient/ })).toHaveTextContent('Ines Albrecht')
+  })
+
+  it('takes a typed day from today on, and says why it refuses any other', async () => {
+    const user = userEvent.setup()
+    render(<BookingFormExample />)
+    const day = screen.getByRole('textbox', { name: /Date/ })
+    await user.type(day, '32/13/2099')
+    expect(screen.getByText('Unsaved changes')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Book appointment' }))
+    expect(screen.getByText('Enter a date like 24/12/2026.')).toBeInTheDocument()
+    await user.clear(day)
+    await user.type(day, '01/01/2020')
+    expect(screen.getByText('Choose today or a later day.')).toBeInTheDocument()
+    await user.clear(day)
+    await user.type(day, '15/06/2099')
+    expect(day).not.toHaveAttribute('aria-invalid', 'true')
+    await user.click(screen.getByRole('button', { name: 'Cancel' }))
+    await user.click(screen.getByRole('button', { name: 'Discard' }))
+    expect(day).toHaveValue('')
   })
 })
 
@@ -361,8 +411,7 @@ describe('today', () => {
 
 async function fillPersonalDetails(user: ReturnType<typeof userEvent.setup>) {
   await user.type(screen.getByLabelText(/Full name/), 'Clara Neumann')
-  await user.click(screen.getByRole('combobox', { name: /Date of birth/ }))
-  await user.click(screen.getByRole('button', { name: /January 15, 1990/ }))
+  await user.type(screen.getByRole('textbox', { name: /Date of birth/ }), '15/01/1990')
 }
 
 async function reachReview(user: ReturnType<typeof userEvent.setup>, insuranceNumber: string) {
@@ -374,6 +423,23 @@ async function reachReview(user: ReturnType<typeof userEvent.setup>, insuranceNu
 }
 
 describe('new patient', () => {
+  it('refuses a date of birth that is not a date or in the future, and clears the error once fixed', async () => {
+    const user = userEvent.setup()
+    render(<NewPatientExample />)
+    const born = screen.getByRole('textbox', { name: /Date of birth/ })
+    expect(born).toHaveAccessibleDescription(/e\.g\. 24\/12\/1984/)
+    await user.type(born, '31/02/1984')
+    await user.click(screen.getByRole('button', { name: 'Next' }))
+    expect(screen.getByText('Enter a date like 24/12/1984.')).toBeInTheDocument()
+    await user.clear(born)
+    expect(screen.getByText('Enter the date of birth.')).toBeInTheDocument()
+    await user.type(born, '01/01/2099')
+    expect(screen.getByText('Choose today or an earlier day.')).toBeInTheDocument()
+    await user.clear(born)
+    await user.type(born, '24/12/1984')
+    expect(born).not.toHaveAttribute('aria-invalid', 'true')
+  })
+
   it('leaves the step announcement to the Stepper', () => {
     render(<NewPatientExample />)
     expect(screen.queryByText('Step 1 of 3')).toBeNull()
@@ -621,5 +687,21 @@ describe('focus returns to the control that opened an overlay', () => {
     await user.click(screen.getByRole('menuitem', { name: 'Cancel appointment' }))
     await dismiss(user, 'Keep appointment')
     expect(actions).toHaveFocus()
+  })
+})
+
+describe('patient record', () => {
+  it('opens a document beside its details in a sheet and returns focus to its name', async () => {
+    const user = userEvent.setup()
+    render(<PatientRecordExample />)
+    await user.click(screen.getByRole('tab', { name: 'Documents' }))
+    const name = screen.getByRole('button', { name: 'Referral cardiology.pdf' })
+    await user.click(name)
+    const sheet = screen.getByRole('dialog', { name: 'Referral cardiology.pdf' })
+    expect(within(sheet).getByRole('img', { name: 'Preview of Referral cardiology.pdf' })).toBeInTheDocument()
+    expect(within(sheet).getByText('Sep 02, 2026')).toBeInTheDocument()
+    await user.keyboard('{Escape}')
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    await waitFor(() => expect(name).toHaveFocus())
   })
 })

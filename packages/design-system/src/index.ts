@@ -9,7 +9,7 @@ export { Calendar, type CalendarOptions, type CalendarProps } from './components
 export { BarChart, type BarChartProps, LineChart, type LineChartProps, type LineSeries, Sparkline, type SparklineProps, type ChartLabels } from './components/chart/chart.js'
 export { HeatMap, type HeatMapData, type HeatMapDrawing, type HeatMapProps } from './components/chart/heat-map.js'
 export { Checkbox, type CheckboxProps } from './components/checkbox/checkbox.js'
-export { Combobox, type ComboboxOption, type ComboboxProps } from './components/combobox/combobox.js'
+export { Combobox, type ComboboxLabels, type ComboboxOption, type ComboboxProps } from './components/combobox/combobox.js'
 export { type Comment, type CommentAuthor, CommentThread, type CommentThreadProps, type CommentThreadLabels } from './components/comment-thread/comment-thread.js'
 export {
   CommandError, CommandGroup, CommandItem, CommandLoading, CommandPalette, CommandPaletteTrigger,
@@ -36,7 +36,7 @@ export { List, ListItem, type ListItemProps, type ListProps } from './components
 export { MediaThumbnail, type MediaThumbnailLabels, type MediaThumbnailProps } from './components/media-thumbnail/media-thumbnail.js'
 export { Meter, type MeterLabels, type MeterProps } from './components/meter/meter.js'
 export { MultiSelect, type MultiSelectOption, type MultiSelectProps, type MultiSelectLabels } from './components/multi-select/multi-select.js'
-export { DatePicker, type DatePickerProps } from './components/date-picker/date-picker.js'
+export { DatePicker, type CalendarDatePickerProps, type DatePickerProps, type TypedDatePickerProps } from './components/date-picker/date-picker.js'
 export { toLocalDateString } from './components/date-picker/local-date.js'
 export { DateRangePicker, type DateRangePickerProps, type DateRangePreset } from './components/date-range-picker/date-range-picker.js'
 export { Field, FieldControl, FieldGroup, FieldLabel, FieldMessage, type FieldGroupProps, type FieldProps } from './components/field/field.js'
@@ -78,6 +78,8 @@ export { Spinner } from './components/spinner/spinner.js'
 export { Switch } from './components/switch/switch.js'
 export { TimePicker, type TimePickerProps } from './components/time-picker/time-picker.js'
 export { timeSlots } from './components/time-picker/time-slots.js'
+export { TimeField, type TimeFieldProps } from './components/time-field/time-field.js'
+export { isTime } from './components/time-field/time-text.js'
 
 export { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from './components/accordion/accordion.js'
 export { Alert, AlertDescription, AlertTitle, type AlertProps } from './components/alert/alert.js'

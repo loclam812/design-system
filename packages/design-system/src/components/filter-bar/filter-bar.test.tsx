@@ -311,6 +311,7 @@ describe('FilterBar labels', () => {
     selected: (count: number) => `${count} ausgewählt`,
     selectedOption: ', ausgewählt',
     clear: 'Leeren',
+    selectedGroup: 'Ausgewählt',
   }
 
   it('takes the words of the bar, its sheet and its filters from labels', async () => {
@@ -371,6 +372,19 @@ describe('FilterBar labels', () => {
     expect(screen.getByRole('button', { name: 'Leeren' })).toBeInTheDocument()
     await user.type(screen.getByPlaceholderText('Kategorie durchsuchen'), 'zzz')
     expect(screen.getByText('Keine Ergebnisse für „zzz“')).toBeInTheDocument()
+  })
+
+  it('names the group of picks outside the options of a long multi filter in the sheet', async () => {
+    const user = userEvent.setup()
+    const many = Array.from({ length: 8 }, (_, i) => ({ value: `o${i}`, label: `Option ${i}` }))
+    render(
+      <FilterBar onClearAll={() => {}} labels={bar}>
+        <FilterMultiSelect label="Kategorie" options={many} value={['from-url']} onValueChange={() => {}} labels={filter} />
+      </FilterBar>,
+    )
+    await user.click(screen.getByRole('button', { name: 'Filter (1)' }))
+    await user.click(within(screen.getByRole('dialog', { name: 'Filter' })).getByRole('combobox', { name: /Kategorie/ }))
+    expect(screen.getByRole('group', { name: 'Ausgewählt' })).toBeInTheDocument()
   })
 
   it('names the chips of a multi filter inside the sheet from labels', async () => {
@@ -438,5 +452,39 @@ describe('FilterBar popover opened from the keyboard', () => {
     await open(/^Owner/)
     rerender(<Orders />)
     expect(screen.getByRole('combobox')).toHaveFocus()
+  })
+})
+
+describe('FilterBar popup names and the sheet clear', () => {
+  it.each([/^Status/, /^Category/, /^Owner/, /^Order date/])('names the popup of the %s filter after it', async (name) => {
+    const user = userEvent.setup()
+    render(<Orders />)
+    await user.click(trigger(name))
+    expect(screen.getByRole('dialog', { name })).toBeInTheDocument()
+  })
+
+  it('takes a long one-of filter in the sheet back to All and names its search after the filter', async () => {
+    const user = userEvent.setup()
+    const onValueChange = vi.fn()
+    function Sheeted() {
+      const [value, setValue] = useState<string | undefined>('ana')
+      return (
+        <FilterBar onClearAll={() => setValue(undefined)}>
+          <FilterSelect label="Owner" options={owners} value={value} onValueChange={(next) => { setValue(next); onValueChange(next) }} />
+        </FilterBar>
+      )
+    }
+    render(<Sheeted />)
+    await user.click(screen.getByRole('button', { name: /^Filters/ }))
+    const sheet = screen.getByRole('dialog', { name: 'Filters' })
+    const field = within(sheet).getByRole('combobox', { name: 'Owner' })
+    await user.click(field)
+    expect(screen.getByRole('dialog', { name: 'Search Owner' })).toBeInTheDocument()
+    expect(screen.getByRole('combobox', { name: 'Search Owner' })).toHaveAttribute('placeholder', 'Search Owner')
+    await user.keyboard('{Escape}')
+    await user.click(within(sheet).getByRole('button', { name: 'Clear Owner' }))
+    expect(onValueChange).toHaveBeenCalledWith(undefined)
+    expect(field).toHaveTextContent('All')
+    expect(field).toHaveFocus()
   })
 })

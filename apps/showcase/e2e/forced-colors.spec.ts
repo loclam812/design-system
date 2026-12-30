@@ -394,7 +394,7 @@ for (const scheme of ['light', 'dark'] as const) {
 
     test('a calendar dropdown with keyboard focus has a Highlight outline', async ({ page }) => {
       const colors = await open(page, '/components/date-picker')
-      await page.getByRole('combobox', { name: 'Date of birth' }).press('Enter')
+      await page.locator('main form').filter({ has: page.getByRole('textbox', { name: 'Date of birth' }) }).getByRole('button', { name: 'Open calendar' }).press('Enter')
       const month = page.getByRole('combobox', { name: 'Choose the Month' })
       await focusByKeyboard(page, month)
       await expectOutline(month.locator('..'), colors.Highlight)
@@ -411,7 +411,7 @@ for (const scheme of ['light', 'dark'] as const) {
 
     test('an open picker drops the trigger outline once a day inside shows keyboard focus', async ({ page }) => {
       const colors = await open(page, '/components/date-picker')
-      const trigger = page.getByRole('combobox', { name: 'Date of birth' })
+      const trigger = page.getByRole('combobox', { name: 'Next free vaccination day' })
       const element = (await trigger.elementHandle())!
       const outline = () => element.evaluate((node) => [getComputedStyle(node).outlineStyle, getComputedStyle(node).outlineColor])
       await trigger.click()
@@ -676,6 +676,16 @@ for (const scheme of ['light', 'dark'] as const) {
       }
       await focusByKeyboard(page, primary.first())
       await expectOutline(primary.first(), colors.Highlight)
+    })
+
+    test('a full dialog and an extra wide sheet keep a CanvasText edge', async ({ page }) => {
+      for (const [route, opener, edge] of [['/components/dialog', 'Import products', 'border-top'], ['/components/sheet', 'Open document', 'border-left']] as const) {
+        const colors = await open(page, route)
+        await page.getByRole('button', { name: opener }).click()
+        const dialog = page.getByRole('dialog')
+        expect(await css(dialog, `${edge}-width`)).toBe('1px')
+        expect(await css(dialog, `${edge}-color`)).toBe(colors.CanvasText)
+      }
     })
 
     test('dialog footers tell the main action from Cancel', async ({ page }) => {
@@ -1272,7 +1282,7 @@ for (const scheme of ['light', 'dark'] as const) {
       ['select trigger', '[data-slot=select-trigger]', true],
       ['combobox trigger', '[data-slot=combobox-trigger]', true],
       ['multi-select trigger', '[data-slot=multi-select-trigger]', true],
-      ['date picker trigger', '[data-slot=date-picker-trigger]', true],
+      ['date field', '[data-slot=date-picker] input', true],
       ['date range picker trigger', '[data-slot=date-range-picker-trigger]', true],
       ['time picker trigger', '[data-slot=time-picker-trigger]', true],
       ['checkbox', '[data-slot=checkbox]', false],
@@ -1390,12 +1400,32 @@ for (const scheme of ['light', 'dark'] as const) {
       ['drop zone icon', '/components/file-upload', '[data-slot=file-upload] > svg'],
       ['tree icon', '/components/tree-view', '[data-slot=tree-item]:not([aria-disabled=true]) > span:not([data-slot]) > svg'],
       ['date picker icon', '/components/date-picker', '[data-slot=date-picker-trigger]:not(:disabled) svg'],
+      ['typed date button icon', '/components/date-picker', '[data-slot=date-picker] button svg'],
     ] as const) {
       test(`the ${part} takes the text colour`, async ({ page }) => {
         await open(page, route)
         await expectPartColor(page.locator(`main ${selector}`).first())
       })
     }
+
+    test('a calendar arrow that stops at min is GrayText, the other is not', async ({ page }) => {
+      const colors = await open(page, '/components/date-picker')
+      const form = page.locator('main form').filter({ has: page.getByRole('textbox', { name: 'Follow-up date' }) })
+      await form.getByRole('button', { name: 'Open calendar' }).click()
+      const calendar = page.getByRole('dialog')
+      await expect.poll(() => colorOf(calendar.getByRole('button', { name: /Previous Month/ }).locator('svg'))).toBe(colors.GrayText)
+      expect(await colorOf(calendar.getByRole('button', { name: /Next Month/ }).locator('svg'))).not.toBe(colors.GrayText)
+    })
+
+    test('a time that is not a time has a 2px border after the check, a valid one 1px', async ({ page }) => {
+      await open(page, '/components/time-field')
+      const from = page.getByRole('spinbutton', { name: 'From' })
+      const to = page.getByRole('spinbutton', { name: 'To' })
+      await to.fill('late')
+      await page.getByRole('button', { name: 'Save hours' }).click()
+      await expect.poll(() => css(to, 'border-top-width')).toBe('2px')
+      expect(await css(from, 'border-top-width')).toBe('1px')
+    })
 
     test('a toast icon takes the text colour', async ({ page }) => {
       const colors = await open(page, '/components/toast')
@@ -1850,4 +1880,27 @@ test('the picture viewer in forced colors keeps the edges of its controls and it
   await expect.poll(() => css(root.locator('[data-slot=lightbox-place]'), 'border-top-color')).toBe(colors.CanvasText)
   const ink = (name: string) => css(root.getByRole('button', { name }), 'color')
   expect(await ink('Previous')).not.toBe(await ink('Next'))
+})
+
+test('a server list in forced colors: the ✕, stale, disabled, highlighted and "Use" rows', async ({ page }) => {
+  await page.emulateMedia({ forcedColors: 'active' })
+  await page.clock.install()
+  await page.goto('/components/combobox')
+  const trigger = page.getByRole('combobox', { name: 'Supplier', exact: true })
+  await expect(trigger).toBeVisible()
+  const colors = await palette(page)
+  await expect.poll(() => css(page.getByRole('button', { name: 'Clear Supplier' }), 'color')).toBe(colors.CanvasText)
+  await trigger.click()
+  const search = page.getByRole('combobox', { name: 'Search suppliers' })
+  await expect(search).toBeFocused()
+  await page.clock.pauseAt(await page.evaluate(() => Date.now() + 60_000))
+  const list = page.getByRole('dialog', { name: 'Search suppliers' })
+  await search.pressSequentially('web')
+  await expect.poll(() => css(list.getByText('Hafen Logistik'), 'color')).toBe(colors.GrayText)
+  await page.clock.runFor(600)
+  const [best, blocked, use] = [list.getByRole('option', { name: /Weber/ }), list.getByRole('option', { name: /Webstuhl/ }), list.getByRole('option', { name: 'Use "web"' })]
+  await expectOutline(best, colors.Highlight)
+  for (const line of ['Webstuhl AG', 'Blocked: unpaid invoices']) await expect.poll(() => css(blocked.getByText(line), 'color')).toBe(colors.GrayText)
+  await search.press('End')
+  await expectOutline(use, colors.Highlight)
 })

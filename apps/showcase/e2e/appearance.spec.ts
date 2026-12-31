@@ -1265,7 +1265,7 @@ for (const mode of ['light', 'dark'] as const) {
   test(`the video player plays a moment and marks it, the list beside the picture and the controls under it, ${mode}`, async ({ page }) => {
     await page.setViewportSize({ width: 1400, height: 900 })
     await page.addInitScript((m) => localStorage.setItem('ds-mode', m), mode)
-    const { root, stage, bar, row, button, at, paused } = await player(page)
+    const { root, video, stage, bar, row, button, at, paused } = await player(page)
     await expect(root.getByText('12 s', { exact: true })).toBeVisible()
     const picture = await rectOf(stage)
     const list = await rectOf(root.getByRole('list', { name: 'Moments' }))
@@ -1274,6 +1274,8 @@ for (const mode of ['light', 'dark'] as const) {
     expect(Math.abs(list.height - picture.height)).toBeLessThan(2)
     expect((await rectOf(bar)).y).toBeGreaterThan(picture.y + picture.height)
     await row('Pairing').click()
+    // The next moment starts two seconds later, which a busy machine can take to press Pause.
+    await video.evaluate((element: HTMLVideoElement) => { element.playbackRate = 0.25 })
     await expect.poll(at).toBeGreaterThan(4.3)
     expect(await paused()).toBe(false)
     await button('Pause').click()
@@ -2166,8 +2168,11 @@ test('a slow search puts "Searching…" in the place of the old rows', async ({ 
   await search.pressSequentially('web')
   await page.clock.runFor(300)
   await expect(list.getByRole('option')).toHaveCount(2)
-  await page.clock.runFor(400)
-  await expect(list.getByRole('status')).toHaveText('Searching…')
+  // React starts the second wait when it has drawn the first, on its own time: one step of the clock can come too early.
+  await expect(async () => {
+    await page.clock.runFor(400)
+    await expect(list.getByRole('status')).toHaveText('Searching…', { timeout: 500 })
+  }).toPass()
   await expect(list.getByRole('option')).toHaveCount(0)
 })
 

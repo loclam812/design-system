@@ -2327,3 +2327,19 @@ test('the opening hours sit side by side, each error under its own field', async
   expect(beside!.x).toBeGreaterThanOrEqual(b!.x)
   for (const field of [from, to]) await expect(field).toHaveCSS('border-top-color', await token(page, '--danger'))
 })
+
+test('the shortcut stays on one line beside a long placeholder in the palette trigger', async ({ page }) => {
+  // Off a Mac the hint is "Ctrl K", which has a space to break at.
+  await page.addInitScript(() => Object.defineProperty(navigator, 'platform', { get: () => 'Win32' }))
+  await openPage(page, '/components/command-palette')
+  const trigger = page.getByRole('button', { name: /^Search, then see the failed records/ })
+  const hint = trigger.locator('kbd')
+  await expect(hint).toHaveText('Ctrl K')
+  expect(await hint.evaluate((element) => {
+    const range = document.createRange()
+    range.selectNodeContents(element)
+    return range.getClientRects().length
+  })).toBe(1)
+  const [button, box] = await boxes(trigger, hint)
+  expect(box!.x + box!.width).toBeLessThanOrEqual(button!.x + button!.width)
+})

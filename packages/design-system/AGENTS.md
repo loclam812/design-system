@@ -935,7 +935,7 @@ Narrows a list: a search, filters that show their value and a ×, and Clear all;
 - An active filter's trigger shows its value ("Status: Shipped", "Category: Shoes +1") and a × that removes it; focus returns to the trigger. Clear all removes every filter and the search, then focuses the search.
 - Three kinds: FilterSelect (one of), FilterMultiSelect (any of) and FilterDateRange. A filter list gets a search from 8 options.
 - Keep the values in the URL (search params) so a reload or a shared link shows the same list; the bar is controlled.
-- The count stays in ListLayout's `summary`; pass `results` for the Sheet's "Show n results". No match: a TableEmpty with Clear filters.
+- The count stays in ListLayout's `summary`; pass `results` for the Sheet's "Show n results". No match: a TableEmpty with Clear filters, which also focuses the search through `searchRef`: the button goes away with the empty state.
 - A filter whose options come from a server takes `loading`, and `error` with `onRetry`.
 - In the Sheet, a FilterSelect with 8 options or more is a Combobox with a ✕ that takes it back to `allLabel`, named "Clear" and the filter's label.
 - In forced colors (Windows contrast themes) that ✕ takes the text colour.
@@ -1155,7 +1155,7 @@ Explains an empty list and offers the next step.
 `dist/components/empty-state/empty-state.d.ts`
 
 - Say what is empty and why, then offer the one action that fills it.
-- First use: a primary action. No results: offer to clear the search or filters. No permission: say who can grant it, with no button.
+- First use: a primary action. No results: offer to clear the search or filters, and move focus to the search, because the button goes away. No permission: say who can grant it, with no button.
 - One icon, no illustration on data screens.
 - Accessibility: Static content with no role or live region: the title is an `h3` by default (`headingLevel` 2 to 4), so match it to the heading above; the icon is hidden from assistive tech; the action is the caller's button or link and the only Tab stop.
 
@@ -1321,7 +1321,7 @@ A review queue beside the open record: a list pane and a detail pane that scroll
 - `list` holds a SplitList of SplitListItems, links that put the record in the URL; `listHeader` holds the title with the count and a search. The list pane is 320px wide; the detail takes the rest.
 - `children` is the open record, or an EmptyState ("Choose an item to review it") when none is open; never open the first row by itself. With an empty queue, render no children: the list then takes the full width with its own EmptyState.
 - The page moves focus, not the component: after choosing a row, focus the record heading; after Back (below 768px), focus the open row, which stays marked. The list is one Tab stop; the arrow keys, Home and End move between rows.
-- With a filter on, the next record comes from the rows shown; when the open record is outside the filter, say so above it; when no row matches, show an EmptyState with Clear filter.
+- With a filter on, the next record comes from the rows shown; when the open record is outside the filter, say so above it; when no row matches, show an EmptyState with Clear filter, which moves focus to the search.
 - Below 768px one pane shows: the list, or the record when `detailOpen`. Pass the "Back to …" link in `back`, for example `<Link href="#inbox">Back to inbox</Link>`; the frame shows it only then.
 - An action that removes the record from the list opens the next one, moves focus to its heading and shows a toast; after the last one, the list shows its EmptyState.
 - The record pane reads and acts; editing opens a Dialog or the form page, so moving to another row never loses input.

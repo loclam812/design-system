@@ -5,6 +5,18 @@ code and a patch (0.4.0 to 0.4.1) does not. Every entry under "Breaking" says wh
 
 A change to `theme.css` can move screens that do not use a component, so it is listed too.
 
+## 0.13.3
+
+### Added
+
+- `FilterBar` takes `searchRef`, a ref to its search field. "Clear filters" in an empty state goes away when it is
+  pressed, and keyboard focus was lost with it: clear, then call `searchRef.current?.focus()`. The list and split
+  layouts do this now; a page copied from one of them needs the same two lines.
+
+### Fixed
+
+- `CommandPaletteTrigger`: "Ctrl K" stays on one line beside a long placeholder.
+
 ## 0.13.2
 
 ### Added

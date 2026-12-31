@@ -56,6 +56,7 @@ export function AppointmentsExample({ state = 'ready' }: { state?: string }) {
   const [page, setPage] = useState(1)
   const [cancelling, setCancelling] = useState<Appointment>()
   const menuButton = useRef<HTMLElement | null>(null)
+  const searchRef = useRef<HTMLInputElement>(null)
   const [pending, setPending] = useState(false)
 
   useEffect(() => {
@@ -114,6 +115,7 @@ export function AppointmentsExample({ state = 'ready' }: { state?: string }) {
     <FilterBar
       searchLabel="Search patients"
       searchPlaceholder="Patient name or appointment ID"
+      searchRef={searchRef}
       searchValue={query}
       onSearchChange={(value) => {
         setQuery(value)
@@ -192,7 +194,14 @@ export function AppointmentsExample({ state = 'ready' }: { state?: string }) {
                         title={query ? `No appointments match "${query}"` : 'No appointments match these filters'}
                         description="Check the spelling, or search by appointment ID."
                         action={
-                          <Button size="sm" variant="outline" onClick={clearFilters}>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => {
+                              clearFilters()
+                              searchRef.current?.focus()
+                            }}
+                          >
                             Clear filters
                           </Button>
                         }

@@ -282,7 +282,7 @@ export function CommandPaletteTrigger({ placeholder = 'Search', controlKey = 'Ct
         <Search className="size-4 shrink-0" aria-hidden />
         <span className="truncate">{placeholder}…</span>
       </span>
-      <kbd aria-hidden="true" className="rounded-sm border border-border px-1.5 font-mono text-caption">{keys}</kbd>
+      <kbd aria-hidden="true" className="shrink-0 rounded-sm border border-border px-1.5 font-mono text-caption">{keys}</kbd>
     </button>
   )
 }

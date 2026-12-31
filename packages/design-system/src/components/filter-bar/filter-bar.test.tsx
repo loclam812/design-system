@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { useState } from 'react'
+import { createRef, type RefObject, useState } from 'react'
 import type { DateRange } from 'react-day-picker'
 import { FilterBar, FilterDateRange, FilterMultiSelect, FilterSelect } from './filter-bar.js'
 
@@ -25,7 +25,7 @@ const categories = [
 ]
 const owners = ['Ana', 'Ben', 'Cleo', 'Dan', 'Eva', 'Finn', 'Gil', 'Hana'].map((name) => ({ value: name.toLowerCase(), label: name }))
 
-function Orders(props: { onSearchChange?: (value: string) => void; initialStatus?: string; initialDate?: DateRange; ownersLoading?: boolean; ownersError?: boolean; onRetry?: () => void }) {
+function Orders(props: { onSearchChange?: (value: string) => void; initialStatus?: string; initialDate?: DateRange; ownersLoading?: boolean; ownersError?: boolean; onRetry?: () => void; searchRef?: RefObject<HTMLInputElement | null> }) {
   const [search, setSearch] = useState('')
   const [status, setStatus] = useState(props.initialStatus)
   const [category, setCategory] = useState<string[]>([])
@@ -34,6 +34,7 @@ function Orders(props: { onSearchChange?: (value: string) => void; initialStatus
   return (
     <FilterBar
       searchLabel="Search orders"
+      searchRef={props.searchRef}
       searchValue={search}
       onSearchChange={(value) => {
         setSearch(value)
@@ -110,6 +111,16 @@ describe('FilterBar', () => {
     await user.click(screen.getByRole('button', { name: 'Clear all' }))
     expect(trigger(/^Status/)).toHaveTextContent(/^Status$/)
     expect(screen.getByRole('searchbox', { name: 'Search orders' })).toHaveFocus()
+  })
+
+  it('gives its search to `searchRef`, also after Clear all', async () => {
+    const user = userEvent.setup()
+    const searchRef = createRef<HTMLInputElement>()
+    render(<Orders initialStatus="shipped" searchRef={searchRef} />)
+    expect(searchRef.current).toBe(screen.getByRole('searchbox', { name: 'Search orders' }))
+    await user.click(trigger(/^Clear all/))
+    expect(searchRef.current).toBe(screen.getByRole('searchbox', { name: 'Search orders' }))
+    expect(searchRef.current).toHaveFocus()
   })
 
   it('focuses "Filters (n)" after Clear all when the bar has no search and the filters are folded away', async () => {

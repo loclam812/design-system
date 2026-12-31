@@ -53,6 +53,20 @@ describe('layouts', () => {
     await waitFor(() => expect(action).toHaveFocus())
   })
 
+  it.each([
+    ['list', 'Search customers', 'Clear filters'],
+    ['split', 'Search tickets', 'Clear filter'],
+  ])('%s moves focus to the search when the button of its empty state goes away', async (slug, label, clear) => {
+    const user = userEvent.setup()
+    const { Screen } = findLayout(slug)!
+    render(<Screen />)
+    await user.type(screen.getByRole('searchbox', { name: label }), 'Zzyzx')
+    await user.click(await screen.findByRole('button', { name: clear }))
+    expect(screen.queryByRole('button', { name: clear })).not.toBeInTheDocument()
+    expect(screen.getByRole('searchbox', { name: label })).toHaveFocus()
+    expect(screen.getByRole('searchbox', { name: label })).toHaveValue('')
+  })
+
   it('form takes a supplier from the server or as typed text, and can clear it', async () => {
     const user = userEvent.setup()
     const { Screen } = findLayout('form')!

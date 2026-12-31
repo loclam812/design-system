@@ -80,6 +80,7 @@ export default function SplitPage() {
   const [openId, select] = useOpenId()
   const [showDetail, setShowDetail] = useState(Boolean(openId))
   const rootRef = useRef<HTMLDivElement>(null)
+  const searchRef = useRef<HTMLInputElement>(null)
   const focusNext = useRef<string | undefined>(undefined)
   const [priority, setPriority] = useState<string>()
   const [query, setQuery] = useState('')
@@ -155,6 +156,7 @@ export default function SplitPage() {
               <FilterBar
                 searchLabel="Search tickets"
                 searchPlaceholder="Customer"
+                searchRef={searchRef}
                 searchValue={query}
                 onSearchChange={setQuery}
                 onClearAll={() => {
@@ -179,6 +181,7 @@ export default function SplitPage() {
               action={<Button size="sm" variant="outline" onClick={() => {
                 setPriority(undefined)
                 setQuery('')
+                searchRef.current?.focus()
               }}>Clear filter</Button>}
             />
           ) : (

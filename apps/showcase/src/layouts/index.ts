@@ -47,7 +47,7 @@ export const layouts: Layout[] = [
       'Put one primary action in the PageHeader and move the rest to secondaryActions.',
       'Build the page on ListLayout: header, toolbar (search first, then filters), the table as children, then summary and pagination.',
       'Show a count below the table, and Pagination only when there is more than one page.',
-      'When no row matches, keep the table and put a TableEmpty in its body, with an EmptyState that offers "Clear filters".',
+      'When no row matches, keep the table and put a TableEmpty in its body, with an EmptyState that offers "Clear filters" and moves focus to the search.',
       'Keep status in a Badge, never in plain coloured text.',
     ],
     Screen: ListPage,

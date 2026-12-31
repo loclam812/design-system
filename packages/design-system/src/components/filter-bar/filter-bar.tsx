@@ -1,6 +1,6 @@
 import { Command, defaultFilter } from 'cmdk'
 import { Check, ChevronDown, SlidersHorizontal, X } from 'lucide-react'
-import { type ComponentProps, createContext, type ReactNode, useCallback, useContext, useEffect, useId, useMemo, useRef, useState } from 'react'
+import { type ComponentProps, createContext, type ReactNode, type RefObject, useCallback, useContext, useEffect, useId, useMemo, useRef, useState } from 'react'
 import type { DateRange } from 'react-day-picker'
 import { cn } from '../../lib/cn.js'
 import { mergeLabels } from '../../lib/merge-labels.js'
@@ -109,6 +109,8 @@ export interface FilterBarProps extends Omit<ComponentProps<'div'>, 'children'> 
   /** Accessible name of the search field, such as "Search orders". */
   searchLabel?: string
   searchPlaceholder?: string
+  /** The search field, to focus it from outside the bar: Clear filters in an empty state goes away when pressed. */
+  searchRef?: RefObject<HTMLInputElement | null>
   /** Turns every filter and the search off. */
   onClearAll: () => void
   /** The number of results, for "Show n results" in the narrow-screen Sheet. */
@@ -126,7 +128,7 @@ export interface FilterBarProps extends Omit<ComponentProps<'div'>, 'children'> 
  * - An active filter's trigger shows its value ("Status: Shipped", "Category: Shoes +1") and a × that removes it; focus returns to the trigger. Clear all removes every filter and the search, then focuses the search.
  * - Three kinds: FilterSelect (one of), FilterMultiSelect (any of) and FilterDateRange. A filter list gets a search from 8 options.
  * - Keep the values in the URL (search params) so a reload or a shared link shows the same list; the bar is controlled.
- * - The count stays in ListLayout's `summary`; pass `results` for the Sheet's "Show n results". No match: a TableEmpty with Clear filters.
+ * - The count stays in ListLayout's `summary`; pass `results` for the Sheet's "Show n results". No match: a TableEmpty with Clear filters, which also focuses the search through `searchRef`: the button goes away with the empty state.
  * - A filter whose options come from a server takes `loading`, and `error` with `onRetry`.
  * - In the Sheet, a FilterSelect with 8 options or more is a Combobox with a ✕ that takes it back to `allLabel`, named "Clear" and the filter's label.
  * - In forced colors (Windows contrast themes) that ✕ takes the text colour.
@@ -141,6 +143,7 @@ export function FilterBar({
   onSearchChange,
   searchLabel = 'Search',
   searchPlaceholder,
+  searchRef,
   onClearAll,
   results,
   labels,
@@ -151,7 +154,8 @@ export function FilterBar({
   const [active, setActive] = useState<Record<string, boolean>>({})
   const [clearKey, setClearKey] = useState(0)
   const rootRef = useRef<HTMLDivElement>(null)
-  const searchRef = useRef<HTMLInputElement>(null)
+  const ownSearchRef = useRef<HTMLInputElement>(null)
+  const inputRef = searchRef ?? ownSearchRef
   const foldRef = useRef<HTMLButtonElement>(null)
   const report = useCallback((id: string, on: boolean) => setActive((all) => (Boolean(all[id]) === on ? all : { ...all, [id]: on })), [])
   const bar = useMemo(() => ({ inSheet: false, report }), [report])
@@ -162,7 +166,7 @@ export function FilterBar({
   // Clear all remounts the search (dropping a search that was still waiting), then focuses it.
   useEffect(() => {
     if (clearKey === 0) return
-    const targets = [searchRef.current, rootRef.current?.querySelector<HTMLElement>('[data-slot=filter-trigger]'), foldRef.current]
+    const targets = [inputRef.current, rootRef.current?.querySelector<HTMLElement>('[data-slot=filter-trigger]'), foldRef.current]
     for (const target of targets) {
       target?.focus()
       if (target && document.activeElement === target) return
@@ -179,7 +183,7 @@ export function FilterBar({
       {onSearchChange && (
         <SearchField
           key={clearKey}
-          ref={searchRef}
+          ref={inputRef}
           aria-label={searchLabel}
           placeholder={searchPlaceholder}
           value={searchValue}

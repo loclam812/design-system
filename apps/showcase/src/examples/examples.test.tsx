@@ -48,13 +48,14 @@ describe('sign in', () => {
 })
 
 describe('appointments', () => {
-  it('shows the empty state with Clear filters when no name matches, and recovers', async () => {
+  it('shows the empty state with Clear filters when no name matches, and recovers with focus on the search', async () => {
     const user = userEvent.setup()
     render(<AppointmentsExample />)
     await user.type(screen.getByRole('searchbox', { name: 'Search patients' }), 'Zzyzx')
     expect(await screen.findByText('No appointments match "Zzyzx"')).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Clear filters' }))
     expect(screen.getByRole('region', { name: 'Appointments' })).toBeInTheDocument()
+    expect(screen.getByRole('searchbox', { name: 'Search patients' })).toHaveFocus()
   })
 
   it('has a doctor filter long enough to be searched in the narrow-screen sheet', async () => {
@@ -594,7 +595,7 @@ describe('lab results', () => {
     expect(row).toHaveFocus()
   })
 
-  it('reviews within the filter, and offers Clear filter when nothing matches', async () => {
+  it('reviews within the filter, and offers Clear filter when nothing matches, which moves focus to the search', async () => {
     const user = userEvent.setup()
     render(<LabResultsExample />)
     await user.type(screen.getByRole('searchbox', { name: 'Filter by patient' }), 'ana{Enter}')
@@ -604,6 +605,7 @@ describe('lab results', () => {
     expect(screen.getByText('No result matches the filter')).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Clear filter' }))
     expect(screen.getByRole('link', { name: /Jonas Keller/ })).toBeInTheDocument()
+    expect(screen.getByRole('searchbox', { name: 'Filter by patient' })).toHaveFocus()
   })
 
   it('says so when the open result is outside the filter', async () => {

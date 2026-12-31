@@ -3,7 +3,7 @@ import {
   Table, TableBody, TableCell, TableDetailRow, TableEmpty, TableExpandCell, TableHead, TableHeader, TableRow, toast, toLocalDateString,
 } from 'baseplate-ui'
 import { Plus, Search } from 'lucide-react'
-import { Fragment, useState } from 'react'
+import { Fragment, useRef, useState } from 'react'
 
 const pageSize = 3
 const statusVariant = { Pending: 'neutral', Shipped: 'primary', Delivered: 'success' } as const
@@ -97,6 +97,7 @@ export default function ListPage() {
   const [params, update] = useUrlFilters()
   const [page, setPage] = useState(1)
   const [opened, setOpened] = useState<string[]>([])
+  const searchRef = useRef<HTMLInputElement>(null)
   const query = params.get('q') ?? ''
   const status = params.get('status') ?? undefined
   const category = params.getAll('category')
@@ -141,6 +142,7 @@ export default function ListPage() {
         <FilterBar
           searchLabel="Search customers"
           searchPlaceholder="Customer name"
+          searchRef={searchRef}
           searchValue={query}
           onSearchChange={(value) => change({ q: value })}
           onClearAll={clearFilters}
@@ -176,7 +178,10 @@ export default function ListPage() {
                 icon={<Search />}
                 title="No orders match these filters"
                 description="Check the spelling, or clear the filters."
-                action={<Button size="sm" variant="outline" onClick={clearFilters}>Clear filters</Button>}
+                action={<Button size="sm" variant="outline" onClick={() => {
+                  clearFilters()
+                  searchRef.current?.focus()
+                }}>Clear filters</Button>}
               />
             </TableEmpty>
           ) : visible.map((row) => {

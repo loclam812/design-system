@@ -80,6 +80,7 @@ export function LabResultsExample() {
   const [showDetail, setShowDetail] = useState(Boolean(openId))
   const [query, setQuery] = useState('')
   const rootRef = useRef<HTMLDivElement>(null)
+  const searchRef = useRef<HTMLInputElement>(null)
   const focusNext = useRef<'detail' | 'row' | 'list' | undefined>(undefined)
 
   const open = queue.find((result) => result.id === openId)
@@ -123,7 +124,10 @@ export function LabResultsExample() {
         icon={<SearchX />}
         title="No result matches the filter"
         description={`Nothing for "${query.trim()}".`}
-        action={<Button variant="outline" onClick={() => setQuery('')}>Clear filter</Button>}
+        action={<Button variant="outline" onClick={() => {
+          setQuery('')
+          searchRef.current?.focus()
+        }}>Clear filter</Button>}
       />
     ) : (
       <SplitList>
@@ -170,7 +174,7 @@ export function LabResultsExample() {
                 <Badge dot={false}>{queue.length} to review</Badge>
               </div>
               {queue.length > 0 && (
-                <SearchField aria-label="Filter by patient" placeholder="Filter by patient" value={query} onSearch={setQuery} />
+                <SearchField ref={searchRef} aria-label="Filter by patient" placeholder="Filter by patient" value={query} onSearch={setQuery} />
               )}
             </>
           }

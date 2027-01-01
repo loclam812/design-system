@@ -5,7 +5,7 @@
   "lib/inline-key",
   "lib/merge-labels",
   "lib/motion",
-  "lib/sync-active-option",
+  "lib/match",
   "lib/time-labels",
   "lib/undescribed-div",
   "components/badge/badge",

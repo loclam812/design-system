@@ -1,16 +1,16 @@
-import { Command, defaultFilter } from 'cmdk'
 import { Check, ChevronDown, Plus } from 'lucide-react'
 import { type ComponentProps, useLayoutEffect, useRef, useState } from 'react'
 import { blockWhile } from '../../lib/block-while.js'
 import { ClearButton, clearableFieldClasses, clearOnKey } from '../../lib/clear-button.js'
 import { cn } from '../../lib/cn.js'
+import { Command } from '../../lib/command.js'
 import { touchTextClasses } from '../input/control-classes.js'
 import { Spinner } from '../spinner/spinner.js'
 import { focusRing } from '../../lib/focus.js'
-import { syncActiveOption } from '../../lib/sync-active-option.js'
+import { matching } from '../../lib/match.js'
 import { mergeLabels } from '../../lib/merge-labels.js'
 import { useMergedRef } from '../../lib/merged-ref.js'
-import { exposeDisabled, optionRowClasses, OptionText, reachDisabledOptions, tallRowClasses } from '../../lib/option-row.js'
+import { groupHeadingClasses, optionRowClasses, OptionText, tallRowClasses } from '../../lib/option-row.js'
 import { SearchStatus, type ServerSearchLabels, type ServerSearchOptions, serverSearchLabels, useServerSearch } from '../../lib/server-search.js'
 import { Popover, PopoverContent, PopoverTrigger } from '../popover/popover.js'
 import { listRowClasses, selectTriggerClasses } from '../select/select.js'
@@ -66,25 +66,10 @@ const defaultLabels = {
   useValue: (text: string) => `Use "${text}"`,
 }
 
-// A value no option can have: cmdk trims values, and option values are a product's own strings.
+// A value no option is likely to have: option values are a product's own strings.
 const customRow = '\u0001custom'
 
-const score = (option: ComboboxOption, search: string) =>
-  Math.max(defaultFilter(option.label, search), option.group ? defaultFilter(option.group, search) : 0)
-
-// Filtered here rather than by cmdk, whose sort would move the "Use" row above the groups.
-const matching = (options: ComboboxOption[], search: string) =>
-  search
-    ? options
-        .map((option) => ({ option, rank: score(option, search) }))
-        .filter(({ rank }) => rank > 0)
-        .sort((a, b) => b.rank - a.rank)
-        .map(({ option }) => option)
-    : options
-
 const itemClasses = [listRowClasses, 'data-[selected=true]:bg-surface-2']
-
-const navigationKeys = ['ArrowUp', 'ArrowDown', 'Home', 'End']
 
 const rowClasses = (option: ComboboxOption, current: string | undefined) =>
   cn(itemClasses, option.value === current && !option.disabled && 'font-medium text-primary-soft-fg', optionRowClasses(option))
@@ -161,7 +146,7 @@ export function Combobox({
   const selected = listed.find((option) => option.value === current) ?? options.find((option) => option.value === current)
   const kept = picked?.value === current ? picked?.label : undefined
   const shown = selected?.label ?? (current ? (kept ?? valueLabel ?? (creatable ? current : undefined)) : undefined)
-  const matches = server.remote ? listed : matching(options, search)
+  const matches = server.remote ? listed : matching(options, search, ({ label, group }) => (group ? [label, group] : [label]))
   const groups = [...new Set(matches.map((option) => option.group))]
   const custom = search.trim()
   const searched = server.stale ? server.answered : custom
@@ -169,12 +154,10 @@ export function Combobox({
   const offerCustom =
     creatable && custom !== '' && !server.stale && !server.failed && !listed.some((option) => sameAsTyped(option.label) || sameAsTyped(option.value))
   const rows = groups.flatMap((group) => matches.filter((option) => option.group === group))
-  // cmdk picks its own row after a search change and passes over disabled ones, so the list says which row it is.
   const chosen = custom ? undefined : rows.find((option) => option.value === current && !option.disabled)
   const first = chosen ?? rows.find((option) => !option.disabled) ?? rows[0]
   const fallback = server.stale || server.blocked ? '' : (first?.value ?? (offerCustom ? customRow : ''))
-  // cmdk trims the values it hands back.
-  const reachable = (offerCustom && highlight === customRow) || rows.some((option) => option.value.trim() === highlight.trim())
+  const reachable = (offerCustom && highlight === customRow) || rows.some((option) => option.value === highlight)
   useLayoutEffect(() => {
     if (open && !(moved && reachable && !server.stale) && highlight !== fallback) setHighlight(fallback)
   })
@@ -242,20 +225,15 @@ export function Combobox({
       )}
       <PopoverContent aria-label={searchLabel ?? searchPlaceholder} className="w-(--radix-popover-trigger-width) min-w-56">
         <Command
-          ref={syncActiveOption}
           label={searchLabel ?? searchPlaceholder}
-          shouldFilter={false}
-          value={highlight}
-          onValueChange={setHighlight}
-          onKeyDown={(event) => {
-            // A held Enter, as on Retry, must not go on to pick the row that arrives under it.
-            if (event.key === 'Enter' && event.repeat) event.preventDefault()
-            if (navigationKeys.includes(event.key) || event.ctrlKey) setMoved(true)
-            reachDisabledOptions(event, setHighlight)
+          search={search}
+          value={highlight === '' ? null : highlight}
+          onValueChange={(next) => {
+            setHighlight(next)
+            setMoved(true)
           }}
         >
           <Command.Input
-            value={search}
             onValueChange={(next) => {
               server.type(next)
               setMoved(false)
@@ -265,12 +243,12 @@ export function Combobox({
             className={cn('mb-1 h-control-sm w-full rounded-sm border border-border-strong bg-surface px-2 text-body placeholder:text-fg-muted', touchTextClasses, focusRing)}
           />
           <SearchStatus server={server} words={words} emptyText={(searched && labels?.noResults?.(searched)) || emptyText} count={matches.length} onRetry={onRetry} />
-          <Command.List ref={listRef} label={searchLabel ?? searchPlaceholder} className="max-h-60 overflow-y-auto" onPointerMove={() => setMoved(true)}>
+          <Command.List ref={listRef} label={searchLabel ?? searchPlaceholder} className="max-h-60 overflow-y-auto">
             {!server.blocked && groups.map((group) => (
               <Command.Group
                 key={group ?? ''}
                 heading={group}
-                className="[&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:pb-0.5 [&_[cmdk-group-heading]]:pt-1.5 [&_[cmdk-group-heading]]:text-micro [&_[cmdk-group-heading]]:uppercase [&_[cmdk-group-heading]]:tracking-[.06em] [&_[cmdk-group-heading]]:text-fg-muted"
+                headingClassName={groupHeadingClasses}
               >
                 {rows
                   .filter((option) => option.group === group)
@@ -281,7 +259,7 @@ export function Combobox({
                         {option.value === current && <Check className="ms-auto size-4 text-primary" aria-hidden />}
                       </>
                     )
-                    // Not a cmdk item, so that nothing can highlight or pick a stale row.
+                    // Not a Command.Item, so that nothing can highlight or pick a stale row.
                     return server.stale ? (
                       <div
                         key={option.value}
@@ -296,15 +274,11 @@ export function Combobox({
                       </div>
                     ) : (
                       <Command.Item
-                        ref={exposeDisabled(option.disabled)}
                         data-slot="combobox-option"
                         key={option.value}
                         value={option.value}
-                        onSelect={() => {
-                          if (!option.disabled) pick(option.value, option.label)
-                        }}
-                        // A press on a row that does nothing must not take focus from the search.
-                        onMouseDown={option.disabled ? (event) => event.preventDefault() : undefined}
+                        unavailable={option.disabled}
+                        onSelect={() => pick(option.value, option.label)}
                         className={rowClasses(option, current)}
                       >
                         {content}

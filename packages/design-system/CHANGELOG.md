@@ -5,6 +5,32 @@ code and a patch (0.4.0 to 0.4.1) does not. Every entry under "Breaking" says wh
 
 A change to `theme.css` can move screens that do not use a component, so it is listed too.
 
+## 0.15.0
+
+`CommandPalette`, `Combobox`, `MultiSelect` and the lists of `FilterBar` no longer use `cmdk`, and the package does not
+install it any more. They hold the library's own list, with the same keys, the same matching and the same look.
+
+### Breaking
+
+- The DOM has no `cmdk-*` attributes. A style or a test that looks for `[cmdk-item]`, `[cmdk-input]`, `[cmdk-list]`,
+  `[cmdk-group]` or `[cmdk-group-heading]` finds them as the roles `option`, `combobox` and `listbox`, and as
+  `data-slot` `command-group` and `command-heading`.
+- `CommandItem` and `CommandGroup` take the props of a `div` and their own. `asChild`, `forceMount` and the `value` of a
+  `CommandGroup`, which came from `cmdk`, are gone: a `remote` group is never filtered.
+- A project that imports `cmdk` itself has to install it itself.
+
+### Fixed
+
+- After a search is emptied, a `CommandPalette` and a searched filter show their rows in the given order again. They kept
+  the order of the last search.
+- The rows of a `remote` group stay in the order the product gives them. A search could move them.
+- People can go on typing in a `MultiSelect` after a press on a row: the focus stays in the search. It went to the list, and
+  the keys did nothing.
+- A disabled command is sorted with the others by how well it matches. It stood first in its group.
+- The same search always gives the same order. Rows that match equally well kept the order of the search before it.
+- The list scrolls to the highlighted row also when a search brings its group back. It could be highlighted out of view.
+- Enter held down on a `FilterBar` filter opens it and no longer picks its first option.
+
 ## 0.14.1
 
 ### Added

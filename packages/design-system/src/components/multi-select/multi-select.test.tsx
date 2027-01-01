@@ -44,6 +44,16 @@ describe('MultiSelect', () => {
     expect(within(trigger).getByText('Berlin')).toBeInTheDocument()
   })
 
+  it('keeps the focus in the search after a press on a row, so that people can type on', async () => {
+    const user = userEvent.setup()
+    render(<Regions />)
+    await user.click(screen.getByRole('combobox', { name: /Regions/ }))
+    await user.click(screen.getByRole('option', { name: 'Berlin' }))
+    expect(screen.getByRole('combobox', { name: 'Search' })).toHaveFocus()
+    await user.keyboard('sax')
+    expect(screen.getAllByRole('option').map((option) => option.textContent)).toEqual(['Saxony', 'Saxony-Anhalt'])
+  })
+
   it('names its list like its search, with no English word of its own', async () => {
     const user = userEvent.setup()
     render(<Regions searchLabel="Regionen suchen" />)
@@ -51,7 +61,7 @@ describe('MultiSelect', () => {
     expect(screen.getByRole('listbox')).toHaveAccessibleName('Regionen suchen')
   })
 
-  it('reports picked options through aria-checked, because cmdk uses aria-selected for the highlight', async () => {
+  it('reports picked options through aria-checked, because aria-selected is the highlight', async () => {
     const user = userEvent.setup()
     render(<Regions initial={['be']} />)
     await user.click(screen.getByRole('combobox', { name: /Regions/ }))

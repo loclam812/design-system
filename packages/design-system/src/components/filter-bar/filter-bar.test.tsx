@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createRef, type RefObject, useState } from 'react'
 import type { DateRange } from 'react-day-picker'
@@ -540,5 +540,19 @@ describe('FilterBar popup names and the sheet clear', () => {
     const sheet = screen.getByRole('dialog', { name: 'Filters' })
     expect(within(sheet).getByRole('combobox', { name: 'Inhaber' })).toHaveTextContent('Auswählen')
     expect(within(sheet).getByRole('combobox', { name: 'Datum' })).toHaveTextContent('Zeitraum wählen')
+  })
+
+  it('puts the best match first in a searched list, and goes back to the given order without a search', async () => {
+    const user = userEvent.setup()
+    const teams = ['Reorder desk', 'Border control', 'Order', 'Alpha', 'Beta', 'Gamma', 'Delta', 'Epsilon'].map((label) => ({ value: label, label }))
+    render(<FilterBar onClearAll={() => {}}><FilterSelect label="Team" options={teams} value={undefined} onValueChange={() => {}} /></FilterBar>)
+    await user.click(screen.getByRole('button', { name: 'Team' }))
+    const names = () => screen.queryAllByRole('option').map((option) => option.textContent)
+    const search = screen.getByRole('combobox', { name: 'Search Team' })
+    await user.type(search, 'order')
+    await waitFor(() => expect(names()).toEqual(['Order', 'Reorder desk', 'Border control']))
+    expect(screen.getByRole('option', { name: 'Order' })).toHaveAttribute('aria-selected', 'true')
+    await user.clear(search)
+    await waitFor(() => expect(names()).toEqual(teams.map((team) => team.label)))
   })
 })

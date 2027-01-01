@@ -1,8 +1,9 @@
-import { Command, defaultFilter } from 'cmdk'
 import { Check, ChevronDown, SlidersHorizontal, X } from 'lucide-react'
 import { type ComponentProps, createContext, type ReactNode, type RefObject, useCallback, useContext, useEffect, useId, useMemo, useRef, useState } from 'react'
 import type { DateRange } from 'react-day-picker'
 import { cn } from '../../lib/cn.js'
+import { Command, commandTarget } from '../../lib/command.js'
+import { matching } from '../../lib/match.js'
 import { mergeLabels } from '../../lib/merge-labels.js'
 import { focusRing } from '../../lib/focus.js'
 import { Button } from '../button/button.js'
@@ -222,9 +223,6 @@ export function FilterBar({
   )
 }
 
-// cmdk only sees keys from inside its root, and a list without a search holds nothing Radix would focus by itself.
-const optionsTarget = (within: HTMLElement) => within.querySelector<HTMLElement>('[cmdk-input]') ?? within.querySelector<HTMLElement>('[cmdk-list]')
-
 interface FilterTriggerProps {
   label: string
   summary: string
@@ -280,7 +278,7 @@ function FilterTrigger({ label, summary, open, onOpenChange, onRemove, removeLab
         align="start"
         className={contentClassName}
         onOpenAutoFocus={(event) => {
-          const target = optionsTarget(event.currentTarget as HTMLElement)
+          const target = commandTarget(event.currentTarget as HTMLElement)
           if (!target) return
           event.preventDefault()
           target.focus()
@@ -314,9 +312,6 @@ function OptionsStatus({ loading, error, onRetry, words }: { loading?: boolean; 
   )
 }
 
-const scoreLabel = (_value: string, search: string, keywords: string[] = []) =>
-  Math.max(0, ...keywords.map((keyword) => defaultFilter(keyword, search)))
-
 const rowClasses = cn(listRowClasses, 'data-[selected=true]:bg-surface-2')
 
 interface OptionListProps {
@@ -336,25 +331,24 @@ function OptionList({ label, options, picked, multiple, onToggle, onClear, words
   // Options that arrive after the popover opened: focus still waits on the popover itself.
   useEffect(() => {
     const popover = rootRef.current?.parentElement
-    if (popover && document.activeElement === popover) optionsTarget(popover)?.focus()
+    if (popover && document.activeElement === popover) commandTarget(popover)?.focus()
   }, [])
   return (
     <Command
       ref={rootRef}
       label={words.search(label)}
-      filter={scoreLabel}
+      search={query}
       onKeyDown={(event) => {
         // A short list has nothing tabbable, so Tab would leave and close the popover.
         if (searchable || event.key !== 'Tab') return
         event.preventDefault()
         const clear = event.currentTarget.querySelector('button')
-        const next = event.target === clear ? optionsTarget(event.currentTarget) : clear
+        const next = event.target === clear ? commandTarget(event.currentTarget) : clear
         next?.focus()
       }}
     >
       {searchable && (
         <Command.Input
-          value={query}
           onValueChange={setQuery}
           placeholder={words.search(label)}
           className={cn('mb-1 h-control-sm w-full rounded-sm border border-border-strong bg-surface px-2 text-body placeholder:text-fg-muted', touchTextClasses, focusRing)}
@@ -362,10 +356,10 @@ function OptionList({ label, options, picked, multiple, onToggle, onClear, words
       )}
       <Command.List label={label} className={cn('max-h-60 overflow-y-auto rounded-sm', focusRing)}>
         <Command.Empty className="px-2 py-3 text-center text-small text-fg-muted">{words.noResults(query.trim())}</Command.Empty>
-        {options.map((option) => {
+        {matching(options, query, (option) => [option.label]).map((option) => {
           const isPicked = picked.includes(option.value)
           return (
-            <Command.Item data-slot="filter-option" key={option.value} value={option.value} keywords={[option.label]} data-picked={isPicked || undefined} aria-checked={isPicked} onSelect={() => onToggle(option.value)} className={rowClasses}>
+            <Command.Item data-slot="filter-option" key={option.value} value={option.value} data-picked={isPicked || undefined} aria-checked={isPicked} onSelect={() => onToggle(option.value)} className={rowClasses}>
               {multiple ? (
                 <span aria-hidden="true" className={cn('grid size-4 shrink-0 place-items-center rounded-[min(4px,var(--radius-sm))] border border-border-strong', isPicked && 'border-primary bg-primary text-primary-fg')}>
                   {isPicked && <Check className="size-3" />}
@@ -389,7 +383,7 @@ function OptionList({ label, options, picked, multiple, onToggle, onClear, words
             }}
             onClick={() => {
               // Clear unmounts; focus goes where opening puts it: the search, or a short filter's listbox.
-              if (rootRef.current) optionsTarget(rootRef.current)?.focus()
+              if (rootRef.current) commandTarget(rootRef.current)?.focus()
               onClear()
             }}
             className={cn('cursor-pointer rounded-sm px-1 font-medium text-primary hover:underline', focusRing)}

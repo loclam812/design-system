@@ -11,12 +11,7 @@ type Palette = Record<'Canvas' | 'CanvasText' | 'Highlight' | 'HighlightText' | 
 
 /** Opens a page and reads the system colours from a sentinel, proving the palette is applied. */
 async function open(page: Page, route: string): Promise<Palette> {
-  await page.goto(route)
-  await page.locator('h1').first().waitFor()
-  await page.waitForLoadState('networkidle')
-  // Demos load lazily. On a slow machine the network can go idle before they are requested, and a demo that mounts
-  // late moves the parts below it after their boxes were read.
-  await expect(page.getByText('Loading demo…')).toHaveCount(0)
+  await openPage(page, route)
   return palette(page)
 }
 

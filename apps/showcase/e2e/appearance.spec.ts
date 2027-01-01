@@ -194,9 +194,7 @@ test.describe('on a touch screen', () => {
 
 test('a page of previews has one main and none of their skip links', async ({ page }) => {
   for (const route of ['/', '/examples', '/layouts', '/components']) {
-    await page.goto(route)
-    await expect(page.locator('h1').first()).toBeVisible()
-    await page.waitForLoadState('networkidle')
+    await openPage(page, route)
     await expect(page.locator('main'), route).toHaveCount(1)
     await expect(page.locator('[data-slot=app-shell-skip]'), route).toHaveCount(0)
   }
@@ -207,7 +205,7 @@ for (const file of readdirSync(join(import.meta.dirname, '../dist/components'), 
   const slug = file.name
   test(`every painted part of ${slug} has a size, and every button the hand`, async ({ page }) => {
     await openPage(page, `/components/${slug}`)
-    await page.waitForLoadState('networkidle')
+    await expect.poll(() => page.evaluate(() => [...document.images].every((image) => image.complete || image.loading === 'lazy')), 'every picture is there').toBe(true)
     const collapsed = await page.locator('main [data-slot]').evaluateAll((parts) =>
       parts
         .filter((part) => {
@@ -1417,6 +1415,8 @@ test('in a Dialog it starts with the press, the first Escape only leaves full sc
   await expect.poll(paused).toBe(false)
   await dialog.getByRole('button', { name: 'Full screen', exact: true }).click()
   await expect.poll(() => page.evaluate(() => document.fullscreenElement !== null)).toBe(true)
+  // The player hears of full screen a moment after the browser enters it, and takes Escape only from then on.
+  await expect(dialog.getByRole('button', { name: 'Leave full screen', exact: true })).toBeVisible()
   await page.keyboard.press('Escape')
   await expect.poll(() => page.evaluate(() => document.fullscreenElement !== null)).toBe(false)
   await expect(dialog).toBeVisible()

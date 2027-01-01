@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test'
 import { readdirSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { join, relative } from 'node:path'
+import { openPage } from './open-page'
 
 // Runs axe in a real browser, where layout exists: colour contrast and "label in name" need it, and jsdom (src/a11y.test.tsx) cannot check them.
 const dist = join(import.meta.dirname, '../dist')
@@ -28,9 +29,7 @@ for (const { tenant, mode } of themes) {
         localStorage.setItem('ds-tenant', t)
         localStorage.setItem('ds-mode', m)
       }, [tenant, mode])
-      await page.goto(route)
-      await page.locator('h1').first().waitFor()
-      await page.waitForLoadState('networkidle')
+      await openPage(page, route)
       await page.addScriptTag({ path: axePath })
       const violations = await page.evaluate(
         async ({ disabledRules, exclude }) => {

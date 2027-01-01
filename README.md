@@ -60,7 +60,7 @@ in WebKit, the engine of Safari. `test:e2e` also checks forced colors (Windows c
 Firefox, so install all three once: `pnpm --filter showcase exec playwright install chromium firefox webkit`.
 
 A new component, layout or screen starts with a design graph before any code: its states, transitions, the
-dimensions it varies on, and options for the cases that are not obvious, confirmed by the repo owner. Claude Code
+dimensions it varies on, and options for the cases that are not obvious, confirmed by the design owner. Claude Code
 runs this from the project skill `.claude/skills/design-graph/SKILL.md`; the map is saved next to the component as
 `design-graph.md`.
 

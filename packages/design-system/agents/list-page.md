@@ -4,6 +4,7 @@ Use when people scan, search and act on many records of one kind.
 
 - Put one primary action in the PageHeader and move the rest to secondaryActions.
 - Build the page on ListLayout: header, toolbar (search first, then filters), the table as children, then summary and pagination.
+- Open a record through one Link per row, on the cell that names it; the rest of the row does nothing when clicked.
 - Show a count below the table, and Pagination only when there is more than one page.
 - When no row matches, keep the table and put a TableEmpty in its body, with an EmptyState that offers "Clear filters" and moves focus to the search.
 - Keep status in a Badge, never in plain coloured text.
@@ -12,7 +13,7 @@ Use when people scan, search and act on many records of one kind.
 
 ```tsx
 import {
-  Badge, Button, Dialog, DialogBody, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger, EmptyState, FilterBar, FilterDateRange, FilterMultiSelect, FilterSelect, ListLayout, PageHeader, Pagination,
+  Badge, Button, Dialog, DialogBody, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger, EmptyState, FilterBar, FilterDateRange, FilterMultiSelect, FilterSelect, Link, ListLayout, PageHeader, Pagination,
   Table, TableBody, TableCell, TableDetailRow, TableEmpty, TableExpandCell, TableHead, TableHeader, TableRow, toast, toLocalDateString,
 } from 'baseplate-ui'
 import { Plus, Search } from 'lucide-react'
@@ -208,8 +209,8 @@ export default function ListPage() {
                     onExpandedChange={(next) => setOpened((all) => (next ? [...all, row.id] : all.filter((id) => id !== row.id)))}
                     controls={`${row.id}-lines`}
                   />
-                  <TableCell>{row.id}</TableCell>
-                  <TableCell><span className="font-medium">{row.customer}</span></TableCell>
+                  <TableCell><Link href={`#${row.id}`}>{row.id}</Link></TableCell>
+                  <TableCell>{row.customer}</TableCell>
                   <TableCell>{row.category}</TableCell>
                   <TableCell numeric>{row.total}</TableCell>
                   <TableCell><Badge variant={statusVariant[row.status]}>{row.status}</Badge></TableCell>

@@ -5,6 +5,25 @@ code and a patch (0.4.0 to 0.4.1) does not. Every entry under "Breaking" says wh
 
 A change to `theme.css` can move screens that do not use a component, so it is listed too.
 
+## 0.14.1
+
+### Added
+
+- `FilterDateRange` takes `calendarProps`, as the date pickers do: its calendar could not be shown in another language.
+  Its `labels`, and those of `FilterMultiSelect`, take `placeholder`, the words an empty filter shows in the sheet.
+- `Table` has a rule for a row that opens a record: one `Link`, on the cell that names the record, and no click on the
+  rest of the row. The list layout does this now; a page copied from it needs the `Link` around the order number.
+
+### Fixed
+
+- `Calendar` reads out "Today" and "selected" in the language of a `locale` from `react-day-picker/locale`. They stayed
+  in English.
+- A `Link` in a selected `Table` row is darker, so it keeps enough contrast on the fill. With some brand colours it was
+  just under 4.5:1.
+- The checkbox of `TableSelectHead` stands above the ones in the rows; it was 6px to the side.
+- The list of a `Combobox`, `MultiSelect` or `CommandPalette` is named like its search field. It was named "Suggestions" in
+  every language. A test that looks for that name needs the new one.
+
 ## 0.14.0
 
 ### Breaking

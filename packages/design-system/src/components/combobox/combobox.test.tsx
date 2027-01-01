@@ -34,6 +34,12 @@ describe('Combobox', () => {
     expect(onValueChange).toHaveBeenCalledWith('klein')
   })
 
+  it('names its list like its search, with no English word of its own', async () => {
+    render(<Combobox aria-label="Arzt" options={options} placeholder="Auswählen" searchLabel="Ärzte suchen" searchPlaceholder="Name" />)
+    await userEvent.click(screen.getByRole('combobox', { name: 'Arzt' }))
+    expect(screen.getByRole('listbox')).toHaveAccessibleName('Ärzte suchen')
+  })
+
   it('points assistive tech at the highlighted option: on open, after typing, after moving, and at none when nothing matches', async () => {
     render(<Combobox aria-label="Doctor" options={options} placeholder="Choose" searchPlaceholder="Search" />)
     await userEvent.click(screen.getByRole('combobox', { name: 'Doctor' }))

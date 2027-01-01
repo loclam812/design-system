@@ -357,7 +357,7 @@ export function MultiSelect({
             placeholder={searchLabel}
             className={cn('mb-1 h-control-sm w-full rounded-sm border border-border-strong bg-surface px-2 text-body placeholder:text-fg-muted', touchTextClasses, focusRing)}
           />
-          <Command.List ref={listRef} className="max-h-60 overflow-y-auto" onPointerMove={() => setMoved(true)}>
+          <Command.List ref={listRef} label={searchLabel} className="max-h-60 overflow-y-auto" onPointerMove={() => setMoved(true)}>
             {canAdd && (
               <Command.Item data-slot="multi-select-option" value={createRow} onSelect={() => toggle(typed)} disabled={full} className={rowClasses({ label: typed })}>
                 <Plus className="size-4 text-fg-muted" aria-hidden />

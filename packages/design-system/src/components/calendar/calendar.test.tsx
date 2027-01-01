@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { de, enUS } from 'react-day-picker/locale'
 import { Calendar } from './calendar.js'
 import { DirectionProvider } from '../../lib/direction.js'
 
@@ -120,5 +121,16 @@ describe('Calendar accessibility', () => {
   it('hides the chevron icons from assistive tech', () => {
     render(<Calendar mode="single" defaultMonth={new Date(2026, 10, 1)} />)
     expect(screen.getByRole('button', { name: /next month/i }).querySelector('svg')).toHaveAttribute('aria-hidden', 'true')
+  })
+
+  it("says today and selected in the locale's language, and in English for an English locale", () => {
+    const today = new Date()
+    const { unmount } = render(<Calendar mode="single" locale={de} defaultMonth={today} selected={today} />)
+    const german = screen.getByRole('button', { name: /^Heute, / })
+    expect(german).toHaveAccessibleName(/, ausgewählt$/)
+    expect(german).toHaveAccessibleName(new RegExp(`\\b${today.getDate()}\\. `))
+    unmount()
+    render(<Calendar mode="single" locale={enUS} defaultMonth={today} selected={today} />)
+    expect(screen.getByRole('button', { name: /^Today, / })).toHaveAccessibleName(new RegExp(` ${today.getDate()}, \\d{4}, selected$`))
   })
 })

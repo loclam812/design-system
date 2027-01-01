@@ -146,7 +146,7 @@ export function CommandPalette({ open, onOpenChange, onQueryChange, loading = fa
                   <Button variant="ghost" size="sm" onKeyDown={keepEnter} className="min-[640px]:hidden">{labels?.cancel ?? 'Cancel'}</Button>
                 </DialogPrimitive.Close>
               </div>
-              <Command.List className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-1.5">
+              <Command.List label={placeholder} className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-1.5">
                 {!loading && remoteItems === 0 && <Empty tryAnother={labels?.tryAnother} noResults={labels?.noResults} />}
                 {children}
               </Command.List>

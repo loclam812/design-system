@@ -265,7 +265,7 @@ export function Combobox({
             className={cn('mb-1 h-control-sm w-full rounded-sm border border-border-strong bg-surface px-2 text-body placeholder:text-fg-muted', touchTextClasses, focusRing)}
           />
           <SearchStatus server={server} words={words} emptyText={(searched && labels?.noResults?.(searched)) || emptyText} count={matches.length} onRetry={onRetry} />
-          <Command.List ref={listRef} className="max-h-60 overflow-y-auto" onPointerMove={() => setMoved(true)}>
+          <Command.List ref={listRef} label={searchLabel ?? searchPlaceholder} className="max-h-60 overflow-y-auto" onPointerMove={() => setMoved(true)}>
             {!server.blocked && groups.map((group) => (
               <Command.Group
                 key={group ?? ''}

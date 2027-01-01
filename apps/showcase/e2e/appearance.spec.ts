@@ -2352,3 +2352,17 @@ test('the shortcut stays on one line beside a long placeholder in the palette tr
   const [button, box] = await boxes(trigger, hint)
   expect(box!.x + box!.width).toBeLessThanOrEqual(button!.x + button!.width)
 })
+
+test('a link in a selected row takes the text colour of that fill, and keeps its own in the other rows', async ({ page }) => {
+  await openPage(page, '/components/table')
+  const table = page.getByRole('region', { name: 'Open referral' })
+  await expect(table.getByRole('link', { name: 'Ana Weber' })).toHaveCSS('color', await token(page, '--primary-soft-fg'))
+  await expect(table.getByRole('link', { name: 'Jonas Keller' })).toHaveCSS('color', await token(page, '--primary'))
+})
+
+test('the checkbox that selects all rows stands above the ones it selects', async ({ page }) => {
+  await openPage(page, '/components/table')
+  const table = page.getByRole('region', { name: 'Appointments' }).first()
+  const [all, one] = await boxes(table.getByRole('checkbox', { name: 'Select all rows' }), table.getByRole('checkbox', { name: 'Select Ana Weber' }))
+  expect(all!.x).toBeCloseTo(one!.x, 0)
+})

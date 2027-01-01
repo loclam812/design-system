@@ -44,6 +44,13 @@ describe('MultiSelect', () => {
     expect(within(trigger).getByText('Berlin')).toBeInTheDocument()
   })
 
+  it('names its list like its search, with no English word of its own', async () => {
+    const user = userEvent.setup()
+    render(<Regions searchLabel="Regionen suchen" />)
+    await user.click(screen.getByRole('combobox', { name: /Regions/ }))
+    expect(screen.getByRole('listbox')).toHaveAccessibleName('Regionen suchen')
+  })
+
   it('reports picked options through aria-checked, because cmdk uses aria-selected for the highlight', async () => {
     const user = userEvent.setup()
     render(<Regions initial={['be']} />)

@@ -67,6 +67,15 @@ describe('layouts', () => {
     expect(screen.getByRole('searchbox', { name: label })).toHaveValue('')
   })
 
+  it('list opens an order through one link per row, named by the order', () => {
+    const { Screen } = findLayout('list')!
+    render(<Screen />)
+    const rows = within(screen.getByRole('table', { name: 'Orders' })).getAllByRole('row').slice(1)
+    const orders = rows.filter((row) => within(row).queryAllByRole('link').length > 0)
+    expect(orders).toHaveLength(3)
+    for (const row of orders) expect(within(row).getByRole('link')).toHaveAccessibleName(/^ORD-\d+$/)
+  })
+
   it('form takes a supplier from the server or as typed text, and can clear it', async () => {
     const user = userEvent.setup()
     const { Screen } = findLayout('form')!

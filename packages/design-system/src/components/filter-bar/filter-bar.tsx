@@ -6,6 +6,7 @@ import { cn } from '../../lib/cn.js'
 import { mergeLabels } from '../../lib/merge-labels.js'
 import { focusRing } from '../../lib/focus.js'
 import { Button } from '../button/button.js'
+import type { CalendarOptions } from '../calendar/calendar.js'
 import { Checkbox } from '../checkbox/checkbox.js'
 import { Combobox } from '../combobox/combobox.js'
 import { DateRangePanel, DateRangePicker, type DateRangePreset, formatRange } from '../date-range-picker/date-range-picker.js'
@@ -50,6 +51,8 @@ export interface FilterLabels {
   more?: (count: number) => string
   /** Heading of the picks that are not among `options`, in the sheet's long list. */
   selectedGroup?: string
+  /** What an empty FilterMultiSelect with 8 options or more, or an empty FilterDateRange, shows in the sheet: "Choose", "Pick a date range". */
+  placeholder?: string
 }
 
 const defaultBarLabels = {
@@ -132,7 +135,7 @@ export interface FilterBarProps extends Omit<ComponentProps<'div'>, 'children'> 
  * - A filter whose options come from a server takes `loading`, and `error` with `onRetry`.
  * - In the Sheet, a FilterSelect with 8 options or more is a Combobox with a ✕ that takes it back to `allLabel`, named "Clear" and the filter's label.
  * - In forced colors (Windows contrast themes) that ✕ takes the text colour.
- * - Words come in `labels` (filters, clearAll, close, showResults); each filter takes its own `labels` (remove, search, loading, error, retry, noResults, selected, selectedOption, selectedGroup, clear, chooseEndDate).
+ * - Words come in `labels` (filters, clearAll, close, showResults); each filter takes its own `labels` (remove, search, loading, error, retry, noResults, selected, selectedOption, selectedGroup, clear, chooseEndDate, placeholder). FilterDateRange takes two locales: `locale` for the range in words, `calendarProps.locale` for the calendar.
  * - In forced colors (Windows contrast themes) the highlighted option has a Highlight outline inside; the check stays the mark for a chosen one.
  * - In forced colors (Windows contrast themes) icons take the text colour around them.
  * - Accessibility: the search is a `searchbox` named by `searchLabel`; each filter is a button that opens a popover (a `dialog` named by the filter's label) and carries its value in its name ("Status: Shipped"), followed by a button named "Remove <label> filter" that returns focus to that trigger; opening one focuses its search, or its list of options (named by the filter) when it has none, so ↑ ↓ and Enter pick; in a filter without a search, Tab moves only between the list and Clear and never leaves the popover; Escape closes a popover; picked options are `aria-checked` and add "selected" for screen readers; loading and error rows are `role="status"`; Clear all moves focus to the search, or to the first filter or "Filters (n)" when there is none; below 480px the filters fold into a "Filters (n)" button that opens a Sheet dialog.
@@ -496,7 +499,7 @@ export function FilterMultiSelect({ label, options, value, onValueChange, loadin
         {(labelId) =>
           status ||
           (options.length >= searchFrom ? (
-            <MultiSelect aria-labelledby={labelId} options={options} value={value} onValueChange={onValueChange} searchLabel={words.search(label)} labels={{ noResults: words.noResults, selected: words.selected, selectedOption: words.selectedOption, clear: words.clear, remove: words.removeOption, more: words.more, selectedGroup: words.selectedGroup }} />
+            <MultiSelect aria-labelledby={labelId} options={options} value={value} onValueChange={onValueChange} placeholder={labels?.placeholder} searchLabel={words.search(label)} labels={{ noResults: words.noResults, selected: words.selected, selectedOption: words.selectedOption, clear: words.clear, remove: words.removeOption, more: words.more, selectedGroup: words.selectedGroup }} />
           ) : (
             <div className="grid gap-2">
               {options.map((option) => (
@@ -524,11 +527,13 @@ export interface FilterDateRangeProps {
   presets?: DateRangePreset[]
   /** BCP 47 tag for the range in words. */
   locale?: string
-  labels?: Pick<FilterLabels, 'remove' | 'chooseEndDate'>
+  /** Forwarded to the Calendar, such as `locale` (from `react-day-picker/locale`), `disabled`, `startMonth` or `endMonth`. */
+  calendarProps?: CalendarOptions
+  labels?: Pick<FilterLabels, 'remove' | 'chooseEndDate' | 'placeholder'>
 }
 
 /** A filter that keeps a date range, with presets beside the calendar. */
-export function FilterDateRange({ label, value, onValueChange, presets, locale, labels }: FilterDateRangeProps) {
+export function FilterDateRange({ label, value, onValueChange, presets, locale, calendarProps, labels }: FilterDateRangeProps) {
   const words = filterWords(labels)
   const [open, setOpen] = useState(false)
   const inSheet = useFilter(Boolean(value?.from))
@@ -536,7 +541,7 @@ export function FilterDateRange({ label, value, onValueChange, presets, locale, 
   if (inSheet) {
     return (
       <SheetGroup label={label}>
-        {(labelId) => <DateRangePicker aria-labelledby={labelId} value={value ?? null} onValueChange={onValueChange} presets={presets} locale={locale} labels={{ chooseEndDate: words.chooseEndDate }} />}
+        {(labelId) => <DateRangePicker aria-labelledby={labelId} value={value ?? null} onValueChange={onValueChange} presets={presets} locale={locale} calendarProps={calendarProps} placeholder={labels?.placeholder} labels={{ chooseEndDate: words.chooseEndDate }} />}
       </SheetGroup>
     )
   }
@@ -546,6 +551,7 @@ export function FilterDateRange({ label, value, onValueChange, presets, locale, 
       <DateRangePanel
         current={value}
         presets={presets}
+        calendarProps={calendarProps}
         onPick={(range, done) => {
           onValueChange(range)
           if (done) setOpen(false)

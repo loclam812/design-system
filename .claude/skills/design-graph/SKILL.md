@@ -7,12 +7,24 @@ description: Use when a new component, pattern, menu, header, panel, layout or s
 
 ## Overview
 
-Before code, map everything the piece can look like, so the hard cases are decided by the design authority (the
-repo owner) instead of improvised during implementation. The owner gets a filled map with recommendations to
-confirm, not open questions to answer from scratch.
+Before code, map everything the piece can look like, so the hard cases are decided by the design owner instead of
+improvised during implementation. The design owner gets a filled map with recommendations to confirm, not open
+questions to answer from scratch.
 
-Not for pieces that already exist in `packages/design-system/src/components`: show a built component's states on
-its showcase demo, and stress-test it in the Playwright sweep at 390, 768 and 1440px.
+Use it to redesign a piece that exists, not to look at one: show a built component's states on its showcase demo, look
+at a screen in the showcase preview (phone 390px, tablet 768px, desktop at full width), and pin states in the
+Playwright specs (`apps/showcase/e2e`).
+
+## Who answers
+
+| Question | Who |
+| --- | --- |
+| Design: the hard cells | the design owner |
+| Product: what real data looks like, a step count, a flow | the product owner |
+| Copy: a label, text in another language | the copy owner of that language |
+| Engineering: the API, props and build | the repo owner |
+
+In this repository the repo owner holds all four roles.
 
 ## The deliverable
 
@@ -49,34 +61,46 @@ empty.
 6. **Hard cells.** The combinations where the right design is not obvious: two dimensions that fight (a long label
    at 320px, an error on a disabled step), or a choice with real trade-offs. For each hard cell:
    - why it is hard, in one line;
-   - 2-3 options, each with a sketch and its cost;
+   - 2-3 options, each with its cost and a sketch, or a picture when they differ in colour, density, spacing or motion
+     (see "Pictures of options");
    - your recommendation and the reason.
-7. **Decisions for the owner.** A numbered list, one line per hard cell: the question and your recommended answer,
-   so the owner can reply "ok" or "2b". Then every assumption you made about real data (a step count, a label, a
-   flow the repo does not show yet), each marked "assumed", for the owner to confirm.
+7. **Decisions for design.** A numbered list, one line per hard cell: the question and your recommended answer, so
+   the design owner can reply "ok" or "2b". Then every assumption you made about real data (a step count, a label, a
+   flow the repo does not show yet), each marked "assumed" and grouped under who answers it, as in "Who answers".
 
-Then stop: reply with the file path and section 7, and wait for the owner's answer. No component file, API,
-branch or demo until the owner confirms.
+Then stop: reply to the person who asked, with the file path, the options of section 6, section 7 and the pictures, so
+they can pass each part to who answers it. Wait for the answers. No component file, API, branch or demo until the
+design owner confirms and every assumption has its answer; the throwaway page of "Pictures of options" is the one
+exception.
 
-## After the owner confirms
+## After the answers
 
-- Write the answers into section 7 as decisions, with the date.
+- Write the answers into section 7 as decisions, each with who gave it and the date.
+- The repo owner decides the API and props.
 - Each decision becomes a line in the component's JSDoc `Rules:` block.
 - Each distinct state becomes a showcase demo; each transition becomes a test.
 - Each state with its own look gets a case in `apps/showcase/e2e/appearance.spec.ts`, written after looking at a zoomed
   picture of the built state.
 - Build only from tokens and existing pieces, under the source rules in `packages/design-system/AGENTS.md`.
 
-## When text sketches are not enough
+## Pictures of options
 
-If two options differ mainly in colour, motion or density, offer the owner a visual page in one line. Build it only
-when the owner asks.
+A text sketch shows content and order. It cannot show colour, density, spacing or motion, so a hard cell whose options
+differ in one of those gets a picture per option:
+
+1. Build the options side by side on a throwaway showcase page, from the library's tokens and parts only.
+2. Take a picture of each at the widths the cell is about, in light and dark when colour decides.
+3. Save the pictures outside the repository, named after the option (`1a-390-dark.png`), and attach them to the reply.
+   Then delete the page.
+4. In section 6, say in words what each picture shows: the map is committed, the pictures are not.
 
 ## Common mistakes
 
 | Mistake | Fix |
 | --- | --- |
-| Asking the owner which states the piece needs | Map the states yourself; the owner confirms or corrects |
+| Asking which states the piece needs | Map the states yourself; the design owner confirms or corrects |
+| Comparing colours or density in a text sketch | Draw them: "Pictures of options" |
+| One list of assumptions for everyone | Group them under who answers, so each person gets only their own |
 | Listing every combination | Collapse to distinct states; name the reason each other combination is the same |
 | A hard cell with one option | Give 2-3 real options, or it is not a hard cell |
 | Proposing a props API in the map | Props follow the confirmed states; leave them for implementation |

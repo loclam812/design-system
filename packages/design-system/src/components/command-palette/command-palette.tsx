@@ -101,8 +101,6 @@ export function CommandPalette({ open, onOpenChange, onQueryChange, loading = fa
   }
 
   function onPaletteKeyDown(event: ReactKeyboardEvent<HTMLElement>) {
-    // Held down since Retry or the opener moved focus here: it would run the highlighted item.
-    if (event.key === 'Enter' && event.repeat) event.preventDefault()
     if (!shortcut || isMac() || !event.ctrlKey || event.key.toLowerCase() !== 'k') return
     event.preventDefault()
     changeOpen(false)

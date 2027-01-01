@@ -227,14 +227,10 @@ export function Combobox({
         <Command
           label={searchLabel ?? searchPlaceholder}
           search={search}
-          value={highlight}
+          value={highlight === '' ? null : highlight}
           onValueChange={(next) => {
             setHighlight(next)
             setMoved(true)
-          }}
-          onKeyDown={(event) => {
-            // A held Enter, as on Retry, must not go on to pick the row that arrives under it.
-            if (event.key === 'Enter' && event.repeat) event.preventDefault()
           }}
         >
           <Command.Input

@@ -1,4 +1,4 @@
-import { type ComponentProps, createContext, Fragment, type KeyboardEvent, type ReactNode, type RefObject, useCallback, useContext, useId, useLayoutEffect, useRef, useState } from 'react'
+import { type ComponentProps, createContext, type KeyboardEvent, type ReactNode, useCallback, useContext, useId, useLayoutEffect, useRef, useState } from 'react'
 import { useMergedRef } from './merged-ref.js'
 
 interface CommandState {
@@ -6,7 +6,7 @@ interface CommandState {
   search: string
   listId: string
   /** The value of the highlighted row. */
-  active: string
+  active: string | null | undefined
   activeId: string | undefined
   /** How well a row fits the search; `undefined` when the list does not filter. */
   rankOf: ((value: string, keywords: string[]) => number) | undefined
@@ -24,7 +24,6 @@ function useCommand() {
   return command
 }
 
-const rowSelector = '[data-command=item]:not([data-disabled=true])'
 const controlKeys: Record<string, string> = { n: 'ArrowDown', j: 'ArrowDown', p: 'ArrowUp', k: 'ArrowUp' }
 
 /** The child of `container` that holds `row`. */
@@ -40,8 +39,8 @@ export interface CommandProps extends Omit<ComponentProps<'div'>, 'onChange'> {
   search?: string
   /** Filters the rows by the search and puts the best first in each group. Leave it out when the caller does both. */
   filter?: (value: string, search: string, keywords: string[]) => number
-  /** The highlighted row. Without it the list keeps its own, which starts at the first row after each search. */
-  value?: string
+  /** The highlighted row, `null` for none. Without it the list keeps its own, which starts at the first row after each search. */
+  value?: string | null
   /** Called when a person moves the highlight, also when it stays where it is. */
   onValueChange?: (value: string) => void
 }
@@ -52,14 +51,16 @@ export interface CommandProps extends Omit<ComponentProps<'div'>, 'onChange'> {
  */
 function Root({ label, search = '', filter, value, onValueChange, onKeyDown, ref, children, ...props }: CommandProps) {
   const root = useRef<HTMLDivElement>(null)
+  // The rows that show, in the order the product gives them: each search registers them all again, from first to last.
   const ranks = useRef(new Map<string, number | undefined>())
   const listId = useId()
-  const [own, setOwn] = useState('')
+  const [own, setOwn] = useState<string>()
   const [activeId, setActiveId] = useState<string>()
   const [rows, setRows] = useState({ count: 0 })
   const searched = useRef(search)
-  const shown = useRef(false)
-  const active = value ?? own
+  const sorted = useRef(false)
+  const unrevealed = useRef(true)
+  const active = value === undefined ? own : value
 
   const register = useCallback((id: string, rank: number | undefined) => {
     ranks.current.set(id, rank)
@@ -70,38 +71,55 @@ function Root({ label, search = '', filter, value, onValueChange, onKeyDown, ref
     }
   }, [])
 
-  const enabledRows = () => [...(root.current?.querySelectorAll<HTMLElement>(rowSelector) ?? [])]
+  // React hides the rows of a part that waits for data and leaves them in the page; those are not registered.
+  const shownRows = () => [...(root.current?.querySelectorAll<HTMLElement>('[data-command=item]') ?? [])].filter((row) => ranks.current.has(row.id))
+  const enabledRows = () => shownRows().filter((row) => row.dataset.disabled !== 'true')
 
   useLayoutEffect(() => {
-    if (filter && search) sortByRank()
+    const sorting = Boolean(filter && search)
+    if (sorting || sorted.current) arrange()
+    sorted.current = sorting
     const enabled = enabledRows()
-    let row = enabled.find((item) => active !== '' && item.dataset.value === active)
+    let row = enabled.find((item) => item.dataset.value === active)
     if (value === undefined && (!row || searched.current !== search)) {
       row = enabled[0]
-      setOwn(row?.dataset.value ?? '')
-      if (row && searched.current !== search) reveal(row)
+      setOwn(row?.dataset.value)
+      unrevealed.current = true
     }
     searched.current = search
     setActiveId(row?.id)
-    if (row && !shown.current) {
-      shown.current = true
+    // A group that had no match is still hidden here, and shows in the next pass.
+    if (row && unrevealed.current && !row.closest('[hidden]')) {
+      unrevealed.current = false
       reveal(row)
     }
   })
 
-  // React adds and removes rows by their neighbours, so the nodes may move inside their parent.
-  function sortByRank() {
-    const ranked = [...(root.current?.querySelectorAll<HTMLElement>('[data-command=item]') ?? [])]
-    const parents = new Map<Element, { child: Element; rank: number }[]>()
-    for (const row of ranked) {
-      const rank = ranks.current.get(row.id)
+  /** Puts the rows of each parent in the order of their rank, then in the given one; what is not a row keeps its place. */
+  function arrange() {
+    const given = new Map([...ranks.current.keys()].map((id, at) => [id, at]))
+    const parents = new Map<Element, Map<Element, { rank: number; at: number }>>()
+    for (const row of shownRows()) {
       const parent = row.closest('[role=group], [role=listbox]')
-      if (rank === undefined || !parent) continue
-      parents.set(parent, [...(parents.get(parent) ?? []), { child: childWith(parent, row), rank }])
+      const rank = ranks.current.get(row.id)
+      if (!parent || (filter && search && rank === undefined)) continue
+      const children = parents.get(parent) ?? new Map<Element, { rank: number; at: number }>()
+      const child = childWith(parent, row)
+      const before = children.get(child)
+      children.set(child, { rank: Math.max(rank ?? 0, before?.rank ?? 0), at: before?.at ?? given.get(row.id)! })
+      parents.set(parent, children)
     }
-    for (const [parent, children] of parents) {
-      const sorted = [...children].sort((a, b) => b.rank - a.rank)
-      if (sorted.some(({ child }, at) => child !== children[at]!.child)) parent.append(...sorted.map(({ child }) => child))
+    // React adds and removes nodes by their neighbours, so the nodes may change places inside their parent.
+    for (const children of parents.values()) {
+      const places = [...children.keys()]
+      const order = [...children].sort(([, a], [, b]) => b.rank - a.rank || a.at - b.at).map(([child]) => child)
+      if (order.every((child, at) => child === places[at])) continue
+      const marks = places.map((child) => {
+        const mark = document.createComment('')
+        child.before(mark)
+        return mark
+      })
+      marks.forEach((mark, at) => mark.replaceWith(order[at]!))
     }
   }
 
@@ -126,7 +144,8 @@ function Root({ label, search = '', filter, value, onValueChange, onKeyDown, ref
     const key = (event.ctrlKey && controlKeys[event.key]) || event.key
     if (key === 'Enter') {
       event.preventDefault()
-      enabled[at]?.click()
+      // Held down since the press that opened the list, or that put the focus back here.
+      if (!event.repeat) enabled[at]?.click()
       return
     }
     let next: number
@@ -183,13 +202,8 @@ function Input({ onValueChange, ...props }: CommandInputProps) {
 }
 
 function List({ label, children, ...props }: ComponentProps<'div'> & { label: string }) {
-  const { listId, activeId, rankOf } = useCommand()
-  return (
-    <div tabIndex={-1} {...props} data-command="list" id={listId} role="listbox" aria-label={label} aria-activedescendant={activeId}>
-      {/* A new list when the search starts or ends: sorting moved the old one's rows. */}
-      <Fragment key={rankOf ? 'ranked' : 'given'}>{children}</Fragment>
-    </div>
-  )
+  const { listId, activeId } = useCommand()
+  return <div tabIndex={-1} {...props} data-command="list" id={listId} role="listbox" aria-label={label} aria-activedescendant={activeId}>{children}</div>
 }
 
 export interface CommandGroupOwnProps extends ComponentProps<'div'> {
@@ -205,8 +219,8 @@ function Group({ heading, headingClassName, keep, children, ...props }: CommandG
   const [count, setCount] = useState(0)
   const change = useCallback((by: number) => setCount((before) => before + by), [])
   return (
-    <div {...props} data-command="group" role="presentation" hidden={Boolean(rankOf) && !keep && count === 0}>
-      {heading && <div aria-hidden id={headingId} data-command="heading" className={headingClassName}>{heading}</div>}
+    <div data-slot="command-group" {...props} data-command="group" role="presentation" hidden={Boolean(rankOf) && !keep && count === 0}>
+      {heading && <div aria-hidden id={headingId} data-slot="command-heading" className={headingClassName}>{heading}</div>}
       <div role="group" aria-labelledby={heading ? headingId : undefined}>
         <GroupContext value={change}>{children}</GroupContext>
       </div>
@@ -229,8 +243,8 @@ export interface CommandRowProps extends Omit<ComponentProps<'div'>, 'onSelect'>
 
 const noKeywords: string[] = []
 
-function Item({ value, keywords = noKeywords, disabled = false, unavailable = false, keep, onSelect, ...props }: CommandRowProps) {
-  const { active, rankOf, highlight, register } = useCommand()
+function Item({ value, keywords = noKeywords, disabled = false, unavailable = false, keep, onSelect, onMouseDown, ...props }: CommandRowProps) {
+  const { active, search, rankOf, highlight, register } = useCommand()
   const count = useContext(GroupContext)
   const id = useId()
   const rank = keep ? undefined : rankOf?.(value, keywords)
@@ -243,9 +257,9 @@ function Item({ value, keywords = noKeywords, disabled = false, unavailable = fa
       leave()
       count?.(-1)
     }
-  }, [shown, rank, id, register, count])
+  }, [shown, rank, id, value, search, register, count])
   if (!shown) return null
-  const highlighted = value !== '' && active === value
+  const highlighted = active === value
   return (
     <div
       {...props}
@@ -257,10 +271,20 @@ function Item({ value, keywords = noKeywords, disabled = false, unavailable = fa
       data-disabled={disabled}
       aria-selected={highlighted}
       aria-disabled={disabled || unavailable}
-      // A press must not take the focus from the search.
-      onMouseDown={(event) => event.preventDefault()}
+      onMouseDown={(event) => {
+        onMouseDown?.(event)
+        // A press does not take the focus from the search, and brings it back from a button of the list.
+        event.preventDefault()
+        const list = event.currentTarget.closest('[data-command=root]')
+        const target = list && commandTarget(list)
+        if (list?.contains(document.activeElement) && document.activeElement !== target) target?.focus()
+      }}
       onPointerMove={disabled ? undefined : () => highlight(value)}
-      onClick={disabled || unavailable ? undefined : () => onSelect?.()}
+      onClick={disabled ? undefined : () => {
+        // A tap has no pointer that moved here first.
+        highlight(value)
+        if (!unavailable) onSelect?.()
+      }}
     />
   )
 }

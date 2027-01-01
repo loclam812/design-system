@@ -25,7 +25,7 @@ plugin.configs.recommended = {
     'baseplate-ui/no-arbitrary-value': 'error',
     'baseplate-ui/no-raw-color': 'error',
     'baseplate-ui/no-direct-primitive': 'error',
-    'baseplate-ui/no-restyle': 'warn',
+    'baseplate-ui/no-restyle': 'error',
   },
 }
 

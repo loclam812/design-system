@@ -11,7 +11,8 @@ An LLM writes a screen in seconds. Keeping the hundredth screen in line with the
 is built for that:
 
 - **Rules that agents read.** Every component states when and how to use it. The build turns those rules into
-  [`AGENTS.md`](packages/design-system/AGENTS.md), which ships in the package for Claude Code, Codex and Cursor.
+  [a short guide](packages/design-system/AGENTS.md) and one file per component, which ship in the package for Claude
+  Code, Codex and Cursor.
 - **A lint that enforces them.** The ESLint and oxlint plugin catches raw elements, arbitrary values, palette colours
   and restyled components, and names the fix, so an agent can correct itself.
 - **Accessibility checked in a real browser.** CI runs axe on every showcase page, in three themes, light and dark.

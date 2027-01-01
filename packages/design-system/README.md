@@ -96,14 +96,19 @@ if (typeof Element !== 'undefined') {
    container the layouts respond to, so a page adapts to the space it gets, not to the window.
 2. **Pick a layout** by what the person on the page wants to do:
 
+   <!-- layouts:start -->
    | Intent | Use when | Layout |
    | --- | --- | --- |
-   | List | scan, search and act on many records of one kind | `/layouts/list` in the showcase |
-   | Detail | read and act on one record | `/layouts/detail` in the showcase |
-   | Form | create or edit one record and save it in one step | `/layouts/form` in the showcase |
-   | Settings | change preferences that apply at once | `/layouts/settings` in the showcase |
-   | State | not found, forbidden, an error, or nothing yet | `/layouts/state` in the showcase |
-   | Auth | sign in, register or verify before the app | `/layouts/auth` in the showcase |
+   | Dashboard | people start their day: key figures, what needs attention, and a way into each list. | [/layouts/dashboard](https://baseplate-ui.vercel.app/layouts/dashboard) |
+   | List page | people scan, search and act on many records of one kind. | [/layouts/list](https://baseplate-ui.vercel.app/layouts/list) |
+   | Detail page | people read and act on one record, such as a customer or an order. | [/layouts/detail](https://baseplate-ui.vercel.app/layouts/detail) |
+   | Split view | people work through many records one after another and act on each, such as a review queue or an inbox. | [/layouts/split](https://baseplate-ui.vercel.app/layouts/split) |
+   | Form page | people create or edit one record and save it in one step. | [/layouts/form](https://baseplate-ui.vercel.app/layouts/form) |
+   | Multi-step flow | people create one record in ordered steps: a later step depends on an earlier answer, a server check sits between steps, or the form passes about 12 fields. | [/layouts/flow](https://baseplate-ui.vercel.app/layouts/flow) |
+   | Settings page | people tune preferences that take effect as soon as they change. | [/layouts/settings](https://baseplate-ui.vercel.app/layouts/settings) |
+   | State page | a page cannot show its content: not found, forbidden, an error, or nothing yet. | [/layouts/state](https://baseplate-ui.vercel.app/layouts/state) |
+   | Auth page | people sign in, register or verify before they reach the app. | [/layouts/auth](https://baseplate-ui.vercel.app/layouts/auth) |
+   <!-- layouts:end -->
 
    Each layout page shows the rules, a phone/tablet/desktop preview and the source. The same source ships in
    `node_modules/baseplate-ui/agents/<intent>-page.md`.
@@ -120,10 +125,14 @@ if (typeof Element !== 'undefined') {
 [loclam812/design-system](https://github.com/loclam812/design-system/issues) with the screen and what you need,
 so it is built once for every product.
 
+If the product cannot wait, build a stand-in in `src/stand-ins/`. Use only the library's tokens and parts, name the issue
+at the top of the file, and delete it when the library ships the real one.
+
 ## 4. Use it with AI agents
 
-The package ships `AGENTS.md` (golden rules, tokens, the layout picker and every component's rules) and
-`agents/*.md` (one layout with its source each, read on demand). Point your tool at it once per project:
+The package ships `AGENTS.md`, a short guide: the golden rules, the tokens, the layout picker and a list of the
+components. It names the files an agent reads only when it needs them: `agents/*.md`, one layout with its source each, and
+`agents/components/*.md`, the rules of one component each. Point your tool at the guide once per project:
 
 - Claude Code, in `CLAUDE.md`:
   ```
@@ -169,7 +178,7 @@ primitives the library wraps, and `className` or `style` that restyles a library
       "baseplate-ui/no-arbitrary-value": "error",
       "baseplate-ui/no-raw-color": "error",
       "baseplate-ui/no-direct-primitive": "error",
-      "baseplate-ui/no-restyle": "warn"
+      "baseplate-ui/no-restyle": "error"
     }
   }
   ```
@@ -200,7 +209,7 @@ object, and `no-raw-color` reads colours in `style` (through `?:`, `&&`, `||` an
 at run time passes, and so do a whole-value `var(--...)` size and a style object held or spread from a variable.
 
 `no-restyle` reports any `style` prop on a library component (`allow: ['style']` turns that part off) and allows layout utilities (margin, size, position, grid and flex placement, text alignment, overflow, truncation and white space, aspect ratio, visibility and screen-reader-only text). Allow more
-per project with `'baseplate-ui/no-restyle': ['warn', { allow: ['text-fg-muted', 'pt-'] }]`; an entry ending in
+per project with `'baseplate-ui/no-restyle': ['error', { allow: ['text-fg-muted', 'pt-'] }]`; an entry ending in
 `-` matches by prefix. Brand differences belong in the theme inputs (section 2), not in `className`.
 
 ## Troubleshooting

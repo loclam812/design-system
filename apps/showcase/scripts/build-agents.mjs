@@ -4,43 +4,24 @@ import { fileURLToPath } from 'node:url'
 import { loadRouteData } from './prerender-heads.mjs'
 
 const PKG = 'node_modules/baseplate-ui'
+const SHOWCASE = 'https://baseplate-ui.vercel.app'
 
 const GOLDEN_RULES = [
-  'Compose, never re-create: if a component below exists, use it.',
+  'Compose, never re-create: if a component below exists, read its file and use it.',
   'No raw `button`, `input`, `select`, `textarea`, `table`, `dialog`, `details`, `progress` or `hr`, and no clickable `div` or `span`; use the library components.',
   'Colours, spacing, radius and type come from the theme tokens below, never arbitrary values or hex.',
   'One primary action per view.',
   'State is never carried by a fill or a shadow alone (forced colors removes both): a custom part gets a real border and `focusRing`, not a system colour.',
   'Signed-in pages render inside `AppShell`, whose main area is the `@container` the layouts respond to. The Auth layout sits outside it.',
   'Each page starts from a layout below.',
-  'When no component fits, ask before building one.',
+  "When no component fits, ask before building one, and open an issue for it. If the product cannot wait, build a stand-in in `src/stand-ins/`: use only the library's tokens and parts, name the issue at the top of the file, and delete it when the library ships the real one.",
   'For right-to-left, set `dir` on `<html>` (a `lang` alone is not enough, and a nested `dir="ltr"` island still flips the `rtl:` icons) and wrap the app in `DirectionProvider` with the same value, so keys and chevrons mirror.',
 ]
 
 const CHECK_YOUR_WORK = [
   '## Check your work',
-  "Run the project's lint before finishing; fix every `baseplate-ui/*` error; treat `no-restyle` warnings as a sign a token or variant is missing.",
-  'Turn the lint on once per project. ESLint (`eslint.config.js`); for `.ts` and `.tsx` files, list `typescript-eslint`\'s config before it so ESLint has a TypeScript parser:',
-  ['```js', "import baseplate from 'baseplate-ui/eslint'", '', 'export default [baseplate.configs.recommended]', '```'].join('\n'),
-  'oxlint (`.oxlintrc.json`), which also covers TypeScript 7 projects:',
-  [
-    '```json',
-    '{',
-    '  "jsPlugins": ["baseplate-ui/eslint"],',
-    '  "rules": {',
-    '    "baseplate-ui/no-raw-element": "error",',
-    '    "baseplate-ui/no-arbitrary-value": "error",',
-    '    "baseplate-ui/no-raw-color": "error",',
-    '    "baseplate-ui/no-direct-primitive": "error",',
-    '    "baseplate-ui/no-restyle": "warn"',
-    '  }',
-    '}',
-    '```',
-  ].join('\n'),
-  'The class rules also read `cn`, `clsx`, `cva`, `twMerge` and `twJoin` calls and same-file `const` strings and maps used in `className` (`no-restyle`: only where they reach a component). Imports, parameters and `let` or `var` variables are not followed; moving classes there hides them without fixing them.',
-  'Default Tailwind type, radius and shadow steps that are not theme tokens (`text-2xl`, `rounded-xl`, `shadow-2xl`) are reported like arbitrary values.',
-  'In a `style` prop, literal font sizes, padding, margin, gap, radius and raw colours are reported too, and a library component takes no `style` at all (`no-restyle`). On other elements, values computed at run time pass.',
-  "A project allows extra classes on components with `'baseplate-ui/no-restyle': ['warn', { allow: ['text-fg-muted'] }]` (an entry ending in `-` matches by prefix). Brand differences belong in the theme inputs, not in `className`.",
+  "Run the project's lint before finishing and fix every `baseplate-ui/*` error. A `no-restyle` error is a sign that a token or variant is missing: use one that exists, or ask. Moving classes into an import, a parameter or a `let` hides them from the lint without fixing them.",
+  `If the lint is not on yet, section 5 of \`${PKG}/README.md\` has the ESLint and oxlint config and what each rule reports.`,
 ].join('\n\n')
 
 const bullets = (items) => items.map((item) => `- ${item}`).join('\n')
@@ -89,21 +70,19 @@ function ruleLines(c, rules) {
     .filter((line) => !seen.has(line) && seen.add(line))
 }
 
+const useWhen = (layout) => layout.summary.replace(/^Use when /, '')
+
 export function renderAgents({ layouts, catalog, rules, tokens, dts = {} }) {
   const index = [
     '# baseplate-ui — rules for agents',
-    `Build screens by composing these components and layouts. Never re-create them.`,
+    'Build screens by composing these components and layouts. Never re-create them. This is the short guide: each layout and each component has a file of its own, to read when you need it.',
   ].join('\n\n')
   const picker = `## Pick a layout\n\nBefore building a page, read its layout file (summary, rules and source to copy).\n\n| Intent | Use when | Layout file |\n| --- | --- | --- |\n${layouts
-    .map((l) => `| ${l.title} | ${l.summary} | \`${PKG}/agents/${l.slug}-page.md\` |`)
+    .map((l) => `| ${l.title} | ${useWhen(l)} | \`${PKG}/agents/${l.slug}-page.md\` |`)
     .join('\n')}`
-  const components = `## Components\n\nProps, sub-components and full rules are in the JSDoc of the \`.d.ts\` file named under each component, relative to \`${PKG}/\`; the export list is \`dist/index.d.ts\`.\n\n${catalog
-    .map((c) => {
-      const dts_ = dts[c.exports?.[0] ?? (c.ruleKeys ?? [c.name])[0]]
-      const found = ruleLines(c, rules)
-      return [`### ${c.name}`, c.summary, dts_ ? `\`${dts_}\`` : null, found.length ? bullets(found) : null].filter(Boolean).join('\n\n')
-    })
-    .join('\n\n')}`
+  const components = `## Components\n\nBefore using a component, read \`${PKG}/agents/components/<file>.md\`: its rules, its exports and where its props are. A part such as \`TableEmpty\` is in the file of its component; search that folder for its name.\n\n${catalog
+    .map((c) => `- \`${c.slug}\`: ${c.name}. ${c.summary}`)
+    .join('\n')}`
 
   const files = {
     'AGENTS.md': `${[index, `## Golden rules\n\n${bullets(GOLDEN_RULES)}`, renderTokens(tokens), CHECK_YOUR_WORK, picker, components].join('\n\n')}\n`,
@@ -112,7 +91,34 @@ export function renderAgents({ layouts, catalog, rules, tokens, dts = {} }) {
     const code = l.files.map((f) => `\`${f.name}\`:\n\n\`\`\`tsx\n${f.source.replace(/\n$/, '')}\n\`\`\``).join('\n\n')
     files[`agents/${l.slug}-page.md`] = `# ${l.title}\n\n${l.summary}\n\n${bullets(l.rules)}\n\n${code}\n`
   }
+  for (const c of catalog) {
+    const types = dts[c.exports?.[0] ?? (c.ruleKeys ?? [c.name])[0]]
+    const found = ruleLines(c, rules)
+    files[`agents/components/${c.slug}.md`] = `${[
+      `# ${c.name}`,
+      c.summary,
+      types && `Props: the JSDoc in \`${PKG}/${types}\`.`,
+      c.exports?.length && `Exports: ${c.exports.map((name) => `\`${name}\``).join(', ')}.`,
+      found.length && bullets(found),
+    ]
+      .filter(Boolean)
+      .join('\n\n')}\n`
+  }
   return files
+}
+
+export function renderReadme(readme, layouts) {
+  const block = /^( *)<!-- layouts:start -->\n[^]*?<!-- layouts:end -->$/m
+  const indent = readme.match(block)?.[1]
+  if (indent === undefined) throw new Error('build-agents: the README has no <!-- layouts:start --> and <!-- layouts:end --> markers')
+  const lines = [
+    '<!-- layouts:start -->',
+    '| Intent | Use when | Layout |',
+    '| --- | --- | --- |',
+    ...layouts.map((l) => `| ${l.title} | ${useWhen(l)} | [/layouts/${l.slug}](${SHOWCASE}/layouts/${l.slug}) |`),
+    '<!-- layouts:end -->',
+  ]
+  return readme.replace(block, () => lines.map((line) => indent + line).join('\n'))
 }
 
 export function loadAgentInputs(root) {
@@ -132,8 +138,10 @@ async function main() {
   const { pkg, ...inputs } = loadAgentInputs(root)
   const files = renderAgents({ layouts, catalog, ...inputs })
   rmSync(path.join(pkg, 'agents'), { recursive: true, force: true })
-  mkdirSync(path.join(pkg, 'agents'), { recursive: true })
+  mkdirSync(path.join(pkg, 'agents/components'), { recursive: true })
   for (const [name, content] of Object.entries(files)) writeFileSync(path.join(pkg, name), content)
+  const readme = path.join(pkg, 'README.md')
+  writeFileSync(readme, renderReadme(readFileSync(readme, 'utf8'), layouts))
   console.log(`AGENTS.md: ${layouts.length} layouts, ${catalog.length} components`)
 }
 

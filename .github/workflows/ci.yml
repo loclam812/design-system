@@ -35,9 +35,9 @@ jobs:
           pnpm --filter showcase test:e2e
       - name: Generated showcase data is up to date
         run: |
-          if [ -n "$(git status --porcelain -- apps/showcase/src/generated packages/design-system/AGENTS.md packages/design-system/agents)" ]; then
-            git status --porcelain -- apps/showcase/src/generated packages/design-system/AGENTS.md packages/design-system/agents
-            git diff -- apps/showcase/src/generated packages/design-system/AGENTS.md packages/design-system/agents
-            echo "::error::apps/showcase/src/generated or packages/design-system/AGENTS.md or packages/design-system/agents is stale. Run 'pnpm --filter showcase build' and commit the regenerated files."
+          if [ -n "$(git status --porcelain -- apps/showcase/src/generated packages/design-system/AGENTS.md packages/design-system/agents packages/design-system/README.md)" ]; then
+            git status --porcelain -- apps/showcase/src/generated packages/design-system/AGENTS.md packages/design-system/agents packages/design-system/README.md
+            git diff -- apps/showcase/src/generated packages/design-system/AGENTS.md packages/design-system/agents packages/design-system/README.md
+            echo "::error::A generated file is stale (apps/showcase/src/generated, or AGENTS.md, agents or README.md in packages/design-system). Run 'pnpm --filter showcase build' and commit the regenerated files."
             exit 1
           fi

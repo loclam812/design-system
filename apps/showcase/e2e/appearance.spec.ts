@@ -1753,8 +1753,12 @@ test('a focused player button is scrolled clear of the place', async ({ page }) 
   const { root, stage } = await viewer(page, 3, 320, 256)
   const button = stage.locator('[data-slot=video-player-bar]').getByRole('button', { name: /sound/ })
   await button.focus()
-  const [focused, pill] = [await rectOf(button), await rectOf(root.locator('[data-slot=lightbox-place]'))]
-  expect(focused.y + focused.height).toBeLessThanOrEqual(pill.y + 1)
+  // WebKit can scroll to a focused part a moment after it takes the focus.
+  await expect.poll(async () => {
+    const [focused, pill] = [await rectOf(button), await rectOf(root.locator('[data-slot=lightbox-place]'))]
+    return focused.y + focused.height - pill.y
+  }).toBeLessThanOrEqual(1)
+  await expect(button).toBeFocused()
 })
 
 test('a picture smaller than the stage keeps its own size', async ({ page }) => {

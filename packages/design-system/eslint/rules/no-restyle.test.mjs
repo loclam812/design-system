@@ -49,6 +49,6 @@ ruleTester.run('no-restyle', rule, {
   ],
 })
 
-it('is on as a warning in the recommended config', () => {
-  expect(plugin.configs.recommended.rules['baseplate-ui/no-restyle']).toBe('warn')
+it('is on as an error in the recommended config', () => {
+  expect(plugin.configs.recommended.rules['baseplate-ui/no-restyle']).toBe('error')
 })

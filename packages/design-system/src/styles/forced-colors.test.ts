@@ -23,7 +23,7 @@ describe('forced-colors block', () => {
     expect(slots.filter((slot) => !source.includes(`data-slot="${slot}"`))).toEqual([])
   })
 
-  // data-state, data-disabled and data-highlighted come from Radix, data-selected also from cmdk, data-today and data-selected from react-day-picker; every other attribute is written by a component.
+  // data-state, data-disabled and data-highlighted come from Radix, data-selected also from lib/command.tsx, data-today and data-selected from react-day-picker; every other attribute is written by a component.
   it('names only attributes a component writes', () => {
     const attributes = named(/\[(data-[\w-]+)/g).filter((name) => !['data-slot', 'data-state', 'data-today', 'data-selected', 'data-disabled', 'data-highlighted'].includes(name))
     expect(attributes.filter((name) => !source.includes(`${name}=`))).toEqual([])

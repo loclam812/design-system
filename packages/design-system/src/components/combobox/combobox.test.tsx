@@ -299,7 +299,7 @@ describe('Combobox option description and disabled', () => {
 
   it('highlights a disabled option that is the only match, so Enter does not take the typed text', async () => {
     const { user, search, onValueChange } = await openRooms({ creatable: true })
-    // Arrowed first: the row cmdk picks for the new search must still be corrected.
+    // Arrowed first: a new search still starts at the best row.
     await user.keyboard('{ArrowDown}')
     await user.type(search, 'oom 3')
     await waitFor(() => expect(announcedBy(search)).toHaveTextContent('Booked until 14:00'))
@@ -333,7 +333,7 @@ describe('Combobox option description and disabled', () => {
     expect(screen.getByRole('option', { name: 'Room 4 Second floor' })).toBeInTheDocument()
   })
 
-  it('leaves Alt+arrow and keys of an input method to cmdk', async () => {
+  it('jumps between groups with Alt+arrow and leaves the keys of an input method alone', async () => {
     const grouped = [
       { value: 'a1', label: 'A1', group: 'A' },
       { value: 'a2', label: 'A2', group: 'A', disabled: true },

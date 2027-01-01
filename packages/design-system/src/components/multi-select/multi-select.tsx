@@ -1,12 +1,12 @@
-import { Command, defaultFilter } from 'cmdk'
 import { Check, ChevronDown, Plus, X } from 'lucide-react'
 import { type ComponentProps, type KeyboardEvent, useLayoutEffect, useRef, useState } from 'react'
 import { cn } from '../../lib/cn.js'
+import { Command } from '../../lib/command.js'
 import { blockWhile } from '../../lib/block-while.js'
 import { focusRing } from '../../lib/focus.js'
-import { syncActiveOption } from '../../lib/sync-active-option.js'
+import { matching } from '../../lib/match.js'
 import { mergeLabels } from '../../lib/merge-labels.js'
-import { exposeDisabled, optionRowClasses, OptionText, reachDisabledOptions } from '../../lib/option-row.js'
+import { groupHeadingClasses, optionRowClasses, OptionText } from '../../lib/option-row.js'
 import { SearchStatus, type ServerSearchLabels, type ServerSearchOptions, serverSearchLabels, useServerSearch } from '../../lib/server-search.js'
 import { touchTextClasses } from '../input/control-classes.js'
 import { Spinner } from '../spinner/spinner.js'
@@ -79,23 +79,8 @@ const defaultLabels = {
   resultsGroup: 'Results',
 }
 
-// Filtered here rather than by cmdk, whose sort would move other groups above "Selected".
-const matching = <T extends { label: string }>(options: T[], search: string) =>
-  search
-    ? options
-        .map((option) => ({ option, rank: defaultFilter(option.label, search) }))
-        .filter(({ rank }) => rank > 0)
-        .sort((a, b) => b.rank - a.rank)
-        .map(({ option }) => option)
-    : options
-
 const rowClasses = (option: { description?: string; disabled?: boolean; label: string }) =>
   cn(listRowClasses, 'data-[selected=true]:bg-surface-2 data-[disabled=true]:cursor-not-allowed data-[disabled=true]:opacity-50', optionRowClasses(option))
-
-const groupClasses =
-  '[&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:pb-0.5 [&_[cmdk-group-heading]]:pt-1.5 [&_[cmdk-group-heading]]:text-micro [&_[cmdk-group-heading]]:uppercase [&_[cmdk-group-heading]]:tracking-[.06em] [&_[cmdk-group-heading]]:text-fg-muted'
-
-const navigationKeys = ['ArrowUp', 'ArrowDown', 'Home', 'End']
 
 /**
  * Picks several values from a list, with search; the picks show as chips in the field.
@@ -168,8 +153,8 @@ export function MultiSelect({
   const unlisted = picked
     .filter((item) => server.blocked || !listed.some((option) => option.value === item))
     .map((item) => ({ value: item, label: labelOf(item) }))
-  const selectedRows = server.remote ? unlisted : matching(unlisted, search)
-  const matches = server.remote ? listed : matching(options, search)
+  const selectedRows = server.remote ? unlisted : matching(unlisted, search, ({ label }) => [label])
+  const matches = server.remote ? listed : matching(options, search, ({ label }) => [label])
   const groups = [...new Set(matches.map((option) => option.group))]
   const rows = groups.flatMap((group) => matches.filter((option) => option.group === group))
   const typed = search.trim()
@@ -184,14 +169,12 @@ export function MultiSelect({
   const createRow = `create:${typed}`
   const blockedByMax = (option: MultiSelectOption) => full && !option.disabled && !picked.includes(option.value)
 
-  // cmdk picks its own row after a search change and passes over disabled ones, so the list says which row it is.
   // Never a "Selected" row: Enter would remove a pick that nobody pointed at.
   const resultRows = server.stale || server.blocked ? [] : rows.filter((option) => !blockedByMax(option))
   const addRow = canAdd && !full ? createRow : undefined
   const fallback = server.stale || server.blocked ? '' : (addRow ?? (resultRows.find((option) => !option.disabled) ?? resultRows[0])?.value ?? '')
-  // cmdk trims the values it hands back.
   const reachable = [...(addRow ? [addRow] : []), ...selectedRows.map((row) => row.value), ...resultRows.map((row) => row.value)].some(
-    (value) => value.trim() === highlight.trim(),
+    (value) => value === highlight,
   )
   useLayoutEffect(() => {
     if (open && !(moved && reachable) && highlight !== fallback) setHighlight(fallback)
@@ -241,7 +224,7 @@ export function MultiSelect({
         {isPicked && <span className="sr-only">{words.selectedOption}</span>}
       </>
     )
-    // Not a cmdk item, so that nothing can highlight or pick a stale row.
+    // Not a Command.Item, so that nothing can highlight or pick a stale row.
     return stale ? (
       <div
         key={option.value}
@@ -258,18 +241,14 @@ export function MultiSelect({
       </div>
     ) : (
       <Command.Item
-        ref={exposeDisabled(off || maxed)}
         data-slot="multi-select-option"
         key={option.value}
         value={option.value}
         disabled={maxed}
+        unavailable={off}
         data-picked={isPicked || undefined}
         aria-checked={isPicked}
-        onSelect={() => {
-          if (!off) toggle(option.value)
-        }}
-        // A press on a row that does nothing must not take focus from the search.
-        onMouseDown={off ? (event) => event.preventDefault() : undefined}
+        onSelect={() => toggle(option.value)}
         className={rowClasses({ ...option, disabled: off })}
       >
         {content}
@@ -334,21 +313,20 @@ export function MultiSelect({
       </PopoverTrigger>
       <PopoverContent aria-label={searchLabel} className="w-(--radix-popover-trigger-width) min-w-56 p-1">
         <Command
-          ref={syncActiveOption}
           label={searchLabel}
-          shouldFilter={false}
+          search={search}
           value={highlight}
-          onValueChange={setHighlight}
+          onValueChange={(next) => {
+            setHighlight(next)
+            setMoved(true)
+          }}
           onKeyDown={(event) => {
             // A held Enter, as on Retry, must not go on to pick the row that arrives under it.
             if (event.key === 'Enter' && event.repeat) event.preventDefault()
-            if (navigationKeys.includes(event.key) || event.ctrlKey) setMoved(true)
-            reachDisabledOptions(event, setHighlight)
           }}
         >
           <Command.Input
             ref={searchRef}
-            value={search}
             onValueChange={(next) => {
               server.type(next)
               setMoved(false)
@@ -357,7 +335,7 @@ export function MultiSelect({
             placeholder={searchLabel}
             className={cn('mb-1 h-control-sm w-full rounded-sm border border-border-strong bg-surface px-2 text-body placeholder:text-fg-muted', touchTextClasses, focusRing)}
           />
-          <Command.List ref={listRef} label={searchLabel} className="max-h-60 overflow-y-auto" onPointerMove={() => setMoved(true)}>
+          <Command.List ref={listRef} label={searchLabel} className="max-h-60 overflow-y-auto">
             {canAdd && (
               <Command.Item data-slot="multi-select-option" value={createRow} onSelect={() => toggle(typed)} disabled={full} className={rowClasses({ label: typed })}>
                 <Plus className="size-4 text-fg-muted" aria-hidden />
@@ -365,7 +343,7 @@ export function MultiSelect({
               </Command.Item>
             )}
             {selectedRows.length > 0 && (
-              <Command.Group heading={words.selectedGroup} className={cn(groupClasses, !server.blocked && rows.length > 0 && 'border-b border-border')}>
+              <Command.Group heading={words.selectedGroup} headingClassName={groupHeadingClasses} className={cn(!server.blocked && rows.length > 0 && 'border-b border-border')}>
                 {selectedRows.map((option) => row(option, false))}
               </Command.Group>
             )}
@@ -373,7 +351,7 @@ export function MultiSelect({
               <Command.Group
                 key={group ?? ''}
                 heading={group ?? (server.remote && selectedRows.length > 0 ? words.resultsGroup : undefined)}
-                className={groupClasses}
+                headingClassName={groupHeadingClasses}
               >
                 {rows.filter((option) => option.group === group).map((option) => row(option, server.stale))}
               </Command.Group>

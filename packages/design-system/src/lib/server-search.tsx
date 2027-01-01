@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Button } from '../components/button/button.js'
 import { Spinner } from '../components/spinner/spinner.js'
 import { cn } from './cn.js'
+import { focusSearch } from './command.js'
 
 const wait = 300
 
@@ -118,7 +119,7 @@ interface SearchStatusProps {
   onRetry?: () => void
 }
 
-/** The words above a cmdk list, in one `role="status"` that stays mounted so that they are announced. */
+/** The words above a list, in one `role="status"` that stays mounted so that they are announced. */
 export function SearchStatus({ server, words, emptyText, count, onRetry }: SearchStatusProps) {
   const { remote, query, answered, stale, failed, searching, blocked } = server
   const muted = cn('px-2 py-3 text-center text-small text-fg-muted', stale && 'forced-colors:text-[GrayText]')
@@ -132,13 +133,13 @@ export function SearchStatus({ server, words, emptyText, count, onRetry }: Searc
           <Button
             variant="outline"
             size="sm"
-            // cmdk takes Enter for the highlighted row and cancels the button's click.
+            // Enter there is for the button, not for the highlighted row.
             onKeyDown={(event) => {
               if (event.key === 'Enter') event.stopPropagation()
             }}
             onClick={(event) => {
               // Retry unmounts; the search takes focus so typing goes on.
-              event.currentTarget.closest('[cmdk-root]')?.querySelector<HTMLElement>('[cmdk-input]')?.focus()
+              focusSearch(event.currentTarget)
               onRetry()
             }}
           >

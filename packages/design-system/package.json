@@ -1,6 +1,6 @@
 {
   "name": "baseplate-ui",
-  "version": "0.14.1",
+  "version": "0.15.0",
   "description": "React components, page layouts and design tokens for product screens, with usage rules for AI agents and a lint that enforces them.",
   "license": "MIT",
   "keywords": [
@@ -28,6 +28,7 @@
   "files": [
     "dist",
     "CHANGELOG.md",
+    "THIRD-PARTY-NOTICES.md",
     "AGENTS.md",
     "agents",
     "eslint",
@@ -65,7 +66,6 @@
   "dependencies": {
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
-    "cmdk": "^1.1.1",
     "lucide-react": "^1.70.0",
     "radix-ui": "^1.8.1",
     "react-day-picker": "^10.0.2",

@@ -129,7 +129,30 @@ describe('CommandPalette', () => {
         <CommandGroup heading="Customers" remote />
       </CommandPalette>,
     )
-    expect(document.querySelector('[cmdk-group]')).toHaveClass('[&:not(:has([cmdk-item],[role=status]))]:hidden')
+    expect(document.querySelector('[data-command=group]')).toHaveClass('[&:not(:has([data-command=item],[role=status]))]:hidden')
+  })
+
+  it('shows remote items as given, whatever the search, and takes one that a part of the product adds later', async () => {
+    const user = userEvent.setup()
+    function Records() {
+      const [found, setFound] = useState(['Zoe Order', 'Order Ltd'])
+      return (
+        <>
+          {found.map((name) => <CommandItem key={name} value={name}>{name}</CommandItem>)}
+          <CommandError onRetry={() => setFound([...found, 'Late'])}>More</CommandError>
+        </>
+      )
+    }
+    render(<CommandPalette open onOpenChange={() => {}}><CommandGroup heading="Records" remote><Records /></CommandGroup></CommandPalette>)
+    const names = () => screen.queryAllByRole('option').map((option) => option.textContent)
+    await user.type(screen.getByRole('combobox'), 'order')
+    expect(names()).toEqual(['Zoe Order', 'Order Ltd'])
+    await user.click(screen.getByRole('button', { name: 'Retry' }))
+    expect(names()).toEqual(['Zoe Order', 'Order Ltd', 'Late'])
+    expect(screen.getByRole('combobox')).toHaveFocus()
+    await user.keyboard('{End}')
+    expect(screen.getByRole('option', { name: 'Late' })).toHaveAttribute('aria-selected', 'true')
+    expect(screen.getByRole('combobox')).toHaveAttribute('aria-activedescendant', screen.getByRole('option', { name: 'Late' }).id)
   })
 
   it('closes first, then runs the chosen item', async () => {
@@ -257,6 +280,60 @@ describe('CommandPalette', () => {
     )
     const item = screen.getByRole('option', { name: /Create order/ })
     expect(item).toHaveTextContent('Create orderOpens a new order⌘N')
+  })
+
+  describe('the order of what matches', () => {
+    const names = () => screen.queryAllByRole('option').map((option) => option.textContent)
+    const open = () =>
+      render(
+        <CommandPalette open onOpenChange={() => {}}>
+          <CommandGroup heading="Pages">
+            <CommandItem value="p1">Analytics</CommandItem>
+            <CommandItem value="p2">Invoice border settings</CommandItem>
+          </CommandGroup>
+          <CommandGroup heading="Records">
+            <CommandItem value="r1">Reorder stock rules</CommandItem>
+            <CommandItem value="r2">Order</CommandItem>
+          </CommandGroup>
+        </CommandPalette>,
+      )
+
+    it('puts the best match first in each group and keeps the groups where they are', async () => {
+      open()
+      await userEvent.type(screen.getByRole('combobox'), 'order')
+      await waitFor(() => expect(names()).toEqual(['Invoice border settings', 'Order', 'Reorder stock rules']))
+      expect(screen.getByRole('option', { name: 'Invoice border settings' })).toHaveAttribute('aria-selected', 'true')
+    })
+
+    it('moves the highlight in the order shown', async () => {
+      open()
+      await userEvent.type(screen.getByRole('combobox'), 'order')
+      await waitFor(() => expect(names()).toHaveLength(3))
+      await userEvent.keyboard('{ArrowDown}')
+      await waitFor(() => expect(screen.getByRole('option', { name: 'Order' })).toHaveAttribute('aria-selected', 'true'))
+      await userEvent.keyboard('{End}')
+      await waitFor(() => expect(screen.getByRole('option', { name: 'Reorder stock rules' })).toHaveAttribute('aria-selected', 'true'))
+    })
+
+    it('hides the heading of a group with no match, and every heading when nothing matches', async () => {
+      open()
+      const search = screen.getByRole('combobox')
+      await userEvent.type(search, 'reorder')
+      await waitFor(() => expect(screen.getByText('Pages')).not.toBeVisible())
+      expect(screen.getByText('Records')).toBeVisible()
+      await userEvent.type(search, 'zzz')
+      await waitFor(() => expect(screen.getByText('Records')).not.toBeVisible())
+      expect(screen.getByText('Pages')).not.toBeVisible()
+    })
+
+    it('goes back to the given order when the search is emptied', async () => {
+      open()
+      const search = screen.getByRole('combobox')
+      await userEvent.type(search, 'order')
+      await waitFor(() => expect(names()).toEqual(['Invoice border settings', 'Order', 'Reorder stock rules']))
+      await userEvent.clear(search)
+      await waitFor(() => expect(names()).toEqual(['Analytics', 'Invoice border settings', 'Reorder stock rules', 'Order']))
+    })
   })
 })
 

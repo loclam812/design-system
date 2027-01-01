@@ -1,24 +1,24 @@
-import { Command, defaultFilter, useCommandState } from 'cmdk'
 import { Search } from 'lucide-react'
 import { Dialog as DialogPrimitive } from 'radix-ui'
-import { type ComponentProps, createContext, type KeyboardEvent as ReactKeyboardEvent, type ReactNode, useCallback, useContext, useEffect, useState } from 'react'
+import { type ComponentProps, createContext, type KeyboardEvent as ReactKeyboardEvent, type ReactNode, useContext, useEffect, useState } from 'react'
 import { cn } from '../../lib/cn.js'
+import { Command, focusSearch } from '../../lib/command.js'
 import { focusRing } from '../../lib/focus.js'
+import { matchScore } from '../../lib/match.js'
 import { dialogMotion } from '../../lib/motion.js'
 import { usePortalContainer } from '../../lib/portal-container.js'
 import { useReturnFocus } from '../../lib/return-focus.js'
-import { syncActiveOption } from '../../lib/sync-active-option.js'
 import { Button } from '../button/button.js'
 import { dialogScrimClasses } from '../dialog/dialog.js'
 import { touchTextClasses } from '../input/control-classes.js'
 import { selectTriggerClasses, listRowClasses } from '../select/select.js'
 import { Spinner } from '../spinner/spinner.js'
 
-const PaletteContext = createContext<{ close: () => void; countRemote: (change: number) => void }>({ close: () => {}, countRemote: () => {} })
+const PaletteContext = createContext<{ close: () => void }>({ close: () => {} })
 const RemoteContext = createContext(false)
 
-const matchReadable = (_value: string, search: string, keywords: string[] = []) =>
-  Math.max(0, ...keywords.map((keyword) => defaultFilter(keyword, search)))
+const matchReadable = (_value: string, search: string, keywords: string[]) =>
+  Math.max(0, ...keywords.map((keyword) => matchScore(keyword, search)))
 
 const isMac = () => typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform)
 
@@ -45,8 +45,7 @@ export interface CommandPaletteProps {
   children: ReactNode
 }
 
-function Empty({ tryAnother, noResults }: { tryAnother?: string; noResults?: (query: string) => string }) {
-  const search = useCommandState((state) => state.search)
+function Empty({ search, tryAnother, noResults }: { search: string; tryAnother?: string; noResults?: (query: string) => string }) {
   return (
     <Command.Empty className="grid gap-1 px-4 py-8 text-center">
       <span className="text-body font-medium">{noResults?.(search) ?? `No results for "${search}"`}</span>
@@ -55,7 +54,7 @@ function Empty({ tryAnother, noResults }: { tryAnother?: string; noResults?: (qu
   )
 }
 
-/** For a button inside the palette: cmdk takes Enter for the highlighted item and cancels the button's click. */
+/** For a button inside the palette: Enter there runs the button, not the highlighted item. */
 function keepEnter(event: ReactKeyboardEvent<HTMLElement>) {
   if (event.key === 'Enter') event.stopPropagation()
 }
@@ -82,10 +81,8 @@ function keepEnter(event: ReactKeyboardEvent<HTMLElement>) {
  */
 export function CommandPalette({ open, onOpenChange, onQueryChange, loading = false, shortcut = true, placeholder = 'Search pages, records and actions', label = 'Command palette', labels, children }: CommandPaletteProps) {
   const [search, setSearch] = useState('')
-  const [remoteItems, setRemoteItems] = useState(0)
   const container = usePortalContainer()
   const returnFocus = useReturnFocus()
-  const countRemote = useCallback((change: number) => setRemoteItems((count) => count + change), [])
 
   useEffect(() => {
     if (!shortcut) return
@@ -104,7 +101,7 @@ export function CommandPalette({ open, onOpenChange, onQueryChange, loading = fa
   }
 
   function onPaletteKeyDown(event: ReactKeyboardEvent<HTMLElement>) {
-    // Held down since Retry or the opener moved focus here: cmdk would run the highlighted item.
+    // Held down since Retry or the opener moved focus here: it would run the highlighted item.
     if (event.key === 'Enter' && event.repeat) event.preventDefault()
     if (!shortcut || isMac() || !event.ctrlKey || event.key.toLowerCase() !== 'k') return
     event.preventDefault()
@@ -132,12 +129,11 @@ export function CommandPalette({ open, onOpenChange, onQueryChange, loading = fa
         >
           {returnFocus.opener}
           <DialogPrimitive.Title className="sr-only">{label}</DialogPrimitive.Title>
-          <PaletteContext value={{ close: () => changeOpen(false), countRemote }}>
-            <Command ref={syncActiveOption} label={placeholder} filter={matchReadable} onKeyDown={onPaletteKeyDown} className="flex min-h-0 flex-1 flex-col">
+          <PaletteContext value={{ close: () => changeOpen(false) }}>
+            <Command label={placeholder} search={search} filter={matchReadable} onKeyDown={onPaletteKeyDown} className="flex min-h-0 flex-1 flex-col">
               <div className="flex items-center gap-2 border-b border-border px-4">
                 <Search className="size-4 shrink-0 text-fg-muted" aria-hidden />
                 <Command.Input
-                  value={search}
                   onValueChange={changeSearch}
                   placeholder={`${placeholder}…`}
                   className={cn('h-12 min-w-0 flex-1 bg-transparent text-body outline-hidden placeholder:text-fg-muted', touchTextClasses)}
@@ -147,7 +143,7 @@ export function CommandPalette({ open, onOpenChange, onQueryChange, loading = fa
                 </DialogPrimitive.Close>
               </div>
               <Command.List label={placeholder} className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-1.5">
-                {!loading && remoteItems === 0 && <Empty tryAnother={labels?.tryAnother} noResults={labels?.noResults} />}
+                {!loading && <Empty search={search} tryAnother={labels?.tryAnother} noResults={labels?.noResults} />}
                 {children}
               </Command.List>
             </Command>
@@ -158,7 +154,7 @@ export function CommandPalette({ open, onOpenChange, onQueryChange, loading = fa
   )
 }
 
-export interface CommandGroupProps extends Omit<ComponentProps<typeof Command.Group>, 'heading'> {
+export interface CommandGroupProps extends ComponentProps<'div'> {
   heading: string
   /** Items the product fetched from a server: shown as given, never filtered by the palette. */
   remote?: boolean
@@ -169,10 +165,10 @@ export function CommandGroup({ heading, remote = false, className, ...props }: C
     <RemoteContext value={remote}>
       <Command.Group
         heading={heading}
-        forceMount={remote || undefined}
+        keep={remote}
+        headingClassName="px-2.5 pb-1 pt-2.5 text-caption font-medium text-fg-muted"
         className={cn(
-          remote && '[&:not(:has([cmdk-item],[role=status]))]:hidden',
-          '[&_[cmdk-group-heading]]:px-2.5 [&_[cmdk-group-heading]]:pb-1 [&_[cmdk-group-heading]]:pt-2.5 [&_[cmdk-group-heading]]:text-caption [&_[cmdk-group-heading]]:font-medium [&_[cmdk-group-heading]]:text-fg-muted',
+          remote && '[&:not(:has([data-command=item],[role=status]))]:hidden',
           className,
         )}
         {...props}
@@ -181,9 +177,12 @@ export function CommandGroup({ heading, remote = false, className, ...props }: C
   )
 }
 
-export interface CommandItemProps extends Omit<ComponentProps<typeof Command.Item>, 'onSelect'> {
+export interface CommandItemProps extends Omit<ComponentProps<'div'>, 'onSelect'> {
   /** A unique id. The palette matches the title (string children) and `keywords`, never this id. */
   value: string
+  /** More words the search finds it by. */
+  keywords?: string[]
+  disabled?: boolean
   icon?: ReactNode
   /** One muted line after the title, such as the record's kind. */
   meta?: ReactNode
@@ -194,19 +193,14 @@ export interface CommandItemProps extends Omit<ComponentProps<typeof Command.Ite
 }
 
 export function CommandItem({ value, icon, meta, shortcut, onSelect, keywords, className, children, ...props }: CommandItemProps) {
-  const { close, countRemote } = useContext(PaletteContext)
+  const { close } = useContext(PaletteContext)
   const remote = useContext(RemoteContext)
-  useEffect(() => {
-    if (!remote) return
-    countRemote(1)
-    return () => countRemote(-1)
-  }, [remote, countRemote])
   return (
     <Command.Item
       data-slot="command-palette-item"
       value={value}
       keywords={[...(keywords ?? []), ...(typeof children === 'string' ? [children] : [])]}
-      forceMount={remote || undefined}
+      keep={remote}
       onSelect={() => {
         close()
         onSelect?.()
@@ -251,7 +245,7 @@ export function CommandError({ children, onRetry, labels }: { children: ReactNod
         onKeyDown={keepEnter}
         onClick={(event) => {
           // Retry unmounts; the search takes focus so typing goes on.
-          event.currentTarget.closest('[cmdk-root]')?.querySelector<HTMLElement>('[cmdk-input]')?.focus()
+          focusSearch(event.currentTarget)
           onRetry()
         }}
       >

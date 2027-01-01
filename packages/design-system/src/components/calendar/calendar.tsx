@@ -31,13 +31,15 @@ function mergeClassNames(base: Record<string, string>, extra: CalendarProps['cla
 }
 
 // The day picker's default label reads "October 26th", which hides the visible "26" from voice control; the locale's own long date keeps the number as a word.
-// The same words as the day picker's default; a product replaces them with its own `labels.labelDayButton`.
+// The same words as the day picker's default; a locale from `react-day-picker/locale` brings its own.
 const defaultDayWords = {
   today: (date: string) => `Today, ${date}`,
   selected: (date: string) => `${date}, selected`,
 }
 
-const labelDayButton: Labels['labelDayButton'] = (date, modifiers, options) => {
+const labelDayButton: Labels['labelDayButton'] = (date, modifiers, options, dateLib) => {
+  const localeLabel = options?.locale?.labels?.labelDayButton
+  if (typeof localeLabel === 'function' && !options?.locale?.code.startsWith('en')) return localeLabel(date, modifiers, options, dateLib)
   let label = new Intl.DateTimeFormat(options?.locale?.code, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }).format(date)
   if (modifiers.today) label = defaultDayWords.today(label)
   if (modifiers.selected) label = defaultDayWords.selected(label)
@@ -47,7 +49,7 @@ const labelDayButton: Labels['labelDayButton'] = (date, modifiers, options) => {
 /**
  * Rules:
  * - The week starts on Monday.
- * - Pass a `locale` to localise month and weekday names; the week start stays Monday unless `weekStartsOn` is set.
+ * - Pass a `locale` from `react-day-picker/locale` to localise the month and weekday names and the words read out ("Today", "selected", the month arrows); a plain date-fns locale leaves those words in English. The week start stays Monday unless `weekStartsOn` is set.
  * - Selected values are local calendar dates (midnight in the user's time zone). Never serialise them with `toISOString()`; use `toLocalDateString` from date-picker.
  * - Inside DirectionProvider in right-to-left, the grid, the arrow keys and the month chevrons mirror.
  * - A month arrow that stops at `startMonth` or `endMonth` is faded and does not answer the pointer.

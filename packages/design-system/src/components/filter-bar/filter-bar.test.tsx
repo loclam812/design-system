@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createRef, type RefObject, useState } from 'react'
 import type { DateRange } from 'react-day-picker'
+import { de } from 'react-day-picker/locale'
 import { FilterBar, FilterDateRange, FilterMultiSelect, FilterSelect } from './filter-bar.js'
 
 beforeAll(() => {
@@ -510,5 +511,34 @@ describe('FilterBar popup names and the sheet clear', () => {
     await user.click(within(screen.getByRole('dialog', { name: 'Filters' })).getByRole('combobox', { name: 'Owner' }))
     await user.type(screen.getByRole('combobox', { name: 'Search Owner' }), 'zz')
     expect(screen.getByText('Kein Treffer für „zz“')).toBeInTheDocument()
+  })
+
+  it('passes calendarProps to the calendar of a date range filter, in the bar and in the sheet', async () => {
+    const user = userEvent.setup()
+    render(
+      <FilterBar onClearAll={() => {}}>
+        <FilterDateRange label="Datum" value={undefined} onValueChange={() => {}} calendarProps={{ locale: de, defaultMonth: new Date(2026, 9, 1) }} />
+      </FilterBar>,
+    )
+    await user.click(screen.getByRole('button', { name: 'Datum' }))
+    expect(screen.getByRole('grid', { name: 'Oktober 2026' })).toBeInTheDocument()
+    await user.keyboard('{Escape}')
+    await user.click(screen.getByRole('button', { name: /^Filters/ }))
+    await user.click(within(screen.getByRole('dialog', { name: 'Filters' })).getByRole('combobox', { name: 'Datum' }))
+    expect(screen.getByRole('grid', { name: 'Oktober 2026' })).toBeInTheDocument()
+  })
+
+  it('takes the words of an empty filter in the sheet from `labels.placeholder`', async () => {
+    const user = userEvent.setup()
+    render(
+      <FilterBar onClearAll={() => {}}>
+        <FilterMultiSelect label="Inhaber" options={owners} value={[]} onValueChange={() => {}} labels={{ placeholder: 'Auswählen' }} />
+        <FilterDateRange label="Datum" value={undefined} onValueChange={() => {}} labels={{ placeholder: 'Zeitraum wählen' }} />
+      </FilterBar>,
+    )
+    await user.click(screen.getByRole('button', { name: /^Filters/ }))
+    const sheet = screen.getByRole('dialog', { name: 'Filters' })
+    expect(within(sheet).getByRole('combobox', { name: 'Inhaber' })).toHaveTextContent('Auswählen')
+    expect(within(sheet).getByRole('combobox', { name: 'Datum' })).toHaveTextContent('Zeitraum wählen')
   })
 })

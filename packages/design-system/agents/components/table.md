@@ -9,6 +9,7 @@ Exports: `Table`, `TableBody`, `TableCell`, `TableDetailRow`, `TableEmpty`, `Tab
 - Presentation only. Sorting, filtering and data loading stay in each product; the table shows the sort direction and the selection.
 - Selecting rows swaps the toolbar for bulk actions in the same slot (TableToolbar), so the table never moves.
 - The header stays visible while the body scrolls (`stickyHeader` with `maxHeight`).
+- A row that opens a record has one Link, on the cell that names the record (its name, or an ID such as an order number); a click anywhere else on the row does nothing, and every other action stays in the ⋯ menu. Give the record an address, one that opens in a Dialog or Sheet too; keep it in state only where no lasting address exists. Where the rows show as a List, the whole item is that link.
 - Row actions sit in the last column behind a ⋯ menu.
 - After a row is removed, the page moves focus to the next row's first control, else the previous row's, else the TableEmpty action or the table region; the menu or dialog trigger it would return to left with the row.
 - Amounts, counts and other numbers: `numeric` on the TableHead and on its TableCells, so the column and its header align right.

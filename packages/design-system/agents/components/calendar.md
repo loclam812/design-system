@@ -7,7 +7,7 @@ Props: the JSDoc in `node_modules/baseplate-ui/dist/components/calendar/calendar
 Exports: `Calendar`.
 
 - The week starts on Monday.
-- Pass a `locale` to localise month and weekday names; the week start stays Monday unless `weekStartsOn` is set.
+- Pass a `locale` from `react-day-picker/locale` to localise the month and weekday names and the words read out ("Today", "selected", the month arrows); a plain date-fns locale leaves those words in English. The week start stays Monday unless `weekStartsOn` is set.
 - Selected values are local calendar dates (midnight in the user's time zone). Never serialise them with `toISOString()`; use `toLocalDateString` from date-picker.
 - Inside DirectionProvider in right-to-left, the grid, the arrow keys and the month chevrons mirror.
 - A month arrow that stops at `startMonth` or `endMonth` is faded and does not answer the pointer.

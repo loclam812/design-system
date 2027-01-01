@@ -1,5 +1,5 @@
 import {
-  Button, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger,
+  Button, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, Link,
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableSelectCell, TableSelectHead, TableToolbar,
 } from 'baseplate-ui'
 import { MoreHorizontal } from 'lucide-react'
@@ -63,7 +63,7 @@ export default function SelectSortBulk() {
                 onCheckedChange={(v) => setSelected((s) => (v === true ? [...s, row.id] : s.filter((i) => i !== row.id)))}
               />
               <TableCell numeric className="text-start">{row.time}</TableCell>
-              <TableCell>{row.patient}</TableCell>
+              <TableCell><Link href={`#appointment-${row.id}`}>{row.patient}</Link></TableCell>
               <TableCell>{row.type}</TableCell>
               <TableCell>{row.doctor}</TableCell>
               <TableCell>{row.status}</TableCell>
@@ -73,8 +73,8 @@ export default function SelectSortBulk() {
                     <Button variant="ghost" size="sm" iconOnly aria-label={`More options for ${row.patient}`}><MoreHorizontal /></Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end">
-                    <DropdownMenuItem>Open record</DropdownMenuItem>
                     <DropdownMenuItem>Reschedule</DropdownMenuItem>
+                    <DropdownMenuItem>Send a reminder</DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
               </TableCell>

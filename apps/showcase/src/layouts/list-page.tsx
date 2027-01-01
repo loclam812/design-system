@@ -1,5 +1,5 @@
 import {
-  Badge, Button, Dialog, DialogBody, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger, EmptyState, FilterBar, FilterDateRange, FilterMultiSelect, FilterSelect, ListLayout, PageHeader, Pagination,
+  Badge, Button, Dialog, DialogBody, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger, EmptyState, FilterBar, FilterDateRange, FilterMultiSelect, FilterSelect, Link, ListLayout, PageHeader, Pagination,
   Table, TableBody, TableCell, TableDetailRow, TableEmpty, TableExpandCell, TableHead, TableHeader, TableRow, toast, toLocalDateString,
 } from 'baseplate-ui'
 import { Plus, Search } from 'lucide-react'
@@ -195,8 +195,8 @@ export default function ListPage() {
                     onExpandedChange={(next) => setOpened((all) => (next ? [...all, row.id] : all.filter((id) => id !== row.id)))}
                     controls={`${row.id}-lines`}
                   />
-                  <TableCell>{row.id}</TableCell>
-                  <TableCell><span className="font-medium">{row.customer}</span></TableCell>
+                  <TableCell><Link href={`#${row.id}`}>{row.id}</Link></TableCell>
+                  <TableCell>{row.customer}</TableCell>
                   <TableCell>{row.category}</TableCell>
                   <TableCell numeric>{row.total}</TableCell>
                   <TableCell><Badge variant={statusVariant[row.status]}>{row.status}</Badge></TableCell>

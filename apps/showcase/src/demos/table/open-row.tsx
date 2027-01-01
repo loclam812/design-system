@@ -1,4 +1,4 @@
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from 'baseplate-ui'
+import { Link, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from 'baseplate-ui'
 
 export default function OpenRow() {
   return (
@@ -12,12 +12,12 @@ export default function OpenRow() {
       </TableHeader>
       <TableBody>
         <TableRow selected>
-          <TableCell>Ana Weber</TableCell>
+          <TableCell><Link href="#referral-ana-weber">Ana Weber</Link></TableCell>
           <TableCell>Cardiology</TableCell>
           <TableCell>Sent</TableCell>
         </TableRow>
         <TableRow>
-          <TableCell>Jonas Keller</TableCell>
+          <TableCell><Link href="#referral-jonas-keller">Jonas Keller</Link></TableCell>
           <TableCell>Radiology</TableCell>
           <TableCell>Draft</TableCell>
         </TableRow>

@@ -42,6 +42,11 @@ describe('CommandPalette', () => {
     platform.mockRestore()
   })
 
+  it('names its list like its search, with no English word of its own', async () => {
+    render(<CommandPalette open onOpenChange={() => {}} placeholder="Seiten suchen"><CommandItem value="a">Kunden</CommandItem></CommandPalette>)
+    expect(await screen.findByRole('listbox')).toHaveAccessibleName('Seiten suchen')
+  })
+
   it('keeps Ctrl+N and Ctrl+P moving the highlight, off a Mac', async () => {
     const platform = vi.spyOn(navigator, 'platform', 'get').mockReturnValue('Win32')
     render(<Palette initialOpen />)

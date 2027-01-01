@@ -141,7 +141,7 @@
   ],
   "Calendar": [
     "The week starts on Monday.",
-    "Pass a `locale` to localise month and weekday names; the week start stays Monday unless `weekStartsOn` is set.",
+    "Pass a `locale` from `react-day-picker/locale` to localise the month and weekday names and the words read out (\"Today\", \"selected\", the month arrows); a plain date-fns locale leaves those words in English. The week start stays Monday unless `weekStartsOn` is set.",
     "Selected values are local calendar dates (midnight in the user's time zone). Never serialise them with `toISOString()`; use `toLocalDateString` from date-picker.",
     "Inside DirectionProvider in right-to-left, the grid, the arrow keys and the month chevrons mirror.",
     "A month arrow that stops at `startMonth` or `endMonth` is faded and does not answer the pointer.",
@@ -405,7 +405,7 @@
     "A filter whose options come from a server takes `loading`, and `error` with `onRetry`.",
     "In the Sheet, a FilterSelect with 8 options or more is a Combobox with a ✕ that takes it back to `allLabel`, named \"Clear\" and the filter's label.",
     "In forced colors (Windows contrast themes) that ✕ takes the text colour.",
-    "Words come in `labels` (filters, clearAll, close, showResults); each filter takes its own `labels` (remove, search, loading, error, retry, noResults, selected, selectedOption, selectedGroup, clear, chooseEndDate).",
+    "Words come in `labels` (filters, clearAll, close, showResults); each filter takes its own `labels` (remove, search, loading, error, retry, noResults, selected, selectedOption, selectedGroup, clear, chooseEndDate, placeholder). FilterDateRange takes two locales: `locale` for the range in words, `calendarProps.locale` for the calendar.",
     "In forced colors (Windows contrast themes) the highlighted option has a Highlight outline inside; the check stays the mark for a chosen one.",
     "In forced colors (Windows contrast themes) icons take the text colour around them.",
     "Accessibility: the search is a `searchbox` named by `searchLabel`; each filter is a button that opens a popover (a `dialog` named by the filter's label) and carries its value in its name (\"Status: Shipped\"), followed by a button named \"Remove <label> filter\" that returns focus to that trigger; opening one focuses its search, or its list of options (named by the filter) when it has none, so ↑ ↓ and Enter pick; in a filter without a search, Tab moves only between the list and Clear and never leaves the popover; Escape closes a popover; picked options are `aria-checked` and add \"selected\" for screen readers; loading and error rows are `role=\"status\"`; Clear all moves focus to the search, or to the first filter or \"Filters (n)\" when there is none; below 480px the filters fold into a \"Filters (n)\" button that opens a Sheet dialog."
@@ -813,6 +813,7 @@
     "Presentation only. Sorting, filtering and data loading stay in each product; the table shows the sort direction and the selection.",
     "Selecting rows swaps the toolbar for bulk actions in the same slot (TableToolbar), so the table never moves.",
     "The header stays visible while the body scrolls (`stickyHeader` with `maxHeight`).",
+    "A row that opens a record has one Link, on the cell that names the record (its name, or an ID such as an order number); a click anywhere else on the row does nothing, and every other action stays in the ⋯ menu. Give the record an address, one that opens in a Dialog or Sheet too; keep it in state only where no lasting address exists. Where the rows show as a List, the whole item is that link.",
     "Row actions sit in the last column behind a ⋯ menu.",
     "After a row is removed, the page moves focus to the next row's first control, else the previous row's, else the TableEmpty action or the table region; the menu or dialog trigger it would return to left with the row.",
     "Amounts, counts and other numbers: `numeric` on the TableHead and on its TableCells, so the column and its header align right.",

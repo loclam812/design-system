@@ -1274,11 +1274,11 @@ for (const mode of ['light', 'dark'] as const) {
     expect(Math.abs(list.height - picture.height)).toBeLessThan(2)
     expect((await rectOf(bar)).y).toBeGreaterThan(picture.y + picture.height)
     await row('Pairing').click()
-    // The next moment starts two seconds later, which a busy machine can take to press Pause.
-    await video.evaluate((element: HTMLVideoElement) => { element.playbackRate = 0.25 })
     await expect.poll(at).toBeGreaterThan(4.3)
     expect(await paused()).toBe(false)
     await button('Pause').click()
+    // The next moment starts two seconds later, which a busy machine can take to press Pause.
+    await video.evaluate((element: HTMLVideoElement) => { element.currentTime = 5 })
     await expect(row('Pairing')).toHaveAttribute('aria-current', 'true')
     await expect(row('Pairing')).toHaveCSS('font-weight', '600')
     await expect(row('Pairing').locator('svg')).toBeVisible()

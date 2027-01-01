@@ -5,6 +5,25 @@ code and a patch (0.4.0 to 0.4.1) does not. Every entry under "Breaking" says wh
 
 A change to `theme.css` can move screens that do not use a component, so it is listed too.
 
+## 0.14.0
+
+### Breaking
+
+- The lint rule `no-restyle` is an error in the recommended config; it was a warning. If it fails your lint, use a
+  variant or a token, or allow a class with `'baseplate-ui/no-restyle': ['error', { allow: ['text-fg-muted'] }]`. To keep
+  the warning while you clean up, set the rule to `'warn'` after the recommended config. An oxlint config lists its
+  rules itself: change `"warn"` to `"error"` there.
+- `AGENTS.md` is a short guide, 12 KB instead of 148 KB: the golden rules, the tokens, the layout picker and a list of the
+  components. The rules of each component moved to `agents/components/<name>.md`, which an agent reads when it needs them.
+  A project that points its agent at `AGENTS.md` changes nothing. A tool that cannot open other files, and only gets the
+  text of `AGENTS.md`, no longer sees the component rules: give it the files of the components you use.
+
+### Changed
+
+- When a part is missing and the product cannot wait, the README and `AGENTS.md` now allow a stand-in in
+  `src/stand-ins/`, built from the library's tokens and parts, with the issue named at the top of the file.
+- The README lists all nine layouts; it listed six.
+
 ## 0.13.3
 
 ### Added

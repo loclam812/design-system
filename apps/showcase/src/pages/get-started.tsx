@@ -51,7 +51,7 @@ export function App() {
   },
   {
     title: 'Point your AI agent at AGENTS.md',
-    body: 'The package ships AGENTS.md with the golden rules, tokens, layout picker and component rules, plus one agents/*.md file per page layout. Each tool needs one line; in a monorepo the path is relative to the file that holds it.',
+    body: 'The package ships AGENTS.md, a short guide with the golden rules, tokens, layout picker and component list. Each layout and each component has a file of its own, which an agent reads only when it needs it. Each tool needs one line; in a monorepo the path is relative to the file that holds it.',
     lang: 'bash',
     code: `# Claude Code: CLAUDE.md
 @node_modules/baseplate-ui/AGENTS.md

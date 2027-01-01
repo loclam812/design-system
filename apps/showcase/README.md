@@ -24,7 +24,7 @@ pnpm --filter showcase build    # tsc, then vite build into dist/
   `scripts/lint-freehand.mjs` runs the baseplate-ui lint on it and writes `src/generated/freehand-lint.json`, which the
   home page shows; it runs in `predev` and `prebuild`, so a change to the card needs a rebuild and a commit of that file.
 
-- `scripts/build-agents.mjs` renders `packages/design-system/AGENTS.md` and `packages/design-system/agents/<slug>-page.md` (one per layout) from the layouts registry, the catalog, `rules.json` and `src/styles/theme.css`. It runs at the end of `build` (or `pnpm --filter showcase agents`); the file is generated and committed, shipped in the npm package, and CI fails when a build changes it. A recipe edit needs a rebuild.
+- `scripts/build-agents.mjs` renders `packages/design-system/AGENTS.md` (the short guide), `packages/design-system/agents/<slug>-page.md` (one per layout), `packages/design-system/agents/components/<slug>.md` (one per component) and the layout table in `packages/design-system/README.md` from the layouts registry, the catalog, `rules.json` and `src/styles/theme.css`. It runs at the end of `build` (or `pnpm --filter showcase agents`); the files are generated and committed, shipped in the npm package, and CI fails when a build changes it. A recipe edit needs a rebuild.
 
 ## Adding things
 

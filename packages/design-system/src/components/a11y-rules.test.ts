@@ -22,7 +22,7 @@ describe('accessibility criteria', () => {
     expect(folders.length).toBeGreaterThan(50)
   })
 
-  it('states each component\'s accessibility criteria in a Rules line ("- Accessibility: …"), so they reach AGENTS.md', () => {
+  it('states each component\'s accessibility criteria in a Rules line ("- Accessibility: …"), so they reach the files agents read', () => {
     const missing = folders.filter((folder) => !accessibilityLines(folder).some((line) => line.length > 60))
     expect(missing).toEqual([])
   })

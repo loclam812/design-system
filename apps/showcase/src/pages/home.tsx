@@ -46,7 +46,7 @@ function Story() {
   const steps = [
     { where: 'design-graph.md · a hard case, mapped before any code', text: `${stepperStory.question}? ${capitalise(stepperStory.why)}` },
     { where: 'Decision · confirmed by the owner', text: stepperStory.decision },
-    { where: 'stepper.tsx Rules → AGENTS.md · what agents read', text: stepperStory.rule },
+    { where: 'stepper.tsx Rules → agents/components/stepper.md · what agents read', text: stepperStory.rule },
     { where: 'stepper.test.tsx · what keeps it true', text: stepperStory.test },
   ]
   return (
@@ -85,7 +85,7 @@ function Facts() {
   const facts = [
     { value: catalog.length, label: 'components' },
     { value: layouts.length, label: 'page layouts' },
-    { value: ruleLines, label: 'usage rules, generated into AGENTS.md' },
+    { value: ruleLines, label: 'usage rules that agents read' },
     { value: lint.rules.length, label: 'lint rules that enforce them' },
   ]
   return (

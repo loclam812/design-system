@@ -6,8 +6,10 @@ import {
 } from 'react'
 import { cn } from '../../lib/cn.js'
 import { focusRing } from '../../lib/focus.js'
+import { inUnits, split } from '../../lib/duration.js'
 import { mergeLabels } from '../../lib/merge-labels.js'
 import { useMergedRef } from '../../lib/merged-ref.js'
+import { useLabels, useLocale } from '../../lib/language.js'
 import { Button } from '../button/button.js'
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuRadioGroup, DropdownMenuRadioItem,
@@ -100,13 +102,6 @@ export interface VideoPlayerProps {
   className?: string
 }
 
-const split = (seconds: number) => [Math.floor(seconds / 3600), Math.floor(seconds / 60) % 60, Math.floor(seconds) % 60] as const
-
-function inUnits(seconds: number, units: (count: number, index: number) => string) {
-  const parts = split(seconds)
-  return parts.flatMap((count, i) => (count || (i === 2 && !parts[0] && !parts[1]) ? [units(count, i)] : [])).join(' ')
-}
-
 const defaultLabels = {
   play: 'Play',
   pause: 'Pause',
@@ -187,6 +182,8 @@ export function VideoPlayer({
   title, src, poster, shape = '16/9', captions = [], markers, markersStatus, onRetryMarkers, status = 'ready', errorReason, canRetry = true,
   noSound, autoPlay, videoRef, labels, className,
 }: VideoPlayerProps) {
+  labels = useLabels('VideoPlayer', labels)
+  const locale = useLocale(undefined) ?? 'en'
   const words = mergeLabels(defaultLabels, labels)
   const sources = typeof src === 'string' ? [{ src }] : (src ?? [])
   const sourceKey = sources.map((source) => source.src).join()
@@ -843,7 +840,7 @@ export function VideoPlayer({
                         }}
                       >
                         {speeds.map((speed) => (
-                          <DropdownMenuRadioItem key={speed} value={String(speed)}>{speed === 1 ? words.normalSpeed : `${speed}×`}</DropdownMenuRadioItem>
+                          <DropdownMenuRadioItem key={speed} value={String(speed)}>{speed === 1 ? words.normalSpeed : `${speed.toLocaleString(locale)}×`}</DropdownMenuRadioItem>
                         ))}
                       </DropdownMenuRadioGroup>
                       {captions.length > 0 && (

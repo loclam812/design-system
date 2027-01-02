@@ -4,6 +4,7 @@ import { type ComponentProps, type MouseEventHandler, type ReactNode, type Ref, 
 import { cn } from '../../lib/cn.js'
 import { focusRing } from '../../lib/focus.js'
 import { useMergedRef } from '../../lib/merged-ref.js'
+import { useLabels } from '../../lib/language.js'
 import { Skeleton } from '../skeleton/skeleton.js'
 
 export interface MediaThumbnailLabels {
@@ -90,6 +91,7 @@ export function MediaThumbnail({
   className,
   ...trigger
 }: MediaThumbnailProps) {
+  labels = useLabels('MediaThumbnail', labels)
   const ready = status === 'ready'
   const link = Boolean(href) || Boolean(asChild)
   const opens = ready && (link || Boolean(onClick))

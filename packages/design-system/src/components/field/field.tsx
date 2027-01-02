@@ -2,6 +2,7 @@ import { CircleCheck, CircleX, TriangleAlert } from 'lucide-react'
 import { Slot } from 'radix-ui'
 import { createContext, type ComponentProps, type ReactNode, use, useId, useLayoutEffect, useState } from 'react'
 import { cn } from '../../lib/cn.js'
+import { useWords } from '../../lib/language.js'
 import { Label } from '../label/label.js'
 import { Spinner } from '../spinner/spinner.js'
 
@@ -67,7 +68,9 @@ export interface FieldProps extends Omit<ComponentProps<'div'>, 'children'> {
  * - Spacing: 6px label to control, 6px control to message when one shows, 16px between fields.
  * - Accessibility: FieldLabel is a `<label for>` and FieldControl gives the control `id`, `aria-labelledby`, `aria-describedby` (the message), `aria-invalid` for an error only, `aria-required`, and `aria-busy` while validating or busy; the message slot is a polite live region, so an error, warning or success that appears is announced; the message icons are hidden.
  */
-export function Field({ className, error, warning, success, validating, validatingLabel = 'Checking…', busy, help, required, disabled, children, ...props }: FieldProps) {
+export function Field({ className, error, warning, success, validating, validatingLabel, busy, help, required, disabled, children, ...props }: FieldProps) {
+  const given = useWords('Field')
+  validatingLabel ??= given?.validatingLabel ?? 'Checking…'
   const id = useId()
   const [hasLabel, setHasLabel] = useState(false)
   const value: FieldContextValue = {

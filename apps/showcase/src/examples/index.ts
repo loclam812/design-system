@@ -4,6 +4,7 @@ import { NewPatientExample } from './new-patient/new-patient-example'
 import { TodayExample } from './today/today-example'
 import { BookingFormExample } from './booking-form/booking-form-example'
 import { LabResultsExample } from './lab-results/lab-results-example'
+import { OrdersGermanExample } from './orders-german/orders-german-example'
 import { PatientRecordExample } from './patient-record/patient-record-example'
 import { SettingsExample } from './settings/settings-example'
 import { SignInExample } from './sign-in/sign-in-example'
@@ -148,5 +149,16 @@ export const examples: Example[] = [
       'Remove a member: the confirmation waits for the request before it closes.',
     ],
     files: filesOf('team', '_shared'),
+  },
+  {
+    slug: 'orders-german',
+    title: 'Orders in German',
+    summary: 'A list page in German: LanguageProvider sets the words of every component, the dates, the numbers and the calendar.',
+    Screen: OrdersGermanExample,
+    tryThis: [
+      'Open Bestelldatum, then Auftrag anlegen: the calendar, the format of the date and the thousands point are German too.',
+      'Switch the preview to phone: the long German words still fit, and the filters fold into one button.',
+    ],
+    files: filesOf('orders-german'),
   },
 ]

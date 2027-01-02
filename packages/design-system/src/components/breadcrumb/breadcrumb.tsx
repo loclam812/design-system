@@ -2,6 +2,7 @@ import { Slot } from 'radix-ui'
 import type { ComponentProps } from 'react'
 import { cn } from '../../lib/cn.js'
 import { focusRing } from '../../lib/focus.js'
+import { useLabels } from '../../lib/language.js'
 
 export interface BreadcrumbLabels {
   breadcrumb?: string
@@ -20,6 +21,7 @@ export interface BreadcrumbProps extends ComponentProps<'nav'> {
  * - Accessibility: a `nav` landmark named "Breadcrumb" (`labels.breadcrumb`) around an ordered list; the last item is `aria-current="page"` and not a link; each link is a Tab stop followed with Enter; the `/` separators are CSS content, not DOM text.
  */
 export function Breadcrumb({ className, children, labels, ...props }: BreadcrumbProps) {
+  labels = useLabels('Breadcrumb', labels)
   return (
     <nav data-slot="breadcrumb" aria-label={labels?.breadcrumb ?? 'Breadcrumb'} {...props}>
       <ol className={cn('flex list-none flex-wrap items-center gap-1.5 p-0 text-body', className)}>{children}</ol>

@@ -1,6 +1,7 @@
 import { ArrowDown, ArrowUp } from 'lucide-react'
 import { createContext, useContext, type ComponentProps, type ReactNode } from 'react'
 import { cn } from '../../lib/cn.js'
+import { useLabels } from '../../lib/language.js'
 
 const columnClasses = {
   1: 'grid-cols-1',
@@ -89,6 +90,7 @@ export interface DescriptionItemProps extends Omit<ComponentProps<'div'>, 'child
 }
 
 export function DescriptionItem({ label, unit, change, trend, tone = 'neutral', chart, action, labels, children, className, ...props }: DescriptionItemProps) {
+  labels = useLabels('DescriptionItem', labels)
   const Arrow = trend === 'up' ? ArrowUp : ArrowDown
   const stacked = useContext(LayoutContext) === 'stacked'
   return (

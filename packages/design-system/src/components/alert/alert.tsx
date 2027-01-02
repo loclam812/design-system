@@ -2,6 +2,7 @@ import { cva, type VariantProps } from 'class-variance-authority'
 import { CircleCheck, Info, OctagonAlert, TriangleAlert } from 'lucide-react'
 import { type ComponentProps, useRef, useState } from 'react'
 import { cn } from '../../lib/cn.js'
+import { useWords } from '../../lib/language.js'
 import { CloseIconButton } from '../dialog/dialog.js'
 
 const alertVariants = cva('flex w-full gap-3 rounded-md border border-transparent px-3.5 py-3 text-body', {
@@ -39,7 +40,9 @@ export interface AlertProps extends ComponentProps<'div'>, VariantProps<typeof a
  * - Danger is for problems that block work, for example unsaved changes.
  * - Accessibility: A plain block with no role, read in page order; `live` makes it `role="alert"` (danger, warning) or `role="status"` (info, success), announced when it appears after load (`role="status"` reliably only when mounted empty and filled later, otherwise use Toast); the dismiss × is a button named by `dismissLabel` ("Dismiss"), a Tab stop that Enter or Space activates, and focus is not moved afterwards, so the page moves it; the icon is hidden from assistive tech.
  */
-export function Alert({ className, variant = 'info', live = false, onDismiss, dismissLabel = 'Dismiss', children, ...props }: AlertProps) {
+export function Alert({ className, variant = 'info', live = false, onDismiss, dismissLabel, children, ...props }: AlertProps) {
+  const given = useWords('Alert')
+  dismissLabel ??= given?.dismissLabel ?? 'Dismiss'
   const Icon = icons[variant ?? 'info']
   const role = live ? (variant === 'danger' || variant === 'warning' ? 'alert' : 'status') : undefined
   const [leaving, setLeaving] = useState(false)

@@ -19,6 +19,8 @@ const NOT_COMPONENTS = [
   'PortalContainer',
   'EmbeddedScreen',
   'DirectionProvider',
+  'LanguageProvider',
+  'german',
   'useDirection',
   'inlineKey',
 ]

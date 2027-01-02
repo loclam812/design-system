@@ -1,6 +1,7 @@
 import { CircleHelp } from 'lucide-react'
 import { type KeyboardEvent, type ReactNode, useId, useRef, useState } from 'react'
 import { cn } from '../../lib/cn.js'
+import { useLabels } from '../../lib/language.js'
 import { Button } from '../button/button.js'
 import { Popover, PopoverContent, PopoverTrigger } from '../popover/popover.js'
 
@@ -36,6 +37,7 @@ const tabbablesIn = (root: ParentNode) => [...root.querySelectorAll<HTMLElement>
  * - Accessibility: an icon button named "About <label>" (`labels.trigger`) opens a popover dialog named by its `title`; Enter, Space or a click opens it, focus moves into the panel, Escape returns focus to the button, and Tab or Shift+Tab out of the panel closes it and continues from the button; the ? icon is hidden; it stays enabled when its field is disabled.
  */
 export function ContextualHelp({ label, title, children, labels, className }: ContextualHelpProps) {
+  labels = useLabels('ContextualHelp', labels)
   const [open, setOpen] = useState(false)
   const triggerRef = useRef<HTMLButtonElement>(null)
   const titleId = useId()

@@ -3,6 +3,7 @@ import { type ComponentProps, useState } from 'react'
 import type { DateRange } from 'react-day-picker'
 import { toLocalDateString } from '../date-picker/date-picker.js'
 import { cn } from '../../lib/cn.js'
+import { useLabels, useLocale, useWords } from '../../lib/language.js'
 import { Button } from '../button/button.js'
 import { Calendar, type CalendarOptions } from '../calendar/calendar.js'
 import { Popover, PopoverContent, PopoverTrigger } from '../popover/popover.js'
@@ -42,7 +43,7 @@ function isSameDay(a: Date, b: Date) {
 /** The range in words: "1 Nov – 30 Nov 2026", or the start and a prompt for the end while it is missing. */
 export function formatRange(range: DateRange | undefined, locale?: string, chooseEndDate = 'choose an end date') {
   const { from, to } = range ?? {}
-  const fullDate = new Intl.DateTimeFormat(locale, { dateStyle: 'medium' })
+  const fullDate = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', year: 'numeric' })
   if (from && !to) return `${fullDate.format(from)} – ${chooseEndDate}`
   if (!from || !to) return ''
   if (isSameDay(from, to)) return fullDate.format(from)
@@ -119,14 +120,18 @@ export function DateRangePicker(allProps: DateRangePickerProps) {
     name,
     onValueChange,
     presets = [],
-    placeholder = 'Pick a date range',
-    locale,
-    labels,
+    placeholder: ownPlaceholder,
+    locale: ownLocale,
+    labels: ownLabels,
     calendarProps,
     disabled,
     className,
     ...props
   } = allProps
+  const labels = useLabels('DateRangePicker', ownLabels)
+  const locale = useLocale(ownLocale)
+  const given = useWords('DateRangePicker')
+  const placeholder = ownPlaceholder ?? given?.placeholder ?? 'Pick a date range'
   const [open, setOpen] = useState(false)
   const [internal, setInternal] = useState(defaultValue)
   const current = (value !== undefined ? value : internal) ?? undefined

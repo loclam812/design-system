@@ -11,6 +11,7 @@ import { UndescribedDiv } from '../../lib/undescribed-div.js'
 import { Skeleton } from '../skeleton/skeleton.js'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '../tooltip/tooltip.js'
 import { useMergedRef } from '../../lib/merged-ref.js'
+import { useLabels } from '../../lib/language.js'
 
 export interface TagGroupLabels {
   /** Names the × of a tag. Defaults to "Remove <label>". */
@@ -100,6 +101,7 @@ export function TagGroup({
   onKeyDown,
   ...props
 }: TagGroupProps) {
+  labels = useLabels('TagGroup', labels)
   const tags = tagIds(children)
   const selectable = selectionMode !== 'none'
   const removable = Boolean(onRemove)

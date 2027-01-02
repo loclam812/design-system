@@ -11,6 +11,7 @@ import { AppointmentsExample } from './appointments/appointments-example'
 import { violations } from '../test/source-guards'
 import { examples } from './index'
 import { SignInExample } from './sign-in/sign-in-example'
+import { OrdersGermanExample } from './orders-german/orders-german-example'
 import { NewPatientExample } from './new-patient/new-patient-example'
 import { TodayExample } from './today/today-example'
 import { LabResultsExample } from './lab-results/lab-results-example'
@@ -357,7 +358,7 @@ describe('example sources', () => {
 
   it('covers every example folder, shared files included', () => {
     const folders = new Set(Object.keys(sources).map((path) => path.split('/')[1]))
-    expect(folders).toEqual(new Set(['_shared', 'appointments', 'booking-form', 'lab-results', 'patient-record', 'new-patient', 'settings', 'sign-in', 'team', 'today']))
+    expect(folders).toEqual(new Set(['_shared', 'appointments', 'booking-form', 'lab-results', 'patient-record', 'new-patient', 'orders-german', 'settings', 'sign-in', 'team', 'today']))
   })
 
   it.each(Object.entries(sources))('%s is built only from library pieces', (_path, source) => {
@@ -563,6 +564,30 @@ describe('new patient', () => {
     expect(screen.getByRole('listitem', { current: 'step' })).toHaveTextContent('Review')
     await user.click(screen.getByRole('button', { name: 'Insurance, done' }))
     expect(screen.getByLabelText(/Insurance number/)).toHaveValue('TK 1048822')
+  })
+})
+
+describe('orders in German', () => {
+  const english = /\b(?:the|and|open|close|clear|search|loading|results?|previous|next|page|select|choose|pick|show|remove|cancel|selected|waiting|unread|actions?)\b/i
+  const words = () =>
+    [...document.body.querySelectorAll('*')].flatMap((element) => [
+      ...['aria-label', 'placeholder', 'title'].map((name) => element.getAttribute(name) ?? ''),
+      ...[...element.childNodes].filter((node) => node.nodeType === Node.TEXT_NODE).map((node) => node.textContent ?? ''),
+    ])
+
+  it('shows and reads out no English word, in the page, a filter, the form and its calendar', async () => {
+    const user = userEvent.setup()
+    render(<OrdersGermanExample />)
+    expect(words().filter((word) => english.test(word))).toEqual([])
+    await user.click(screen.getByRole('button', { name: 'Kategorie' }))
+    await user.type(screen.getByRole('combobox', { name: 'Kategorie suchen' }), 'zzz')
+    expect(screen.getByText('Keine Ergebnisse für „zzz“')).toBeInTheDocument()
+    expect(words().filter((word) => english.test(word))).toEqual([])
+    await user.keyboard('{Escape}')
+    await user.click(screen.getByRole('button', { name: 'Auftrag anlegen' }))
+    await user.click(screen.getByRole('button', { name: /^Kalender öffnen/ }))
+    expect(screen.getByRole('button', { name: /^Heute, / })).toBeInTheDocument()
+    expect(words().filter((word) => english.test(word))).toEqual([])
   })
 })
 

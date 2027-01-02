@@ -1,5 +1,6 @@
 import { useId, type ComponentProps, type ReactNode } from 'react'
 import { cn } from '../../lib/cn.js'
+import { useLabels } from '../../lib/language.js'
 
 export interface FormSectionProps extends Omit<ComponentProps<'div'>, 'title'> {
   title: ReactNode
@@ -63,6 +64,7 @@ export interface ActionBarProps extends ComponentProps<'div'> {
  * - Accessibility: a `group` named "Form actions" (`labels.formActions`); the save state is a `role="status"` live region, so "Unsaved changes" is announced as it changes; the actions are ordinary Tab stops.
  */
 export function ActionBar({ status, leading, labels, className, children, ...props }: ActionBarProps) {
+  labels = useLabels('ActionBar', labels)
   return (
     <div
       data-slot="action-bar"

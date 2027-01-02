@@ -1,6 +1,7 @@
 import { MoreHorizontal } from 'lucide-react'
 import type { ComponentProps, ReactNode } from 'react'
 import { cn } from '../../lib/cn.js'
+import { useLabels } from '../../lib/language.js'
 import { Button } from '../button/button.js'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '../dropdown-menu/dropdown-menu.js'
 
@@ -63,6 +64,7 @@ export interface PageHeaderProps extends Omit<ComponentProps<'div'>, 'title'> {
  * - Accessibility: The title is the page heading, an `h1` or the level in `headingLevel`, with `tabIndex={-1}` so the page can focus it after a route change; the `breadcrumb` comes before it in reading order; secondary actions are outline buttons, and below 640px a button named by `labels.moreActions` (icon hidden) opens a menu of them with the menu's arrow keys, Escape and focus return; the primary action is the caller's.
  */
 export function PageHeader({ title, description, meta, breadcrumb, leading, actions, secondaryActions = [], headingLevel = 1, labels, className, ...props }: PageHeaderProps) {
+  labels = useLabels('PageHeader', labels)
   const Heading = `h${headingLevel}` as const
   return (
     <div data-slot="page-header" className={cn('grid gap-2', className)} {...props}>

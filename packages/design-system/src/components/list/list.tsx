@@ -11,6 +11,7 @@ import { Button } from '../button/button.js'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from '../dropdown-menu/dropdown-menu.js'
 import { Skeleton } from '../skeleton/skeleton.js'
 import { useMergedRef } from '../../lib/merged-ref.js'
+import { useLabels, useWords } from '../../lib/language.js'
 
 export interface ListItemProps {
   id: string
@@ -107,6 +108,7 @@ export function List({
   ref,
   ...props
 }: ListProps) {
+  labels = useLabels('List', labels)
   const items = itemsOf(children)
   const selectable = selectionMode !== 'none'
   const [uncontrolled, setUncontrolled] = useState(defaultSelected)
@@ -349,7 +351,9 @@ export function List({
 }
 
 /** One item; put it in a List. */
-export function ListItem({ id, title, description, leading, trailing, href, asChild, children, actions, actionsLabel = 'Actions', disabled, className }: ListItemProps) {
+export function ListItem({ id, title, description, leading, trailing, href, asChild, children, actions, actionsLabel, disabled, className }: ListItemProps) {
+  const given = useWords('ListItem')
+  actionsLabel ??= given?.actionsLabel ?? 'Actions'
   const list = useContext(ListContext)
   if (!list) throw new Error('ListItem must be rendered inside <List>')
   const leaving = list.leaving.has(id)

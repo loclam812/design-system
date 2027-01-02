@@ -1,6 +1,7 @@
 import { type KeyboardEvent, type PointerEvent, type ReactNode, useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { cn } from '../../lib/cn.js'
 import { focusRing } from '../../lib/focus.js'
+import { useLabels, useLocale, useWords } from '../../lib/language.js'
 import { Button } from '../button/button.js'
 import { EmptyState } from '../empty-state/empty-state.js'
 import { SegmentedControl, SegmentedControlItem } from '../segmented-control/segmented-control.js'
@@ -136,6 +137,7 @@ export function ChartFrame({
   className,
   children,
 }: Omit<ChartStateProps, 'formatValue' | 'locale'> & { empty: boolean; table: ReactNode; skeleton?: ReactNode; children: ReactNode }) {
+  chartLabels = useLabels('Chart', chartLabels)
   const [view, setView] = useState('chart')
   if (loading) {
     return (
@@ -198,6 +200,8 @@ export interface SparklineProps {
  * - Accessibility: `role="img"` named by a spoken summary of the shape (`label`, first and last value, high and low); the numbers themselves live in the figure beside it.
  */
 export function Sparkline({ label, values, formatValue, locale, className, chartLabels }: SparklineProps) {
+  chartLabels = useLabels('Chart', chartLabels)
+  locale = useLocale(locale)
   if (values.length < 2) return null
   const format = formatValue ?? defaultFormat(locale)
   const min = Math.min(...values)
@@ -243,7 +247,12 @@ export interface BarChartProps extends ChartStateProps {
  * - Words come in `chartLabels` (loading, error, retry, emptyTitle, emptyDescription, chart, table, view, barSummary).
  * - Accessibility: The plot is a focusable `group` named by the title and a summary; ← → ↑ ↓, Home and End step through the bars and Esc clears. The bar reached is read from a polite live region and as the group's description. Chart | Table shows the same data as a table; loading and error are `status` text.
  */
-export function BarChart({ title, data, formatValue, locale, labelHeading = 'Label', valueHeading = 'Value', className, chartLabels, ...state }: BarChartProps) {
+export function BarChart({ title, data, formatValue, locale, labelHeading, valueHeading, className, chartLabels, ...state }: BarChartProps) {
+  chartLabels = useLabels('Chart', chartLabels)
+  locale = useLocale(locale)
+  const given = useWords('Chart')
+  labelHeading ??= given?.labelHeading ?? 'Label'
+  valueHeading ??= given?.valueHeading ?? 'Value'
   const format = formatValue ?? defaultFormat(locale)
   const { active, announce, setActive, touched, pointer, onKeyDown, onFocus, onBlur } = useActivePoint(data.length)
   const liveId = useId()
@@ -351,7 +360,11 @@ export interface LineChartProps extends ChartStateProps {
  * - Words come in `chartLabels` (loading, error, retry, emptyTitle, emptyDescription, chart, table, legend, noData, view, lineSummary).
  * - Accessibility: The plot is a focusable `group` named by a summary of the series; ← → ↑ ↓, Home and End step through the points and Esc clears, reading every series at the point in a polite live region. Chart | Table shows the same data as a table; the legend is a labelled list; loading and error are `status` text.
  */
-export function LineChart({ title, labels, series, formatValue, locale, labelHeading = 'Label', className, chartLabels, ...state }: LineChartProps) {
+export function LineChart({ title, labels, series, formatValue, locale, labelHeading, className, chartLabels, ...state }: LineChartProps) {
+  chartLabels = useLabels('Chart', chartLabels)
+  locale = useLocale(locale)
+  const given = useWords('Chart')
+  labelHeading ??= given?.labelHeading ?? 'Label'
   const format = formatValue ?? defaultFormat(locale)
   const [ref, width] = useWidth()
   const { active, announce, setActive, touched, pointer, onKeyDown, onFocus, onBlur } = useActivePoint(labels.length)

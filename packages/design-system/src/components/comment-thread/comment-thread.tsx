@@ -15,6 +15,7 @@ import { EmptyState } from '../empty-state/empty-state.js'
 import { Textarea } from '../input/input.js'
 import { Skeleton } from '../skeleton/skeleton.js'
 import { useMergedRef } from '../../lib/merged-ref.js'
+import { useLabels, useLocale } from '../../lib/language.js'
 
 export interface CommentAuthor {
   name: string
@@ -228,6 +229,8 @@ export function CommentThread({
   ref,
   ...props
 }: CommentThreadProps) {
+  labels = useLabels('CommentThread', labels)
+  locale = useLocale(locale)
   const [replyingTo, setReplyingTo] = useState<string>()
   const [discarding, setDiscarding] = useState(false)
   const [editingId, setEditingId] = useState<string>()

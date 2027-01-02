@@ -1,6 +1,7 @@
 import { Check, TriangleAlert } from 'lucide-react'
 import { useId, type ComponentProps, type ReactNode } from 'react'
 import { cn } from '../../lib/cn.js'
+import { useLabels, useLocale } from '../../lib/language.js'
 import { Skeleton } from '../skeleton/skeleton.js'
 
 export interface MeterLabels {
@@ -71,6 +72,8 @@ export function Meter({
   className,
   ...props
 }: MeterProps) {
+  labels = useLabels('Meter', labels)
+  locale = useLocale(locale)
   const id = useId()
   const known = !loading && value != null && Number.isFinite(value) && max > 0
   const text = known ? percentText(value, max, locale) : undefined

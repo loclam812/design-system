@@ -3,6 +3,7 @@ import { Slot } from 'radix-ui'
 import type { ComponentProps } from 'react'
 import { cn } from '../../lib/cn.js'
 import { focusRing } from '../../lib/focus.js'
+import { useLabels } from '../../lib/language.js'
 
 export interface LinkProps extends ComponentProps<'a'> {
   /** Inside a sentence: underlined at rest, with a visited colour. Standalone links underline on hover only. */
@@ -24,6 +25,7 @@ export interface LinkProps extends ComponentProps<'a'> {
  * - Accessibility: A native `a` named by its text; a link with `target="_blank"` (not with `asChild`) adds a hidden "(opens in a new tab)" note (from `labels`) and hides the ↗ icon from assistive tech.
  */
 export function Link({ inline = false, asChild = false, labels, className, target, rel, children, ...props }: LinkProps) {
+  labels = useLabels('Link', labels)
   const newTab = target === '_blank' && !asChild
   const classes = cn(
     'rounded-sm text-primary underline-offset-4 transition-colors hover:text-primary-hover active:text-primary-press',

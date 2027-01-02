@@ -8,6 +8,7 @@ import { matchScore } from '../../lib/match.js'
 import { dialogMotion } from '../../lib/motion.js'
 import { usePortalContainer } from '../../lib/portal-container.js'
 import { useReturnFocus } from '../../lib/return-focus.js'
+import { useLabels, useWords } from '../../lib/language.js'
 import { Button } from '../button/button.js'
 import { dialogScrimClasses } from '../dialog/dialog.js'
 import { touchTextClasses } from '../input/control-classes.js'
@@ -79,7 +80,11 @@ function keepEnter(event: ReactKeyboardEvent<HTMLElement>) {
  * - In forced colors (Windows contrast themes) icons take the text colour around them, a product's own icon colour included.
  * - Accessibility: A modal dialog named by `label` (a visually hidden title); focus lands in the search field on open; Esc closes it and focus returns to where it was, unless a dialog the chosen item opened has taken it, or the item moved it from an effect or a timeout; `autoFocus` and a `focus()` call directly in `onSelect` are pulled back, because focus is still trapped then. The trigger is named by its visible text and names its shortcut with `aria-keyshortcuts`, the ⌘K hint hidden from assistive tech; arrow keys and typing move the highlight, which the search names through `aria-activedescendant`, and Enter runs the item. Loading and error rows of a remote group are `status` text; Retry works with Enter or Space and puts focus back in the search field.
  */
-export function CommandPalette({ open, onOpenChange, onQueryChange, loading = false, shortcut = true, placeholder = 'Search pages, records and actions', label = 'Command palette', labels, children }: CommandPaletteProps) {
+export function CommandPalette({ open, onOpenChange, onQueryChange, loading = false, shortcut = true, placeholder, label, labels, children }: CommandPaletteProps) {
+  labels = useLabels('CommandPalette', labels)
+  const given = useWords('CommandPalette')
+  placeholder ??= given?.placeholder ?? 'Search pages, records and actions'
+  label ??= given?.label ?? 'Command palette'
   const [search, setSearch] = useState('')
   const container = usePortalContainer()
   const returnFocus = useReturnFocus()
@@ -216,7 +221,9 @@ export function CommandItem({ value, icon, meta, shortcut, onSelect, keywords, c
   )
 }
 
-export function CommandLoading({ children = 'Searching…' }: { children?: ReactNode }) {
+export function CommandLoading({ children }: { children?: ReactNode }) {
+  const given = useWords('CommandLoading')
+  if (children === undefined) children = given?.text ?? 'Searching…'
   return (
     <div role="status" className="flex items-center gap-2.5 px-2.5 py-2 text-small text-fg-muted">
       <Spinner />
@@ -234,6 +241,7 @@ export interface CommandErrorLabels {
  * - Words come in `labels` (retry).
  */
 export function CommandError({ children, onRetry, labels }: { children: ReactNode; onRetry: () => void; labels?: CommandErrorLabels }) {
+  labels = useLabels('CommandError', labels)
   return (
     <div role="status" className="flex items-center gap-2.5 px-2.5 py-2 text-small text-fg-muted">
       <span className="min-w-0 flex-1">{children}</span>
@@ -261,7 +269,10 @@ export interface CommandPaletteTriggerProps extends Omit<ComponentProps<'button'
 }
 
 /** The search field in the AppBar: a button that opens the palette and shows the platform's shortcut. */
-export function CommandPaletteTrigger({ placeholder = 'Search', controlKey = 'Ctrl', className, onClick, ...props }: CommandPaletteTriggerProps) {
+export function CommandPaletteTrigger({ placeholder, controlKey, className, onClick, ...props }: CommandPaletteTriggerProps) {
+  const given = useWords('CommandPaletteTrigger')
+  placeholder ??= given?.placeholder ?? 'Search'
+  controlKey ??= given?.controlKey ?? 'Ctrl'
   const [keys, setKeys] = useState(`${controlKey} K`)
   useEffect(() => setKeys(isMac() ? '⌘K' : `${controlKey} K`), [controlKey])
   return (

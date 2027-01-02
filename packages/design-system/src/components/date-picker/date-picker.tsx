@@ -3,6 +3,7 @@ import { type ComponentProps, type KeyboardEvent, useId, useRef, useState, useSy
 import { cn } from '../../lib/cn.js'
 import { useDirection } from '../../lib/direction.js'
 import { mergeLabels } from '../../lib/merge-labels.js'
+import { useLabels, useLocale, useWords } from '../../lib/language.js'
 import { Button } from '../button/button.js'
 import { Calendar, type CalendarOptions } from '../calendar/calendar.js'
 import { Input } from '../input/input.js'
@@ -87,6 +88,9 @@ function TypedDatePicker({
   onKeyDown,
   ...props
 }: TypedDatePickerProps) {
+  labels = useLabels('DatePicker', labels)
+  const letters = useWords('DatePicker')?.letters
+  locale = useLocale(locale)
   const words = mergeLabels(defaultLabels, labels)
   const dir = useDirection()
   const anchor = useRef<HTMLDivElement>(null)
@@ -153,7 +157,7 @@ function TypedDatePicker({
               autoComplete="off"
               // Digits and separators read left to right in every language.
               dir="ltr"
-              placeholder={placeholder ?? (localeKnown ? datePattern(locale) : undefined)}
+              placeholder={placeholder ?? (localeKnown ? datePattern(locale, letters) : undefined)}
               value={localeKnown ? state.text : ''}
               disabled={disabled}
               readOnly={readOnly}
@@ -227,7 +231,7 @@ function CalendarDatePicker({
   defaultValue,
   name,
   onValueChange,
-  placeholder = 'Pick a date',
+  placeholder,
   locale,
   formatDate = (date) => new Intl.DateTimeFormat(locale, { dateStyle: 'medium' }).format(date),
   calendarProps,
@@ -235,6 +239,9 @@ function CalendarDatePicker({
   className,
   ...props
 }: CalendarDatePickerProps) {
+  locale = useLocale(locale)
+  const given = useWords('DatePicker')
+  placeholder ??= given?.placeholder ?? 'Pick a date'
   const [open, setOpen] = useState(false)
   const [internal, setInternal] = useState(defaultValue)
   const current = (value !== undefined ? value : internal) ?? undefined

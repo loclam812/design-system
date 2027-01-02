@@ -1,5 +1,7 @@
 export { cn } from './lib/cn.js'
 export { focusRing } from './lib/focus.js'
+export { type Language, LanguageProvider, type LanguageWords } from './lib/language.js'
+export { german } from './lib/german.js'
 export { PortalContainer } from './lib/portal-container.js'
 export { EmbeddedScreen } from './lib/main-landmark.js'
 

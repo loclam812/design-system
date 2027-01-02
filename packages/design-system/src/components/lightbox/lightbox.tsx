@@ -8,6 +8,7 @@ import { inlineKey } from '../../lib/inline-key.js'
 import { mergeLabels } from '../../lib/merge-labels.js'
 import { usePortalContainer } from '../../lib/portal-container.js'
 import { useReturnFocus } from '../../lib/return-focus.js'
+import { useLabels } from '../../lib/language.js'
 import { Button, type ButtonNativeProps, ButtonGroup } from '../button/button.js'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '../dropdown-menu/dropdown-menu.js'
 import { ScrollArea } from '../scroll-area/scroll-area.js'
@@ -634,6 +635,7 @@ function Viewer({ pictures, index, onIndexChange, total, onRetry, onCloseAutoFoc
  * - Accessibility: a modal `dialog` named by the picture's title, else its `alt`, else "Picture", with the place ("Reader on a table, 3 of 12"); focus starts on the viewer itself. A step keeps focus and is announced; "Loading" (after 300ms), a failure and a removal are polite status messages. ← and → step (mirrored right to left), Escape closes. A focused control that leaves or is disabled hands focus to the place. A picture is described once: its `alt` is silent when the title already says it.
  */
 export function Lightbox({ index, labels, ...props }: LightboxProps) {
+  labels = useLabels('Lightbox', labels)
   const container = usePortalContainer()
   const [root, setRoot] = useState<HTMLDivElement | null>(null)
   return (

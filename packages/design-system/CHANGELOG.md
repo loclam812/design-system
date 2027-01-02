@@ -5,6 +5,21 @@ code and a patch (0.4.0 to 0.4.1) does not. Every entry under "Breaking" says wh
 
 A change to `theme.css` can move screens that do not use a component, so it is listed too.
 
+## 0.16.0
+
+### Added
+
+- `LanguageProvider` sets the language of the whole app once: the words of every component, dates, times, numbers and the
+  calendars. `german` is the first language, with the formal "Sie". What a component is given itself (`labels`,
+  `placeholder`, `locale`) still wins, and without a provider everything stays English.
+- `Language` and `LanguageWords` are the types for a language of your own.
+
+### Changed
+
+- `DateRangePicker` and `FilterDateRange` write both ends of a range the same way in every language, in German
+  "5. Okt. – 9. Okt. 2026" instead of "5. Okt. – 09.10.2026". English ranges are unchanged.
+- The name of a `Toaster`'s region and of its close button can be translated.
+
 ## 0.15.0
 
 `CommandPalette`, `Combobox`, `MultiSelect` and the lists of `FilterBar` no longer use `cmdk`, and the package does not

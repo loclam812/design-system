@@ -1,5 +1,6 @@
 import { CircleAlert, CircleCheck, Info, TriangleAlert } from 'lucide-react'
 import { cn } from '../../lib/cn.js'
+import { useWords } from '../../lib/language.js'
 import { buttonVariants } from '../button/button.js'
 import { type ExternalToast, Toaster as Sonner, toast as sonnerToast, type ToasterProps } from 'sonner'
 
@@ -30,8 +31,10 @@ export const toast: typeof sonnerToast = Object.assign(keep(sonnerToast), {
  * - Accessibility: Sonner renders one `region` named "Notifications" that is a polite live region (`aria-live="polite"`), so each toast is announced without taking focus; Alt+T moves focus into it; a toast with an `action` has real buttons (the action and a close button named "Close toast") and stays until used; the status icons are hidden from assistive tech, and the words carry the meaning, not the colour.
  */
 export function Toaster({ toastOptions, ...props }: ToasterProps) {
+  const words = useWords('Toaster')
   return (
     <Sonner
+      containerAriaLabel={words?.containerAriaLabel}
       position="bottom-right"
       visibleToasts={3}
       offset={{ bottom: 'calc(24px + var(--bottom-nav-height, 0px))' }}
@@ -45,6 +48,7 @@ export function Toaster({ toastOptions, ...props }: ToasterProps) {
       }}
       toastOptions={{
         unstyled: true,
+        closeButtonAriaLabel: words?.closeButtonAriaLabel,
         ...toastOptions,
         classNames: {
           ...toastOptions?.classNames,

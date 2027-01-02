@@ -7,6 +7,7 @@ import { Button } from '../button/button.js'
 import { EmptyState } from '../empty-state/empty-state.js'
 import { Skeleton } from '../skeleton/skeleton.js'
 import { useMergedRef } from '../../lib/merged-ref.js'
+import { useLabels, useLocale } from '../../lib/language.js'
 
 export interface TimelineEvent {
   id: string
@@ -99,6 +100,8 @@ function Note({ children, labels }: { children: ReactNode; labels?: TimelineLabe
  * - Accessibility: An `ol` named by `aria-label` or `aria-labelledby`, of day groups, each with a nested `ol` of events; an event is an `article` with a `time` element (`dateTime`), and its marker is hidden from assistive tech; a long note's Show more is a button with `aria-expanded` and `aria-controls`; Show older is `loading` while it fetches and, when it brings events, focus moves to the first new one so it survives the button leaving, unless focus has left the timeline; loading, error and a failed older page are `role="status"`, and the error has a Retry button.
  */
 export function Timeline({ events, loading, error, onRetry, onShowOlder, showingOlder, olderError, locale, now = new Date(), labels, className, 'aria-label': label, 'aria-labelledby': labelledBy, ref, ...props }: TimelineProps) {
+  labels = useLabels('Timeline', labels)
+  locale = useLocale(locale)
   const time = timeOfDay(locale)
   const rootRef = useRef<HTMLDivElement>(null)
   const setRoot = useMergedRef(rootRef, ref)

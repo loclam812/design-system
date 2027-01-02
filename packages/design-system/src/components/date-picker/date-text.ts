@@ -56,6 +56,6 @@ export function writeDate(date: Date, locale?: string): string {
 }
 
 /** The format of `writeDate` for the placeholder, such as `dd.mm.yyyy`. */
-export function datePattern(locale?: string): string {
-  return join(locale, { day: 'dd', month: 'mm', year: 'yyyy' })
+export function datePattern(locale?: string, letters = { day: 'dd', month: 'mm', year: 'yyyy' }): string {
+  return join(locale, letters)
 }

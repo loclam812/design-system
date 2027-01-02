@@ -64,6 +64,28 @@ export function Providers({ children }: { children: React.ReactNode }) {
 - Dark mode follows the OS; `data-mode="light"` or `data-mode="dark"` on `<html>` forces one. An app that has only light
   screens must set `data-mode="light"`: otherwise the components turn dark on its light pages when the OS is dark.
 
+### Another language
+
+The components speak English. Wrap the app in `LanguageProvider` to change all of them at once, with the dates, numbers
+and calendars, and set the same `lang` on `<html>`:
+
+```tsx
+import { german, LanguageProvider } from 'baseplate-ui'
+
+<LanguageProvider language={german}>
+  <Providers>
+    <App />
+  </Providers>
+</LanguageProvider>
+```
+
+- Keep `Toaster` inside it, or the toasts stay English.
+- German is included. Any other language is an object of the type `Language`; words it leaves out stay English.
+- To switch at run time, pass another `language`, or `undefined` for English.
+- To change one word, pass it where it is used (`labels`, `placeholder`, `locale`): that wins over the language.
+  The calendar of a date picker takes `calendarProps.locale`.
+- In Next.js, render the provider in a file with `"use client"`, and change words of a language there too.
+
 ### Coming from Tailwind 3
 
 The library needs Tailwind CSS v4, so move the project first and check every screen, including the ones you do not

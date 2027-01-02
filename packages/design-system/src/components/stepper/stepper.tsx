@@ -3,6 +3,7 @@ import { type ComponentProps, useEffect, useRef, useState } from 'react'
 import { cn } from '../../lib/cn.js'
 import { mergeLabels } from '../../lib/merge-labels.js'
 import { focusRing } from '../../lib/focus.js'
+import { useLabels } from '../../lib/language.js'
 import { Progress } from '../progress/progress.js'
 
 export interface StepperProps extends Omit<ComponentProps<'nav'>, 'children'> {
@@ -56,6 +57,7 @@ const markerClasses: Record<StepState, string> = {
  * - Accessibility: A `nav` named by `labels.nav` holding an ordered list; the current step has `aria-current="step"`, done steps are buttons named "<step>, done" only with `onStepSelect`, and upcoming steps are plain text. Markers and connectors are hidden; the compact bar is a progress named "Step n of N"; a polite live region announces a step change after the first render.
  */
 export function Stepper({ steps, current, onStepSelect, variant = 'list', labels, className, ...props }: StepperProps) {
+  labels = useLabels('Stepper', labels)
   const total = steps.length
   const index = Math.min(Math.max(current, 0), total - 1)
   const name = steps[index]

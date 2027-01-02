@@ -4,6 +4,7 @@ import { use, useEffect, useImperativeHandle, useRef, type ComponentProps, type 
 import { cn } from '../../lib/cn.js'
 import { focusRingInset } from '../../lib/focus.js'
 import { useEmbedded } from '../../lib/main-landmark.js'
+import { useLabels } from '../../lib/language.js'
 import { barShows, NavCount, ShellContext } from '../app-shell/app-shell.js'
 import { SheetTrigger } from '../sheet/sheet.js'
 import { Skeleton } from '../skeleton/skeleton.js'
@@ -36,6 +37,7 @@ export interface BottomNavProps extends ComponentProps<'nav'> {
  * - Accessibility: A `nav` named "Main" (`labels.main`) of links after `main` in the reading order, as it looks; each is a Tab stop and arrow keys do nothing. The current one has `aria-current="page"`. While loading it is a `status` saying "Loading" (`labels.loading`), with no empty `nav`.
  */
 export function BottomNav({ loading = false, labels, className, ref, ...props }: BottomNavProps) {
+  labels = useLabels('BottomNav', labels)
   const shell = use(ShellContext)
   const embedded = useEmbedded()
   const own = useRef<HTMLElement>(null)
@@ -143,6 +145,7 @@ export interface BottomNavMoreProps extends Omit<ComponentProps<'button'>, 'chil
  * - Accessibility: A button named "More" (`labels.more`) with `aria-expanded`, plus the hidden current destination and count; it opens the modal drawer, and focus returns to it when the drawer closes.
  */
 export function BottomNavMore({ current, count, labels, className, ...props }: BottomNavMoreProps) {
+  labels = useLabels('BottomNavMore', labels)
   const shell = use(ShellContext)
   const button = (
     <button type="button" data-slot="bottom-nav-item" data-bottom-nav-more data-current={current ? '' : undefined} className={cn(item, 'cursor-pointer', className)} {...props}>

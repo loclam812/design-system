@@ -3,6 +3,7 @@ import type { ComponentProps, ReactNode } from 'react'
 import { cn } from '../../lib/cn.js'
 import { Skeleton } from '../skeleton/skeleton.js'
 import { focusRing } from '../../lib/focus.js'
+import { useLabels, useWords } from '../../lib/language.js'
 import { Button } from '../button/button.js'
 import { Checkbox, type CheckboxProps } from '../checkbox/checkbox.js'
 
@@ -150,7 +151,9 @@ export interface TableLoadingProps {
 }
 
 /** Skeleton rows in place of the body while the data loads, with a status for screen readers. */
-export function TableLoading({ colSpan, rows = 5, label = 'Loading' }: TableLoadingProps) {
+export function TableLoading({ colSpan, rows = 5, label }: TableLoadingProps) {
+  const given = useWords('TableLoading')
+  label ??= given?.label ?? 'Loading'
   return Array.from({ length: rows }, (_, row) => (
     <TableRow key={row} data-slot="table-loading" className="hover:bg-transparent">
       {Array.from({ length: colSpan }, (_, column) => (
@@ -208,7 +211,9 @@ export interface TableSelectHeadProps extends SelectProps {
 }
 
 /** The select-all header cell. Pass `checked="indeterminate"` when some rows are selected. */
-export function TableSelectHead({ label = 'Select all rows', className, ...props }: TableSelectHeadProps) {
+export function TableSelectHead({ label, className, ...props }: TableSelectHeadProps) {
+  const given = useWords('TableSelectHead')
+  label ??= given?.label ?? 'Select all rows'
   return (
     <th data-slot="table-select-head" className={cn('h-control w-10 border-b border-border bg-surface-2 pe-0 ps-3 text-start', className)}>
       <Checkbox aria-label={label} {...props} />
@@ -249,6 +254,7 @@ export interface TableToolbarProps extends Omit<ComponentProps<'div'>, 'children
  * - In forced colors (Windows contrast themes) the toolbar band has an edge.
  */
 export function TableToolbar({ className, children, selectedCount = 0, bulkActions, labels, ...props }: TableToolbarProps) {
+  labels = useLabels('TableToolbar', labels)
   const bulk = selectedCount > 0
   const selectedText = labels?.selected?.(selectedCount) ?? `${selectedCount} selected`
   return (

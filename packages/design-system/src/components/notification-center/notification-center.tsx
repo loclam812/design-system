@@ -3,6 +3,7 @@ import { type MouseEvent, type ReactNode, useEffect, useId, useRef, useState } f
 import { cn } from '../../lib/cn.js'
 import { focusRingInset } from '../../lib/focus.js'
 import { dayLabel, timeOfDay } from '../../lib/time-labels.js'
+import { useLabels, useLocale, useWords } from '../../lib/language.js'
 import { Button } from '../button/button.js'
 import { EmptyState } from '../empty-state/empty-state.js'
 import { Popover, PopoverContent, PopoverTrigger } from '../popover/popover.js'
@@ -82,9 +83,13 @@ export function NotificationCenter({
   unreadCount: unreadTotal,
   locale,
   now = new Date(),
-  label = 'Notifications',
+  label,
   labels,
 }: NotificationCenterProps) {
+  labels = useLabels('NotificationCenter', labels)
+  locale = useLocale(locale)
+  const given = useWords('NotificationCenter')
+  label ??= given?.label ?? 'Notifications'
   const [open, setOpen] = useState(false)
   const headingId = useId()
   const headingRef = useRef<HTMLHeadingElement>(null)

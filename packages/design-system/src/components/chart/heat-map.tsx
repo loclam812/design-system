@@ -1,6 +1,7 @@
 import { type KeyboardEvent, type PointerEvent, type ReactNode, useId, useState } from 'react'
 import { cn } from '../../lib/cn.js'
 import { focusRing } from '../../lib/focus.js'
+import { useLabels, useLocale, useWords } from '../../lib/language.js'
 import { Skeleton } from '../skeleton/skeleton.js'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../table/table.js'
 import { ChartFrame, type ChartStateProps, ChartTooltip, usePointerReading, useWidth } from './chart.js'
@@ -97,7 +98,12 @@ function Step({ step, faded }: { step: number; faded: boolean }) {
  * - Words come in `chartLabels` (loading, error, retry, emptyTitle, emptyDescription, chart, table, view, legend, noData, more, allZero, missingCells, heatSummary).
  * - Accessibility: the grid is one focusable `group` named by the title, the highest and lowest cell and the number without data. Tab starts at the highest cell; arrows move, Home and End go to the row's ends, Ctrl+Home and Ctrl+End to the first and last cell, Esc clears. The cell reached is read from a polite live region and as the group's description. A screen reader in browse mode keeps the arrow keys: its user opens the table view, which holds every value.
  */
-export function HeatMap({ title, rows, columns, maps, max, unit, printValues, drawing, rowHeading = 'Label', columnHeading = 'Label', formatValue, locale, className, chartLabels, loading, error, onRetry }: HeatMapProps) {
+export function HeatMap({ title, rows, columns, maps, max, unit, printValues, drawing, rowHeading, columnHeading, formatValue, locale, className, chartLabels, loading, error, onRetry }: HeatMapProps) {
+  chartLabels = useLabels('Chart', chartLabels)
+  locale = useLocale(locale)
+  const given = useWords('Chart')
+  rowHeading ??= given?.labelHeading ?? 'Label'
+  columnHeading ??= given?.labelHeading ?? 'Label'
   const labels = { ...defaultLabels, ...chartLabels }
   const short = formatValue ?? ((value: number) =>
     new Intl.NumberFormat(locale, {

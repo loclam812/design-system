@@ -5,6 +5,7 @@ import { cn } from '../../lib/cn.js'
 import { useDirection } from '../../lib/direction.js'
 import { focusRing } from '../../lib/focus.js'
 import { MainLandmark, useEmbedded } from '../../lib/main-landmark.js'
+import { useLabels, useWords } from '../../lib/language.js'
 import { Badge } from '../badge/badge.js'
 import { Button } from '../button/button.js'
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '../sheet/sheet.js'
@@ -31,13 +32,14 @@ const menuBelow = {
 
 /** The count on a destination: a number up to 9, then "9+", with the exact number and its unit in the link's name. */
 export function NavCount({ count, label, className }: { count?: number; label?: (count: number) => string; className?: string }) {
+  const words = useWords('NavCount')
   if (!count) return null
   return (
     <>
       <Badge dot={false} aria-hidden="true" className={cn('tabular-nums', className)}>
         {count > 9 ? <bdi dir="ltr">9+</bdi> : count}
       </Badge>
-      <span className="sr-only">, {(label ?? ((n: number) => `${n} waiting`))(count)}</span>
+      <span className="sr-only">, {(label ?? words?.count ?? ((n: number) => `${n} waiting`))(count)}</span>
     </>
   )
 }
@@ -87,6 +89,7 @@ export interface AppShellProps extends Omit<ComponentProps<'div'>, 'children'> {
  * - Accessibility: The first Tab stop is a link, hidden until it has focus and named by `labels.skipToContent`, that moves focus past the navigation to the page (left out inside EmbeddedScreen), so a product adds none of its own. The sidebar is an `aside` around a SideNav (`nav` named by `labels.main`), the app bar is the `header` (banner) and the page is `main` (to show AppShell inside a page that has its own `main`, wrap it in EmbeddedScreen); the current SideNavItem has `aria-current="page"`; below 640px the menu button (named by `labels.openNavigation`, `aria-expanded`) opens the sidebar as a modal drawer named by `labels.navigation` that traps focus, closes with Escape, its close button or a chosen link, and returns focus to the menu button (when the shell changes size instead, focus that would be lost goes to the current item of the BottomNav (or its More), sidebar or TopNav, else the first, or to the menu button when only that shows); without a sidebar the menu button shows below `topNavFrom`; the menu icon is hidden from assistive tech.
  */
 export function AppShell({ nav, appBar, sidebar = true, topNavFrom = 1024, bottomNav, labels, children, className, onFocus, onBlur, ref, ...props }: AppShellProps) {
+  labels = useLabels('AppShell', labels)
   const [drawerOpen, setDrawerOpen] = useState(false)
   const direction = useDirection()
   const embedded = useEmbedded()
@@ -228,6 +231,7 @@ export interface SideNavProps extends ComponentProps<'nav'> {
  * - Words come in `labels` (main).
  */
 export function SideNav({ labels, className, ...props }: SideNavProps) {
+  labels = useLabels('SideNav', labels)
   return <nav data-slot="side-nav" aria-label={labels?.main ?? 'Main'} className={cn('flex flex-1 flex-col gap-0.5 p-3', className)} {...props} />
 }
 
@@ -304,6 +308,7 @@ export interface AppBarProps extends Omit<ComponentProps<'header'>, 'children'> 
  * - Words come in `labels` (openNavigation).
  */
 export function AppBar({ brand, nav, search, actions, labels, className, ...props }: AppBarProps) {
+  labels = useLabels('AppBar', labels)
   const shell = use(ShellContext)
   return (
     <header

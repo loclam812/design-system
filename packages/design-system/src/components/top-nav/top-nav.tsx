@@ -2,6 +2,7 @@ import { Slot } from 'radix-ui'
 import { use, useEffect, useImperativeHandle, useRef, type ComponentProps } from 'react'
 import { cn } from '../../lib/cn.js'
 import { focusRingInset } from '../../lib/focus.js'
+import { useLabels } from '../../lib/language.js'
 import { NavCount, ShellContext } from '../app-shell/app-shell.js'
 import { Skeleton } from '../skeleton/skeleton.js'
 
@@ -36,6 +37,7 @@ export interface TopNavProps extends ComponentProps<'nav'> {
  * - Accessibility: A `nav` named "Main" (`labels.main`) of links, each a Tab stop in order; arrow keys do nothing. The current one has `aria-current="page"`. While loading it is a `status` saying "Loading" (`labels.loading`), with no empty `nav`.
  */
 export function TopNav({ loading = false, labels, className, ref, ...props }: TopNavProps) {
+  labels = useLabels('TopNav', labels)
   const shell = use(ShellContext)
   const own = useRef<HTMLElement>(null)
   useImperativeHandle(ref, () => own.current!, [loading])

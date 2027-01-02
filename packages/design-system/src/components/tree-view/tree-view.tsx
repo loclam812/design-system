@@ -8,6 +8,7 @@ import { Button } from '../button/button.js'
 import { Spinner } from '../spinner/spinner.js'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '../tooltip/tooltip.js'
 import { useMergedRef } from '../../lib/merged-ref.js'
+import { useLabels } from '../../lib/language.js'
 
 export interface TreeViewItem {
   id: string
@@ -121,6 +122,7 @@ export function TreeView({
   onFocus,
   ...props
 }: TreeViewProps) {
+  labels = useLabels('TreeView', labels)
   const direction = useDirection()
   const [uncontrolledSelected, setUncontrolledSelected] = useState(defaultSelected)
   const [uncontrolledExpanded, setUncontrolledExpanded] = useState(defaultExpanded)

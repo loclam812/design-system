@@ -1,6 +1,7 @@
 import { Minus, Plus } from 'lucide-react'
 import { type ComponentProps, type KeyboardEvent, useState } from 'react'
 import { cn } from '../../lib/cn.js'
+import { useLabels, useLocale } from '../../lib/language.js'
 import { Button } from '../button/button.js'
 import { Input } from '../input/input.js'
 import { InputGroup, InputGroupAddon } from '../input-group/input-group.js'
@@ -99,6 +100,8 @@ export function NumberInput({
   onKeyDown,
   ...props
 }: NumberInputProps) {
+  labels = useLabels('NumberInput', labels)
+  locale = useLocale(locale)
   const [uncontrolled, setUncontrolled] = useState(defaultValue)
   const [text, setText] = useState('')
   const [focused, setFocused] = useState(false)

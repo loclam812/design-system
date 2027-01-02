@@ -2,6 +2,7 @@ import { Eye, EyeOff, X } from 'lucide-react'
 import { useContext, useEffect, useMemo, useRef, useState, type ComponentProps } from 'react'
 import { PasswordRevealContext } from '../input/input.js'
 import { cn } from '../../lib/cn.js'
+import { useWords } from '../../lib/language.js'
 import { Button, type ButtonNativeProps } from '../button/button.js'
 
 /**
@@ -69,7 +70,9 @@ export interface InputGroupClearProps extends Omit<ButtonNativeProps, 'value' | 
   onClear: () => void
 }
 
-export function InputGroupClear({ value, onClear, className, 'aria-label': label = 'Clear', ...props }: InputGroupClearProps) {
+export function InputGroupClear({ value, onClear, className, 'aria-label': label, ...props }: InputGroupClearProps) {
+  const given = useWords('InputGroupClear')
+  label ??= given?.label ?? 'Clear'
   if (!value) return null
   return (
     <Button
@@ -95,7 +98,9 @@ export interface InputGroupPasswordToggleProps extends Omit<ButtonNativeProps, '
   label?: string
 }
 
-export function InputGroupPasswordToggle({ label = 'Show password', className, ...props }: InputGroupPasswordToggleProps) {
+export function InputGroupPasswordToggle({ label, className, ...props }: InputGroupPasswordToggleProps) {
+  const given = useWords('InputGroupPasswordToggle')
+  label ??= given?.label ?? 'Show password'
   const reveal = useContext(PasswordRevealContext)
   const ref = useRef<HTMLButtonElement>(null)
   const setRevealed = reveal?.setRevealed

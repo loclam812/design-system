@@ -8,6 +8,7 @@ import { useMergedRef } from '../../lib/merged-ref.js'
 import { cn } from '../../lib/cn.js'
 import { Spinner } from '../spinner/spinner.js'
 import { floatingMotion } from '../../lib/motion.js'
+import { useLabels } from '../../lib/language.js'
 import { selectTriggerClasses } from './select-classes.js'
 
 export { selectTriggerClasses }
@@ -58,6 +59,7 @@ export function SelectTrigger({
   onClear?: () => void
   labels?: { clear?: string }
 }) {
+  labels = useLabels('Select', labels)
   const words = mergeLabels(defaultLabels, labels)
   const triggerRef = useRef<HTMLButtonElement>(null)
   const mergedRef = useMergedRef(triggerRef, ref)

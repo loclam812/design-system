@@ -1,6 +1,7 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { type ComponentProps, useLayoutEffect, useRef } from 'react'
 import { cn } from '../../lib/cn.js'
+import { useLabels } from '../../lib/language.js'
 import { Button } from '../button/button.js'
 import { type PaginationSlot, paginationSlots } from './pagination-slots.js'
 
@@ -36,6 +37,7 @@ export interface PaginationProps extends Omit<ComponentProps<'nav'>, 'onChange'>
  * - Accessibility: a `nav` named "Pagination" (`labels.navigation`) of buttons named "Previous page", "Next page" and "Page n", each a Tab stop; the current page is `aria-current="page"`; an unavailable Previous or Next is `disabled`; the "…" gaps are hidden; focus stays on the clicked control after a page change, or moves to the current page when that control becomes disabled; the page count (`showCount`) is a polite live region, so a page change is announced.
  */
 export function Pagination({ ref, page, pageCount, onPageChange, showCount = false, labels, className, ...props }: PaginationProps) {
+  labels = useLabels('Pagination', labels)
   const navRef = useRef<HTMLElement>(null)
   const pending = useRef<number | null>(null)
 

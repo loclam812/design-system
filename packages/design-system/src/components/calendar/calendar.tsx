@@ -3,6 +3,7 @@ import { DayPicker, type DayPickerProps, type Labels, type PropsBase } from 'rea
 import { cn } from '../../lib/cn.js'
 import { useDirection } from '../../lib/direction.js'
 import { focusRing, focusWithinRing } from '../../lib/focus.js'
+import { useLanguage } from '../../lib/language.js'
 
 export type CalendarProps = DayPickerProps
 
@@ -60,12 +61,14 @@ const labelDayButton: Labels['labelDayButton'] = (date, modifiers, options, date
  * - In forced colors (Windows contrast themes) the arrows take the text colour around them, and an arrow that stops is grey at full strength.
  * - Accessibility: A `grid` named by its month and year, each day a button named by its full date in the locale, with the visible number as a word ("Monday, October 26, 2026") so voice control can say it; the grid is one Tab stop, arrow keys move by day and week, Home moves to the start of the week and PageUp or PageDown to another month (arrows mirror in right-to-left); the previous and next month buttons are named and their chevrons are hidden from assistive tech.
  */
-export function Calendar({ className, classNames, weekStartsOn = 1, showOutsideDays = true, labels, ...props }: CalendarProps) {
+export function Calendar({ className, classNames, weekStartsOn = 1, showOutsideDays = true, labels, locale, ...props }: CalendarProps) {
   const dir = useDirection()
+  const language = useLanguage()
   return (
     <DayPicker
       dir={dir}
       data-slot="calendar"
+      locale={locale ?? language?.calendar}
       weekStartsOn={weekStartsOn}
       showOutsideDays={showOutsideDays}
       className={cn('w-fit max-w-full p-3 text-fg', className)}

@@ -7,6 +7,7 @@ import { Button, type ButtonProps } from '../button/button.js'
 import { dialogMotion, scrimMotion } from '../../lib/motion.js'
 import { usePortalContainer } from '../../lib/portal-container.js'
 import { useReturnFocus } from '../../lib/return-focus.js'
+import { useLabels } from '../../lib/language.js'
 
 export const Dialog = DialogPrimitive.Root
 export const DialogTrigger = DialogPrimitive.Trigger
@@ -51,6 +52,7 @@ export interface DialogLabels {
 }
 
 export function CloseIconButton({ labels, className, ...props }: ButtonProps & { labels?: DialogLabels }) {
+  labels = useLabels('Dialog', labels)
   return (
     <Button variant="ghost" size="sm" iconOnly aria-label={labels?.close ?? 'Close'} className={cn('text-fg-muted', className)} {...props}>
       <X aria-hidden />

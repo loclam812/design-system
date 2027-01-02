@@ -1,6 +1,7 @@
 import { type ComponentProps, type KeyboardEvent, useRef, useState } from 'react'
 import { cn } from '../../lib/cn.js'
 import { useDirection } from '../../lib/direction.js'
+import { useWords } from '../../lib/language.js'
 import { Input } from '../input/input.js'
 import { isTime, readTime } from './time-text.js'
 
@@ -47,12 +48,14 @@ export function TimeField({
   name,
   disabled,
   readOnly,
-  placeholder = 'hh:mm',
+  placeholder,
   className,
   onBlur,
   onKeyDown,
   ...props
 }: TimeFieldProps) {
+  const given = useWords('TimeField')
+  placeholder ??= given?.placeholder ?? 'hh:mm'
   const dir = useDirection()
   const [text, setText] = useState((value !== undefined ? value : defaultValue) ?? '')
   // Only a change of the prop replaces the text: a product may hold an older time while the person types.

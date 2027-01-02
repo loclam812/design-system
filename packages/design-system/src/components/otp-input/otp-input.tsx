@@ -1,5 +1,6 @@
 import { useRef, useState, type ChangeEvent, type ClipboardEvent, type ComponentProps, type KeyboardEvent } from 'react'
 import { cn } from '../../lib/cn.js'
+import { useWords } from '../../lib/language.js'
 import { Spinner } from '../spinner/spinner.js'
 import { controlFocusClasses } from '../input/input.js'
 
@@ -49,7 +50,7 @@ export function OtpInput({
   disabled,
   loading,
   autoFocus,
-  getDigitLabel = defaultDigitLabel,
+  getDigitLabel,
   'aria-invalid': ariaInvalid,
   'aria-required': ariaRequired,
   'aria-describedby': describedBy,
@@ -57,6 +58,8 @@ export function OtpInput({
   id,
   ...props
 }: OtpInputProps) {
+  const given = useWords('OtpInput')
+  getDigitLabel ??= given?.getDigitLabel ?? defaultDigitLabel
   const [inner, setInner] = useState(defaultValue)
   const code = sanitize(value ?? inner, length)
   const boxes = useRef<(HTMLInputElement | null)[]>([])

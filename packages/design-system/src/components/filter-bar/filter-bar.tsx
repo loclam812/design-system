@@ -6,6 +6,7 @@ import { Command, commandTarget } from '../../lib/command.js'
 import { matching } from '../../lib/match.js'
 import { mergeLabels } from '../../lib/merge-labels.js'
 import { focusRing } from '../../lib/focus.js'
+import { useLabels, useLocale, useWords } from '../../lib/language.js'
 import { Button } from '../button/button.js'
 import type { CalendarOptions } from '../calendar/calendar.js'
 import { Checkbox } from '../checkbox/checkbox.js'
@@ -145,7 +146,7 @@ export function FilterBar({
   children,
   searchValue = '',
   onSearchChange,
-  searchLabel = 'Search',
+  searchLabel,
   searchPlaceholder,
   searchRef,
   onClearAll,
@@ -154,6 +155,9 @@ export function FilterBar({
   className,
   ...props
 }: FilterBarProps) {
+  labels = useLabels('FilterBar', labels)
+  const given = useWords('FilterBar')
+  searchLabel ??= given?.searchLabel ?? 'Search'
   const words = mergeLabels(defaultBarLabels, labels)
   const [active, setActive] = useState<Record<string, boolean>>({})
   const [clearKey, setClearKey] = useState(0)
@@ -426,7 +430,10 @@ export interface FilterSelectProps extends OptionsFilterProps {
 }
 
 /** A filter that keeps one of its options. */
-export function FilterSelect({ label, options, value, onValueChange, loading, error, onRetry, labels, allLabel = 'All' }: FilterSelectProps) {
+export function FilterSelect({ label, options, value, onValueChange, loading, error, onRetry, labels, allLabel }: FilterSelectProps) {
+  labels = useLabels('Filter', labels)
+  const given = useWords('Filter')
+  allLabel ??= given?.allLabel ?? 'All'
   const words = filterWords(labels)
   const [open, setOpen] = useState(false)
   const inSheet = useFilter(value !== undefined)
@@ -479,6 +486,7 @@ export interface FilterMultiSelectProps extends OptionsFilterProps {
 
 /** A filter that keeps any of its options; its list stays open while people pick. */
 export function FilterMultiSelect({ label, options, value, onValueChange, loading, error, onRetry, labels }: FilterMultiSelectProps) {
+  labels = useLabels('Filter', labels)
   const words = filterWords(labels)
   const [open, setOpen] = useState(false)
   const inSheet = useFilter(value.length > 0)
@@ -528,6 +536,8 @@ export interface FilterDateRangeProps {
 
 /** A filter that keeps a date range, with presets beside the calendar. */
 export function FilterDateRange({ label, value, onValueChange, presets, locale, calendarProps, labels }: FilterDateRangeProps) {
+  labels = useLabels('Filter', labels)
+  locale = useLocale(locale)
   const words = filterWords(labels)
   const [open, setOpen] = useState(false)
   const inSheet = useFilter(Boolean(value?.from))

@@ -62,6 +62,12 @@ it('bundles cn without sonner or Radix', async () => {
   expect(code).not.toMatch(/sonner|radix/i)
 }, 60_000)
 
+it('bundles Pagination without the German words', async () => {
+  const { code } = await bundle('Pagination')
+  expect(code).toContain('Next page')
+  expect(code).not.toContain('Nächste Seite')
+}, 60_000)
+
 it('bundles Button without sonner', async () => {
   const { code, ids } = await bundle('Button')
   expect(from(ids, /node_modules\/sonner\//)).toEqual([])

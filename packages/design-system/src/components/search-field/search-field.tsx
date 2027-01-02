@@ -1,6 +1,7 @@
 import { Search } from 'lucide-react'
 import { type ComponentProps, type KeyboardEvent, useEffect, useRef, useState } from 'react'
 import { cn } from '../../lib/cn.js'
+import { useLabels } from '../../lib/language.js'
 import { Input } from '../input/input.js'
 import { InputGroup, InputGroupClear, InputGroupIcon } from '../input-group/input-group.js'
 import { Spinner } from '../spinner/spinner.js'
@@ -30,6 +31,7 @@ export interface SearchFieldProps extends Omit<ComponentProps<'input'>, 'value' 
  * - Accessibility: A native `type="search"` input (`role="searchbox"`), named by `aria-label` or a Field label; the clear button is named by `labels.clear` ("Clear search") and exists only while the field is filled; Enter searches at once, Escape empties a filled field and keeps focus in it, and on an empty field passes on to the dialog around it; IME composition is ignored; the search icon is hidden from assistive tech. `searching` swaps in a decorative Spinner and the result count is not announced, so the page announces both.
  */
 export function SearchField({ value, defaultValue = '', onSearch, searching, labels, className, onKeyDown, ref, ...props }: SearchFieldProps) {
+  labels = useLabels('SearchField', labels)
   const [text, setText] = useState(value ?? defaultValue)
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   const sent = useRef(value ?? defaultValue)

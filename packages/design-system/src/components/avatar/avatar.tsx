@@ -2,6 +2,7 @@ import { cva, type VariantProps } from 'class-variance-authority'
 import { Avatar as AvatarPrimitive } from 'radix-ui'
 import { Children, type ComponentProps } from 'react'
 import { cn } from '../../lib/cn.js'
+import { useLabels } from '../../lib/language.js'
 
 export const avatarVariants = cva(
   'relative inline-flex shrink-0 overflow-hidden rounded-full border-2 border-surface font-semibold',
@@ -91,6 +92,7 @@ export function AvatarGroup({
   labels,
   ...props
 }: ComponentProps<'div'> & VariantProps<typeof avatarVariants> & { max?: number; labels?: AvatarGroupLabels }) {
+  labels = useLabels('AvatarGroup', labels)
   const items = Children.toArray(children)
   const shown = Math.max(0, max)
   const extra = items.length - shown

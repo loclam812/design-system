@@ -12,6 +12,7 @@ import { mergeLabels } from '../../lib/merge-labels.js'
 import { useMergedRef } from '../../lib/merged-ref.js'
 import { groupHeadingClasses, optionRowClasses, OptionText, tallRowClasses } from '../../lib/option-row.js'
 import { SearchStatus, type ServerSearchLabels, type ServerSearchOptions, serverSearchLabels, useServerSearch } from '../../lib/server-search.js'
+import { useLabels, useWords } from '../../lib/language.js'
 import { Popover, PopoverContent, PopoverTrigger } from '../popover/popover.js'
 import { listRowClasses, selectTriggerClasses } from '../select/select.js'
 
@@ -108,10 +109,10 @@ export function Combobox({
   disabled,
   loading,
   onValueChange,
-  placeholder = 'Select an option',
-  searchPlaceholder = 'Search',
+  placeholder,
+  searchPlaceholder,
   searchLabel,
-  emptyText = 'No results',
+  emptyText,
   clearable,
   creatable,
   valueLabel,
@@ -125,6 +126,11 @@ export function Combobox({
   onKeyDown,
   ...props
 }: ComboboxProps) {
+  labels = useLabels('Combobox', labels)
+  const given = useWords('Combobox')
+  placeholder ??= given?.placeholder ?? 'Select an option'
+  searchPlaceholder ??= given?.searchPlaceholder ?? 'Search'
+  emptyText ??= given?.emptyText ?? 'No results'
   const words = mergeLabels(defaultLabels, labels)
   const triggerRef = useRef<HTMLButtonElement>(null)
   const mergedRef = useMergedRef(triggerRef, ref)

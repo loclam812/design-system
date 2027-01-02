@@ -8,6 +8,7 @@ import { matching } from '../../lib/match.js'
 import { mergeLabels } from '../../lib/merge-labels.js'
 import { groupHeadingClasses, optionRowClasses, OptionText } from '../../lib/option-row.js'
 import { SearchStatus, type ServerSearchLabels, type ServerSearchOptions, serverSearchLabels, useServerSearch } from '../../lib/server-search.js'
+import { useLabels, useWords } from '../../lib/language.js'
 import { touchTextClasses } from '../input/control-classes.js'
 import { Spinner } from '../spinner/spinner.js'
 import { Popover, PopoverContent, PopoverTrigger } from '../popover/popover.js'
@@ -116,8 +117,8 @@ export function MultiSelect({
   defaultValue = [],
   onValueChange,
   name,
-  placeholder = 'Choose',
-  searchLabel = 'Search',
+  placeholder,
+  searchLabel,
   max,
   creatable = false,
   loading,
@@ -132,6 +133,10 @@ export function MultiSelect({
   onKeyDown,
   ...props
 }: MultiSelectProps) {
+  labels = useLabels('MultiSelect', labels)
+  const given = useWords('MultiSelect')
+  placeholder ??= given?.placeholder ?? 'Choose'
+  searchLabel ??= given?.searchLabel ?? 'Search'
   const words = mergeLabels(defaultLabels, labels)
   const server = useServerSearch({ onQueryChange, resultsFor, error }, options)
   const { search } = server

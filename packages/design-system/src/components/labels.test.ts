@@ -10,6 +10,7 @@ function sources(dir: string): string[] {
 }
 
 const patterns: Record<string, RegExp> = {
+  defaultParameter: /(?<=[{,(]\s*(?:'[\w-]+': )?)\w+ = (?:'[A-Z][^'\n]*'|"[A-Z][^"\n]*")(?=\s*[,}])/g,
   doubleQuotedAttribute: /\b(?:aria-label|title|description|placeholder|label)="[A-Z][^"]*"/g,
   templateAttribute: /\b(?:aria-label|title|description|placeholder|label)=\{`[A-Z][^`]*`\}/g,
   singleQuotedAttribute: /\b(?:aria-label|title|description|placeholder|label)=(?:'|\{['"])[A-Za-z]/g,

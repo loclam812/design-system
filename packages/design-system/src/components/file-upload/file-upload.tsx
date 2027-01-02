@@ -2,6 +2,7 @@ import { CheckCircle2, FileText, TriangleAlert, Upload, X } from 'lucide-react'
 import { type ChangeEvent, type ComponentProps, type DragEvent, useId, useLayoutEffect, useRef, useState } from 'react'
 import { cn } from '../../lib/cn.js'
 import { focusRing, focusWithinRing } from '../../lib/focus.js'
+import { useLabels, useLocale } from '../../lib/language.js'
 import { Progress } from '../progress/progress.js'
 
 export interface RejectedFile {
@@ -33,9 +34,10 @@ export interface FileUploadProps extends Omit<ComponentProps<'input'>, 'type' | 
   labels?: FileUploadLabels
 }
 
-function formatSize(bytes: number) {
-  if (bytes >= 1024 * 1024) return `${+(bytes / (1024 * 1024)).toFixed(1)} MB`
-  if (bytes >= 1024) return `${+(bytes / 1024).toFixed(1)} KB`
+function formatSize(bytes: number, locale: string | undefined) {
+  const short = (value: number) => new Intl.NumberFormat(locale ?? 'en', { maximumFractionDigits: 1, useGrouping: false }).format(value)
+  if (bytes >= 1024 * 1024) return `${short(bytes / (1024 * 1024))} MB`
+  if (bytes >= 1024) return `${short(bytes / 1024)} KB`
   return `${bytes} B`
 }
 
@@ -65,6 +67,8 @@ function matchesAccept(file: File, accept: string) {
  * - Accessibility: a real, visually hidden `input[type=file]` inside the `<label>` that is the drop zone, so Tab focuses it and Enter or Space opens the picker (dropping is a pointer extra, the picker is the keyboard path); it is named by the headline, described by `hint` and `aria-describedby`, and marks `aria-invalid` from `invalid` or Field; the upload icon is hidden.
  */
 export function FileUpload({ label, accept, maxSize, hint, multiple = true, invalid, onFiles, labels, className, id, disabled, 'aria-describedby': describedBy, ...props }: FileUploadProps) {
+  labels = useLabels('FileUpload', labels)
+  const locale = useLocale(undefined)
   const generatedId = useId()
   const inputId = id ?? generatedId
   const hintId = useId()
@@ -77,7 +81,7 @@ export function FileUpload({ label, accept, maxSize, hint, multiple = true, inva
     for (const [index, file] of files.entries()) {
       if (!multiple && index > 0) rejected.push({ file, reason: labels?.onlyOneFile ?? 'Only one file' })
       else if (accept && !matchesAccept(file, accept)) rejected.push({ file, reason: labels?.typeNotAllowed ?? 'Type not allowed' })
-      else if (maxSize !== undefined && file.size > maxSize) rejected.push({ file, reason: labels?.largerThan?.(formatSize(maxSize)) ?? `Larger than ${formatSize(maxSize)}` })
+      else if (maxSize !== undefined && file.size > maxSize) rejected.push({ file, reason: labels?.largerThan?.(formatSize(maxSize, locale)) ?? `Larger than ${formatSize(maxSize, locale)}` })
       else accepted.push(file)
     }
     onFiles(accepted, rejected)
@@ -203,6 +207,7 @@ export interface FileItemProps extends Omit<ComponentProps<'li'>, 'children'> {
  * - Accessibility: an `li` whose cancel or remove button is named for its file ("Cancel upload of x", "Remove x"); an uploading file shows a progress bar named "Uploading x"; a finished or failed file says "Done" or "Failed" in screen-reader text, so state is never colour or icon alone; file and state icons are hidden; removing the row that holds focus passes it to a neighbouring row's button or the drop zone.
  */
 export function FileItem({ name, state, progress = 0, meta, error, onCancel, onRemove, labels, className, ...props }: FileItemProps) {
+  labels = useLabels('FileItem', labels)
   const bodyRef = useRef<HTMLDivElement>(null)
   // The cleanup of a layout effect runs while the removed row is still in the document.
   useLayoutEffect(() => {

@@ -3,6 +3,7 @@ import { type ComponentProps, type KeyboardEvent, useRef, useState } from 'react
 import { cn } from '../../lib/cn.js'
 import { inlineKey, useDirection } from '../../lib/direction.js'
 import { focusRing } from '../../lib/focus.js'
+import { useLabels, useWords } from '../../lib/language.js'
 import { Popover, PopoverContent, PopoverTrigger } from '../popover/popover.js'
 import { selectTriggerClasses } from '../select/select.js'
 import { timeSlots } from './time-slots.js'
@@ -44,12 +45,15 @@ export function TimePicker(allProps: TimePickerProps) {
     defaultValue,
     name,
     onValueChange,
-    placeholder = 'Pick a time',
-    labels,
+    placeholder: ownPlaceholder,
+    labels: ownLabels,
     disabled,
     className,
     ...props
   } = allProps
+  const labels = useLabels('TimePicker', ownLabels)
+  const given = useWords('TimePicker')
+  const placeholder = ownPlaceholder ?? given?.placeholder ?? 'Pick a time'
   const [open, setOpen] = useState(false)
   const [internal, setInternal] = useState(defaultValue)
   const value = (valueProp !== undefined ? valueProp : internal) ?? undefined
